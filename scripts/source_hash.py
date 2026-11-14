@@ -1,0 +1,38 @@
+"""Print a SHA-256 hash of the MATLAB sources that the generated C and the
+MATLAB fixtures are built from.
+
+Line endings are normalised so the hash is identical on Windows (CRLF) and
+Linux (LF). Used by matlab-codegen/build_codegen.m, export_fixtures.m and the
+CI staleness check.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCES = [
+    ROOT / "linear-blp-matlab-code" / "BLP_gibbs_linear_core.m",
+    # blp_webtool_entry.m mirrors the run script's setup and post-processing
+    ROOT / "linear-blp-matlab-code" / "BLP_Gibbs_linear_NZ_run.m",
+    ROOT / "linear-blp-matlab-code" / "data_NZ.xlsx",
+    *sorted((ROOT / "linear-blp-matlab-code" / "_func").glob("*.m")),
+    *sorted((ROOT / "matlab-codegen").glob("*.m")),
+    *sorted((ROOT / "matlab-codegen" / "c").glob("*.[ch]")),
+]
+
+
+def source_hash() -> str:
+    digest = hashlib.sha256()
+    for path in SOURCES:
+        digest.update(path.relative_to(ROOT).as_posix().encode())
+        digest.update(b"\0")
+        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+if __name__ == "__main__":
+    sys.stdout.write(source_hash() + "\n")
