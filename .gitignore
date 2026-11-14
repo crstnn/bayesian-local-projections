@@ -1,1 +1,29 @@
 .idea/
+.vscode/
+.DS_Store
+
+# MATLAB Coder build output (the generated C that ships is in server/blp_c/generated)
+matlab-codegen/build/
+codegen/
+*.mexw64
+*.mexa64
+*.mexmaci64
+*.asv
+slprj/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+server/blp_c/build/
+server/test-report/
+.env
+local_config.ini
+
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
