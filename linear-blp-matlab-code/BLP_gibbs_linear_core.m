@@ -74,6 +74,7 @@ end
 
 neweywest                 = getopt(opts,'neweywest',1); % unused when iv==0,smoothing/Gibbs path, kept for CLP_fcn calls
 ac                        = getopt(opts,'ac',1);
+if ~(isequal(ac,0) || isequal(ac,1)), error('opts.ac must be 1 (previous-horizon control for serial correlation, as in the paper) or 0 (no control).'); end
 control_truncation        = getopt(opts,'control_truncation',1);
 leads                     = getopt(opts,'leads',1);
 
@@ -172,9 +173,6 @@ end
 if ac==1
     prmtr_lag_store = [prmtr_lag_store,zeros(N*(h_max+1),control_truncation)];
 end
-if ac==2
-    prmtr_lag_store = [prmtr_lag_store,zeros(N*(h_max+1),1)];
-end
 if smoothing==1
     prmtr_level_store = prmtr_lag_store;
 end
@@ -196,12 +194,30 @@ corrmm  = zeros(MM, N*(h_max+1));
 corr5mm = zeros(MM, N*(h_max+1));
 corr2mm = zeros(MM, N*(h_max+1));
 corrhmm = zeros(MM, h_max+1);
+thetamm = zeros(MM, N*h_max);   % draws of theta_h (coefficient on the previous-horizon control), h=1..h_max, ac=1
 if smoothing == 1
     irfdiffmm = zeros(MM, k*N*(h_max+1));
 end
-if ac == 2
-    errors_g = zeros(T-(ld==1),N*h_max);
-end
+% scc_origin (default 'same'): projection origin of the previous-horizon
+%   disturbance used as the serial correlation control when ld=1. 'same' uses
+%   eps^{(h-1)}_{t+h-1} from the same origin t, as in the paper. 'next' reproduces
+%   the code before November 2026, in which a storage offset meant that, with
+%   long differences only, the control was eps^{(h-1)}_{t+h} from origin t+1.
+%   Levels (ld=0) are unaffected: both settings give the same-origin control.
+scc_origin = getopt(opts,'scc_origin','same');
+if ~any(strcmp(scc_origin,{'same','next'})), error('opts.scc_origin must be ''same'' or ''next''.'); end
+scc_shift = double(ld==1 && strcmp(scc_origin,'same'));   % extra rows before the stored disturbances
+% scc_control (default 'disturbance'): what is stored and used as the serial
+%   correlation control (ac=1 only). 'disturbance' = eps^{(h-1)}, the residual
+%   of the horizon h-1 regression INCLUDING its own control, as in the paper.
+%   'projection_error' = u^{(h-1)}, the residual EXCLUDING the control term
+%   (u = eps + theta*control), the alternative discussed in the footnote on
+%   controlling for the previous-horizon projection error. out.thetamm returns
+%   the draws of the coefficient theta_h on the previous-horizon control.
+scc_control = getopt(opts,'scc_control','disturbance');
+if ~any(strcmp(scc_control,{'disturbance','projection_error'})), error('opts.scc_control must be ''disturbance'' or ''projection_error''.'); end
+if strcmp(scc_control,'projection_error') && ac ~= 1, error('opts.scc_control=''projection_error'' requires ac=1.'); end
+errors_rows = T - (ld==1) + scc_shift;                    % 'same': T rows; 'next' (legacy): T-(ld==1)
 
 %% Precompute the parts of x (and of y) that do not vary across draws
 %
@@ -317,12 +333,6 @@ if precompute_x
                 else
                     ac_width = 0;
                 end
-            elseif ac == 2
-                if hh>0
-                    ac_width = N;
-                else
-                    ac_width = 0;
-                end
             else
                 ac_width = 0;
             end
@@ -365,15 +375,6 @@ if precompute_x
                             acj=acj+1;
                             acjj=acjj+1;
                         end
-                    end
-                end
-            end
-
-            if ac == 2
-                if minnesota_controls == 1
-                    if hh>0
-                        b0_m_bh(bb+1:bb+N)=zeros(N,1); b0_m_bh(bb+ii)=1;
-                        b0_v_bh(bb+1:bb+N,bb+1:bb+N)=(lambda_controls^2)*eye(N);
                     end
                 end
             end
@@ -530,12 +531,6 @@ if precompute_x_iv
                 else
                     ac_width = 0;
                 end
-            elseif ac == 2
-                if hh>0
-                    ac_width = N;
-                else
-                    ac_width = 0;
-                end
             else
                 ac_width = 0;
             end
@@ -578,15 +573,6 @@ if precompute_x_iv
                             acj=acj+1;
                             acjj=acjj+1;
                         end
-                    end
-                end
-            end
-
-            if ac == 2
-                if minnesota_controls == 1
-                    if hh>0
-                        b0_m_bh(bb+1:bb+N)=zeros(N,1); b0_m_bh(bb+ii)=1;
-                        b0_v_bh(bb+1:bb+N,bb+1:bb+N)=(lambda_controls^2)*eye(N);
                     end
                 end
             end
@@ -703,12 +689,6 @@ if precompute_x_ps
                 else
                     ac_width = 0;
                 end
-            elseif ac == 2
-                if hh>0
-                    ac_width = N;
-                else
-                    ac_width = 0;
-                end
             else
                 ac_width = 0;
             end
@@ -751,15 +731,6 @@ if precompute_x_ps
                             acj=acj+1;
                             acjj=acjj+1;
                         end
-                    end
-                end
-            end
-
-            if ac == 2
-                if minnesota_controls == 1
-                    if hh>0
-                        b0_m_bh(bb+1:bb+N)=zeros(N,1); b0_m_bh(bb+ii)=1;
-                        b0_v_bh(bb+1:bb+N,bb+1:bb+N)=(lambda_controls^2)*eye(N);
                     end
                 end
             end
@@ -807,6 +778,7 @@ while g <= CAPN
 
     irfg   = zeros(l*N*(h_max+1),1);
     corrg  = zeros(N*(h_max+1),1);
+    thetag = zeros(N*h_max,1);
     corr5g = zeros(N*(h_max+1),1);
     corr2g = zeros(N*(h_max+1),1);
     corrhg = zeros(h_max+1,1);
@@ -814,7 +786,7 @@ while g <= CAPN
         irfdiffg = zeros(k*N*(h_max+1),1);
     end
     if ac == 1
-        errors_g = zeros(T-(ld==1), N*(h_max+1));
+        errors_g = zeros(errors_rows, N*(h_max+1));
     end
 
     h=0;
@@ -868,12 +840,6 @@ while g <= CAPN
                             x_hat=[x_hat,errors_g(p+1+j:T-h+j,N*j+i)];
                             j=j+1;
                         end
-                    end
-                end
-
-                if ac == 2
-                    if h>0
-                        x_hat=[x_hat,errors_g(p+h:T-1,N*(h-1)+1:N*(h-1)+N)];
                     end
                 end
 
@@ -962,12 +928,6 @@ while g <= CAPN
                     end
                 end
 
-                if ac == 2
-                    if h>0
-                        x_hat=[x_hat,errors_g(p+h:T-1,N*(h-1)+1:N*(h-1)+N)];
-                    end
-                end
-
                 n_xnd=size(x_hat,2);
 
                 z11=z;
@@ -1017,12 +977,6 @@ while g <= CAPN
                     end
                 end
 
-                if ac == 2
-                    if h>0
-                        x=[x,errors_g(p+h:T-1,N*(h-1)+1:N*(h-1)+N)];
-                    end
-                end
-
                 n_xnd=size(x,2);
 
                 x = [x, x_tail{h+1,i}];
@@ -1050,12 +1004,6 @@ while g <= CAPN
                             x=[x,errors_g(p+1+j:T-h+j,N*j+i)];
                             j=j+1;
                         end
-                    end
-                end
-
-                if ac == 2
-                    if h>0
-                        x=[x,errors_g(p+h:T-1,N*(h-1)+1:N*(h-1)+N)];
                     end
                 end
 
@@ -1134,12 +1082,6 @@ while g <= CAPN
                             x=[x,errors_g(p+1+j:T-h+j,N*j+i)];
                             j=j+1;
                         end
-                    end
-                end
-
-                if ac == 2
-                    if h>0
-                        x=[x,errors_g(p+h:T-1,N*(h-1)+1:N*(h-1)+N)];
                     end
                 end
 
@@ -1274,15 +1216,6 @@ while g <= CAPN
                     end
                 end
 
-                if ac == 2
-                    if minnesota_controls == 1
-                        if h>0
-                            b0_m(b+1:b+N)=zeros(N,1); b0_m(b+i)=1;
-                            b0_v(b+1:b+N,b+1:b+N)=(lambda_controls^2)*eye(N);
-                        end
-                    end
-                end
-
                 if impact_prior==1
                     if h==0
                         if i==1 && proxy_first==1
@@ -1327,11 +1260,6 @@ while g <= CAPN
                 if ac == 1
                     if h>0
                         betagl=[betagl;zeros(min(h,control_truncation),1)];
-                    end
-                end
-                if ac == 2
-                    if h>0
-                        betagl=[betagl;zeros(N,1)];
                     end
                 end
                 if leads==1 && h>0
@@ -1442,13 +1370,16 @@ while g <= CAPN
             corr5g(hi_idx) = corr5_out;
 
             if ac == 1
-                errors_g(:,N*h+i) = [zeros(p+h,1);(y-x*betag)];
-            end
-
-            if ac == 2
+                stored = y-x*betag;
                 if h>0
-                    errors_g(:,N*(h-1)+i)=[zeros(p+h,1);(y-x*betag)];
+                    nac = min(h,control_truncation);                 % control columns sit just before the AC/leads/dummies tail, ending at n_xnd
+                    thetag(N*(h-1)+i) = betag(n_xnd);                % coefficient on the previous-horizon (h-1) control
+                    if strcmp(scc_control,'projection_error')
+                        ac_cols = n_xnd-nac+1:n_xnd;
+                        stored = stored + x(:,ac_cols)*betag(ac_cols); % u^{(h)} = eps^{(h)} + control terms
+                    end
                 end
+                errors_g(:,N*h+i) = [zeros(p+h+scc_shift,1);stored];
             end
 
             if has_dummies2 && i==2
@@ -1500,6 +1431,7 @@ while g <= CAPN
         corr5mm(row,:) = corr5g';
         corr2mm(row,:) = corr2g';
         corrhmm(row,:) = corrhg';
+        thetamm(row,:) = thetag';
     end
 
     g=g+1;
@@ -1536,5 +1468,6 @@ out.corrmm  = corrmm;
 out.corr5mm = corr5mm;
 out.corr2mm = corr2mm;
 out.corrhmm = corrhmm;
+out.thetamm = thetamm;   % MM x N*h_max draws of theta_h, ordered h=1 (all variables), h=2, ...
 
 end

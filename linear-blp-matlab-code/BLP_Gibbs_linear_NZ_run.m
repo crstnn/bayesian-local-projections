@@ -128,7 +128,8 @@ end
 
 %% AUTOCORRELATION CORRECTION
 neweywest = 1; %set to 1 to use Newey-West standard errors for Classical LP, OLS otherwise
-ac = 1; %set to 1 to use univariate controls for serial correlation for BLP, 2 to use lagged errors (or projection errors) for all N
+ac = 1; %1 = control for serial correlation with the previous-horizon disturbance of the same variable (as in the paper); 0 = no control
+scc_origin = 'same'; %serial correlation control: 'same' = previous-horizon disturbance from the same projection origin t (as in the paper); 'next' = code before Nov 2026, which with long differences (ld=1) used the disturbance from origin t+1. Levels unaffected
     control_truncation=1;%h_max;  %if set to h_max, no truncation for ac=1. Otherwise, the number of lags given
 leads = 1; %set to 1 to control for leads and lags of MP shock or -1 to consider AR(p) correction
 if leads==-1
@@ -183,7 +184,7 @@ impact_prior=1; %set to 1 to impose prior of norm_sign on initial effects of sho
     lambda_impact_others=15; %set shrinkage on impact priors for other variables, noting larger is less informative, but implies larger prior mean for IRFs when considering sign restrictions
 
 sign_lag=-1; %restrictions below bind for horizons h=0,...,sign_lag (0 = impact only); set to -1 for no sign restrictions
-sign_restrictions = [0;-1;-1;1]; %one entry per endogenous variable, in the column order of endogenous_variables: +1 = response non-negative, -1 = non-positive, 0 = unrestricted. Stated for a shock with norm_sign=+1 (here a contractionary shock) and flipped automatically for norm_sign=-1 (the expansionary side under sign_asymmetry). NZ default: OCR unrestricted, GDP and inflation fall, real TWI appreciates. Set to [] to fall back on the legacy restrictions hard-coded in GEN_BETA.m (identical to this default for the NZ application).
+sign_restrictions = [1;-1;-1;1]; %one entry per endogenous variable, in the column order of endogenous_variables: +1 = response non-negative, -1 = non-positive, 0 = unrestricted. Stated for a shock with norm_sign=+1 (here a contractionary shock) and flipped automatically for norm_sign=-1 (the expansionary side under sign_asymmetry). NZ default: OCR rises (truncated-normal TN+ impact prior; the restriction makes the others well-defined and never binds in the posterior draws for the NZ application), GDP and inflation fall, real TWI appreciates. Set to [] to fall back on the legacy restrictions hard-coded in GEN_BETA.m, which leave the OCR unrestricted.
 
 
 %% Internal/derived settings ("the attic" -- plumbing values used by the code below rather than choices meant to be adjusted)
@@ -244,6 +245,8 @@ opts.trend = trend;
 
 opts.neweywest = neweywest;
 opts.ac        = ac;
+opts.scc_origin    = scc_origin;
+%opts.scc_control = 'projection_error'; %control for the previous-horizon PROJECTION ERROR u^{(h-1)} instead of the disturbance (paper footnote on this alternative); default 'disturbance'. result.thetamm holds the draws of theta_h, the coefficient on the control
 opts.control_truncation = control_truncation;
 opts.leads     = leads;
 
