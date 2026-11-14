@@ -52,6 +52,7 @@ bs1=b1;
 
 end
 
+coder.varsize('v',[Inf Inf]); %MATLAB Coder: v grows by columns below (no effect in MATLAB)
 if l==1
     v=x(:,1)-z11*bs1(:,1);
 else

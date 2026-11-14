@@ -52,6 +52,8 @@ function out = BLP_gibbs_linear_core(endogenous_variables, shock_series, opts)
 %                             reproduce its serial-correlation diagnostic
 %                             plots
 
+coder.varsize('betag1','vjb','instrumented_variables','instrumented_variables_iv_fixed','irfdiffmm','sr_i','sr_first','v','x_other_lags','x_other_lags_ps','xt','zt','Bayes_irfs','Bayes_irfs_median','Bayes_irfs_lower','Bayes_irfs_upper',[Inf Inf]); %MATLAB Coder: arrays grown in loops (no effect in MATLAB)
+
 %% Defaults -- same values as the global settings in BLP_Gibbs_linear_NZ.m
 controls                  = getopt(opts,'controls',0);
 block_exogenous_controls  = getopt(opts,'block_exogenous_controls',0);
@@ -148,6 +150,13 @@ else
     norm_sign_z = norm_sign; %l==1: a single side uses all k instruments jointly with no grouping, so norm_sign (length k, as opts.norm_sign already provides or defaults to) is used directly, unchanged from prior behavior
 end
 
+%MATLAB Coder: define arrays that are only assigned under option-dependent branches below (no effect in MATLAB)
+coder.varsize('prmtr1_point_store','prmtr1_lag_store','prmtr_level_store','leads_lag_store','dummies1_lag_store','dummies2_lag_store','betagl1','irfdiffg','errors_g','z','z11','x_hat','b0s1_v',[Inf Inf]);
+coder.varsize('b0s1_m',[Inf 1],[1 0]);
+prmtr1_point_store=[]; prmtr1_lag_store=[]; prmtr_level_store=[]; leads_lag_store=[]; dummies1_lag_store=[]; dummies2_lag_store=[];
+irfdiffmm=[]; irfdiffg=[]; errors_g=[]; betag1=[]; betagl1=[]; vjb=[];
+z=[]; z11=[]; x_hat=[]; b0s1_m=[]; b0s1_v=[]; instrumented_variables=[]; v=[];
+
 %% Classical LP for initial values (unnormalized point estimates only)
 [~, ~, prmtr_point_store, ~] = CLP_fcn(endogenous_variables,controls,block_exogenous_controls,shock_series,l,orthogonalize,dummies1,dummies2,norm_sign,iv,h_max,p_max,neweywest,ld,leads,ps,trend);
 
@@ -177,7 +186,7 @@ if smoothing==1
     prmtr_level_store = prmtr_lag_store;
 end
 if leads==1
-    leads_lag_store = zeros(N*(h_max+1)*k,p);
+    leads_lag_store = zeros(N*(h_max+1)*k,k*p); %k*p columns (k leads per horizon); MATLAB grew this automatically when k>1, generated code cannot
 end
 has_dummies1 = sum(sum(dummies1))>0;
 has_dummies2 = sum(sum(dummies2))>0;
@@ -234,9 +243,9 @@ errors_rows = T - (ld==1) + scc_shift;                    % 'same': T rows; 'nex
 %                          for every draw g ]
 %  and y is, before the smoothing adjustment (which IS draw-dependent),
 %  also the same for every draw: y_base{h+1,i}.
-precompute_x    = (iv==0 && ps==0);
-precompute_x_iv = (iv==1 && ps==0);
-precompute_x_ps = (iv==0 && ps==1);
+precompute_x    = (iv==0 && ps==0) && coder.target('MATLAB'); %MATLAB Coder: generated code uses the equivalent inline path below (cell-array precompute is not supported for code generation)
+precompute_x_iv = (iv==1 && ps==0) && coder.target('MATLAB');
+precompute_x_ps = (iv==0 && ps==1) && coder.target('MATLAB');
 if precompute_x
     p_precomp = p_max + (ld==1); % matches what p would be at this point below
 
@@ -758,6 +767,9 @@ g=1;
 while g <= CAPN
 
     if show_progress && mod(g,print_every)==0
+      if ~coder.target('MATLAB') %MATLAB Coder only (web tool progress bar); MATLAB runs the else branch below unchanged
+        coder.ceval('blp_progress', int32(g), int32(CAPN));
+      else
         %Show progress on screen even while BLP_replication_run.m has a
         %diary log open (diary mirrors everything sent to the screen to
         %that file for as long as it's on), without it ending up in
@@ -772,6 +784,7 @@ while g <= CAPN
         if diary_was_on
             diary on
         end
+      end
     end
 
     x_other_lags=[];
@@ -1415,7 +1428,7 @@ while g <= CAPN
             i=i+1;
         end
 
-        corr_i_out=(sum(sum(abs(corr(errors_hg))))-N)/(N^2-N+eps);
+        corr_i_out=(sum(sum(abs(corrcoef(errors_hg))))-N)/(N^2-N+eps); %corrcoef (same column correlations as corr) because MATLAB Coder does not support corr
         corrhg(h+1) = corr_i_out;
 
         h=h+1;

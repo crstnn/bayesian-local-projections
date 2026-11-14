@@ -46,6 +46,7 @@ function beta_draw = GEN_BETA(y,x,sig2g,b0_m,b0_v,i,h,k,n_x,norm_sign,sign_lag,p
 % positive-definiteness check) does not.
 
     persistent warned_fallback
+    if isempty(warned_fallback), warned_fallback = false; end % MATLAB Coder: initialise before use
 
     if nargin<12 || isempty(prior_only)
         prior_only = false;
@@ -66,7 +67,9 @@ function beta_draw = GEN_BETA(y,x,sig2g,b0_m,b0_v,i,h,k,n_x,norm_sign,sign_lag,p
         P0(sub2ind([n n], jj, n_x+jj))     = P0(sub2ind([n n], jj, n_x+jj)) - f;
         P0(sub2ind([n n], n_x+jj, jj))     = P0(sub2ind([n n], n_x+jj, jj)) - f;
     end
-    draw_mode = 'precision';   % 'precision' -> R is chol(A); 'covariance' -> c is chol(b1_v) (fallback, see note above)
+    draw_precision = true;     % true -> R is chol(A); false -> c is chol(b1_v) (fallback, see note above). MATLAB Coder: logical instead of 'precision'/'covariance' strings
+    c = zeros(n);              % MATLAB Coder: defined on every path (only used by the fallback)
+    beta_draw = zeros(n,1);    % MATLAB Coder: defined before the sampling loop (always overwritten)
 
     if prior_only
         % Simulate from the prior: skip the data (y,x,sig2g go unused
@@ -92,16 +95,10 @@ function beta_draw = GEN_BETA(y,x,sig2g,b0_m,b0_v,i,h,k,n_x,norm_sign,sign_lag,p
             A(1:n+1:end) = A(1:n+1:end) + b0_v_diag_inv';   % posterior precision
             rhs = b0_v_diag_inv.*b0_m + xstar'*ystar;
         end
-        try
-            R   = chol(A);                   % A = R'*R, R upper triangular
+        [R, chol_flag] = chol(A);           % A = R'*R, R upper triangular. MATLAB Coder: flag form replaces try/catch, which code generation does not support
+        if chol_flag == 0
             b1_m = R\(R'\rhs);
-        catch ME
-            % Only fall back for the specific failure this is meant to
-            % handle (A not numerically positive definite); anything else
-            % is a real bug and should keep erroring out as before.
-            if isempty(regexpi(ME.message,'positive definite','once'))
-                rethrow(ME);
-            end
+        else
             % A was not numerically positive definite (near-degenerate
             % regime split or similar ill-conditioning) -- fall back to
             % the old, more forgiving inv(A)/chol(b1_v) approach instead
@@ -112,7 +109,7 @@ function beta_draw = GEN_BETA(y,x,sig2g,b0_m,b0_v,i,h,k,n_x,norm_sign,sign_lag,p
                     'pre-Sept-2026 code for this and any similarly ill-conditioned draws.']);
                 warned_fallback = true;
             end
-            draw_mode = 'covariance';
+            draw_precision = false;
             b1_v = inv(A);
             b1_m = b1_v*rhs;
             c = chol(b1_v);
@@ -123,7 +120,7 @@ function beta_draw = GEN_BETA(y,x,sig2g,b0_m,b0_v,i,h,k,n_x,norm_sign,sign_lag,p
 
     while accept==0
 
-    if strcmp(draw_mode,'precision')
+    if draw_precision
         beta_draw=b1_m + R\randn(n,1);
     else
         beta_draw=b1_m + c'*randn(n,1);
@@ -132,12 +129,13 @@ function beta_draw = GEN_BETA(y,x,sig2g,b0_m,b0_v,i,h,k,n_x,norm_sign,sign_lag,p
 accept=1;
 if nargin>=14 && ~isempty(sign_restr)
     % General sign restrictions (see sign_restr above)
-    if sign_restr~=0 && h<=sign_lag
+    sr = sign_restr(1); % MATLAB Coder: scalar copy (sign_restr is a scalar here)
+    if sr~=0 && h<=sign_lag
         for j=1:k
-            if sign_restr*norm_sign(j)*beta_draw(j)<0
+            if sr*norm_sign(j)*beta_draw(j)<0
                 accept=0;
             end
-            if n_x>0 && sign_restr*norm_sign(j)*beta_draw(n_x+j)<0   % also restrict the second regime's response when regime switching
+            if n_x>0 && sr*norm_sign(j)*beta_draw(n_x+j)<0   % also restrict the second regime's response when regime switching
                 accept=0;
             end
         end

@@ -28,6 +28,7 @@ function [irf_store,se_store,prmtr_point_store,b1] = CLP_fcn(endogenous_variable
 %se_store                 Standard errors for estimated IRFs
 %pmrtr_point_store        vector of point estimates for all regression parameters
 
+coder.varsize('b1','bh','seh','irf_store','se_store','prmtr_point_store','instrumented_variables','x_other_lags',[Inf Inf]); %MATLAB Coder: arrays grown in loops (no effect in MATLAB)
 iv_approach=3; %1=IV, 2=2SLS, 3=2SLSCF
 
 if nargin < 17 || isempty(trend), trend = 1; end
