@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+blp_c/build/
+test-report/
+tests/
+requirements-dev.txt
