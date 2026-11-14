@@ -3,13 +3,14 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import {
   Alert, Box, Button, Checkbox, CircularProgress, FormControl, FormControlLabel, IconButton, InputLabel, MenuItem,
-  Paper, Radio, Select, Stack, Table as MuiTable, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  TextField, Tooltip, Typography,
+  Paper, Radio, Select, Stack, Tab, Table as MuiTable, TableBody, TableCell, TableContainer, TableHead, TableRow,
+  Tabs, TextField, Tooltip, Typography,
 } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { assembleDataset, fredSeries } from '../api';
 import { parseTable, type Table } from '../model/csv';
 import type { Dataset, FredInfo, Frequency, ImpactSign, Role, SeriesSpec, Source, Transform } from '../types';
+import DataTable from './DataTable';
 import PreviewPlots from './PreviewPlots';
 
 export interface DataState {
@@ -55,6 +56,7 @@ export default function DataStep({ state, setState }: {
 }) {
   const [parseError, setParseError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [view, setView] = useState<'charts' | 'table'>('charts');
   const [loadError, setLoadError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const { frequency, table, specs, proxiedKey, dataset } = state;
@@ -230,7 +232,13 @@ export default function DataStep({ state, setState }: {
                           onChange={(v) => setState({ sampleEnd: v })} />
           </Stack>
           {dataset.warnings.map((w) => <Alert key={w} severity="info" sx={{ mb: 1 }}>{w}</Alert>)}
-          <PreviewPlots dataset={dataset} start={state.sampleStart} end={state.sampleEnd} />
+          <Tabs value={view} onChange={(_, v) => setView(v)} sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}>
+            <Tab value="charts" label="Charts" />
+            <Tab value="table" label="Table" />
+          </Tabs>
+          {view === 'charts'
+            ? <PreviewPlots dataset={dataset} start={state.sampleStart} end={state.sampleEnd} />
+            : <DataTable dataset={dataset} start={state.sampleStart} end={state.sampleEnd} />}
         </Paper>
       )}
     </Stack>
