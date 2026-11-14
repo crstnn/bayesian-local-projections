@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { applyGating, availability, defaultOptions } from './options';
+
+describe('options gating', () => {
+  it('uses the specification defaults', () => {
+    const q = defaultOptions('q');
+    expect(q).toMatchObject({ p: 4, h_max: 20, trend: true, leads: true, prior: 'shape', impact_prior: true });
+    expect(defaultOptions('m').h_max).toBe(60);
+  });
+
+  it('needs a proxied variable for normalize, IV and the impact prior', () => {
+    const opts = { ...defaultOptions('q'), proxied: false, identification: 'iv' as const };
+    expect(availability(opts).identification.normalize).toMatch(/proxied/);
+    expect(applyGating(opts)).toMatchObject({ identification: 'raw', impact_prior: false });
+  });
+
+  it('disables IV with Piger-Stockwell but keeps normalize', () => {
+    const opts = { ...defaultOptions('q'), piger_stockwell: true, identification: 'iv' as const };
+    const avail = availability(opts);
+    expect(avail.identification.iv).toMatch(/Piger-Stockwell/);
+    expect(avail.identification.normalize).toBeNull();
+    expect(applyGating(opts).identification).toBe('raw');
+  });
+});
