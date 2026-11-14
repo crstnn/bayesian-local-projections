@@ -81,9 +81,16 @@ def assemble(payload: dict[str, Any], fetch_fred: FredFetcher) -> dict[str, Any]
             "values": window.tolist(), "meta": s.meta,
         })
 
-    limiting = [s.name for s in series if _first_valid(s) == available[0]]
-    if len(series) > 1 and limiting:
+    # Only worth mentioning when some series start (or end) earlier than others
+    firsts = {s.name: _first_valid(s) for s in series}
+    lasts = {s.name: _last_valid(s) for s in series}
+    if len(set(firsts.values())) > 1:
+        limiting = [name for name, first in firsts.items() if first == available[0]]
         warnings.append(f"The common sample starts in {periods.label(available[0], frequency)} "
+                        f"because of {', '.join(limiting)}.")
+    if len(set(lasts.values())) > 1:
+        limiting = [name for name, last in lasts.items() if last == available[1]]
+        warnings.append(f"The common sample ends in {periods.label(available[1], frequency)} "
                         f"because of {', '.join(limiting)}.")
 
     return {

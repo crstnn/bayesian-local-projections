@@ -163,3 +163,20 @@ def test_unpack_layout():
     assert out["blp"]["mean"][1][0] == R[:, 3 * w + 2].tolist()
     assert out["serial_correlation"]["order2"]["lower"][2] == R[:, 7 * w + 4 * N + 2].tolist()
     assert out["comparison"] is not None and out["summary"]["avg_second_order_serial_correlation"] == 0.3
+
+
+def test_sample_warnings_only_when_series_differ():
+    same = {"frequency": "q", "series": [
+        {"name": "Shock", "role": "shock", "start": "2000Q1", "values": [1, 2, 3, 4]},
+        {"name": "Y", "role": "response", "start": "2000Q1", "values": [1, 2, 3, 4]},
+    ]}
+    assert assemble(same, fake_fred)["warnings"] == []
+
+    later = {"frequency": "q", "series": [
+        {"name": "Shock", "role": "shock", "start": "2000Q2", "values": [1, 2, 3]},
+        {"name": "Y", "role": "response", "start": "2000Q1", "values": [1, 2, 3, 4, 5]},
+    ]}
+    assert assemble(later, fake_fred)["warnings"] == [
+        "The common sample starts in 2000Q2 because of Shock.",
+        "The common sample ends in 2000Q4 because of Shock.",
+    ]
