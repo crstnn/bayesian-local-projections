@@ -1,0 +1,71 @@
+name: Deploy backend (Cloud Run)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - server/**
+      - .github/workflows/deploy-backend.yml
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+# Repository variables (Settings > Secrets and variables > Actions > Variables):
+#   GCP_PROJECT_ID, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOY_SA, GCP_RUNTIME_SA, ALLOWED_ORIGINS
+# See docs/DEPLOYMENT.md. No long-lived Google keys are stored in GitHub.
+env:
+  SERVICE: blp-api
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/blp/blp-api:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Build and push image
+        run: |
+          gcloud auth configure-docker "${{ vars.GCP_REGION }}-docker.pkg.dev" --quiet
+          docker build -t "$IMAGE" server
+          docker push "$IMAGE"
+      - id: deploy
+        uses: google-github-actions/deploy-cloudrun@v3
+        with:
+          service: ${{ env.SERVICE }}
+          image: ${{ env.IMAGE }}
+          region: ${{ vars.GCP_REGION }}
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          # Cost ceiling = max-instances x cpu x timeout; see docs/DEPLOYMENT.md
+          flags: >-
+            --service-account=${{ vars.GCP_RUNTIME_SA }}
+            --cpu=2 --memory=2Gi --concurrency=8
+            --min-instances=0 --max-instances=2 --timeout=900
+            --cpu-boost --execution-environment=gen2
+            --allow-unauthenticated
+          env_vars: |
+            RUN_SLOTS=2
+            RUNS_PER_HOUR=30
+            MAX_RUN_SECONDS=840
+            APP_VERSION=${{ github.sha }}
+            ALLOWED_ORIGINS=${{ vars.ALLOWED_ORIGINS }}
+          secrets: |
+            FRED_API_KEY=fred-api-key:latest
+      - name: Smoke test
+        run: |
+          curl --fail --silent --show-error "${{ steps.deploy.outputs.url }}/api/health"
+          echo "Deployed ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
