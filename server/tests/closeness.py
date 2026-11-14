@@ -1,0 +1,150 @@
+"""Closeness checks between backend results and the MATLAB fixtures
+(server/tests/fixtures, written by matlab-codegen/export_fixtures.m).
+
+Two levels:
+
+* exact     The generated C uses MATLAB's random number generators and the
+            same seed, so results agree up to floating-point noise between
+            MATLAB's linear algebra libraries and the generated loops
+            (observed: at most ~1e-6 of each block's magnitude).
+* statistical  For sign-restricted cases a tiny floating-point difference can
+            flip one accept/reject decision, after which the Gibbs chains
+            follow different (equally valid) paths. Then only Monte Carlo
+            agreement can be expected.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+# Agreement to ~5 significant digits of each block's magnitude. Real logic
+# errors move results by O(magnitude), so this is far from both.
+EXACT_RTOL_OF_SCALE = 1e-5
+
+IRF_BLOCKS = ("lp_point", "lp_lower", "lp_upper", "blp_mean", "blp_median", "blp_lower", "blp_upper")
+VAR_BLOCKS = ("sc1_mean", "sc1_lower", "sc1_upper", "sc2_mean", "sc2_lower", "sc2_upper",
+              "sc5_mean", "sc5_lower", "sc5_upper", "cmp_mean", "cmp_lower", "cmp_upper")
+SUMMARY = ("avg_abs_cross_corr", "avg_first_order", "avg_second_order")
+
+
+def decode(m: dict) -> np.ndarray:
+    """Matrix stored as {shape, column-major data} by export_fixtures.m."""
+    shape = tuple(int(s) for s in m["shape"])
+    if not m["data"]:
+        return np.zeros(shape)
+    return np.array(m["data"], dtype=float).reshape(shape, order="F")
+
+
+@dataclass
+class Fixture:
+    name: str
+    restricted: bool
+    meta: dict
+    endog: np.ndarray
+    shock: np.ndarray
+    bx: np.ndarray
+    sign_restr: np.ndarray
+    settings: list[float]
+    R: np.ndarray
+    S: np.ndarray
+
+    @classmethod
+    def load(cls, path: Path) -> "Fixture":
+        fx = json.loads(path.read_text())
+        i, o = fx["inputs"], fx["outputs"]
+        return cls(fx["name"], bool(fx["restricted"]), fx["meta"], decode(i["endog"]),
+                   decode(i["shock"]).ravel(), decode(i["bx"]), decode(i["sign_restr"]).ravel(),
+                   decode(i["settings"]).ravel().tolist(), decode(o["R"]), decode(o["S"]).ravel())
+
+
+def all_fixtures() -> list[Path]:
+    return sorted(FIXTURES.glob("*.json"))
+
+
+def split_blocks(R: np.ndarray, S: np.ndarray) -> dict[str, np.ndarray]:
+    l, N = int(S[3]), int(S[5])
+    w = l * N
+    blocks = {name: R[:, i * w:(i + 1) * w] for i, name in enumerate(IRF_BLOCKS)}
+    base = 7 * w
+    blocks.update({name: R[:, base + i * N:base + (i + 1) * N] for i, name in enumerate(VAR_BLOCKS)})
+    blocks.update({name: np.array([S[i]]) for i, name in enumerate(SUMMARY)})
+    return blocks
+
+
+@dataclass
+class BlockReport:
+    block: str
+    max_abs_diff: float
+    max_diff_over_scale: float
+    passed: bool
+    mode: str  # "exact" or "statistical"
+
+
+def compare_exact(actual: np.ndarray, expected: np.ndarray) -> tuple[float, float, bool]:
+    if actual.shape != expected.shape:
+        return float("inf"), float("inf"), False
+    if not expected.size:
+        return 0.0, 0.0, True
+    diff = np.abs(actual - expected)
+    scale = float(np.max(np.abs(expected)))
+    if scale == 0.0:
+        scale = 1.0
+    max_diff = float(np.max(diff))
+    return max_diff, max_diff / scale, bool(max_diff <= EXACT_RTOL_OF_SCALE * scale + 1e-12)
+
+
+def statistically_close(actual_mean: np.ndarray, expected_mean: np.ndarray,
+                        expected_lower: np.ndarray, expected_upper: np.ndarray) -> np.ndarray:
+    """Elementwise: is the backend's posterior mean within Monte Carlo error of
+    MATLAB's, given MATLAB's equal-tailed credible band (68%, or 99% for
+    prior-only runs) at the same horizon and variable?
+
+    Returns a boolean array with the shape of expected_mean.
+    """
+    # TODO(human): decide how far apart two independent Gibbs runs' posterior
+    # means may be before we call it a bug. See the guidance in the session.
+    raise NotImplementedError
+
+
+def compare_fixture(fx: Fixture, R: np.ndarray, S: np.ndarray) -> list[BlockReport]:
+    got, want = split_blocks(R, S), split_blocks(fx.R, fx.S)
+    reports = []
+    for name in want:
+        max_abs, rel, ok = compare_exact(got[name], want[name])
+        reports.append(BlockReport(name, max_abs, rel, ok, "exact"))
+
+    if fx.restricted and not all(r.passed for r in reports):
+        # Chains may have diverged after an accept/reject flip: judge the
+        # Bayesian blocks statistically against MATLAB's bands.
+        stat = {}
+        for prefix in ("blp", "sc1", "sc2", "sc5", "cmp"):
+            mean = "blp_mean" if prefix == "blp" else f"{prefix}_mean"
+            if want[mean].size:
+                stat[prefix] = bool(np.all(statistically_close(
+                    got[mean], want[mean], want[f"{prefix}_lower"], want[f"{prefix}_upper"])))
+        for r in reports:
+            prefix = r.block.split("_")[0]
+            if prefix in stat and not r.block.startswith("lp_"):
+                r.passed, r.mode = stat[prefix], "statistical"
+            elif r.block in SUMMARY:
+                r.mode = "statistical"
+                r.passed = r.max_abs_diff < 0.05  # averages of correlations, bounded by 1
+    return reports
+
+
+def markdown_table(results: dict[str, list[BlockReport]]) -> str:
+    lines = ["# MATLAB vs backend closeness", "",
+             f"Exact tolerance: max |diff| <= {EXACT_RTOL_OF_SCALE:g} x max |MATLAB value| per block.", "",
+             "| case | block | max abs diff | diff / scale | mode | result |",
+             "|---|---|---:|---:|---|---|"]
+    for case, reports in sorted(results.items()):
+        for r in reports:
+            lines.append(f"| {case} | {r.block} | {r.max_abs_diff:.3g} | {r.max_diff_over_scale:.3g} | "
+                         f"{r.mode} | {'pass' if r.passed else '**FAIL**'} |")
+    return "\n".join(lines) + "\n"
