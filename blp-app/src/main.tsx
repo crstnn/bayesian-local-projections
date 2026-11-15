@@ -2,6 +2,7 @@ import { CssBaseline, ThemeProvider } from '@mui/material';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import ReactGA from 'react-ga4';
+import '@fontsource-variable/inter';
 import App from './App';
 import { theme } from './theme';
 

@@ -48,6 +48,7 @@ export function panelLayout(t: ChartTokens, opts: { title: string; xTitle: strin
     zerolinewidth: 1,
     linecolor: t.baseline,
     tickfont: { color: t.muted, size: 11 },
+    exponentformat: 'power', // 4×10⁻⁶ rather than SI prefixes like "4µ"
     title: { font: { color: t.textSecondary, size: 12 } },
   };
   return {
@@ -56,7 +57,7 @@ export function panelLayout(t: ChartTokens, opts: { title: string; xTitle: strin
     margin: { l: 56, r: 12, t: 40, b: opts.showLegend ? 72 : 44 },
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
-    font: { color: t.textSecondary },
+    font: { color: t.textSecondary, family: '"Inter Variable", Inter, system-ui, sans-serif' },
     hovermode: 'x unified',
     hoverlabel: { bgcolor: t.surface, bordercolor: t.baseline, font: { color: t.textPrimary } },
     showlegend: opts.showLegend,

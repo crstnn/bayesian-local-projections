@@ -1,4 +1,12 @@
-import { Alert, Box, Button, Container, Link, Paper, Stack, Step, StepButton, Stepper, Typography } from '@mui/material';
+import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
+import BrightnessAutoOutlinedIcon from '@mui/icons-material/BrightnessAutoOutlined';
+import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
+import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
+import {
+  Alert, Box, Button, Chip, Container, IconButton, Link, Paper, Stack, Step, StepButton, Stepper, Tooltip, Typography,
+  useColorScheme,
+} from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import { useMemo, useReducer, useState } from 'react';
 import DataStep, { roleProblems, type DataState } from './components/DataStep';
 import { PriorsStep, SpecificationStep } from './components/OptionControls';
@@ -7,7 +15,12 @@ import { applyGating, defaultOptions, DEFAULT_H_MAX } from './model/options';
 import { buildRunPayload } from './model/payload';
 import type { ModelOptions } from './types';
 
-const STEPS = ['Data', 'Specification', 'Priors', 'Results'];
+const STEPS = [
+  { label: 'Data', caption: 'Series and sample' },
+  { label: 'Specification', caption: 'Lags, horizon, identification' },
+  { label: 'Priors', caption: 'Shape and impact priors' },
+  { label: 'Results', caption: 'Impulse responses' },
+];
 
 const initialData: DataState = {
   frequency: 'q', pasted: '', table: null, specs: [], proxiedKey: null, dataset: null, sampleStart: '', sampleEnd: '',
@@ -43,25 +56,42 @@ export default function App() {
 
   const canOpen = (i: number) => i === 0 || (i < 3 ? dataReady : !!payload);
 
+  const width = step === 3 ? 'xl' : 'lg';
+
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', pb: 8 }}>
-      <Box component="header" sx={{ bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider', py: 2, mb: 3 }}>
-        <Container maxWidth="xl">
-          <Typography variant="h5" component="h1">Bayesian Local Projections</Typography>
-          <Typography variant="body2" color="text.secondary">
-            Impulse responses by Bayesian local projections with shape priors and a control for serial correlation,
-            following <Link href="https://sites.google.com/site/jamescmorley/research" target="_blank" rel="noopener noreferrer">
-            Javed and Morley (2026)</Link>, with classical LP for comparison.
-          </Typography>
+    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
+      <Box component="header" sx={(t) => ({
+        borderBottom: 1, borderColor: 'divider', py: { xs: 3, md: 4 }, mb: { xs: 3, md: 4 },
+        background: `linear-gradient(180deg, ${alpha(t.palette.primary.main, 0.08)} 0%, transparent 100%)`,
+      })}>
+        <Container maxWidth={width}>
+          <Stack direction="row" spacing={2} sx={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>
+            <Box>
+              <Typography variant="overline" color="primary">Econometrics web tool</Typography>
+              <Typography variant="h4" component="h1" sx={{ mt: 0.5 }}>Bayesian Local Projections</Typography>
+              <Typography variant="body1" color="text.secondary" sx={{ mt: 1, maxWidth: 760 }}>
+                Impulse responses with smooth shape priors and a control for serial correlation in the projection
+                errors, with classical local projections for comparison.
+              </Typography>
+              <Chip component="a" clickable href={PAPER_URL} target="_blank" rel="noopener noreferrer"
+                    icon={<ArticleOutlinedIcon />} label="Javed & Morley (2026)" variant="outlined" color="primary"
+                    size="small" sx={{ mt: 2 }} />
+            </Box>
+            <ThemeToggle />
+          </Stack>
         </Container>
       </Box>
 
-      <Container maxWidth="xl">
-        <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
+      <Container maxWidth={width} sx={{ flexGrow: 1 }}>
+        <Paper variant="outlined" sx={{ px: { xs: 1, sm: 3 }, py: 2.5, mb: 3 }}>
           <Stepper nonLinear activeStep={step} alternativeLabel>
-            {STEPS.map((label, i) => (
+            {STEPS.map(({ label, caption }, i) => (
               <Step key={label} completed={i < step && canOpen(i + 1)}>
-                <StepButton disabled={!canOpen(i)} onClick={() => setStep(i)}>{label}</StepButton>
+                <StepButton disabled={!canOpen(i)} onClick={() => setStep(i)}
+                            optional={<Typography variant="caption" color="text.secondary"
+                                                  sx={{ display: { xs: 'none', sm: 'block' } }}>{caption}</Typography>}>
+                  {label}
+                </StepButton>
               </Step>
             ))}
           </Stepper>
@@ -72,27 +102,60 @@ export default function App() {
         {step === 2 && <PriorsStep options={effectiveOptions} onChange={setOptions} />}
         {step === 3 && payload && <ResultsStep key={runId} payload={payload} />}
 
-        <Stack direction="row" spacing={2} sx={{ mt: 3 }}>
-          {step > 0 && <Button onClick={() => setStep(step - 1)}>Back</Button>}
-          {step < 2 && <Button variant="contained" disabled={!canOpen(step + 1)} onClick={() => setStep(step + 1)}>Next</Button>}
-          {step === 2 && (
-            <Button variant="contained" disabled={!payload} onClick={() => { setRunId((r) => r + 1); setStep(3); }}>
-              Estimate
-            </Button>
-          )}
-          {step === 3 && <Button variant="outlined" onClick={() => setRunId((r) => r + 1)}>Run again</Button>}
+        <Stack direction="row" spacing={2} sx={{ mt: 3, pt: 3, borderTop: 1, borderColor: 'divider',
+                                                  justifyContent: 'space-between' }}>
+          <Box>{step > 0 && <Button variant="outlined" onClick={() => setStep(step - 1)}>Back</Button>}</Box>
+          <Box>
+            {step < 2 && (
+              <Button variant="contained" size="large" disabled={!canOpen(step + 1)} onClick={() => setStep(step + 1)}>
+                Next: {STEPS[step + 1].label}
+              </Button>
+            )}
+            {step === 2 && (
+              <Button variant="contained" size="large" disabled={!payload}
+                      onClick={() => { setRunId((r) => r + 1); setStep(3); }}>
+                Estimate
+              </Button>
+            )}
+            {step === 3 && <Button variant="outlined" onClick={() => setRunId((r) => r + 1)}>Run again</Button>}
+          </Box>
         </Stack>
         {step === 0 && !dataReady && data.specs.length > 0 && data.dataset === null && (
           <Alert severity="info" sx={{ mt: 2 }}>Load and align the data to continue.</Alert>
         )}
       </Container>
 
-      <Box component="footer" sx={{ position: 'fixed', bottom: 0, left: 0, right: 0, py: 1, textAlign: 'center',
-                                    bgcolor: 'background.paper', borderTop: 1, borderColor: 'divider', fontSize: 13 }}>
-        <Link href="https://sites.google.com/site/jamescmorley" target="_blank" rel="noopener noreferrer">James Morley</Link>
-        {' · '}Naveed Javed{' · '}
-        <Link href="https://crstnn.github.io/" target="_blank" rel="noopener noreferrer" sx={{ fontSize: 11 }}>@cristian</Link>
+      <Box component="footer" sx={{ mt: 6, py: 3, borderTop: 1, borderColor: 'divider', bgcolor: 'background.paper',
+                                    textAlign: 'center' }}>
+        <Typography variant="body2" sx={{ fontWeight: 500 }}>
+          <Link href="https://sites.google.com/site/jamescmorley" target="_blank" rel="noopener noreferrer"
+                underline="hover" color="inherit">James Morley</Link>
+          <Box component="span" sx={{ mx: 1, color: 'text.secondary' }}>·</Box>
+          Naveed Javed
+        </Typography>
+        <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 0.5 }}>
+          Web tool by{' '}
+          <Link href="https://crstnn.github.io/" target="_blank" rel="noopener noreferrer" underline="hover"
+                color="inherit">Cristian</Link>
+        </Typography>
       </Box>
     </Box>
+  );
+}
+
+const PAPER_URL = 'https://sites.google.com/site/jamescmorley/research';
+
+/** Cycles system → light → dark; the choice is remembered by MUI. */
+function ThemeToggle() {
+  const { mode, setMode } = useColorScheme();
+  const order = ['system', 'light', 'dark'] as const;
+  const current = mode ?? 'system';
+  const next = order[(order.indexOf(current) + 1) % order.length];
+  const icon = { system: <BrightnessAutoOutlinedIcon />, light: <LightModeOutlinedIcon />,
+                 dark: <DarkModeOutlinedIcon /> }[current];
+  return (
+    <Tooltip title={`Theme: ${current} (switch to ${next})`}>
+      <IconButton onClick={() => setMode(next)} aria-label={`Theme: ${current}. Switch to ${next}.`}>{icon}</IconButton>
+    </Tooltip>
   );
 }
