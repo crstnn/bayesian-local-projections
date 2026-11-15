@@ -123,5 +123,5 @@ Done. Set these GitHub repository variables (Settings > Secrets and variables > 
   GCP_DEPLOY_SA    = ${DEPLOY_SA}
   GCP_RUNTIME_SA   = ${RUNTIME_SA}
 App settings (allowed site origins, limits) live in server/.env.production.
-Check both budgets under Billing > Budgets & alerts (docs/DEPLOYMENT.md, step 3).
+Then follow docs/DEPLOYMENT.md, "Going live", steps 3 and 4. Check both budgets under Billing > Budgets & alerts.
 EOF

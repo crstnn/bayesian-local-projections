@@ -1,50 +1,93 @@
 # Deployment
 
-The frontend is a static site on **GitHub Pages**. The backend is a container on
-**Google Cloud Run**. Both deploy from GitHub Actions on pushes to `main`
-(`.github/workflows/deploy-frontend.yml`, `deploy-backend.yml`) after CI passes.
+The site is static files on **GitHub Pages**. The API is a container on
+**Google Cloud Run**. GitHub Actions releases and deploys both from `main`
+(`.github/workflows/release.yml`, see [Releases](#releases)).
 
 ```
-GitHub Pages (blp-app)  --HTTPS-->  Cloud Run service "blp-api" (server/Dockerfile)
-                                       Flask + gunicorn, one process, 8 threads
-                                       each estimation runs in its own child process
-                                       (MATLAB Coder C library, progress streamed as NDJSON)
-                                       FRED_API_KEY from Secret Manager
+Browser --> GitHub Pages (blp-app)  --HTTPS-->  Cloud Run service "blp-api" (server/Dockerfile)
+            static HTML/JS/CSS                  Flask + gunicorn, one process, 8 threads
+                                                each estimation in its own child process
+                                                (MATLAB Coder C library, progress as NDJSON)
+                                                FRED_API_KEY from Secret Manager
 ```
 
-## 1. Google Cloud project (once)
+## Going live (once)
 
-1. Create a project and attach a billing account (the professor's or the
-   university's, so the service does not depend on one person).
-2. Run the setup script in Cloud Shell (it prompts for the FRED API key):
+You need: a Google account, a FRED API key
+(<https://fred.stlouisfed.org/docs/api/api_key.html>) and admin rights on this
+GitHub repository.
 
-   ```bash
-   PROJECT_ID=<project-id> GITHUB_REPO=crstnn/bayesian-local-projections bash infra/gcp-setup.sh
-   ```
+### 1. Google Cloud project and billing
 
-   It enables the APIs, creates an Artifact Registry repository that keeps the
-   five newest images, a deployer service account that GitHub Actions uses through
-   Workload Identity Federation (no keys stored in GitHub), a runtime service
-   account, and the `fred-api-key` secret. It prints the GitHub variables for step 2.
+1. In the [Google Cloud console](https://console.cloud.google.com), create a
+   project (for example `blp-web-tool`) and note its **project ID**.
+2. **Billing > Manage billing accounts > Create account**, then link it to the
+   project. The budgets use the billing account's currency, so an Australian
+   address gives AUD. Prefer an institutional account, so the service does not
+   depend on one person's card.
 
-## 2. GitHub repository settings (once)
+### 2. Run the setup script
 
-**Settings > Secrets and variables > Actions > Variables** (infrastructure only):
-`GCP_PROJECT_ID`, `GCP_REGION`, `GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`, `GCP_RUNTIME_SA`,
-all printed by the setup script.
-The script also creates the state bucket and both budgets (step 3).
+Open **Cloud Shell** (the `>_` icon in the console) and run:
 
-**Settings > Pages**: Source = GitHub Actions; set the custom domain there (with a
-DNS CNAME record to `<owner>.github.io`) and enforce HTTPS.
+```bash
+git clone https://github.com/crstnn/bayesian-local-projections.git
+cd bayesian-local-projections
+PROJECT_ID=<project-id> GITHUB_REPO=crstnn/bayesian-local-projections bash infra/gcp-setup.sh
+```
 
-**Settings > Environments > production**: optionally require a reviewer before
-backend deploys.
+It prompts for the FRED key (stored only in Secret Manager) and creates:
 
-Deploy order the first time: the first merge to `main` releases `api-v0.1.0` and
-`web-v0.1.0`. The API deploys; the site deploy fails on purpose while
-`VITE_API_BASE_URL` in `blp-app/.env.production` is still the placeholder. Put the
-Cloud Run URL there in a `fix(deploy): ...` commit and merge it: that releases and
-deploys the next site version.
+* the APIs it needs, and an Artifact Registry repository `blp` that keeps the 2
+  newest images;
+* a deployer service account that GitHub Actions uses through Workload Identity
+  Federation (no keys stored in GitHub; only this repository can use it), and a
+  runtime service account for the service;
+* the `fred-api-key` secret and the `<project-id>-blp-state` bucket for the
+  usage totals;
+* the Cloud Run spend cap and the project alert budget (see
+  [Cost controls](#cost-controls-target-under-a7-a-month)).
+
+It prints five values for the next step. Running it again is safe.
+
+### 3. GitHub repository settings
+
+* **Settings > Secrets and variables > Actions > Variables > New repository
+  variable**, once for each printed value: `GCP_PROJECT_ID`, `GCP_REGION`,
+  `GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`, `GCP_RUNTIME_SA`. They are identifiers,
+  not secrets.
+* **Settings > Pages > Build and deployment > Source: GitHub Actions.** Nothing
+  else is needed: the workflow builds `blp-app` and publishes it. The site's
+  address is `https://<owner>.github.io/bayesian-local-projections/`, which is
+  what `VITE_BASE=/bayesian-local-projections/` in `blp-app/.env.production` is for.
+* Optional: **Settings > Environments > production > Required reviewers** to
+  approve each API deploy by hand. (`production` and `github-pages` appear there
+  after their first deploy.)
+
+### 4. First deploy
+
+1. **Actions > Deploy backend (Cloud Run) > Run workflow**, version `0.1.0`
+   (the version already released). The run summary shows the service URL,
+   `https://blp-api-<hash>.<region>.run.app`, and its health check.
+2. Put that URL in `blp-app/.env.production` as `VITE_API_BASE_URL` and push it
+   to `main` as `fix(deploy): point the site at the Cloud Run API`. That
+   releases the next site version and publishes it to Pages. (The site deploy
+   refuses to publish while the URL is the placeholder.)
+3. Check: open the site and run the NZ example (Data step: paste
+   `local-test/nz_quarterly.csv`); `<service URL>/api/health` shows
+   `"env":"production"`, the version and the usage; both budgets appear under
+   **Billing > Budgets & alerts**.
+
+### Custom domain (optional)
+
+1. **Settings > Pages > Custom domain**: enter it (e.g. `blp.example.org`), add the
+   DNS record GitHub shows (a `CNAME` to `<owner>.github.io`), wait for the check,
+   then tick **Enforce HTTPS**.
+2. In `blp-app/.env.production` set `VITE_BASE=/`, and add the domain to
+   `ALLOWED_ORIGINS` in `server/.env.production` (space-separated, origin only:
+   `https://blp.example.org https://<owner>.github.io`). Push both; the API
+   and the site release and redeploy.
 
 ## Releases
 
@@ -108,7 +151,7 @@ compiled into public JavaScript, so they must never contain secrets.
 | Production FRED key | Secret Manager: `gcloud secrets versions add fred-api-key --data-file=-` |
 | Your local FRED key | `server/.env` (gitignored) |
 
-## 3. Cost controls (target: under A$7 a month)
+## Cost controls (target: under A$7 a month)
 
 Expected cost is **A$0**: the app keeps itself inside Cloud Run's free tier.
 Three layers, each a backstop for the one before:
@@ -149,7 +192,7 @@ Other request limits: 2 estimations at once (`RUN_SLOTS`), 840 s per run
 (`MAX_RUN_SECONDS`, under the 900 s Cloud Run timeout), 30 runs per IP per hour
 (`RUNS_PER_HOUR`).
 
-## 4. Operations
+## Operations
 
 * **Logs:** Cloud console > Cloud Run > blp-api > Logs.
 * **Rollback:** Cloud Run > Revisions > route traffic to a previous revision.
