@@ -10,6 +10,7 @@ to the browser as NDJSON lines.
 from __future__ import annotations
 
 import json
+import logging
 import multiprocessing as mp
 import queue
 import threading
@@ -20,6 +21,8 @@ from typing import Any, Iterator
 from .run_request import RunInputs
 from .results import build_result
 from .usage import UsageBudget
+
+log = logging.getLogger(__name__)
 
 
 class RunSlots:
@@ -146,7 +149,9 @@ def stream_run(inputs: RunInputs, *, slots: RunSlots, cache: ResultCache, lib_pa
                 yield _line({"type": "result", "cached": False, "result": result})
                 return
             else:
-                yield _line({"type": "error", "code": "failed", "message": "The estimation failed: " + msg[1]})
+                log.error("Estimation failed: %s", msg[1])  # details for the operator, not the user
+                yield _line({"type": "error", "code": "failed",
+                             "message": "The estimation failed. Check the data and options and try again."})
                 return
     finally:
         # Also runs when the client disconnects (the generator is closed).

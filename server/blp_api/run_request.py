@@ -11,7 +11,7 @@ from typing import Any
 
 import numpy as np
 
-from .options import MAX_CONTROLS, MAX_RESPONSES, ModelOptions, OptionsError, min_observations, parse_options, \
+from .options import MAX_CONTROLS, MAX_OBSERVATIONS, MAX_RESPONSES, ModelOptions, OptionsError, min_observations, parse_options, \
     settings_vector
 
 
@@ -61,6 +61,8 @@ def parse_run_request(payload: Any) -> RunInputs:
 
     shock = _vector(shock_raw.get("values"), "shock series")
     T = shock.size
+    if T > MAX_OBSERVATIONS:
+        raise RequestError(f"The sample has {T} observations; the web tool allows at most {MAX_OBSERVATIONS}.")
     responses = [_vector(r.get("values"), _name(r, f"response {i + 1}"), T) for i, r in enumerate(responses_raw)]
     controls = [_vector(c.get("values"), _name(c, f"control {i + 1}"), T) for i, c in enumerate(controls_raw)]
 

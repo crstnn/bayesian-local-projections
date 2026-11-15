@@ -44,9 +44,12 @@ def create_app(config: Config | None = None, fred: FredClient | None = None) -> 
     usage = UsageBudget(config.run_seconds_per_day, config.run_seconds_per_month, config.usage_file)
 
     def client_id() -> str:
-        # Cloud Run's front end appends the caller's address to X-Forwarded-For.
+        # Cloud Run's front end appends the caller's real address as the LAST
+        # entry of X-Forwarded-For; earlier entries are whatever the caller sent,
+        # so trusting them would let anyone dodge the rate limit.
         forwarded = request.headers.get("X-Forwarded-For", "")
-        return forwarded.split(",")[0].strip() if forwarded else (request.remote_addr or "unknown")
+        last = forwarded.split(",")[-1].strip() if forwarded else ""
+        return last or request.remote_addr or "unknown"
 
     @app.errorhandler(413)
     def too_large(_):

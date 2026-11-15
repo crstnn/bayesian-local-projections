@@ -115,3 +115,48 @@ def test_unpack_layout():
     assert out["blp"]["mean"][1][0] == R[:, 3 * w + 2].tolist()
     assert out["serial_correlation"]["order2"]["lower"][2] == R[:, 7 * w + 4 * N + 2].tolist()
     assert out["comparison"] is not None and out["summary"]["avg_second_order_serial_correlation"] == 0.3
+
+
+# --- security --------------------------------------------------------------
+
+def test_rate_limit_cannot_be_dodged_with_a_forged_forwarded_header(monkeypatch):
+    import blp_api
+    monkeypatch.setattr(blp_api, "stream_run", lambda *a, **k: iter(['{"type":"result"}\n']))
+    client = create_app(Config(runs_per_hour=2)).test_client()
+    statuses = []
+    for i in range(4):
+        # The caller forges a new first entry each time; Cloud Run appends the real address last.
+        headers = {"X-Forwarded-For": f"10.0.0.{i}, 203.0.113.7"}
+        statuses.append(client.post("/api/run", json=run_payload(), headers=headers).status_code)
+    assert statuses == [200, 200, 429, 429]
+    # A different real address has its own allowance
+    assert client.post("/api/run", json=run_payload(), headers={"X-Forwarded-For": "203.0.113.8"}).status_code == 200
+
+
+def test_samples_longer_than_the_limit_are_rejected():
+    with pytest.raises(RequestError, match="at most 2000"):
+        parse_run_request(run_payload(T=2001))
+
+
+def test_failed_runs_do_not_reveal_internal_errors(monkeypatch):
+    import blp_api.runner as runner
+    from blp_api.runner import ResultCache, RunSlots, stream_run
+
+    class FakeQueue:
+        def get(self, timeout):
+            return ("error", r"RuntimeError: secret detail at C:\internal\path")
+
+    class FakeProc:
+        def start(self): pass
+        def is_alive(self): return False
+        def join(self, timeout=None): pass
+
+    class FakeCtx:
+        def Queue(self): return FakeQueue()
+        def Process(self, **kw): return FakeProc()
+
+    monkeypatch.setattr(runner.mp, "get_context", lambda _: FakeCtx())
+    lines = list(stream_run(parse_run_request(run_payload()), slots=RunSlots(1), cache=ResultCache(),
+                            lib_path=None, max_seconds=10, queue_wait=1))
+    assert "secret detail" not in "".join(lines) and "internal" not in "".join(lines)
+    assert '"code":"failed"' in lines[-1]

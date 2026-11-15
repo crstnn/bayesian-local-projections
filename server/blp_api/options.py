@@ -16,6 +16,7 @@ PROGRESS_EVERY = 20
 
 MAX_RESPONSES = 5
 MAX_CONTROLS = 5
+MAX_OBSERVATIONS = 2000  # 500 years quarterly, 166 monthly: bounds memory and run time
 H_MAX_LIMIT = {"q": 40, "m": 120}
 DEFAULT_H_MAX = {"q": 20, "m": 60}
 
