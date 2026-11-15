@@ -15,6 +15,7 @@ from .periods import PeriodError
 from .ratelimit import RateLimiter
 from .run_request import RequestError, parse_run_request
 from .runner import ResultCache, RunSlots, stream_run
+from .usage import UsageBudget
 
 MAX_BODY_BYTES = 5 * 1024 * 1024
 
@@ -39,6 +40,7 @@ def create_app(config: Config | None = None, fred: FredClient | None = None) -> 
     slots = RunSlots(config.run_slots)
     cache = ResultCache()
     limiter = RateLimiter(config.runs_per_hour)
+    usage = UsageBudget(config.run_seconds_per_day, config.run_seconds_per_month, config.usage_file)
 
     def client_id() -> str:
         # Cloud Run's front end appends the caller's address to X-Forwarded-For.
@@ -51,7 +53,8 @@ def create_app(config: Config | None = None, fred: FredClient | None = None) -> 
 
     @app.get("/api/health")
     def health():
-        return jsonify(status="ok", env=config.env, version=config.version, fred=bool(config.fred_api_key))
+        return jsonify(status="ok", env=config.env, version=config.version, fred=bool(config.fred_api_key),
+                       usage=usage.snapshot())
 
     @app.get("/api/fred/series")
     def fred_series():
@@ -86,8 +89,11 @@ def create_app(config: Config | None = None, fred: FredClient | None = None) -> 
             resp = jsonify(error="Too many estimations from this address. Please try again later.")
             resp.headers["Retry-After"] = str(retry_after)
             return resp, 429
+        if reason := usage.check():
+            return jsonify(error=reason), 503
         body = stream_run(inputs, slots=slots, cache=cache, lib_path=config.lib_path,
-                          max_seconds=config.max_run_seconds, queue_wait=config.queue_wait_seconds)
+                          max_seconds=config.max_run_seconds, queue_wait=config.queue_wait_seconds,
+                          usage=usage)
         return Response(stream_with_context(body), mimetype="application/x-ndjson",
                         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 

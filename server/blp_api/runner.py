@@ -19,6 +19,7 @@ from typing import Any, Iterator
 
 from .run_request import RunInputs
 from .results import build_result
+from .usage import UsageBudget
 
 
 class RunSlots:
@@ -82,7 +83,7 @@ def _line(obj: dict[str, Any]) -> str:
 
 
 def stream_run(inputs: RunInputs, *, slots: RunSlots, cache: ResultCache, lib_path: str | None,
-               max_seconds: float, queue_wait: float) -> Iterator[str]:
+               max_seconds: float, queue_wait: float, usage: UsageBudget | None = None) -> Iterator[str]:
     """Generator of NDJSON lines: queued/started/progress/heartbeat, then a
     final result or error line."""
     key = inputs.cache_key()
@@ -99,6 +100,11 @@ def stream_run(inputs: RunInputs, *, slots: RunSlots, cache: ResultCache, lib_pa
                          "message": "The server is busy with other estimations. Please try again in a minute."})
             return
         yield _line({"type": "queued"})
+
+    if usage is not None and (reason := usage.check()):  # re-checked: budget may be used up while queued
+        slots.release()
+        yield _line({"type": "error", "code": "budget", "message": reason})
+        return
 
     ctx = mp.get_context("spawn")
     out: mp.Queue = ctx.Queue()
@@ -148,3 +154,5 @@ def stream_run(inputs: RunInputs, *, slots: RunSlots, cache: ResultCache, lib_pa
             proc.terminate()
             proc.join(timeout=5)
         slots.release()
+        if usage is not None:
+            usage.record(time.monotonic() - started)
