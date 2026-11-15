@@ -28,6 +28,10 @@ export function parseTable(text: string): Table {
 
 export function parseNumber(cell: string | undefined, column: string, line: number): number | null {
   if (cell === undefined || cell === '' || ['.', 'NA', 'NaN', 'nan', '#N/A'].includes(cell)) return null;
+  // Commas only as thousands separators (1,234.5); a decimal comma (1,5) would silently become 15.
+  if (cell.includes(',') && !/^[-+]?\d{1,3}(,\d{3})+(\.\d*)?([eE][-+]?\d+)?$/.test(cell)) {
+    throw new Error(`"${cell}" in column ${column}, line ${line}: use a dot for decimals (commas only between thousands).`);
+  }
   const value = Number(cell.replace(/,/g, ''));
   if (!Number.isFinite(value)) throw new Error(`"${cell}" in column ${column}, line ${line} is not a number.`);
   return value;

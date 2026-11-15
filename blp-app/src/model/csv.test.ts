@@ -19,3 +19,13 @@ describe('parseTable', () => {
     expect(() => parseTable('date,y\n2000Q1,abc')).toThrow(/line 2/);
   });
 });
+
+describe('number cells', () => {
+  it('accepts thousands separators but rejects decimal commas', async () => {
+    const { parseNumber } = await import('./csv');
+    expect(parseNumber('1,234.5', 'x', 2)).toBe(1234.5);
+    expect(parseNumber('-12,345', 'x', 2)).toBe(-12345);
+    expect(() => parseNumber('1,5', 'x', 2)).toThrow(/dot for decimals/);
+    expect(() => parseNumber('12,34', 'x', 2)).toThrow(/dot for decimals/);
+  });
+});
