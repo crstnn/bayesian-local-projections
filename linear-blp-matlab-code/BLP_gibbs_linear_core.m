@@ -186,7 +186,7 @@ if smoothing==1
     prmtr_level_store = prmtr_lag_store;
 end
 if leads==1
-    leads_lag_store = zeros(N*(h_max+1)*k,k*p); %k*p columns (k leads per horizon); MATLAB grew this automatically when k>1, generated code cannot
+    leads_lag_store = zeros(N*(h_max+1)*k,k*p);
 end
 has_dummies1 = sum(sum(dummies1))>0;
 has_dummies2 = sum(sum(dummies2))>0;

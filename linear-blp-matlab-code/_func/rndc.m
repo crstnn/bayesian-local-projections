@@ -20,6 +20,6 @@ a = a + 1;
 u = rand;
 w = rg2(a)*u^(1/a);
 elseif a == 1
-w = -log(rand); %was ln(rand): ln is not a MATLAB function
+w = -log(rand);
 end
 x = w * 2;
