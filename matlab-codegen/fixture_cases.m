@@ -7,8 +7,8 @@ function cases = fixture_cases()
 %   chain path-dependent, so only statistical closeness is expected).
 
 % settings: p h_max monthly proxy_first trend ps_ld leads sign_asym normalize
-%           iv smoothing impact_prior prior_only seed N0 MM progress_every
-base = [4 20 0 1 1 0 1 0 0 0 1 1 0 9999 500 1500 50];
+%           iv smoothing impact_prior prior_only seed N0 MM progress_every peak
+base = [4 20 0 1 1 0 1 0 0 0 1 1 0 9999 500 1500 50 0];
 fast = base; fast(15:16) = [100 300];
 
 cases = struct('name', {}, 'data', {}, 'settings', {}, 'sign_restr', {}, ...
@@ -22,6 +22,7 @@ cases(end+1) = mk('nz_no_leads_no_trend', set(set(fast, 7, 0), 5, 0));
 cases(end+1) = mk('nz_sign_asymmetry', set(fast, 8, 1));
 cases(end+1) = mk('nz_sign_asymmetry_iv', set(set(fast, 8, 1), 10, 1));
 cases(end+1) = mk('nz_uninformative', set(fast, 11, 0));
+cases(end+1) = mk('nz_peak_3', set(fast, 18, 3));
 cases(end+1) = mk('nz_prior_only', set(fast, 13, 1));
 c = mk('nz_sign_restrictions', fast); c.sign_restr = [1; -1; -1; 1]; c.restricted = true;
 cases(end+1) = c;

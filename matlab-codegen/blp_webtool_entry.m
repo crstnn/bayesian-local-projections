@@ -15,7 +15,7 @@ function [R, S] = blp_webtool_entry(endog, shock, bx, sign_restr, settings) %#co
 %     shock      T x 1   shock / proxy series
 %     bx         T x nbx block exogenous controls (0 <= nbx <= 5)
 %     sign_restr N x 1   impact sign restriction per response (+1, -1, 0)
-%     settings   1 x 17  see the SETTINGS table below
+%     settings   1 x 18  see the SETTINGS table below
 %
 %   Outputs
 %     R  (h_max+1) x (7*l*N + 12*N) result blocks, see RESULT LAYOUT below
@@ -25,7 +25,8 @@ function [R, S] = blp_webtool_entry(endog, shock, bx, sign_restr, settings) %#co
 %     1 p | 2 h_max | 3 monthly | 4 proxy_first | 5 trend | 6 ps_ld
 %     7 leads | 8 sign_asymmetry | 9 normalize | 10 iv | 11 smoothing
 %     12 impact_prior | 13 prior_only | 14 seed | 15 N0 | 16 MM
-%     17 progress_every
+%     17 progress_every | 18 peak (shape-prior peak horizon; 0 = the run
+%     script's default for the frequency: 6 quarters or 18 months)
 %
 %   RESULT LAYOUT (column blocks of R, in order; w = l*N)
 %     LP point, LP lower, LP upper                       3 blocks of width w
@@ -55,6 +56,7 @@ seed           = settings(14);
 N0             = settings(15);
 MM             = settings(16);
 progress_every = settings(17);
+peak_setting   = settings(18);
 
 rng(seed); % run script: rng(seed) before any estimation
 
@@ -87,17 +89,9 @@ controls = 0;
 dummies1 = zeros(T, 1);
 dummies2 = zeros(T, 1);
 
-% The code tests for block exogenous controls with `if bx ~= 0`, which is
-% true only when EVERY element is nonzero. Shift any column containing an
-% exact zero by a constant: the regressions include an intercept (and long
-% differences cancel constants), so the estimates are unchanged.
+% No controls arrive as a T x 0 matrix: the code's `~isequal(bx, 0)` test
+% then adds zero columns, the same as the run script's `= 0`.
 block_exogenous_controls = bx;
-for j = 1:size(block_exogenous_controls, 2)
-    if any(block_exogenous_controls(:, j) == 0)
-        block_exogenous_controls(:, j) = block_exogenous_controls(:, j) ...
-            + 2*max(abs(block_exogenous_controls(:, j))) + 1;
-    end
-end
 
 %% Global settings (run script lines 104-137)
 c_level = 0.68;
@@ -117,6 +111,9 @@ if monthly
     gamma_lr = 0.999;  peak = 18;  base = 20;
 else
     gamma_lr = 0.99;   peak = 6;   base = 12;
+end
+if peak_setting > 0
+    peak = peak_setting;   % user-chosen peak horizon (web tool option)
 end
 minnesota_lags = 0;        lambda_lags = 1;
 minnesota_variance = 1;    lambda_var = 50;   horizon_expand = 0;
