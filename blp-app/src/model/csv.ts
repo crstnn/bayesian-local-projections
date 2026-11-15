@@ -26,7 +26,7 @@ export function parseTable(text: string): Table {
   return { dateColumn: names[0], dates: body.map((r) => r[0] ?? ''), columns };
 }
 
-function parseNumber(cell: string | undefined, column: string, line: number): number | null {
+export function parseNumber(cell: string | undefined, column: string, line: number): number | null {
   if (cell === undefined || cell === '' || ['.', 'NA', 'NaN', 'nan', '#N/A'].includes(cell)) return null;
   const value = Number(cell.replace(/,/g, ''));
   if (!Number.isFinite(value)) throw new Error(`"${cell}" in column ${column}, line ${line} is not a number.`);

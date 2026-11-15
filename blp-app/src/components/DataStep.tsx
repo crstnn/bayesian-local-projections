@@ -12,12 +12,12 @@ import { parseTable, type Table } from '../model/csv';
 import type { Dataset, FredInfo, Frequency, ImpactSign, Role, SeriesSpec, Source, Transform } from '../types';
 import PreviewPlots from './PreviewPlots';
 
-// The data grid is only needed once the Table tab is opened.
+// The data grids load on demand (they share one chunk with MUI X).
 const DataTable = lazy(() => import('./DataTable'));
+const InputGrid = lazy(() => import('./InputGrid'));
 
 export interface DataState {
   frequency: Frequency;
-  pasted: string;
   table: Table | null;
   specs: SeriesSpec[];
   proxiedKey: string | null;
@@ -58,7 +58,8 @@ export default function DataStep({ state, setState }: {
 }) {
   const [parseError, setParseError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [view, setView] = useState<'charts' | 'table'>('charts');
+  const [view, setView] = useState<'input' | 'table' | 'charts'>('input');
+  const paneRef = useRef<HTMLDivElement>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const { frequency, table, specs, proxiedKey, dataset } = state;
@@ -67,23 +68,14 @@ export default function DataStep({ state, setState }: {
   const update = (key: string, patch: Partial<SeriesSpec>) =>
     setState({ specs: specs.map((s) => (s.key === key ? { ...s, ...patch } : s)), dataset: null });
 
-  const loadText = (text: string) => {
-    setState({ pasted: text });
-    if (!text.trim()) { setState({ table: null }); setParseError(null); return; }
-    try {
-      const parsed = parseTable(text);
-      setParseError(null);
-      // First load: one series per column, first column as the shock.
-      const fresh = specs.length === 0
-        ? Object.keys(parsed.columns).map((c, i) => newSpec('upload', c, c, i === 0 ? 'shock' : 'response'))
-        : specs;
-      const firstResponse = fresh.find((s) => s.role === 'response');
-      setState({ table: parsed, specs: fresh, dataset: null,
-                 proxiedKey: proxiedKey ?? firstResponse?.key ?? null });
-    } catch (e) {
-      setParseError((e as Error).message);
-      setState({ table: null, dataset: null });
-    }
+  const setTable = (next: Table) => {
+    // First data: one series per column, the first column as the shock.
+    const fresh = specs.length === 0
+      ? Object.keys(next.columns).map((c, i) => newSpec('upload', c, c, i === 0 ? 'shock' : 'response'))
+      : specs;
+    const firstResponse = fresh.find((s) => s.role === 'response');
+    setState({ table: next, specs: fresh, dataset: null, proxiedKey: proxiedKey ?? firstResponse?.key ?? null });
+    setView('input');
   };
 
   const onFile = async (file: File | undefined) => {
@@ -92,7 +84,12 @@ export default function DataStep({ state, setState }: {
       setParseError('Save the sheet as CSV (File > Save As > CSV) or copy the cells and paste them here.');
       return;
     }
-    loadText(await file.text());
+    try {
+      setTable(parseTable(await file.text()));
+      setParseError(null);
+    } catch (e) {
+      setParseError((e as Error).message);
+    }
   };
 
   const removeSpec = (key: string) => setState({
@@ -106,6 +103,8 @@ export default function DataStep({ state, setState }: {
     try {
       const ds = await assembleDataset(frequency, specs, table, {});
       setState({ dataset: ds, sampleStart: ds.periods[0], sampleEnd: ds.periods[ds.periods.length - 1] });
+      setView('charts');
+      paneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) {
       setLoadError((e as Error).message);
     } finally {
@@ -132,25 +131,68 @@ export default function DataStep({ state, setState }: {
         </Stack>
       </Paper>
 
-      <Paper variant="outlined" sx={{ p: 2 }}>
-        <Typography variant="subtitle1" gutterBottom>Your data (optional if every series comes from FRED)</Typography>
-        <Typography variant="body2" color="text.secondary" gutterBottom>
-          Paste from a spreadsheet or upload a CSV: first column dates (2000Q2, 2000-04-01 or 2000.25), one column
-          per series, with a header row. Your shock series will usually come from here.
-        </Typography>
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-          <TextField multiline minRows={6} maxRows={12} fullWidth placeholder={'date,shock,OCR,GDP\n2000Q2,0.12,6.25,11.42\n...'}
-                     value={state.pasted} onChange={(e) => loadText(e.target.value)}
-                     error={!!parseError} helperText={parseError ?? (table
-                       ? `${table.dates.length} rows · columns: ${columns.join(', ')}` : ' ')}
-                     slotProps={{ htmlInput: { spellCheck: false, style: { fontFamily: 'monospace', fontSize: 13 } } }} />
-          <Box>
-            <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden
-                   onChange={(e) => onFile(e.target.files?.[0])} />
-            <Button variant="outlined" startIcon={<UploadFileIcon />} onClick={() => fileRef.current?.click()}
-                    sx={{ whiteSpace: 'nowrap' }}>Upload CSV</Button>
+      <Paper variant="outlined" sx={{ p: 2, scrollMarginTop: 16 }} ref={paneRef}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 1, alignItems: { sm: 'center' } }}>
+          <Box sx={{ flexGrow: 1 }}>
+            <Typography variant="subtitle1">Data</Typography>
+            <Typography variant="body2" color="text.secondary">
+              {dataset
+                ? `Common sample ${dataset.available.start}–${dataset.available.end}`
+                : 'Your own series (optional if every series comes from FRED). The shock series usually comes from here.'}
+            </Typography>
           </Box>
+          {dataset && (
+            <Stack direction="row" spacing={1}>
+              <PeriodSelect label="Start" value={state.sampleStart} periods={dataset.periods}
+                            onChange={(v) => setState({ sampleStart: v })} />
+              <PeriodSelect label="End" value={state.sampleEnd} periods={dataset.periods}
+                            onChange={(v) => setState({ sampleEnd: v })} />
+            </Stack>
+          )}
         </Stack>
+        <Tabs value={view} onChange={(_, v) => setView(v)} variant="scrollable"
+              sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}>
+          <Tab value="input" label="Your data" />
+          <Tab value="table" label="Aligned data" disabled={!dataset} />
+          <Tab value="charts" label="Charts" disabled={!dataset} />
+        </Tabs>
+        {view === 'input' || !dataset ? (
+          <Stack spacing={1}>
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+              <Typography variant="body2" color="text.secondary" sx={{ flexGrow: 1 }}>
+                {table
+                  ? `${table.dates.length} rows, ${columns.length} series. Paste over cells to replace them, or `
+                    + 'double-click a cell to edit it. To start again, paste with the header row at the top-left cell.'
+                  : 'Copy the cells in Excel or Google Sheets (with the header row) and paste them below, or upload a CSV.'}
+              </Typography>
+              <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden
+                     onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
+              <Button size="small" variant="outlined" startIcon={<UploadFileIcon />} onClick={() => fileRef.current?.click()}>
+                Upload CSV
+              </Button>
+              {table && (
+                <Button size="small" onClick={() => { setState({ table: null, dataset: null }); setParseError(null); }}>
+                  Clear
+                </Button>
+              )}
+            </Stack>
+            {parseError && <Alert severity="error">{parseError}</Alert>}
+            <Suspense fallback={<Skeleton variant="rounded" height={table ? 420 : 120} />}>
+              <InputGrid table={table} onChange={setTable} onError={setParseError} />
+            </Suspense>
+          </Stack>
+        ) : (
+          <>
+            {dataset.warnings.map((w) => <Alert key={w} severity="info" sx={{ mb: 1 }}>{w}</Alert>)}
+            {view === 'charts'
+              ? <PreviewPlots dataset={dataset} start={state.sampleStart} end={state.sampleEnd} />
+              : (
+                <Suspense fallback={<Skeleton variant="rounded" height={480} />}>
+                  <DataTable dataset={dataset} start={state.sampleStart} end={state.sampleEnd} />
+                </Suspense>
+              )}
+          </>
+        )}
       </Paper>
 
       <Paper variant="outlined" sx={{ p: 2 }}>
@@ -233,31 +275,6 @@ export default function DataStep({ state, setState }: {
       {problems.length > 0 && specs.length > 0 && <Alert severity="warning">{problems.join(' ')}</Alert>}
       {loadError && <Alert severity="error">{loadError}</Alert>}
 
-      {dataset && (
-        <Paper variant="outlined" sx={{ p: 2 }}>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2, alignItems: { sm: 'center' } }}>
-            <Typography variant="subtitle1" sx={{ flexGrow: 1 }}>
-              Common sample {dataset.available.start}–{dataset.available.end}
-            </Typography>
-            <PeriodSelect label="Start" value={state.sampleStart} periods={dataset.periods}
-                          onChange={(v) => setState({ sampleStart: v })} />
-            <PeriodSelect label="End" value={state.sampleEnd} periods={dataset.periods}
-                          onChange={(v) => setState({ sampleEnd: v })} />
-          </Stack>
-          {dataset.warnings.map((w) => <Alert key={w} severity="info" sx={{ mb: 1 }}>{w}</Alert>)}
-          <Tabs value={view} onChange={(_, v) => setView(v)} sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}>
-            <Tab value="charts" label="Charts" />
-            <Tab value="table" label="Table" />
-          </Tabs>
-          {view === 'charts'
-            ? <PreviewPlots dataset={dataset} start={state.sampleStart} end={state.sampleEnd} />
-            : (
-              <Suspense fallback={<Skeleton variant="rounded" height={480} />}>
-                <DataTable dataset={dataset} start={state.sampleStart} end={state.sampleEnd} />
-              </Suspense>
-            )}
-        </Paper>
-      )}
     </Stack>
   );
 }
@@ -361,7 +378,7 @@ function TransformControls({ value, frequency, onChange }: {
   );
 }
 
-/** FRED ID field with a debounced availability check, as on bnfiltering.com. */
+/** FRED ID field with a debounced availability check. */
 function FredLookup({ spec, frequency, onChange }: {
   spec: SeriesSpec; frequency: Frequency; onChange: (patch: Partial<SeriesSpec>) => void;
 }) {

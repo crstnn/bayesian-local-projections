@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { parseTable } from './csv';
+import { DATE_FIELD, looksLikeHeader, pasteIntoTable, setCell } from './gridPaste';
+
+const base = () => parseTable('date\tA\tB\n2000Q1\t1\t2\n2000Q2\t3\t4\n');
+
+describe('pasteIntoTable', () => {
+  it('replaces an empty grid with a pasted table including its header', () => {
+    const t = pasteIntoTable(null, 'date\tX\n2001Q1\t5\n', null);
+    expect(Object.keys(t.columns)).toEqual(['X']);
+    expect(t.dates).toEqual(['2001Q1']);
+  });
+
+  it('replaces the table when a header row is pasted at the top-left cell', () => {
+    const t = pasteIntoTable(base(), 'date,C\n1999Q4,9\n', { row: 0, field: DATE_FIELD });
+    expect(Object.keys(t.columns)).toEqual(['C']);
+  });
+
+  it('fills cells from the anchor like a spreadsheet and adds rows', () => {
+    const t = pasteIntoTable(base(), '7\t8\t99\n9\t10\t99\n', { row: 1, field: 'A' });
+    expect(t.columns.A).toEqual([1, 7, 9]);
+    expect(t.columns.B).toEqual([2, 8, 10]);
+    expect(t.dates).toEqual(['2000Q1', '2000Q2', '']);
+  });
+
+  it('pastes dates into the date column and treats NA as missing', () => {
+    const t = pasteIntoTable(base(), '2000Q3\tNA\n', { row: 1, field: DATE_FIELD });
+    expect(t.dates[1]).toBe('2000Q3');
+    expect(t.columns.A[1]).toBeNull();
+  });
+
+  it('rejects text in a number column', () => {
+    expect(() => pasteIntoTable(base(), 'abc\n', { row: 0, field: 'A' })).toThrow(/not a number/);
+  });
+});
+
+describe('helpers', () => {
+  it('detects header rows', () => {
+    expect(looksLikeHeader(['date', 'GDP'])).toBe(true);
+    expect(looksLikeHeader(['2000Q1', '1.5', ''])).toBe(false);
+  });
+
+  it('sets single cells', () => {
+    expect(setCell(base(), 0, 'B', 5).columns.B).toEqual([5, 4]);
+    expect(setCell(base(), 0, 'B', Number.NaN).columns.B[0]).toBeNull();
+    expect(setCell(base(), 1, DATE_FIELD, '2000Q3').dates).toEqual(['2000Q1', '2000Q3']);
+  });
+});
