@@ -1,13 +1,17 @@
 {
   "name": "bayesian-local-projections",
   "private": true,
-  "description": "Repo tooling only: conventional commit checks. The web app lives in blp-app/.",
+  "description": "Repo tooling: conventional commit checks and a dev command for both apps. The web app lives in blp-app/.",
   "scripts": {
-    "prepare": "husky"
+    "prepare": "husky",
+    "dev": "concurrently --names api,web --prefix-colors blue,magenta --kill-others \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node scripts/dev-api.mjs",
+    "dev:web": "npm --prefix blp-app run dev"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
+    "concurrently": "^9.2.5",
     "git-cliff": "2.14.2",
     "husky": "^9.1.7"
   }

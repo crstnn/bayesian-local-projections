@@ -44,6 +44,11 @@ npm install
 npm run dev                         # http://localhost:5173, settings from .env.development
 ```
 
+Once both are set up, `npm install` then `npm run dev` at the top level runs the
+two together, with labelled output. The site updates in the browser as you save,
+and the API restarts when a Python file changes (rebuild the C library yourself
+after regenerating it). Ctrl+C stops both.
+
 ## Configuration
 
 Both apps read per-environment env files: committed `.env.development` and
