@@ -29,15 +29,12 @@ GitHub Pages (blp-app)  --HTTPS-->  Cloud Run service "blp-api" (server/Dockerfi
 
 ## 2. GitHub repository settings (once)
 
-**Settings > Secrets and variables > Actions > Variables**
+**Settings > Secrets and variables > Actions > Variables** (infrastructure only):
+`GCP_PROJECT_ID`, `GCP_REGION`, `GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`, `GCP_RUNTIME_SA`,
+all printed by the setup script.
 
-| Variable | Value |
-|---|---|
-| `GCP_PROJECT_ID`, `GCP_REGION`, `GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`, `GCP_RUNTIME_SA` | printed by the setup script |
-| `ALLOWED_ORIGINS` | site origins allowed to call the API, space-separated, e.g. `https://blp.example.org https://crstnn.github.io` |
-| `API_BASE_URL` | the Cloud Run service URL (shown in the first backend deploy's summary) |
-| `VITE_BASE` | `/` for a custom domain, `/bayesian-local-projections/` for the github.io address |
-| `GA_ID` | optional Google Analytics 4 measurement ID |
+**Settings > Actions > General > Workflow permissions**: tick *Allow GitHub Actions
+to create and approve pull requests* (release-please opens release PRs).
 
 **Settings > Pages**: Source = GitHub Actions; set the custom domain there (with a
 DNS CNAME record to `<owner>.github.io`) and enforce HTTPS.
@@ -46,7 +43,37 @@ DNS CNAME record to `<owner>.github.io`) and enforce HTTPS.
 backend deploys.
 
 Deploy order the first time: run the backend workflow (Actions > Deploy backend >
-Run workflow), copy its URL into `API_BASE_URL`, then run the frontend workflow.
+Run workflow), put its URL in `blp-app/.env.production` (`VITE_API_BASE_URL`),
+commit, and the frontend deploys. The frontend workflow refuses to publish while
+that URL is still the placeholder.
+
+## Configuration files
+
+App settings live in env files, one per environment; change them with a normal
+commit. Secrets never go in committed files.
+
+| | Backend (`server/`) | Frontend (`blp-app/`) |
+|---|---|---|
+| Committed, per environment | `.env.development`, `.env.production` | `.env.development`, `.env.production` |
+| Secrets / personal overrides (gitignored) | `.env.development.local`, `.env.production.local`, `.env.local` | `.env.development.local`, `.env.production.local`, `.env.local` |
+| Every setting documented | `.env.example` | `.env.example` |
+| Environment chosen by | `APP_ENV` (`development` default; the Docker image sets `production`) | Vite mode (`npm run dev` = development, `npm run build` = production) |
+
+Precedence, highest first: real environment variables, then `.env.<env>.local`,
+`.env.local`, `.env.<env>`. On Cloud Run the deploy sets only `APP_VERSION` and
+injects `FRED_API_KEY` from Secret Manager; everything else comes from
+`server/.env.production`, baked into the image. Frontend values are compiled into
+public JavaScript, so they must never contain secrets.
+
+| To change | Edit |
+|---|---|
+| Sites allowed to call the API (CORS) | `server/.env.production` `ALLOWED_ORIGINS` |
+| Concurrent runs, rate limit, run timeout | `server/.env.production` (`RUN_SLOTS`, `RUNS_PER_HOUR`, `MAX_RUN_SECONDS`) |
+| Backend URL used by the site | `blp-app/.env.production` `VITE_API_BASE_URL` |
+| Custom domain vs github.io path | `blp-app/.env.production` `VITE_BASE` |
+| Google Analytics | `blp-app/.env.production` `VITE_GA_ID` |
+| Production FRED key | Secret Manager: `gcloud secrets versions add fred-api-key --data-file=-` |
+| Your local FRED key | `server/.env.development.local` (gitignored) |
 
 ## 3. Cost controls
 
@@ -56,9 +83,9 @@ The service settings put a ceiling on the worst case, and a spend cap stops it e
 |---|---|---|
 | Max instances | 2 | `deploy-backend.yml` |
 | CPU / memory per instance | 2 vCPU, 2 GiB | `deploy-backend.yml` |
-| Concurrent estimations per instance | 2 (`RUN_SLOTS`) | `deploy-backend.yml` |
-| Request timeout | 900 s (estimation stopped at 840 s) | `deploy-backend.yml` |
-| Runs per client IP per hour | 30 (`RUNS_PER_HOUR`) | `deploy-backend.yml` |
+| Concurrent estimations per instance | 2 (`RUN_SLOTS`) | `server/.env.production` |
+| Request timeout | 900 s (estimation stopped at 840 s, `MAX_RUN_SECONDS`) | `deploy-backend.yml`, `server/.env.production` |
+| Runs per client IP per hour | 30 (`RUNS_PER_HOUR`) | `server/.env.production` |
 | Scale to zero | `min-instances=0` | `deploy-backend.yml` |
 | **Spend cap** | e.g. US$20/month on Cloud Run | Cloud console |
 

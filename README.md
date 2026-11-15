@@ -31,16 +31,27 @@ cd server
 python -m venv .venv && .venv/Scripts/pip install -r requirements-dev.txt   # .venv/bin/pip on Linux/macOS
 python blp_c/build_lib.py          # compiles the generated C into blp_c/build/
 python -m pytest tests             # includes the MATLAB closeness tests
-FRED_API_KEY=<key> python wsgi.py  # http://localhost:8080
+python wsgi.py                     # http://localhost:8080, settings from .env.development
 ```
+
+Put your FRED API key in `server/.env.development.local` (gitignored):
+`FRED_API_KEY=...`
 
 Frontend (Node 22.12+):
 
 ```bash
 cd blp-app
 npm install
-npm run dev                         # http://localhost:5173, uses VITE_API_BASE_URL (default localhost:8080)
+npm run dev                         # http://localhost:5173, settings from .env.development
 ```
+
+## Configuration
+
+Both apps read per-environment env files: committed `.env.development` and
+`.env.production` for non-secret settings, gitignored `*.local` files for
+secrets and personal overrides, and `.env.example` documenting every setting
+(`server/` and `blp-app/`). Real environment variables always win. Details and
+a "what to edit" table: `docs/DEPLOYMENT.md`, "Configuration files".
 
 ## When the MATLAB code changes
 
