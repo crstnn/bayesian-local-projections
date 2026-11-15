@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (2026-11-15)
+
+### Bug fixes
+
+- **api:** close a rate-limit bypass and bound run inputs (ef28ade)
+
 ## 0.2.0 (2026-11-15)
 
 ### Features
