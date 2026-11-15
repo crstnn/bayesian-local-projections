@@ -83,6 +83,13 @@ def test_short_samples_are_rejected():
         parse_run_request(run_payload(T=40))
 
 
+def test_absurdly_large_values_are_rejected():
+    payload = run_payload()
+    payload["responses"][0]["values"] = [v * 1e200 for v in payload["responses"][0]["values"]]
+    with pytest.raises(RequestError, match="too large"):
+        parse_run_request(payload)
+
+
 def test_sign_asymmetry_needs_both_signs():
     payload = run_payload()
     payload["shock"]["values"] = [abs(v) + 0.1 for v in payload["shock"]["values"]]

@@ -105,3 +105,4 @@ def test_observations_endpoint_rejects_bad_input():
     assert client.get("/api/fred/observations?id=&freq=q").status_code == 400
     assert client.get("/api/fred/observations?id=GDPC1&freq=w").status_code == 400
     assert client.get("/api/fred/observations?id=GDPC1&freq=m").status_code == 400
+    assert client.get("/api/fred/observations?id=%3Cscript%3E&freq=q").status_code == 400

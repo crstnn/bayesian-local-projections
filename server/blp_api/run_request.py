@@ -83,6 +83,8 @@ def parse_run_request(payload: Any) -> RunInputs:
     if T < need:
         raise RequestError(f"The sample has {T} observations; these settings need at least {need}. "
                            "Use a longer sample, a shorter horizon or fewer lags/variables.")
+    if any(np.max(np.abs(x)) > 1e100 for x in [shock, *responses, *controls]):
+        raise RequestError("Some values are too large to estimate with. Rescale the series (e.g. to billions).")
     if np.ptp(shock) == 0:
         raise RequestError("The shock series is constant.")
     if options.sign_asymmetry and (np.sum(shock > 0) < 10 or np.sum(shock < 0) < 10):

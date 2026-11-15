@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import math
+import re
 
 from flask import Flask, Response, jsonify, request, stream_with_context
 from flask_cors import CORS
@@ -65,6 +66,8 @@ def create_app(config: Config | None = None, fred: FredClient | None = None) -> 
         frequency = request.args.get("freq", "q")
         if not series_id or len(series_id) > 40:
             return jsonify(error="Enter a FRED series ID."), 400
+        if not re.fullmatch(r"[A-Z0-9_.]+", series_id):
+            return jsonify(error="FRED series IDs contain only letters, digits, '_' and '.'."), 400
         if frequency not in ("q", "m"):
             return jsonify(error="Frequency must be 'q' or 'm'."), 400
         try:
