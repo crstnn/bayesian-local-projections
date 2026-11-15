@@ -14,7 +14,7 @@ on:
         type: string
         required: true
 
-# Called by release.yml after a release; run by hand to redeploy a version.
+# Called by deploy.yml (started on each release commit); run by hand to redeploy a version.
 concurrency:
   group: deploy-backend
   cancel-in-progress: false

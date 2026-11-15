@@ -1,0 +1,47 @@
+name: Deploy
+
+# Started by release.yml right after it pushes a release commit, so this run
+# (and its result) belongs to that "chore(release): ..." commit. Can also be
+# run by hand: Actions > Deploy > Run workflow, with the versions to deploy.
+run-name: Deploy ${{ inputs.api && format('api {0}', inputs.api) || '' }}${{ inputs.api && inputs.web && ', ' || '' }}${{ inputs.web && format('web {0}', inputs.web) || '' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      api:
+        description: API version to deploy (tag api-v<version>); empty to skip
+        type: string
+        required: false
+      web:
+        description: Site version to deploy (tag web-v<version>); empty to skip
+        type: string
+        required: false
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    if: inputs.api != ''
+    uses: ./.github/workflows/deploy-backend.yml
+    with:
+      version: ${{ inputs.api }}
+    permissions:
+      contents: read
+      id-token: write
+
+  web:
+    needs: api
+    # After the API, so a release of both never serves a new site against an old API
+    if: ${{ !cancelled() && inputs.web != '' && needs.api.result != 'failure' }}
+    uses: ./.github/workflows/deploy-frontend.yml
+    with:
+      version: ${{ inputs.web }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

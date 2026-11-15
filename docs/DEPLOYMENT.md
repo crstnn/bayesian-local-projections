@@ -67,8 +67,8 @@ It prints five values for the next step. Running it again is safe.
 
 ### 4. First deploy
 
-1. **Actions > Deploy backend (Cloud Run) > Run workflow**, version `0.1.0`
-   (the version already released). The run summary shows the service URL,
+1. **Actions > Deploy > Run workflow**, with the latest api version (and the
+   latest web version) shown under Releases. The run summary shows the service URL,
    `https://blp-api-<hash>.<region>.run.app`, and its health check.
 2. Put that URL in `blp-app/.env.production` as `VITE_API_BASE_URL` and push it
    to `main` as `fix(deploy): point the site at the Cloud Run API`. That
@@ -112,12 +112,15 @@ push to `main`:
    `main`, `chore(release): api 0.2.0, web 0.1.1`, authored as the repository
    owner; then each gets a tag and a GitHub release. The push is atomic (commit
    and tags together) and pushes made by the workflow token start no new runs.
-3. **Deploy** each released component from its tag, the API first. The API image
-   is tagged with its version and `/api/health` reports it.
+3. **Deploy** (`.github/workflows/deploy.yml`). The release job starts it on the
+   release commit, so the deploy's result shows on the `chore(release)` commit,
+   not on the change that triggered it. It deploys each released component from
+   its tag, the API first. The API image is tagged with its version and
+   `/api/health` reports it.
 
 To preview the next release locally: `bash scripts/release.sh --dry-run`.
-To redeploy or roll back: Actions > Deploy backend / Deploy frontend > Run
-workflow, with a released version (for example `0.2.0`).
+To redeploy or roll back: Actions > Deploy > Run workflow, with the released
+versions (for example api `0.2.0`; leave web empty to skip it).
 
 Changes outside every component's paths (root docs, workflows) release nothing.
 If two merges land close together, the older run sees `main` has moved on and

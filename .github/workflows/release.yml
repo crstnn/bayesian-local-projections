@@ -2,7 +2,8 @@ name: Release
 
 # Every push to main: run CI, then release each component whose files changed
 # (scripts/release.sh: one version commit on main, a tag and GitHub release per
-# component), then deploy what was released. No release pull requests.
+# component), then start deploy.yml, which runs on that release commit.
+# No release pull requests.
 on:
   push:
     branches: [main]
@@ -23,6 +24,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      actions: write  # to start the Deploy workflow on the release commit
     outputs:
       api: ${{ steps.release.outputs.api }}
       web: ${{ steps.release.outputs.web }}
@@ -45,25 +47,15 @@ jobs:
           GIT_COMMITTER_NAME: crstnn
           GIT_COMMITTER_EMAIL: 54381541+crstnn@users.noreply.github.com
         run: bash scripts/release.sh
-
-  deploy-api:
-    needs: release
-    if: needs.release.outputs.api != ''
-    uses: ./.github/workflows/deploy-backend.yml
-    with:
-      version: ${{ needs.release.outputs.api }}
-    permissions:
-      contents: read
-      id-token: write
-
-  deploy-web:
-    needs: [release, deploy-api]
-    # After the API, so a release of both never serves a new site against an old API
-    if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.web != '' && needs.deploy-api.result != 'failure' }}
-    uses: ./.github/workflows/deploy-frontend.yml
-    with:
-      version: ${{ needs.release.outputs.web }}
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
+      # A push made with GITHUB_TOKEN starts no workflows, but a dispatch does:
+      # the Deploy run then belongs to the release commit (now the tip of main;
+      # the deploy jobs check out the exact tags either way).
+      - name: Deploy the release
+        if: steps.release.outputs.api != '' || steps.release.outputs.web != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          API: ${{ steps.release.outputs.api }}
+          WEB: ${{ steps.release.outputs.web }}
+        run: |
+          gh workflow run deploy.yml --ref main -f api="$API" -f web="$WEB"
+          echo "Started Deploy (api: ${API:-none}, web: ${WEB:-none}) on the release commit." >> "$GITHUB_STEP_SUMMARY"

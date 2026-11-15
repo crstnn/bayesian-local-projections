@@ -83,7 +83,7 @@ Breaking changes get a `!` (`feat(api)!: ...`) and a line starting
 The API and the site are versioned separately. On every merge to `main`, CI runs,
 then `scripts/release.sh` bumps the version of each part whose files changed,
 updates its `CHANGELOG.md`, commits once to `main`, tags `api-v<version>` /
-`web-v<version>` and deploys what was released. See
+`web-v<version>` and starts a deploy that runs on that release commit. See
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#releases).
 
 ## Citation
