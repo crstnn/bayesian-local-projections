@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (2026-11-15)
+
+### Features
+
+- **ui:** add the New Zealand example and tidy the Data step (2d38546)
+
 ## 0.2.0 (2026-11-15)
 
 ### Features
