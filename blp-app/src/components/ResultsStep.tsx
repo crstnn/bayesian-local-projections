@@ -9,6 +9,7 @@ import { downloadText, irfRows, serialCorrelationRows, toCsv } from '../model/ex
 import { chartTokens } from '../theme';
 import type { BlpResult } from '../types';
 import { bandTraces, PLOT_CONFIG, panelLayout, type BandSeries } from './charts';
+import { FadeIn } from './Motion';
 import Plot from './Plot';
 
 type Status =
@@ -35,12 +36,12 @@ export default function ResultsStep({ payload }: { payload: RunPayload }) {
 
   if (status.kind === 'running') {
     return (
-      <Paper variant="outlined" sx={{ p: 3 }}>
-        <Typography gutterBottom>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
+        <Typography sx={{ mb: 1.5 }}>
           {status.queued ? 'Waiting for the server…' : status.total ? `Gibbs sampling: draw ${status.draw} of ${status.total}` : 'Starting the estimation…'}
         </Typography>
         <LinearProgress variant={status.total ? 'determinate' : 'indeterminate'} value={status.fraction * 100} />
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
           Typical runs take from under a minute to a few minutes depending on the horizon and number of variables.
         </Typography>
         <Button sx={{ mt: 2 }} onClick={() => { ctrl.current?.abort(); setStatus({ kind: 'error', message: 'Estimation cancelled.' }); }}>
@@ -50,7 +51,7 @@ export default function ResultsStep({ payload }: { payload: RunPayload }) {
     );
   }
   if (status.kind === 'error') return <Alert severity="error">{status.message}</Alert>;
-  return <Results result={status.result} />;
+  return <FadeIn id="results"><Results result={status.result} /></FadeIn>;
 }
 
 function Results({ result }: { result: BlpResult }) {
@@ -70,7 +71,7 @@ function Results({ result }: { result: BlpResult }) {
 
   return (
     <Stack spacing={3}>
-      <Paper variant="outlined" sx={{ p: 2 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
         <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
           <Chip label={`${labels.periods[0] ?? ''}–${labels.periods.at(-1) ?? ''} · ${meta.observations} obs.`} />
           <Chip label={`${pct}% equal-tailed bands`} />
@@ -151,7 +152,7 @@ function SerialCorrelation({ result, x, unit, t }: {
     return (
       <Stack spacing={2}>
         <Typography variant="h6">Serial correlation of the projection errors</Typography>
-        <Paper variant="outlined" sx={{ p: 2, maxWidth: 640 }}>
+        <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, maxWidth: 640 }}>
           <Table size="small">
             <TableBody>
               <TableRow><TableCell>Average absolute correlation of errors across variables, per horizon</TableCell>

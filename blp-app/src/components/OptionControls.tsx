@@ -37,9 +37,9 @@ export function SpecificationStep({ options, frequency, onChange }: Props) {
 
   return (
     <Stack spacing={3}>
-      <Paper variant="outlined" sx={{ p: 2 }}>
-        <Typography variant="subtitle1" gutterBottom>Projection settings</Typography>
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
+        <Typography variant="subtitle1" sx={{ mb: 2 }}>Projection settings</Typography>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
           <TextField select size="small" label="Lags of controls (p)" value={options.p} sx={{ minWidth: 200 }}
                      onChange={(e) => set({ p: Number(e.target.value) })}
                      helperText="Lags of the responses and block exogenous controls">
@@ -54,7 +54,7 @@ export function SpecificationStep({ options, frequency, onChange }: Props) {
                      slotProps={{ htmlInput: { min: 1, max: H_MAX_LIMIT[frequency] } }}
                      helperText={`Default 5 years (${frequency === 'q' ? 20 : 60} ${unit})`} />
         </Stack>
-        <Stack spacing={1}>
+        <Stack spacing={1.5}>
           <Toggle label="Time trend" checked={options.trend} onChange={(v) => set({ trend: v })}
                   help="Include a linear time trend with the intercept in every regression." />
           <Toggle label="Long differences (Piger-Stockwell)" checked={options.piger_stockwell}
@@ -67,7 +67,7 @@ export function SpecificationStep({ options, frequency, onChange }: Props) {
         </Stack>
       </Paper>
 
-      <Paper variant="outlined" sx={{ p: 2 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
         <FormControl>
           <FormLabel>Response scale and identification</FormLabel>
           <RadioGroup value={options.identification}
@@ -91,7 +91,7 @@ export function PriorsStep({ options, onChange }: Omit<Props, 'frequency'>) {
   const avail = availability(options);
   return (
     <Stack spacing={3}>
-      <Paper variant="outlined" sx={{ p: 2 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
         <FormControl>
           <FormLabel>Prior on the impulse responses</FormLabel>
           <RadioGroup value={options.prior} onChange={(e) => set({ prior: e.target.value as ModelOptions['prior'] })}>
@@ -104,8 +104,8 @@ export function PriorsStep({ options, onChange }: Omit<Props, 'frequency'>) {
           </RadioGroup>
         </FormControl>
       </Paper>
-      <Paper variant="outlined" sx={{ p: 2 }}>
-        <Stack spacing={1}>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
+        <Stack spacing={1.5}>
           <Toggle label="Impact prior" checked={options.impact_prior} disabled={avail.impactPrior}
                   onChange={(v) => set({ impact_prior: v })}
                   help="Prior that the shock series is on the same scale as the proxied variable on impact (also used for the LP-IV first stage)." />

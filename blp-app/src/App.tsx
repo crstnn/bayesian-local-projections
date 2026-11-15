@@ -10,6 +10,7 @@ import { alpha } from '@mui/material/styles';
 import { useMemo, useReducer, useState } from 'react';
 import DataStep, { roleProblems, type DataState } from './components/DataStep';
 import { PriorsStep, SpecificationStep } from './components/OptionControls';
+import { FadeIn } from './components/Motion';
 import ResultsStep from './components/ResultsStep';
 import { applyGating, defaultOptions, DEFAULT_H_MAX } from './model/options';
 import { buildRunPayload } from './model/payload';
@@ -83,7 +84,7 @@ export default function App() {
       </Box>
 
       <Container maxWidth={width} sx={{ flexGrow: 1 }}>
-        <Paper variant="outlined" sx={{ px: { xs: 1, sm: 3 }, py: 2.5, mb: 3 }}>
+        <Paper variant="outlined" sx={{ px: { xs: 1, sm: 3 }, py: 3, mb: 4 }}>
           <Stepper nonLinear activeStep={step} alternativeLabel>
             {STEPS.map(({ label, caption }, i) => (
               <Step key={label} completed={i < step && canOpen(i + 1)}>
@@ -97,12 +98,14 @@ export default function App() {
           </Stepper>
         </Paper>
 
-        {step === 0 && <DataStep state={data} setState={setDataPatch} />}
-        {step === 1 && <SpecificationStep options={effectiveOptions} frequency={data.frequency} onChange={setOptions} />}
-        {step === 2 && <PriorsStep options={effectiveOptions} onChange={setOptions} />}
-        {step === 3 && payload && <ResultsStep key={runId} payload={payload} />}
+        <FadeIn id={step}>
+          {step === 0 && <DataStep state={data} setState={setDataPatch} />}
+          {step === 1 && <SpecificationStep options={effectiveOptions} frequency={data.frequency} onChange={setOptions} />}
+          {step === 2 && <PriorsStep options={effectiveOptions} onChange={setOptions} />}
+          {step === 3 && payload && <ResultsStep key={runId} payload={payload} />}
+        </FadeIn>
 
-        <Stack direction="row" spacing={2} sx={{ mt: 3, pt: 3, borderTop: 1, borderColor: 'divider',
+        <Stack direction="row" spacing={2} sx={{ mt: 4, pt: 3, borderTop: 1, borderColor: 'divider',
                                                   justifyContent: 'space-between' }}>
           <Box>{step > 0 && <Button variant="outlined" onClick={() => setStep(step - 1)}>Back</Button>}</Box>
           <Box>

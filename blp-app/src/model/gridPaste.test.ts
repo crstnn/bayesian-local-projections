@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseTable } from './csv';
-import { DATE_FIELD, looksLikeHeader, pasteIntoTable, setCell } from './gridPaste';
+import { parseTable, type Table } from './csv';
+import { changedRows, DATE_FIELD, looksLikeHeader, pasteIntoTable, setCell } from './gridPaste';
 
 const base = () => parseTable('date\tA\tB\n2000Q1\t1\t2\n2000Q2\t3\t4\n');
 
@@ -44,5 +44,23 @@ describe('helpers', () => {
     expect(setCell(base(), 0, 'B', 5).columns.B).toEqual([5, 4]);
     expect(setCell(base(), 0, 'B', Number.NaN).columns.B[0]).toBeNull();
     expect(setCell(base(), 1, DATE_FIELD, '2000Q3').dates).toEqual(['2000Q1', '2000Q3']);
+  });
+});
+
+describe('changedRows', () => {
+  const base: Table = { dateColumn: 'date', dates: ['2000Q1', '2000Q2'], columns: { y: [1, 2] } };
+
+  it('finds edited and added rows', () => {
+    const after: Table = { ...base, dates: [...base.dates, '2000Q3'], columns: { y: [1, 5, 3] } };
+    expect(changedRows(base, after)).toEqual([1, 2]);
+  });
+
+  it('treats a new table or new columns as all rows changed', () => {
+    expect(changedRows(null, base)).toEqual([0, 1]);
+    expect(changedRows(base, { ...base, columns: { z: [1, 2] } })).toEqual([0, 1]);
+  });
+
+  it('finds nothing when the paste changed nothing', () => {
+    expect(changedRows(base, { ...base, columns: { y: [1, 2] } })).toEqual([]);
   });
 });

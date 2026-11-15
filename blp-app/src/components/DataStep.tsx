@@ -2,13 +2,13 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import {
-  Alert, Box, Button, Checkbox, CircularProgress, FormControl, FormControlLabel, IconButton, InputLabel, MenuItem,
-  Paper, Radio, Select, Stack, Tab, Table as MuiTable, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Skeleton, Tabs, TextField, Tooltip, Typography,
+  Alert, Box, Button, Checkbox, CircularProgress, Collapse, FormControl, FormControlLabel, IconButton, InputLabel,
+  MenuItem, Paper, Radio, Select, Skeleton, Stack, Tab, Tabs, TextField, Tooltip, Typography,
 } from '@mui/material';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { fredObservations } from '../api';
 import { assembleDataset, type FredSeries } from '../model/assemble';
+import { AnimatedList, FadeIn } from './Motion';
 import { parseTable, type Table } from '../model/csv';
 import type { Dataset, Frequency, ImpactSign, Role, SeriesSpec, Source, Transform } from '../types';
 import PreviewPlots from './PreviewPlots';
@@ -200,7 +200,7 @@ export default function DataStep({ state, setState }: {
 
   return (
     <Stack spacing={3}>
-      <Paper variant="outlined" sx={{ p: 2 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: { sm: 'center' } }}>
           <FormControl size="small" sx={{ minWidth: 180 }}>
             <InputLabel>Frequency</InputLabel>
@@ -217,8 +217,8 @@ export default function DataStep({ state, setState }: {
         </Stack>
       </Paper>
 
-      <Paper variant="outlined" sx={{ p: 2, scrollMarginTop: 16 }} ref={paneRef}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 1, alignItems: { sm: 'center' } }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, scrollMarginTop: 16 }} ref={paneRef}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 1.5, alignItems: { sm: 'center' } }}>
           <Box sx={{ flexGrow: 1 }}>
             <Typography variant="subtitle1">Data</Typography>
             <Typography variant="body2" color="text.secondary">
@@ -240,14 +240,15 @@ export default function DataStep({ state, setState }: {
           )}
         </Stack>
         <Tabs value={view} onChange={(_, v) => setView(v)} variant="scrollable"
-              sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}>
+              sx={{ mb: 2.5, borderBottom: 1, borderColor: 'divider' }}>
           <Tab value="input" label="Your data" />
           <Tab value="table" label="Aligned data" disabled={!dataset} />
           <Tab value="charts" label="Charts" disabled={!dataset} />
         </Tabs>
+        <FadeIn id={view === 'input' || !dataset ? 'input' : view}>
         {view === 'input' || !dataset ? (
-          <Stack spacing={1}>
-            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+          <Stack spacing={1.5}>
+            <Stack direction="row" useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', columnGap: 2, rowGap: 1.5 }}>
               <Typography variant="body2" color="text.secondary" sx={{ flexGrow: 1 }}>
                 {table
                   ? `${table.dates.length} rows, ${columns.length} series. Paste over cells to replace them, or `
@@ -276,7 +277,7 @@ export default function DataStep({ state, setState }: {
           </Stack>
         ) : (
           <>
-            {dataset.warnings.map((w) => <Alert key={w} severity="info" sx={{ mb: 1 }}>{w}</Alert>)}
+            {dataset.warnings.map((w) => <Alert key={w} severity="info" sx={{ mb: 1.5 }}>{w}</Alert>)}
             {view === 'charts'
               ? <PreviewPlots dataset={dataset} start={state.sampleStart} end={state.sampleEnd} />
               : (
@@ -286,11 +287,15 @@ export default function DataStep({ state, setState }: {
               )}
           </>
         )}
+        </FadeIn>
       </Paper>
 
-      <Paper variant="outlined" sx={{ p: 2 }}>
-        <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1, flexWrap: 'wrap', gap: 1 }}>
-          <Typography variant="subtitle1">Series</Typography>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
+        <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
+          <Box>
+            <Typography variant="subtitle1">Series</Typography>
+            <Typography variant="body2" color="text.secondary">{roleSummary(specs)}</Typography>
+          </Box>
           <Stack direction="row" spacing={1}>
             <Button size="small" startIcon={<AddIcon />} disabled={!table}
                     onClick={() => setState({ specs: [...specs, newSpec('upload', columns[0] ?? 'series', columns[0] ?? '')] })}>
@@ -302,73 +307,53 @@ export default function DataStep({ state, setState }: {
             </Button>
           </Stack>
         </Stack>
-        {specs.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
+        <Collapse in={specs.length === 0}>
+          <Typography variant="body2" color="text.secondary" sx={{ pb: 1 }}>
             Paste or upload data above, or add FRED series. You need one shock series, one to five responses and up
             to five block exogenous controls.
           </Typography>
-        ) : (
-          <TableContainer>
-            <MuiTable size="small" sx={{ '& td, & th': { px: 1 } }}>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Role</TableCell>
-                  <TableCell>Name</TableCell>
-                  <TableCell>Source</TableCell>
-                  <TableCell>Transform</TableCell>
-                  <TableCell>Units</TableCell>
-                  <TableCell>
-                    <Tooltip title="The variable the shock series proxies for (e.g. the policy rate for a monetary policy shock). Needed for unit normalization, LP-IV and the impact prior.">
-                      <span>Proxied</span>
-                    </Tooltip>
-                  </TableCell>
-                  <TableCell>
-                    <Tooltip title="Impact sign restriction on the response to a positive shock (reversed automatically for the negative shock under sign asymmetry).">
-                      <span>Impact sign</span>
-                    </Tooltip>
-                  </TableCell>
-                  <TableCell />
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {specs.map((s) => (
-                  <SeriesRow key={s.key} spec={s} columns={columns} frequency={frequency}
-                             fredEntry={s.source === 'fred' ? fredEntry(s.fredId) : undefined}
-                             proxied={proxiedKey === s.key}
-                             onProxied={() => proxiedKey !== s.key && setState({ proxiedKey: s.key })}
-                             onChange={(patch) => update(s.key, patch)} onRemove={() => removeSpec(s.key)} />
-                ))}
-              </TableBody>
-            </MuiTable>
-          </TableContainer>
-        )}
-        {specs.length > 0 && !proxiedKey && (
-          <Alert severity="info" sx={{ mt: 2 }}>
-            No proxied variable: only basic (unnormalized) LP is available, without LP-IV or the impact prior.
-            Select one in the Proxied column to enable them.
-          </Alert>
-        )}
-        {proxiedKey && (
-          <Stack direction="row" spacing={1} sx={{ mt: 1, alignItems: 'center' }}>
-            <Typography variant="body2" color="text.secondary">
-              The shock proxies for {specs.find((s) => s.key === proxiedKey)?.name ?? 'the selected response'}.
-            </Typography>
-            <Button size="small" onClick={() => setState({ proxiedKey: null })}>
-              Use no proxied variable
-            </Button>
-          </Stack>
-        )}
+        </Collapse>
+        <AnimatedList>
+          {specs.map((s) => (
+            <SeriesCard key={s.key} spec={s} columns={columns} frequency={frequency}
+                        fredEntry={s.source === 'fred' ? fredEntry(s.fredId) : undefined}
+                        proxied={proxiedKey === s.key}
+                        onProxied={() => proxiedKey !== s.key && setState({ proxiedKey: s.key })}
+                        onChange={(patch) => update(s.key, patch)} onRemove={() => removeSpec(s.key)} />
+          ))}
+        </AnimatedList>
+        <Collapse in={specs.length > 0}>
+          {proxiedKey ? (
+            <Stack direction="row" useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', columnGap: 2, rowGap: 1.5 }}>
+              <Typography variant="body2" color="text.secondary">
+                The shock proxies for {specs.find((s) => s.key === proxiedKey)?.name ?? 'the selected response'}.
+              </Typography>
+              <Button size="small" onClick={() => setState({ proxiedKey: null })}>
+                Use no proxied variable
+              </Button>
+            </Stack>
+          ) : (
+            <Alert severity="info">
+              No proxied variable: only basic (unnormalized) LP is available, without LP-IV or the impact prior.
+              Choose Proxied on one of the responses to enable them.
+            </Alert>
+          )}
+        </Collapse>
+        <AnimatedList gap={1.5} side="top">
+          {problems.length > 0 && specs.length > 0 && (
+            <Alert key="problems" severity="warning">{problems.join(' ')}</Alert>
+          )}
+          {fredSpecs.map((s) => {
+            const e = fredEntry(s.fredId);
+            return e?.status === 'error'
+              ? <Alert key={`fred-${s.key}`} severity="error">
+                  FRED series {s.fredId.trim().toUpperCase()} ('{s.name}'): {e.error}
+                </Alert>
+              : null;
+          })}
+          {assembled.error && <Alert key="assemble" severity="error">{assembled.error}</Alert>}
+        </AnimatedList>
       </Paper>
-
-      {problems.length > 0 && specs.length > 0 && <Alert severity="warning">{problems.join(' ')}</Alert>}
-      {fredSpecs.map((s) => {
-        const e = fredEntry(s.fredId);
-        return e?.status === 'error'
-          ? <Alert key={s.key} severity="error">FRED series {s.fredId.trim().toUpperCase()} ('{s.name}'): {e.error}</Alert>
-          : null;
-      })}
-      {assembled.error && <Alert severity="error">{assembled.error}</Alert>}
-
     </Stack>
   );
 }
@@ -387,88 +372,99 @@ function PeriodSelect({ label, value, periods, onChange }: {
   );
 }
 
-function SeriesRow({ spec, columns, frequency, fredEntry, proxied, onProxied, onChange, onRemove }: {
+const ROLE_ACCENT: Record<Role, string> = { shock: 'primary.main', response: 'text.disabled', control: 'divider' };
+const FIELD = { size: 'small', fullWidth: true } as const;
+
+function roleSummary(specs: SeriesSpec[]): string {
+  if (!specs.length) return 'One shock, one to five responses, up to five controls.';
+  const n = (r: Role) => specs.filter((s) => s.role === r).length;
+  const plural = (k: number, word: string) => `${k} ${word}${k === 1 ? '' : 's'}`;
+  return [plural(n('shock'), 'shock'), plural(n('response'), 'response'), plural(n('control'), 'control')].join(' · ');
+}
+
+/** One series: what it is (role, name, source) on the first line, how it
+ * enters the model (transform, units, impact sign, proxied) on the second. */
+function SeriesCard({ spec, columns, frequency, fredEntry, proxied, onProxied, onChange, onRemove }: {
   spec: SeriesSpec; columns: string[]; frequency: Frequency; fredEntry: FredEntry | undefined; proxied: boolean;
   onProxied: () => void; onChange: (patch: Partial<SeriesSpec>) => void; onRemove: () => void;
 }) {
   const isResponse = spec.role === 'response';
+  const { transform } = spec;
+  const setTransform = (patch: Partial<Transform>) => onChange({ transform: { ...transform, ...patch } });
   return (
-    <TableRow sx={{ verticalAlign: 'top' }}>
-      <TableCell>
-        <Select size="small" value={spec.role} onChange={(e) => onChange({ role: e.target.value as Role })}
-                sx={{ minWidth: 140 }}>
+    <Box sx={{
+      border: 1, borderColor: 'divider', borderLeft: 4, borderLeftColor: ROLE_ACCENT[spec.role], borderRadius: 2,
+      p: 2, transition: 'border-color 200ms',
+    }}>
+      <Box sx={{ display: 'grid', gap: 2, alignItems: 'start',
+                 gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '210px 1fr 150px 1.2fr auto' } }}>
+        <TextField {...FIELD} select label="Role" value={spec.role}
+                   onChange={(e) => onChange({ role: e.target.value as Role })}>
           {(Object.keys(ROLE_LABEL) as Role[]).map((r) => <MenuItem key={r} value={r}>{ROLE_LABEL[r]}</MenuItem>)}
-        </Select>
-      </TableCell>
-      <TableCell>
-        <TextField size="small" value={spec.name} onChange={(e) => onChange({ name: e.target.value })}
-                   sx={{ minWidth: 130 }} slotProps={{ htmlInput: { maxLength: 60 } }} />
-      </TableCell>
-      <TableCell>
-        <Stack spacing={1} sx={{ minWidth: 170 }}>
-          <Select size="small" value={spec.source}
-                  onChange={(e) => onChange({ source: e.target.value as Source, column: e.target.value === 'upload' ? columns[0] ?? '' : '' })}>
-            <MenuItem value="upload" disabled={!columns.length}>Uploaded column</MenuItem>
-            <MenuItem value="fred">FRED</MenuItem>
-          </Select>
-          {spec.source === 'upload' ? (
-            <Select size="small" value={columns.includes(spec.column) ? spec.column : ''} displayEmpty
-                    onChange={(e) => onChange({ column: e.target.value })}>
-              <MenuItem value="" disabled>Choose a column</MenuItem>
-              {columns.map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
-            </Select>
-          ) : (
-            <FredLookup spec={spec} entry={fredEntry} onChange={onChange} />
-          )}
-        </Stack>
-      </TableCell>
-      <TableCell>
-        <TransformControls value={spec.transform} frequency={frequency}
-                           onChange={(transform) => onChange({ transform })} />
-      </TableCell>
-      <TableCell>
-        <TextField size="small" value={spec.units} placeholder="e.g. ppts" sx={{ width: 90 }}
-                   onChange={(e) => onChange({ units: e.target.value })} slotProps={{ htmlInput: { maxLength: 40 } }} />
-      </TableCell>
-      <TableCell>
-        <Radio checked={proxied} disabled={!isResponse} onClick={onProxied}
-               slotProps={{ input: { 'aria-label': `${spec.name} is the proxied variable` } }} />
-      </TableCell>
-      <TableCell>
-        <Select size="small" value={spec.impactSign} disabled={!isResponse}
-                onChange={(e) => onChange({ impactSign: Number(e.target.value) as ImpactSign })}>
-          <MenuItem value={0}>None</MenuItem>
-          <MenuItem value={1}>Positive</MenuItem>
-          <MenuItem value={-1}>Negative</MenuItem>
-        </Select>
-      </TableCell>
-      <TableCell>
-        <IconButton aria-label={`Remove ${spec.name}`} onClick={onRemove}><DeleteOutlineIcon /></IconButton>
-      </TableCell>
-    </TableRow>
-  );
-}
+        </TextField>
+        <TextField {...FIELD} label="Name" value={spec.name} onChange={(e) => onChange({ name: e.target.value })}
+                   slotProps={{ htmlInput: { maxLength: 60 } }} />
+        <TextField {...FIELD} select label="Source" value={spec.source}
+                   onChange={(e) => onChange({ source: e.target.value as Source,
+                                               column: e.target.value === 'upload' ? columns[0] ?? '' : '' })}>
+          <MenuItem value="upload" disabled={!columns.length}>Your data</MenuItem>
+          <MenuItem value="fred">FRED</MenuItem>
+        </TextField>
+        {spec.source === 'upload' ? (
+          <TextField {...FIELD} select label="Column" value={columns.includes(spec.column) ? spec.column : ''}
+                     onChange={(e) => onChange({ column: e.target.value })}>
+            {columns.map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+          </TextField>
+        ) : (
+          <FredLookup spec={spec} entry={fredEntry} onChange={onChange} />
+        )}
+        <Tooltip title={`Remove ${spec.name || 'this series'}`}>
+          <IconButton aria-label={`Remove ${spec.name}`} onClick={onRemove}
+                      sx={{ justifySelf: { xs: 'start', md: 'end' } }}>
+            <DeleteOutlineIcon />
+          </IconButton>
+        </Tooltip>
+      </Box>
 
-function TransformControls({ value, frequency, onChange }: {
-  value: Transform; frequency: Frequency; onChange: (t: Transform) => void;
-}) {
-  return (
-    <Stack spacing={0.5} sx={{ minWidth: 170 }}>
-      <FormControlLabel label="Log" control={
-        <Checkbox size="small" checked={value.take_log} onChange={(e) => onChange({ ...value, take_log: e.target.checked })} />} />
-      <Select size="small" value={value.d_code} onChange={(e) => onChange({ ...value, d_code: e.target.value as Transform['d_code'] })}>
-        <MenuItem value="nd">No differencing</MenuItem>
-        <MenuItem value="d1">1-period difference</MenuItem>
-        {frequency === 'q' && <MenuItem value="d4">4-period difference</MenuItem>}
-        {frequency === 'm' && <MenuItem value="d12">12-period difference</MenuItem>}
-      </Select>
-      <Select size="small" value={value.p_code} onChange={(e) => onChange({ ...value, p_code: e.target.value as Transform['p_code'] })}>
-        <MenuItem value="np">No scaling</MenuItem>
-        <MenuItem value="p1">× 100</MenuItem>
-        {frequency === 'q' && <MenuItem value="p4">× 400 (annualized)</MenuItem>}
-        {frequency === 'm' && <MenuItem value="p12">× 1200 (annualized)</MenuItem>}
-      </Select>
-    </Stack>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2, rowGap: 2, mt: 2, alignItems: 'center' }}>
+        <FormControlLabel label="Log" sx={{ mr: 0 }} control={
+          <Checkbox size="small" checked={transform.take_log}
+                    onChange={(e) => setTransform({ take_log: e.target.checked })} />} />
+        <TextField size="small" select label="Differencing" value={transform.d_code} sx={{ width: 190 }}
+                   onChange={(e) => setTransform({ d_code: e.target.value as Transform['d_code'] })}>
+          <MenuItem value="nd">None</MenuItem>
+          <MenuItem value="d1">1-period difference</MenuItem>
+          {frequency === 'q' && <MenuItem value="d4">4-period difference</MenuItem>}
+          {frequency === 'm' && <MenuItem value="d12">12-period difference</MenuItem>}
+        </TextField>
+        <TextField size="small" select label="Scaling" value={transform.p_code} sx={{ width: 190 }}
+                   onChange={(e) => setTransform({ p_code: e.target.value as Transform['p_code'] })}>
+          <MenuItem value="np">None</MenuItem>
+          <MenuItem value="p1">× 100</MenuItem>
+          {frequency === 'q' && <MenuItem value="p4">× 400 (annualized)</MenuItem>}
+          {frequency === 'm' && <MenuItem value="p12">× 1200 (annualized)</MenuItem>}
+        </TextField>
+        <TextField size="small" label="Units" value={spec.units} placeholder="e.g. ppts" sx={{ width: 120 }}
+                   onChange={(e) => onChange({ units: e.target.value })} slotProps={{ htmlInput: { maxLength: 40 } }} />
+        {isResponse && (
+          <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+            <Tooltip placement="top" title="Impact sign restriction on the response to a positive shock (reversed automatically for the negative shock under sign asymmetry).">
+              <TextField size="small" select label="Impact sign" value={spec.impactSign} sx={{ width: 150 }}
+                         onChange={(e) => onChange({ impactSign: Number(e.target.value) as ImpactSign })}>
+                <MenuItem value={0}>None</MenuItem>
+                <MenuItem value={1}>Positive</MenuItem>
+                <MenuItem value={-1}>Negative</MenuItem>
+              </TextField>
+            </Tooltip>
+            <Tooltip placement="top" title="The variable the shock series proxies for (e.g. the policy rate for a monetary policy shock). Needed for unit normalization, LP-IV and the impact prior.">
+              <FormControlLabel label="Proxied" sx={{ mr: 0 }}
+                                control={<Radio checked={proxied} onClick={onProxied}
+                                                slotProps={{ input: { 'aria-label': `${spec.name} is the proxied variable` } }} />} />
+            </Tooltip>
+          </Box>
+        )}
+      </Box>
+    </Box>
   );
 }
 
@@ -484,13 +480,11 @@ function FredLookup({ spec, entry, onChange }: {
     : busy ? 'Fetching…' : 'e.g. GDPC1, CPIAUCSL, FEDFUNDS');
 
   return (
-    <TextField size="small" placeholder="FRED ID" value={spec.fredId} error={!!error}
-               helperText={helper}
+    <TextField {...FIELD} label="FRED ID" value={spec.fredId} error={!!error} helperText={helper}
                onChange={(e) => {
                  const v = e.target.value.toUpperCase();
                  onChange({ fredId: v, name: spec.name && spec.name !== spec.fredId ? spec.name : v });
                }}
-               slotProps={{ input: { endAdornment: busy ? <CircularProgress size={16} /> : null },
-                            formHelperText: { sx: { maxWidth: 220 } } }} />
+               slotProps={{ input: { endAdornment: busy ? <CircularProgress size={16} /> : null } }} />
   );
 }

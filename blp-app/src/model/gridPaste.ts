@@ -62,3 +62,16 @@ export function setCell(table: Table, row: number, field: string, value: string 
   col[row] = typeof value === 'number' && Number.isFinite(value) ? value : null;
   return { ...table, columns: { ...table.columns, [field]: col } };
 }
+
+/** Rows that differ between two versions of a table (new rows included), so
+ * the grid can highlight what a paste changed. A new set of columns counts as
+ * every row changing. */
+export function changedRows(before: Table | null, after: Table): number[] {
+  const names = Object.keys(after.columns);
+  const sameColumns = !!before && names.length === Object.keys(before.columns).length
+    && names.every((c) => c in before.columns);
+  return after.dates.flatMap((d, i) => {
+    if (!before || !sameColumns || i >= before.dates.length || before.dates[i] !== d) return [i];
+    return names.some((c) => !Object.is(before.columns[c][i], after.columns[c][i])) ? [i] : [];
+  });
+}
