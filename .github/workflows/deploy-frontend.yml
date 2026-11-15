@@ -30,6 +30,7 @@ jobs:
         working-directory: blp-app
     steps:
       - name: Check the version
+        working-directory: .  # runs before checkout, so blp-app does not exist yet
         env:
           VERSION: ${{ inputs.version }}
         run: |
