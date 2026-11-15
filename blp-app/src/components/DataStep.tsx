@@ -199,7 +199,7 @@ export default function DataStep({ state, setState }: {
                 {specs.map((s) => (
                   <SeriesRow key={s.key} spec={s} columns={columns} frequency={frequency}
                              proxied={proxiedKey === s.key}
-                             onProxied={() => setState({ proxiedKey: proxiedKey === s.key ? null : s.key, dataset: null })}
+                             onProxied={() => proxiedKey !== s.key && setState({ proxiedKey: s.key, dataset: null })}
                              onChange={(patch) => update(s.key, patch)} onRemove={() => removeSpec(s.key)} />
                 ))}
               </TableBody>
@@ -209,7 +209,18 @@ export default function DataStep({ state, setState }: {
         {specs.length > 0 && !proxiedKey && (
           <Alert severity="info" sx={{ mt: 2 }}>
             No proxied variable: only basic (unnormalized) LP is available, without LP-IV or the impact prior.
+            Select one in the Proxied column to enable them.
           </Alert>
+        )}
+        {proxiedKey && (
+          <Stack direction="row" spacing={1} sx={{ mt: 1, alignItems: 'center' }}>
+            <Typography variant="body2" color="text.secondary">
+              The shock proxies for {specs.find((s) => s.key === proxiedKey)?.name ?? 'the selected response'}.
+            </Typography>
+            <Button size="small" onClick={() => setState({ proxiedKey: null, dataset: null })}>
+              Use no proxied variable
+            </Button>
+          </Stack>
         )}
       </Paper>
 
