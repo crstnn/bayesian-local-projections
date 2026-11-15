@@ -3,6 +3,7 @@ import { Box, Button, FormControlLabel, Stack, Switch, Typography } from '@mui/m
 import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 import { useMemo, useState } from 'react';
 import { buildTableModel, ROLE_LABEL, tableCsv, type TableRow } from '../model/dataTable';
+import { downloadText } from '../model/exports';
 import type { Dataset } from '../types';
 
 const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 6 });
@@ -38,12 +39,7 @@ export default function DataTable({ dataset, start, end }: { dataset: Dataset; s
     })),
   ], [model.columns]);
 
-  const download = () => {
-    const blob = new Blob([tableCsv(model, sampleOnly)], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    Object.assign(document.createElement('a'), { href: url, download: 'blp_data.csv' }).click();
-    URL.revokeObjectURL(url);
-  };
+  const download = () => downloadText('blp_data.csv', tableCsv(model, sampleOnly));
 
   return (
     <Stack spacing={1}>

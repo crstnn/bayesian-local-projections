@@ -5,6 +5,7 @@ import {
 } from '@mui/material';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { runEstimation, type RunPayload } from '../api';
+import { downloadText, irfRows, serialCorrelationRows, toCsv } from '../model/exports';
 import { chartTokens } from '../theme';
 import type { BlpResult } from '../types';
 import { bandTraces, PLOT_CONFIG, panelLayout, type BandSeries } from './charts';
@@ -190,42 +191,10 @@ function Grid({ children }: { children: ReactNode }) {
   );
 }
 
-function csvCell(v: string | number): string {
-  const s = String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
-function download(name: string, rows: (string | number)[][]) {
-  const blob = new Blob([rows.map((r) => r.map(csvCell).join(',')).join('\n') + '\n'], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement('a'), { href: url, download: name });
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 function downloadIrfs(r: BlpResult) {
-  const rows: (string | number)[][] = [['variable', 'shock', 'horizon', 'blp_mean', 'blp_median', 'blp_lower',
-    'blp_upper', 'lp_point', 'lp_lower', 'lp_upper']];
-  r.labels.responses.forEach((name, j) => {
-    for (let s = 0; s < r.l; s++) {
-      for (let h = 0; h <= r.h_max; h++) {
-        rows.push([name, r.labels.sides[s], h, r.blp.mean[j][s][h], r.blp.median[j][s][h], r.blp.lower[j][s][h],
-                   r.blp.upper[j][s][h], r.lp.point[j][s][h], r.lp.lower[j][s][h], r.lp.upper[j][s][h]]);
-      }
-    }
-  });
-  download('blp_impulse_responses.csv', rows);
+  downloadText('blp_impulse_responses.csv', toCsv(irfRows(r)));
 }
 
 function downloadSerialCorrelation(r: BlpResult) {
-  const rows: (string | number)[][] = [['variable', 'order', 'horizon', 'mean', 'lower_95', 'upper_95']];
-  (['order1', 'order2', 'order5'] as const).forEach((key) => {
-    r.labels.responses.forEach((name, j) => {
-      for (let h = 0; h <= r.h_max; h++) {
-        const sc = r.serial_correlation[key];
-        rows.push([name, key.replace('order', ''), h, sc.mean[j][h], sc.lower[j][h], sc.upper[j][h]]);
-      }
-    });
-  });
-  download('blp_serial_correlation.csv', rows);
+  downloadText('blp_serial_correlation.csv', toCsv(serialCorrelationRows(r)));
 }

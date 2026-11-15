@@ -1,4 +1,5 @@
 import type { AssembledSeries, Dataset, Role, Transform } from '../types';
+import { toCsv } from './exports';
 
 export interface TableColumn {
   key: string;
@@ -64,19 +65,13 @@ export function buildTableModel(dataset: Dataset, start: string, end: string): T
   return { columns, rows };
 }
 
-function csvCell(v: string | number): string {
-  const s = String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
 /** CSV with a header row of names and a second row describing role and
  * source, so an exported file records exactly what was estimated. */
 export function tableCsv(model: TableModel, sampleOnly: boolean): string {
   const rows = sampleOnly ? model.rows.filter((r) => r.inSample) : model.rows;
-  const lines = [
+  return toCsv([
     ['date', ...model.columns.map((c) => c.name)],
     ['', ...model.columns.map((c) => `${ROLE_LABEL[c.role]}: ${c.source}${c.units ? ` (${c.units})` : ''}`)],
     ...rows.map((r) => [r.period, ...model.columns.map((c) => r.values[c.key])]),
-  ];
-  return lines.map((l) => l.map(csvCell).join(',')).join('\n') + '\n';
+  ]);
 }
