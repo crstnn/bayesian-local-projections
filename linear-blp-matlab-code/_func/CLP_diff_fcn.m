@@ -78,7 +78,7 @@ end
 end
 
 x=[instrumented_variables(p+1:T-h,:)-instrumented_variables(p:T-h-1,:),ones(T-p-h,1),repmat((1:1:T-p-h)',1,trend)];   %OCR, constant, time trend
-if block_exogenous_controls ~= 0
+if ~isequal(block_exogenous_controls, 0)
     x=[x,block_exogenous_controls(p+1:T-h,:)];
     if ld ==1
     x(:,size(x,2)-size(block_exogenous_controls,2)+1:size(x,2))=block_exogenous_controls(p+1:T-h,:)-block_exogenous_controls(p:T-h-1,:);
@@ -96,7 +96,7 @@ end
         x(:,size(x,2)-size(controls,2)+1:size(x,2))=controls(p+1-j:T-h-j,:)-controls(p-j:T-h-1-j,:);
         end
         end
-        if block_exogenous_controls ~= 0
+        if ~isequal(block_exogenous_controls, 0)
             x=[x,block_exogenous_controls(p+1-j:T-h-j,:)];
         if ld == 1
         x(:,size(x,2)-size(block_exogenous_controls,2)+1:size(x,2))=block_exogenous_controls(p+1-j:T-h-j,:)-block_exogenous_controls(p-j:T-h-1-j,:);
@@ -149,7 +149,7 @@ if ps == 1
 
 x=[shock_series(p+1:T-h,:),ones(T-p-h,1),repmat((1:1:T-p-h)',1,trend)];   %mp shock, constant, time trend@
 
-if block_exogenous_controls ~= 0
+if ~isequal(block_exogenous_controls, 0)
     x=[x,block_exogenous_controls(p+1:T-h,:)];  % contemporaneous values of Block Exogenous controls in levels
 end
 
@@ -168,7 +168,7 @@ j=1;
         if controls ~= 0
             x=[x,controls(p+1-j:T-h-j,:)];
         end
-        if block_exogenous_controls ~= 0
+        if ~isequal(block_exogenous_controls, 0)
             x=[x,block_exogenous_controls(p+1-j:T-h-j,:)]; %lags of Block Exogenous controls
         end
         if leads==1
@@ -183,7 +183,7 @@ x_other_lags=[];
 else
 
 x=[shock_series(p+1:T-h,:),ones(T-p-h,1),repmat((1:1:T-p-h)',1,trend)];   %mp shock, constant, time trend@
-if block_exogenous_controls ~= 0
+if ~isequal(block_exogenous_controls, 0)
     x=[x,block_exogenous_controls(p+1:T-h,:)];
     if ld ==1
     x(:,size(x,2)-size(block_exogenous_controls,2)+1:size(x,2))=block_exogenous_controls(p+1:T-h,:)-block_exogenous_controls(p:T-h-1,:);
@@ -201,7 +201,7 @@ end
         x(:,size(x,2)-size(controls,2)+1:size(x,2))=controls(p+1-j:T-h-j,:)-controls(p-j:T-h-1-j,:);
         end
         end
-        if block_exogenous_controls ~= 0
+        if ~isequal(block_exogenous_controls, 0)
             x=[x,block_exogenous_controls(p+1-j:T-h-j,:)];
         if ld == 1
         x(:,size(x,2)-size(block_exogenous_controls,2)+1:size(x,2))=block_exogenous_controls(p+1-j:T-h-j,:)-block_exogenous_controls(p-j:T-h-1-j,:);

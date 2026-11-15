@@ -283,7 +283,7 @@ if precompute_x
             end
 
             xb=[shock_series(pp+1:T-hh,1:k),ones(T-pp-hh,1),repmat((1:1:T-pp-hh)',1,trend)];
-            if block_exogenous_controls ~= 0
+            if ~isequal(block_exogenous_controls, 0)
                 xb=[xb,block_exogenous_controls(pp+1:T-hh,:)];
                 if ld ==1 && ps == 0
                     xb(:,size(xb,2)-size(block_exogenous_controls,2)+1:size(xb,2))=block_exogenous_controls(pp+1:T-hh,:)-block_exogenous_controls(pp:T-hh-1,:);
@@ -301,7 +301,7 @@ if precompute_x
                         xb(:,size(xb,2)-size(controls,2)+1:size(xb,2))=controls(pp+1-jj:T-hh-jj,:)-controls(pp-jj:T-hh-1-jj,:);
                     end
                 end
-                if block_exogenous_controls ~= 0
+                if ~isequal(block_exogenous_controls, 0)
                     xb=[xb,block_exogenous_controls(pp+1-jj:T-hh-jj,:)];
                     if ld == 1 && ps == 0
                         xb(:,size(xb,2)-size(block_exogenous_controls,2)+1:size(xb,2))=block_exogenous_controls(pp+1-jj:T-hh-jj,:)-block_exogenous_controls(pp-jj:T-hh-1-jj,:);
@@ -472,7 +472,7 @@ if precompute_x_iv
             end
 
             xb=[instrumented_variables_iv_fixed(pp+1:T-hh,:)-instrumented_variables_iv_fixed(pp:T-hh-1,:),ones(T-pp-hh,1),repmat((1:1:T-pp-hh)',1,trend)];
-            if block_exogenous_controls ~= 0
+            if ~isequal(block_exogenous_controls, 0)
                 xb=[xb,block_exogenous_controls(pp+1:T-hh,:)];
                 if ld == 1   % ps==0 forced by the precompute_x_iv guard
                     xb(:,size(xb,2)-size(block_exogenous_controls,2)+1:size(xb,2))=block_exogenous_controls(pp+1:T-hh,:)-block_exogenous_controls(pp:T-hh-1,:);
@@ -490,7 +490,7 @@ if precompute_x_iv
                         xb(:,size(xb,2)-size(controls,2)+1:size(xb,2))=controls(pp+1-jj:T-hh-jj,:)-controls(pp-jj:T-hh-1-jj,:);
                     end
                 end
-                if block_exogenous_controls ~= 0
+                if ~isequal(block_exogenous_controls, 0)
                     xb=[xb,block_exogenous_controls(pp+1-jj:T-hh-jj,:)];
                     if ld == 1
                         xb(:,size(xb,2)-size(block_exogenous_controls,2)+1:size(xb,2))=block_exogenous_controls(pp+1-jj:T-hh-jj,:)-block_exogenous_controls(pp-jj:T-hh-1-jj,:);
@@ -640,7 +640,7 @@ if precompute_x_ps
             end
 
             xb=[shock_series(pp+1:T-hh,1:k),ones(T-pp-hh,1),repmat((1:1:T-pp-hh)',1,trend)];
-            if block_exogenous_controls ~= 0
+            if ~isequal(block_exogenous_controls, 0)
                 xb=[xb,block_exogenous_controls(pp+1:T-hh,:)];
             end
 
@@ -658,7 +658,7 @@ if precompute_x_ps
                 if controls ~= 0
                     xb=[xb,controls(pp+1-jj:T-hh-jj,:)];
                 end
-                if block_exogenous_controls ~= 0
+                if ~isequal(block_exogenous_controls, 0)
                     xb=[xb,block_exogenous_controls(pp+1-jj:T-hh-jj,:)];
                 end
                 if leads==1
@@ -879,7 +879,7 @@ while g <= CAPN
                 end
 
                 x=[instrumented_variables(p+1:T-h,:)-instrumented_variables(p:T-h-1,:),ones(T-p-h,1),repmat((1:1:T-p-h)',1,trend)];
-                if block_exogenous_controls ~= 0
+                if ~isequal(block_exogenous_controls, 0)
                     x=[x,block_exogenous_controls(p+1:T-h,:)];
                     if ld ==1 && ps == 0
                         x(:,size(x,2)-size(block_exogenous_controls,2)+1:size(x,2))=block_exogenous_controls(p+1:T-h,:)-block_exogenous_controls(p:T-h-1,:);
@@ -910,7 +910,7 @@ while g <= CAPN
                             x(:,size(x,2)-size(controls,2)+1:size(x,2))=controls(p+1-j:T-h-j,:)-controls(p-j:T-h-1-j,:);
                         end
                     end
-                    if block_exogenous_controls ~= 0
+                    if ~isequal(block_exogenous_controls, 0)
                         x=[x,block_exogenous_controls(p+1-j:T-h-j,:)];
                         if ld == 1 && ps == 0
                             x(:,size(x,2)-size(block_exogenous_controls,2)+1:size(x,2))=block_exogenous_controls(p+1-j:T-h-j,:)-block_exogenous_controls(p-j:T-h-1-j,:);
@@ -1035,7 +1035,7 @@ while g <= CAPN
             else
 
                 x=[shock_series(p+1:T-h,1:k),ones(T-p-h,1),repmat((1:1:T-p-h)',1,trend)];
-                if block_exogenous_controls ~= 0
+                if ~isequal(block_exogenous_controls, 0)
                     x=[x,block_exogenous_controls(p+1:T-h,:)];
                     if ld ==1 && ps == 0
                         x(:,size(x,2)-size(block_exogenous_controls,2)+1:size(x,2))=block_exogenous_controls(p+1:T-h,:)-block_exogenous_controls(p:T-h-1,:);
@@ -1066,7 +1066,7 @@ while g <= CAPN
                             x(:,size(x,2)-size(controls,2)+1:size(x,2))=controls(p+1-j:T-h-j,:)-controls(p-j:T-h-1-j,:);
                         end
                     end
-                    if block_exogenous_controls ~= 0
+                    if ~isequal(block_exogenous_controls, 0)
                         x=[x,block_exogenous_controls(p+1-j:T-h-j,:)];
                         if ld == 1 && ps == 0
                             x(:,size(x,2)-size(block_exogenous_controls,2)+1:size(x,2))=block_exogenous_controls(p+1-j:T-h-j,:)-block_exogenous_controls(p-j:T-h-1-j,:);

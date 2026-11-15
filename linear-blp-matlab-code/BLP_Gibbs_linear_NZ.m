@@ -279,7 +279,7 @@ end
 end  
 
 x=[instrumented_variables(p+1:T-h,:),ones(T-p-h,1),(1:1:T-p-h)'];   %OCR, constant, time trend
-if block_exogenous_controls ~= 0
+if ~isequal(block_exogenous_controls, 0)
     x=[x,block_exogenous_controls(p+1:T-h,:)];
     if ld ==1 && ps == 0
     x(:,size(x,2)-size(block_exogenous_controls,2)+1:size(x,2))=block_exogenous_controls(p+1:T-h,:)-block_exogenous_controls(p:T-h-1,:);
@@ -310,7 +310,7 @@ end
         x(:,size(x,2)-size(controls,2)+1:size(x,2))=controls(p+1-j:T-h-j,:)-controls(p-j:T-h-1-j,:);    
         end
     end
-    if block_exogenous_controls ~= 0
+    if ~isequal(block_exogenous_controls, 0)
         x=[x,block_exogenous_controls(p+1-j:T-h-j,:)];
         if ld == 1 && ps == 0
         x(:,size(x,2)-size(block_exogenous_controls,2)+1:size(x,2))=block_exogenous_controls(p+1-j:T-h-j,:)-block_exogenous_controls(p-j:T-h-1-j,:);    
@@ -389,7 +389,7 @@ end
 else
 
 x=[shock_series(p+1:T-h,1:k),ones(T-p-h,1),(1:1:T-p-h)'];   %mp shock, constant, time trend
-if block_exogenous_controls ~= 0
+if ~isequal(block_exogenous_controls, 0)
     x=[x,block_exogenous_controls(p+1:T-h,:)];
     if ld ==1 && ps == 0
     x(:,size(x,2)-size(block_exogenous_controls,2)+1:size(x,2))=block_exogenous_controls(p+1:T-h,:)-block_exogenous_controls(p:T-h-1,:);
@@ -420,7 +420,7 @@ end
         x(:,size(x,2)-size(controls,2)+1:size(x,2))=controls(p+1-j:T-h-j,:)-controls(p-j:T-h-1-j,:);    
         end
     end
-    if block_exogenous_controls ~= 0
+    if ~isequal(block_exogenous_controls, 0)
         x=[x,block_exogenous_controls(p+1-j:T-h-j,:)];
         if ld == 1 && ps == 0
         x(:,size(x,2)-size(block_exogenous_controls,2)+1:size(x,2))=block_exogenous_controls(p+1-j:T-h-j,:)-block_exogenous_controls(p-j:T-h-1-j,:);    
