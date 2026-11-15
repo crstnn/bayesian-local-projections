@@ -195,6 +195,36 @@ Other request limits: 2 estimations at once (`RUN_SLOTS`), 840 s per run
 (`MAX_RUN_SECONDS`, under the 900 s Cloud Run timeout), 30 runs per IP per hour
 (`RUNS_PER_HOUR`).
 
+## Security
+
+What a visitor can send, and why it cannot run anything on the server:
+
+* **Three endpoints only:** `GET /api/health`, `GET /api/fred/observations`
+  (series ID checked against `[A-Z0-9_.]`, frequency `q` or `m`; the request to
+  FRED goes to a fixed URL) and `POST /api/run` (JSON, at most 5 MB).
+* **Runs take numbers, not code.** `/api/run` accepts finite numbers, a few
+  whitelisted options and short labels. Everything is validated and bounded
+  (1 to 5 responses, up to 5 controls, at most 2,000 observations, horizon and
+  lags within limits) before the compiled estimation code sees it. Nothing
+  from a request is evaluated, executed, passed to a shell or used as a path.
+* **Isolation.** Each estimation runs in its own process, so state from one run
+  never reaches another, and a crash ends only that run. The container runs as
+  a non-root user, inside Cloud Run's sandbox, with one runtime service account
+  that can read only the FRED key and the usage bucket.
+* **Abuse limits.** 30 runs per caller per hour (keyed on the address Google's
+  front end records, which callers cannot forge), 2 runs at once, 14 minutes per
+  run, the usage budget and the spend cap. Failed runs return a generic message;
+  details go only to the server log.
+* **Secrets.** The FRED key is only in Secret Manager (production) and the
+  gitignored `server/.env` (local). GitHub holds no keys: deploys use Workload
+  Identity Federation, accepted only from this repository's `main` branch.
+* **Workflows.** Pull requests from forks get no secrets (`pull_request`, not
+  `pull_request_target`); inputs reach shell commands only through environment
+  variables, and deploy versions must match `1.2.3`.
+* **Browser.** Data stays in the visitor's tab until they run an estimation;
+  React escapes all text, and the site sets no cookies unless Google Analytics
+  (`VITE_GA_ID`) is turned on.
+
 ## Operations
 
 * **Logs:** Cloud console > Cloud Run > blp-api > Logs.

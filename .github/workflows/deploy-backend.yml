@@ -36,6 +36,11 @@ jobs:
     env:
       IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/blp/blp-api:${{ inputs.version }}
     steps:
+      - name: Check the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version must look like 1.2.3"; exit 1; }
       - uses: actions/checkout@v7
         with:
           ref: api-v${{ inputs.version }}
@@ -45,8 +50,10 @@ jobs:
           service_account: ${{ vars.GCP_DEPLOY_SA }}
       - uses: google-github-actions/setup-gcloud@v3
       - name: Build and push image
+        env:
+          REGION: ${{ vars.GCP_REGION }}
         run: |
-          gcloud auth configure-docker "${{ vars.GCP_REGION }}-docker.pkg.dev" --quiet
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
           docker build -t "$IMAGE" server
           docker push "$IMAGE"
       - id: deploy
@@ -75,9 +82,12 @@ jobs:
           secrets: |
             FRED_API_KEY=fred-api-key:latest
       - name: Smoke test
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+          VERSION: ${{ inputs.version }}
         run: |
-          health="$(curl --fail --silent --show-error "${{ steps.deploy.outputs.url }}/api/health")"
+          health="$(curl --fail --silent --show-error "$URL/api/health")"
           echo "$health"
           echo "$health" | grep -q '"env":"production"'
-          echo "$health" | grep -q '"version":"${{ inputs.version }}"'
-          echo "Deployed ${{ steps.deploy.outputs.url }}: $health" >> "$GITHUB_STEP_SUMMARY"
+          echo "$health" | grep -qF "\"version\":\"$VERSION\""
+          echo "Deployed $URL: $health" >> "$GITHUB_STEP_SUMMARY"
