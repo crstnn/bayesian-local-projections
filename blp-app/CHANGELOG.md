@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 (2026-11-15)
+
+### Features
+
+- **ui:** align data live in the browser without a load step (9235e16)
+
+### Bug fixes
+
+- **ui:** reject decimal commas in pasted numbers (1f611ac)
+- **ui:** explain quarterly data under monthly and FRED errors (6f2d1a5)
+
 ## 0.3.0 (2026-11-15)
 
 ### Features

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 (2026-11-15)
+
+### Features
+
+- **api:** serve FRED series for the browser to transform and align (a3183f7)
+
+### Bug fixes
+
+- **api:** reject malformed FRED IDs and absurdly large values (b18caa9)
+
 ## 0.1.1 (2026-11-15)
 
 ### Bug fixes
