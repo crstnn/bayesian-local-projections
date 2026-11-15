@@ -3,7 +3,7 @@ import BrightnessAutoOutlinedIcon from '@mui/icons-material/BrightnessAutoOutlin
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import {
-  Alert, Box, Button, Chip, Container, IconButton, Link, Paper, Stack, Step, StepButton, Stepper, Tooltip, Typography,
+  Box, Button, Chip, Container, IconButton, Link, Paper, Stack, Step, StepButton, Stepper, Tooltip, Typography,
   useColorScheme,
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
@@ -120,9 +120,6 @@ export default function App() {
             {step === 3 && <Button variant="outlined" onClick={() => setRunId((r) => r + 1)}>Run again</Button>}
           </Box>
         </Stack>
-        {step === 0 && !dataReady && data.specs.length > 0 && data.dataset === null && (
-          <Alert severity="info" sx={{ mt: 2 }}>Load and align the data to continue.</Alert>
-        )}
       </Container>
 
       <Box component="footer" sx={{ mt: 6, py: 3, borderTop: 1, borderColor: 'divider', bgcolor: 'background.paper',

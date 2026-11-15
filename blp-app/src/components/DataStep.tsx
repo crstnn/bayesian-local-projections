@@ -6,10 +6,11 @@ import {
   Paper, Radio, Select, Stack, Tab, Table as MuiTable, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Skeleton, Tabs, TextField, Tooltip, Typography,
 } from '@mui/material';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { assembleDataset, fredSeries } from '../api';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { fredObservations } from '../api';
+import { assembleDataset, type FredSeries } from '../model/assemble';
 import { parseTable, type Table } from '../model/csv';
-import type { Dataset, FredInfo, Frequency, ImpactSign, Role, SeriesSpec, Source, Transform } from '../types';
+import type { Dataset, Frequency, ImpactSign, Role, SeriesSpec, Source, Transform } from '../types';
 import PreviewPlots from './PreviewPlots';
 
 // The data grids load on demand (they share one chunk with MUI X).
@@ -52,6 +53,39 @@ const NZ_EXAMPLE = {
   proxied: 'OCR',
 };
 
+/** FRED series fetched in this visit, by "ID|frequency" (kept across steps). */
+type FredEntry = { status: 'loading' } | { status: 'ok'; data: FredSeries } | { status: 'error'; error: string };
+const fredCache = new Map<string, FredEntry>();
+const fredKey = (id: string, frequency: Frequency) => `${id.trim().toUpperCase()}|${frequency}`;
+const FRED_DEBOUNCE_MS = 700;
+
+/** Fetch each FRED series once, shortly after its ID stops changing. */
+function useFredSeries(ids: string[], frequency: Frequency) {
+  const [, setVersion] = useState(0);
+  const wanted = [...new Set(ids.map((id) => id.trim().toUpperCase()).filter(Boolean))].sort().join(',');
+  useEffect(() => {
+    const missing = wanted.split(',').filter((id) => id && !fredCache.has(fredKey(id, frequency)));
+    if (!missing.length) return;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => {
+      missing.forEach(async (id) => {
+        const key = fredKey(id, frequency);
+        fredCache.set(key, { status: 'loading' });
+        setVersion((v) => v + 1);
+        try {
+          fredCache.set(key, { status: 'ok', data: await fredObservations(id, frequency, ctrl.signal) });
+        } catch (e) {
+          if (ctrl.signal.aborted) fredCache.delete(key);
+          else fredCache.set(key, { status: 'error', error: (e as Error).message });
+        }
+        setVersion((v) => v + 1);
+      });
+    }, FRED_DEBOUNCE_MS);
+    return () => { clearTimeout(timer); ctrl.abort(); };
+  }, [wanted, frequency]);
+  return (id: string) => fredCache.get(fredKey(id, frequency));
+}
+
 export function roleProblems(specs: SeriesSpec[], proxiedKey: string | null): string[] {
   const count = (r: Role) => specs.filter((s) => s.role === r).length;
   const problems: string[] = [];
@@ -73,16 +107,14 @@ export default function DataStep({ state, setState }: {
   state: DataState; setState: (patch: Partial<DataState>) => void;
 }) {
   const [parseError, setParseError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
   const [view, setView] = useState<'input' | 'table' | 'charts'>('input');
   const paneRef = useRef<HTMLDivElement>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const { frequency, table, specs, proxiedKey, dataset } = state;
   const columns = table ? Object.keys(table.columns) : [];
 
   const update = (key: string, patch: Partial<SeriesSpec>) =>
-    setState({ specs: specs.map((s) => (s.key === key ? { ...s, ...patch } : s)), dataset: null });
+    setState({ specs: specs.map((s) => (s.key === key ? { ...s, ...patch } : s)) });
 
   const setTable = (next: Table) => {
     // First data: one series per column, the first column as the shock.
@@ -90,7 +122,7 @@ export default function DataStep({ state, setState }: {
       ? Object.keys(next.columns).map((c, i) => newSpec('upload', c, c, defaultRole(i)))
       : specs;
     const firstResponse = fresh.find((s) => s.role === 'response');
-    setState({ table: next, specs: fresh, dataset: null, proxiedKey: proxiedKey ?? firstResponse?.key ?? null });
+    setState({ table: next, specs: fresh, proxiedKey: proxiedKey ?? firstResponse?.key ?? null });
     setView('input');
   };
 
@@ -102,7 +134,7 @@ export default function DataStep({ state, setState }: {
       const fresh = Object.keys(example.columns).map((c) => ({
         ...newSpec('upload', c, c, NZ_EXAMPLE.roles[c] ?? 'response'), units: NZ_EXAMPLE.units[c] ?? '',
       }));
-      setState({ frequency: 'q', table: example, specs: fresh, dataset: null,
+      setState({ frequency: 'q', table: example, specs: fresh,
                  proxiedKey: fresh.find((s) => s.name === NZ_EXAMPLE.proxied)?.key ?? null });
       setParseError(null);
       setView('input');
@@ -126,24 +158,45 @@ export default function DataStep({ state, setState }: {
   };
 
   const removeSpec = (key: string) => setState({
-    specs: specs.filter((s) => s.key !== key), dataset: null, proxiedKey: proxiedKey === key ? null : proxiedKey,
+    specs: specs.filter((s) => s.key !== key), proxiedKey: proxiedKey === key ? null : proxiedKey,
   });
 
   const problems = roleProblems(specs, proxiedKey);
+  const blocked = problems.length > 0;
 
-  const load = async () => {
-    setLoading(true); setLoadError(null);
+  // FRED series are fetched once; everything else (transforms, alignment,
+  // sample) is recomputed here on every change, so there is no load step.
+  const fredSpecs = specs.filter((s) => s.source === 'fred' && s.fredId.trim());
+  const fredEntry = useFredSeries(fredSpecs.map((s) => s.fredId), frequency);
+  const fredState = fredSpecs.map((s) => fredEntry(s.fredId)?.status ?? 'loading').join(',');
+  const fredPending = fredState.split(',').includes('loading');
+  const assembled = useMemo<{ dataset: Dataset | null; error: string | null }>(() => {
+    if (!specs.length || blocked || fredPending || fredState.includes('error')) return { dataset: null, error: null };
     try {
-      const ds = await assembleDataset(frequency, specs, table, {});
-      setState({ dataset: ds, sampleStart: ds.periods[0], sampleEnd: ds.periods[ds.periods.length - 1] });
-      setView('charts');
-      paneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return { dataset: assembleDataset(frequency, specs, table, (id) => {
+        const e = fredEntry(id);
+        return e?.status === 'ok' ? e.data : undefined;
+      }), error: null };
     } catch (e) {
-      setLoadError((e as Error).message);
-    } finally {
-      setLoading(false);
+      return { dataset: null, error: (e as Error).message };
     }
-  };
+    // fredState captures every change in the fetched series
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [frequency, specs, table, blocked, fredState]);
+
+  useEffect(() => {
+    const ds = assembled.dataset;
+    if (ds === dataset) return;
+    if (!ds) { setState({ dataset: null }); return; }
+    const keep = (p: string) => ds.periods.includes(p);
+    setState({
+      dataset: ds,
+      sampleStart: keep(state.sampleStart) ? state.sampleStart : ds.periods[0],
+      sampleEnd: keep(state.sampleEnd) ? state.sampleEnd : ds.periods[ds.periods.length - 1],
+    });
+    // Only react to a newly assembled dataset
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assembled.dataset]);
 
   return (
     <Stack spacing={3}>
@@ -152,7 +205,7 @@ export default function DataStep({ state, setState }: {
           <FormControl size="small" sx={{ minWidth: 180 }}>
             <InputLabel>Frequency</InputLabel>
             <Select label="Frequency" value={frequency}
-                    onChange={(e) => setState({ frequency: e.target.value as Frequency, dataset: null })}>
+                    onChange={(e) => setState({ frequency: e.target.value as Frequency })}>
               <MenuItem value="q">Quarterly</MenuItem>
               <MenuItem value="m">Monthly</MenuItem>
             </Select>
@@ -170,8 +223,11 @@ export default function DataStep({ state, setState }: {
             <Typography variant="subtitle1">Data</Typography>
             <Typography variant="body2" color="text.secondary">
               {dataset
-                ? `Common sample ${dataset.available.start}–${dataset.available.end}`
-                : 'Your own series (optional if every series comes from FRED). The shock series usually comes from here.'}
+                ? `Ready: ${dataset.periods.length} periods, ${dataset.available.start}–${dataset.available.end}. `
+                  + 'Charts and the aligned data update as you edit.'
+                : fredPending && fredSpecs.length
+                  ? 'Fetching FRED series…'
+                  : 'Your own series (optional if every series comes from FRED). The shock series usually comes from here.'}
             </Typography>
           </Box>
           {dataset && (
@@ -207,7 +263,7 @@ export default function DataStep({ state, setState }: {
                   Upload CSV
                 </Button>
                 {table && (
-                  <Button size="small" onClick={() => { setState({ table: null, dataset: null }); setParseError(null); }}>
+                  <Button size="small" onClick={() => { setState({ table: null }); setParseError(null); }}>
                     Clear
                   </Button>
                 )}
@@ -237,11 +293,11 @@ export default function DataStep({ state, setState }: {
           <Typography variant="subtitle1">Series</Typography>
           <Stack direction="row" spacing={1}>
             <Button size="small" startIcon={<AddIcon />} disabled={!table}
-                    onClick={() => setState({ specs: [...specs, newSpec('upload', columns[0] ?? 'series', columns[0] ?? '')], dataset: null })}>
+                    onClick={() => setState({ specs: [...specs, newSpec('upload', columns[0] ?? 'series', columns[0] ?? '')] })}>
               Uploaded series
             </Button>
             <Button size="small" startIcon={<AddIcon />}
-                    onClick={() => setState({ specs: [...specs, newSpec('fred', '')], dataset: null })}>
+                    onClick={() => setState({ specs: [...specs, newSpec('fred', '')] })}>
               FRED series
             </Button>
           </Stack>
@@ -277,8 +333,9 @@ export default function DataStep({ state, setState }: {
               <TableBody>
                 {specs.map((s) => (
                   <SeriesRow key={s.key} spec={s} columns={columns} frequency={frequency}
+                             fredEntry={s.source === 'fred' ? fredEntry(s.fredId) : undefined}
                              proxied={proxiedKey === s.key}
-                             onProxied={() => proxiedKey !== s.key && setState({ proxiedKey: s.key, dataset: null })}
+                             onProxied={() => proxiedKey !== s.key && setState({ proxiedKey: s.key })}
                              onChange={(patch) => update(s.key, patch)} onRemove={() => removeSpec(s.key)} />
                 ))}
               </TableBody>
@@ -296,21 +353,15 @@ export default function DataStep({ state, setState }: {
             <Typography variant="body2" color="text.secondary">
               The shock proxies for {specs.find((s) => s.key === proxiedKey)?.name ?? 'the selected response'}.
             </Typography>
-            <Button size="small" onClick={() => setState({ proxiedKey: null, dataset: null })}>
+            <Button size="small" onClick={() => setState({ proxiedKey: null })}>
               Use no proxied variable
             </Button>
           </Stack>
         )}
       </Paper>
 
-      <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-        <Button variant="contained" onClick={load} disabled={loading || problems.length > 0}>
-          {dataset ? 'Reload data' : 'Load and align data'}
-        </Button>
-        {loading && <CircularProgress size={22} />}
-      </Stack>
       {problems.length > 0 && specs.length > 0 && <Alert severity="warning">{problems.join(' ')}</Alert>}
-      {loadError && <Alert severity="error">{loadError}</Alert>}
+      {assembled.error && <Alert severity="error">{assembled.error}</Alert>}
 
     </Stack>
   );
@@ -330,8 +381,8 @@ function PeriodSelect({ label, value, periods, onChange }: {
   );
 }
 
-function SeriesRow({ spec, columns, frequency, proxied, onProxied, onChange, onRemove }: {
-  spec: SeriesSpec; columns: string[]; frequency: Frequency; proxied: boolean;
+function SeriesRow({ spec, columns, frequency, fredEntry, proxied, onProxied, onChange, onRemove }: {
+  spec: SeriesSpec; columns: string[]; frequency: Frequency; fredEntry: FredEntry | undefined; proxied: boolean;
   onProxied: () => void; onChange: (patch: Partial<SeriesSpec>) => void; onRemove: () => void;
 }) {
   const isResponse = spec.role === 'response';
@@ -361,7 +412,7 @@ function SeriesRow({ spec, columns, frequency, proxied, onProxied, onChange, onR
               {columns.map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
             </Select>
           ) : (
-            <FredLookup spec={spec} frequency={frequency} onChange={onChange} />
+            <FredLookup spec={spec} entry={fredEntry} onChange={onChange} />
           )}
         </Stack>
       </TableCell>
@@ -415,38 +466,19 @@ function TransformControls({ value, frequency, onChange }: {
   );
 }
 
-/** FRED ID field with a debounced availability check. */
-function FredLookup({ spec, frequency, onChange }: {
-  spec: SeriesSpec; frequency: Frequency; onChange: (patch: Partial<SeriesSpec>) => void;
+/** FRED ID field: shows the series once it has been fetched. */
+function FredLookup({ spec, entry, onChange }: {
+  spec: SeriesSpec; entry: FredEntry | undefined; onChange: (patch: Partial<SeriesSpec>) => void;
 }) {
-  // Each lookup result remembers which ID it belongs to; anything else is stale.
-  const [lookup, setLookup] = useState<{ id: string; info: FredInfo | null; error: string | null } | null>(null);
-  const id = spec.fredId.trim().toUpperCase();
-  const current = lookup && lookup.id === id ? lookup : null;
-  const info = current?.info ?? null;
-  const error = current?.error ?? null;
-  const busy = !!id && !current;
-
-  useEffect(() => {
-    if (!id) return;
-    const ctrl = new AbortController();
-    const timer = setTimeout(async () => {
-      try {
-        setLookup({ id, info: await fredSeries(id, ctrl.signal), error: null });
-      } catch (e) {
-        if (!ctrl.signal.aborted) setLookup({ id, info: null, error: (e as Error).message });
-      }
-    }, 500);
-    return () => { clearTimeout(timer); ctrl.abort(); };
-  }, [id]);
-
-  const unavailable = info && !info.available_frequencies.includes(frequency);
-  const helper = error ?? (unavailable
-    ? `Not available at ${frequency === 'q' ? 'quarterly' : 'monthly'} frequency`
-    : info ? `${info.title} (${info.units_short || info.units})` : 'e.g. GDPC1, CPIAUCSL, FEDFUNDS');
+  const busy = !!spec.fredId.trim() && (!entry || entry.status === 'loading');
+  const error = entry?.status === 'error' ? entry.error : null;
+  const data = entry?.status === 'ok' ? entry.data : null;
+  const helper = error ?? (data
+    ? `${data.info.title} (${data.info.units}), from ${data.start}`
+    : busy ? 'Fetching…' : 'e.g. GDPC1, CPIAUCSL, FEDFUNDS');
 
   return (
-    <TextField size="small" placeholder="FRED ID" value={spec.fredId} error={!!error || !!unavailable}
+    <TextField size="small" placeholder="FRED ID" value={spec.fredId} error={!!error}
                helperText={helper}
                onChange={(e) => {
                  const v = e.target.value.toUpperCase();

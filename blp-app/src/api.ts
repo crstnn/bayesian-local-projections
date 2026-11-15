@@ -1,5 +1,5 @@
-import type { BlpResult, Dataset, FredInfo, Frequency, ModelOptions, RunEvent, SeriesSpec } from './types';
-import type { Table } from './model/csv';
+import type { FredSeries } from './model/assemble';
+import type { BlpResult, Frequency, ModelOptions, RunEvent } from './types';
 
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '')
   ?? 'http://localhost:8080';
@@ -12,26 +12,9 @@ async function json<T>(resp: Response): Promise<T> {
   return body as T;
 }
 
-export async function fredSeries(id: string, signal?: AbortSignal): Promise<FredInfo> {
-  return json(await fetch(`${API_BASE}/api/fred/series?id=${encodeURIComponent(id)}`, { signal }));
-}
-
-export interface SampleWindow { start?: string; end?: string }
-
-/** Ask the server to fetch FRED series, apply transforms and align all series. */
-export async function assembleDataset(frequency: Frequency, specs: SeriesSpec[], table: Table | null,
-                                      sample: SampleWindow): Promise<Dataset> {
-  const series = specs.map((s) => {
-    const base = { id: s.key, name: s.name, role: s.role, units: s.units, transform: s.transform };
-    if (s.source === 'fred') return { ...base, source: 'fred', fred_id: s.fredId };
-    if (!table || !(s.column in table.columns)) throw new ApiError(`Choose a data column for "${s.name}".`);
-    return { ...base, source: 'upload', dates: table.dates, values: table.columns[s.column] };
-  });
-  return json(await fetch(`${API_BASE}/api/dataset`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ frequency, series, sample }),
-  }));
+/** One FRED series averaged to the frequency (the browser transforms and aligns it). */
+export async function fredObservations(id: string, frequency: Frequency, signal?: AbortSignal): Promise<FredSeries> {
+  return json(await fetch(`${API_BASE}/api/fred/observations?id=${encodeURIComponent(id)}&freq=${frequency}`, { signal }));
 }
 
 export interface RunPayload {

@@ -22,18 +22,6 @@ export interface SeriesSpec {
   impactSign: ImpactSign;
 }
 
-export interface FredInfo {
-  id: string;
-  title: string;
-  units: string;
-  units_short: string;
-  frequency: string;
-  seasonal_adjustment: string;
-  start: string;
-  end: string;
-  available_frequencies: Frequency[];
-}
-
 export interface AssembledSeries {
   id: string;
   name: string;
