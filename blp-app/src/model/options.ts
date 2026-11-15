@@ -2,12 +2,15 @@ import type { Frequency, Identification, ModelOptions } from '../types';
 
 export const DEFAULT_H_MAX: Record<Frequency, number> = { q: 20, m: 60 };
 export const H_MAX_LIMIT: Record<Frequency, number> = { q: 40, m: 120 };
+/** Shape-prior peak horizon from the paper: 6 quarters, 18 months. */
+export const DEFAULT_PEAK: Record<Frequency, number> = { q: 6, m: 18 };
 
 /** Defaults from the original MATLAB run script (see server/blp_api/options.py). */
 export function defaultOptions(frequency: Frequency): ModelOptions {
   return {
     p: 4,
     h_max: DEFAULT_H_MAX[frequency],
+    peak: DEFAULT_PEAK[frequency],
     trend: true,
     piger_stockwell: false,
     leads: true,
@@ -46,5 +49,6 @@ export function applyGating(opts: ModelOptions): ModelOptions {
   const avail = availability(next);
   if (avail.identification[next.identification]) next.identification = 'raw';
   if (avail.impactPrior) next.impact_prior = false;
+  next.peak = Math.min(Math.max(next.peak, 1), next.h_max); // the peak must lie within the horizon
   return next;
 }

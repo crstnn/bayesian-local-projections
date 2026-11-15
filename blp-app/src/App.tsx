@@ -13,7 +13,7 @@ import { PriorsStep, SpecificationStep } from './components/OptionControls';
 import Logo from './components/Logo';
 import { FadeIn } from './components/Motion';
 import ResultsStep from './components/ResultsStep';
-import { applyGating, defaultOptions, DEFAULT_H_MAX } from './model/options';
+import { applyGating, defaultOptions, DEFAULT_H_MAX, DEFAULT_PEAK } from './model/options';
 import { buildRunPayload } from './model/payload';
 import type { ModelOptions } from './types';
 
@@ -36,7 +36,7 @@ export default function App() {
 
   const setDataPatch = (patch: Partial<DataState>) => {
     if (patch.frequency && patch.frequency !== data.frequency) {
-      setOptions((o) => ({ ...o, h_max: DEFAULT_H_MAX[patch.frequency!] }));
+      setOptions((o) => ({ ...o, h_max: DEFAULT_H_MAX[patch.frequency!], peak: DEFAULT_PEAK[patch.frequency!] }));
     }
     setData(patch);
   };
@@ -105,7 +105,7 @@ export default function App() {
         <FadeIn id={step}>
           {step === 0 && <DataStep state={data} setState={setDataPatch} />}
           {step === 1 && <SpecificationStep options={effectiveOptions} frequency={data.frequency} onChange={setOptions} />}
-          {step === 2 && <PriorsStep options={effectiveOptions} onChange={setOptions} />}
+          {step === 2 && <PriorsStep options={effectiveOptions} frequency={data.frequency} onChange={setOptions} />}
           {step === 3 && payload && <ResultsStep key={runId} payload={payload} />}
         </FadeIn>
 

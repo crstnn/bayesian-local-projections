@@ -43,6 +43,8 @@ export interface Dataset {
 export interface ModelOptions {
   p: number;
   h_max: number;
+  /** Shape-prior peak horizon, in periods (1 to h_max) */
+  peak: number;
   trend: boolean;
   piger_stockwell: boolean;
   leads: boolean;

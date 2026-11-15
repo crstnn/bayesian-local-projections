@@ -6,6 +6,12 @@ describe('options gating', () => {
     const q = defaultOptions('q');
     expect(q).toMatchObject({ p: 4, h_max: 20, trend: true, leads: true, prior: 'shape', impact_prior: true });
     expect(defaultOptions('m').h_max).toBe(60);
+    expect([defaultOptions('q').peak, defaultOptions('m').peak]).toEqual([6, 18]);
+  });
+
+  it('keeps the peak horizon within the maximum horizon', () => {
+    expect(applyGating({ ...defaultOptions('q'), h_max: 4 }).peak).toBe(4);
+    expect(applyGating({ ...defaultOptions('q'), peak: 3 }).peak).toBe(3);
   });
 
   it('needs a proxied variable for normalize, IV and the impact prior', () => {

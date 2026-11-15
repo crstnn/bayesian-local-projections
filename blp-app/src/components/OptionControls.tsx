@@ -1,9 +1,9 @@
 import {
-  FormControl, FormControlLabel, FormHelperText, FormLabel, MenuItem, Paper, Radio, RadioGroup, Stack, Switch,
-  TextField, Typography,
+  Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, Link, MenuItem, Paper, Radio, RadioGroup, Stack,
+  Switch, TextField, Typography,
 } from '@mui/material';
 import type { ReactNode } from 'react';
-import { applyGating, availability, H_MAX_LIMIT } from '../model/options';
+import { applyGating, availability, DEFAULT_PEAK, H_MAX_LIMIT } from '../model/options';
 import type { Frequency, Identification, ModelOptions } from '../types';
 
 interface Props {
@@ -86,9 +86,11 @@ export function SpecificationStep({ options, frequency, onChange }: Props) {
   );
 }
 
-export function PriorsStep({ options, onChange }: Omit<Props, 'frequency'>) {
+export function PriorsStep({ options, frequency, onChange }: Props) {
   const set = (patch: Partial<ModelOptions>) => onChange(applyGating({ ...options, ...patch }));
   const avail = availability(options);
+  const unit = frequency === 'q' ? 'quarters' : 'months';
+  const defaultPeak = Math.min(DEFAULT_PEAK[frequency], options.h_max);
   return (
     <Stack spacing={3}>
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
@@ -99,6 +101,23 @@ export function PriorsStep({ options, onChange }: Omit<Props, 'frequency'>) {
             <FormHelperText sx={{ mt: -1, ml: 4 }}>
               The benchmark informative prior: smooth impulse responses that shrink towards zero in the long run.
             </FormHelperText>
+            <Collapse in={options.prior === 'shape'}>
+              <TextField type="number" size="small" label={`Peak horizon (${unit})`} value={options.peak}
+                         sx={{ ml: 4, mt: 2, mb: 1, width: 200 }}
+                         onChange={(e) => {
+                           const v = Math.round(Number(e.target.value));
+                           if (v >= 1 && v <= options.h_max) set({ peak: v });
+                         }}
+                         slotProps={{ htmlInput: { min: 1, max: options.h_max } }}
+                         helperText={options.peak === defaultPeak
+                           ? `As in the paper (${defaultPeak} ${unit})`
+                           : <>Paper: {defaultPeak} {unit} · <Link component="button" type="button"
+                               onClick={() => set({ peak: defaultPeak })}>reset</Link></>} />
+              <FormHelperText sx={{ ml: 4, mb: 1, maxWidth: 560 }}>
+                Where the prior expects the response to be largest: it pulls towards growth up to this horizon
+                and decay after it.
+              </FormHelperText>
+            </Collapse>
             <FormControlLabel value="uninformative" control={<Radio />} label="Uninformative" />
             <FormHelperText sx={{ mt: -1, ml: 4 }}>Remove the shape prior to see what it contributes.</FormHelperText>
           </RadioGroup>
