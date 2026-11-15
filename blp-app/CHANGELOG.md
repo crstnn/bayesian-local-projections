@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 (2026-11-15)
+
+### Features
+
+- **ui:** series cards, more breathing room and motion (bfd43bd)
+
 ## 0.4.0 (2026-11-15)
 
 ### Features
