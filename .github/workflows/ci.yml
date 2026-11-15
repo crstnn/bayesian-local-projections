@@ -1,9 +1,8 @@
 name: CI
 
+# On main, CI runs as the first job of release.yml.
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_call:
 
 permissions:

@@ -1,0 +1,45 @@
+# git-cliff config shared by every releasable component (see scripts/release.sh).
+# Each component runs git-cliff with its own --include-path and --tag-pattern,
+# so it only sees the commits that touched its files.
+
+[changelog]
+header = "# Changelog\n"
+body = """
+{% if version %}\
+## {{ version | split(pat="-v") | last }} ({{ timestamp | date(format="%Y-%m-%d") }})
+{% else %}\
+## Unreleased
+{% endif %}\
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+{% for commit in commits %}
+- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.message | split(pat="\n") | first | trim }}\
+{% if commit.breaking %} (**breaking**){% endif %} ({{ commit.id | truncate(length=7, end="") }})\
+{% endfor %}
+{% endfor %}
+"""
+trim = true
+footer = ""
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+filter_commits = false
+topo_order = false
+sort_commits = "oldest"
+commit_parsers = [
+  { message = "^chore\\(release\\)", skip = true },
+  { message = "^feat", group = "<!-- 0 -->Features" },
+  { message = "^fix", group = "<!-- 1 -->Bug fixes" },
+  { message = "^perf", group = "<!-- 2 -->Performance" },
+  { message = "^refactor", group = "<!-- 3 -->Refactoring" },
+  { message = "^docs", group = "<!-- 4 -->Documentation" },
+  { message = "^(test|build|ci|chore|style)", skip = true },
+]
+
+[bump]
+# 0.x: a breaking change bumps the minor, a feature bumps the patch... unless
+# overridden below. See the release policy in docs/DEPLOYMENT.md.
+features_always_bump_minor = true
+breaking_always_bump_major = false
+initial_tag = "0.1.0"

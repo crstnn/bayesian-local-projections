@@ -27,3 +27,29 @@ jobs:
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: echo "$TITLE" | npx commitlint --verbose
+      - name: Breaking changes are explained
+        # A breaking PR ("type!:" title or commit) must say what breaks in a
+        # "BREAKING CHANGE: ..." line: in the PR description (it becomes the
+        # footer of a squash merge) and in each "!" commit (kept by rebase merges).
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          RANGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+        run: |
+          bang='[a-z]+(\([^)]*\))?!:'
+          footer='^BREAKING[ -]CHANGE: *[^ ]'
+          failed=0
+          breaking_commits="$(git log --format='%H %s' "$RANGE" | grep -E "^[0-9a-f]+ $bang" | cut -d' ' -f1 || true)"
+          if grep -qE "^$bang" <<< "$TITLE" || [[ -n "$breaking_commits" ]]; then
+            if ! grep -qE "$footer" <<< "$BODY"; then
+              echo "::error::Breaking PR: add a line 'BREAKING CHANGE: <what breaks and how to migrate>' to the PR description."
+              failed=1
+            fi
+          fi
+          for sha in $breaking_commits; do
+            if ! git log -1 --format=%B "$sha" | grep -qE "$footer"; then
+              echo "::error::Commit $(git log -1 --format='%h %s' "$sha") is marked breaking (!) but has no 'BREAKING CHANGE: ...' footer."
+              failed=1
+            fi
+          done
+          exit $failed
