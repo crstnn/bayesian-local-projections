@@ -3,14 +3,14 @@
  * course requirements at degree granting institutions only.  Not for
  * government, commercial, or other organizational use.
  *
- * minOrMax.h
+ * isequal.h
  *
- * Code generation for function 'minOrMax'
+ * Code generation for function 'isequal'
  *
  */
 
-#ifndef MINORMAX_H
-#define MINORMAX_H
+#ifndef ISEQUAL_H
+#define ISEQUAL_H
 
 /* Include files */
 #include "blp_webtool_entry_types.h"
@@ -26,11 +26,11 @@ extern "C" {
 #endif
 
 /* Function Declarations */
-double maximum(const emxArray_real_T *x);
+bool isequal(const emxArray_real_T *varargin_1);
 
 #ifdef __cplusplus
 }
 #endif
 
 #endif
-/* End of code generation (minOrMax.h) */
+/* End of code generation (isequal.h) */

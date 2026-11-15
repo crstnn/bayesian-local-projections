@@ -17,8 +17,8 @@
 #include "blp_webtool_entry_rtwutil.h"
 #include "blp_webtool_entry_types.h"
 #include "colon.h"
-#include "ifWhileCond.h"
 #include "indexShapeCheck.h"
+#include "isequal.h"
 #include "length.h"
 #include "neweywest_fcn.h"
 #include "ols_fcn.h"
@@ -896,16 +896,15 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
     "CLP_fcn"                          /* fName */
   };
 
-  emxArray_boolean_T *b_block_exogenous_controls;
   emxArray_boolean_T *b_shock_series;
   emxArray_boolean_T *r;
   emxArray_real_T *b;
+  emxArray_real_T *b_block_exogenous_controls;
   emxArray_real_T *b_endogenous_variables;
   emxArray_real_T *b_irf_store;
   emxArray_real_T *b_x;
   emxArray_real_T *b_y;
   emxArray_real_T *bh;
-  emxArray_real_T *c_block_exogenous_controls;
   emxArray_real_T *c_shock_series;
   emxArray_real_T *c_x;
   emxArray_real_T *instrumented_variables;
@@ -1028,8 +1027,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
   emxInit_real_T(&b_irf_store, 2);
   emxInit_boolean_T(&b_shock_series, 2);
   emxInit_real_T(&c_shock_series, 2);
-  emxInit_boolean_T(&b_block_exogenous_controls, 2);
-  emxInit_real_T(&c_block_exogenous_controls, 2);
+  emxInit_real_T(&b_block_exogenous_controls, 2);
   emxInit_real_T(&b_x, 2);
   emxInit_real_T(&b_endogenous_variables, 2);
   emxInit_real_T(&c_x, 2);
@@ -1039,7 +1037,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
     int scalarLB;
     int sizes_idx_1;
     int vectorUB;
-    signed char c_input_sizes_idx_1;
+    signed char d_input_sizes_idx_1;
     bool b_empty_non_axis_sizes;
     bool empty_non_axis_sizes;
     bh->size[0] = 0;
@@ -1052,8 +1050,8 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
       double b_b_data[2];
       double b_b;
       double norm_sign;
-      int b_loop_ub;
-      int d_input_sizes_idx_1;
+      int c_input_sizes_idx_1;
+      int e_input_sizes_idx_1;
       int f_input_sizes_idx_1;
       p = p_max;
 
@@ -1086,7 +1084,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
         norm_sign = ((double)T - h) - 1.0;
         if (((p_max + 1.0) + 1.0) - 1.0 > norm_sign) {
-          sizes_idx_1 = 0;
+          c_input_sizes_idx_1 = 0;
           vectorUB = 0;
         } else {
           if (((p_max + 1.0) + 1.0) - 1.0 != (int)floor(((p_max + 1.0) + 1.0) -
@@ -1100,7 +1098,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                                  endogenous_variables->size[0], &ie_emlrtBCI);
           }
 
-          sizes_idx_1 = (int)(((p_max + 1.0) + 1.0) - 1.0) - 1;
+          c_input_sizes_idx_1 = (int)(((p_max + 1.0) + 1.0) - 1.0) - 1;
           if (((int)norm_sign < 1) || ((int)norm_sign >
                endogenous_variables->size[0])) {
             rtDynamicBoundsError((int)norm_sign, 1, endogenous_variables->size[0],
@@ -1114,38 +1112,38 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           rtDynamicBoundsError(i, 1, N, &g_emlrtBCI);
         }
 
-        d_input_sizes_idx_1 = scalarLB - b_input_sizes_idx_1;
-        input_sizes_idx_1 = vectorUB - sizes_idx_1;
-        if ((d_input_sizes_idx_1 != input_sizes_idx_1) && ((d_input_sizes_idx_1
+        e_input_sizes_idx_1 = scalarLB - b_input_sizes_idx_1;
+        input_sizes_idx_1 = vectorUB - c_input_sizes_idx_1;
+        if ((e_input_sizes_idx_1 != input_sizes_idx_1) && ((e_input_sizes_idx_1
               != 1) && (input_sizes_idx_1 != 1))) {
-          emlrtDimSizeImpxCheckR2021b(d_input_sizes_idx_1, input_sizes_idx_1,
+          emlrtDimSizeImpxCheckR2021b(e_input_sizes_idx_1, input_sizes_idx_1,
             &c_emlrtECI);
         }
 
-        if (d_input_sizes_idx_1 == input_sizes_idx_1) {
+        if (e_input_sizes_idx_1 == input_sizes_idx_1) {
           scalarLB = y->size[0];
-          y->size[0] = d_input_sizes_idx_1;
+          y->size[0] = e_input_sizes_idx_1;
           emxEnsureCapacity_real_T(y, scalarLB);
           y_data = y->data;
-          scalarLB = (d_input_sizes_idx_1 / 2) << 1;
+          scalarLB = (e_input_sizes_idx_1 / 2) << 1;
           vectorUB = scalarLB - 2;
           for (b_i = 0; b_i <= vectorUB; b_i += 2) {
             _mm_storeu_pd(&y_data[b_i], _mm_sub_pd(_mm_loadu_pd
               (&endogenous_variables_data[(b_input_sizes_idx_1 + b_i) +
                endogenous_variables->size[0] * (i - 1)]), _mm_loadu_pd
-              (&endogenous_variables_data[(sizes_idx_1 + b_i) +
+              (&endogenous_variables_data[(c_input_sizes_idx_1 + b_i) +
                endogenous_variables->size[0] * (i - 1)])));
           }
 
-          for (b_i = scalarLB; b_i < d_input_sizes_idx_1; b_i++) {
+          for (b_i = scalarLB; b_i < e_input_sizes_idx_1; b_i++) {
             y_data[b_i] = endogenous_variables_data[(b_input_sizes_idx_1 + b_i)
               + endogenous_variables->size[0] * (i - 1)] -
-              endogenous_variables_data[(sizes_idx_1 + b_i) +
+              endogenous_variables_data[(c_input_sizes_idx_1 + b_i) +
               endogenous_variables->size[0] * (i - 1)];
           }
         } else {
           binary_expand_op_5(y, endogenous_variables, b_input_sizes_idx_1,
-                             scalarLB, i, sizes_idx_1, vectorUB);
+                             scalarLB, i, c_input_sizes_idx_1, vectorUB);
         }
       } else {
         norm_sign = (p_max + 1.0) + h;
@@ -1190,12 +1188,11 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
       if (iv == 1.0) {
         __m128d r2;
         double d;
-        int c_loop_ub;
-        int d_loop_ub;
-        int e_input_sizes_idx_1;
-        int e_loop_ub;
-        int f_loop_ub;
+        int b_loop_ub;
+        int b_scalarLB;
+        int i2;
         int loop_ub;
+        bool c_b;
         if (N < 1) {
           rtDynamicBoundsError(1, 1, N, &h_emlrtBCI);
         }
@@ -1206,14 +1203,14 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
         b->size[0] = endogenous_variables->size[0];
         emxEnsureCapacity_real_T(b, scalarLB);
         b_data = b->data;
-        e_input_sizes_idx_1 = (endogenous_variables->size[0] / 2) << 1;
-        scalarLB = e_input_sizes_idx_1 - 2;
+        b_scalarLB = (endogenous_variables->size[0] / 2) << 1;
+        scalarLB = b_scalarLB - 2;
         for (b_i = 0; b_i <= scalarLB; b_i += 2) {
           _mm_storeu_pd(&b_data[b_i], _mm_mul_pd(_mm_set1_pd(norm_sign),
             _mm_loadu_pd(&endogenous_variables_data[b_i])));
         }
 
-        for (b_i = e_input_sizes_idx_1; b_i < loop_ub; b_i++) {
+        for (b_i = b_scalarLB; b_i < loop_ub; b_i++) {
           b_data[b_i] = norm_sign * endogenous_variables_data[b_i];
         }
 
@@ -1231,7 +1228,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
         if (l > 1.0) {
           instrumented_variables->size[0] = 0;
           instrumented_variables->size[1] = 1;
-          b_input_sizes_idx_1 = e_input_sizes_idx_1 - 2;
+          e_input_sizes_idx_1 = b_scalarLB - 2;
           for (m = 0; m < 2; m++) {
             norm_sign = (((double)m + 1.0) - 1.0) * group_size + 1.0;
             b_b = ((double)m + 1.0) * group_size;
@@ -1273,12 +1270,12 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
             b->size[0] = loop_ub;
             emxEnsureCapacity_real_T(b, scalarLB);
             b_data = b->data;
-            for (b_i = 0; b_i <= b_input_sizes_idx_1; b_i += 2) {
+            for (b_i = 0; b_i <= e_input_sizes_idx_1; b_i += 2) {
               _mm_storeu_pd(&b_data[b_i], _mm_mul_pd(_mm_set1_pd(norm_sign),
                 _mm_loadu_pd(&endogenous_variables_data[b_i])));
             }
 
-            for (b_i = e_input_sizes_idx_1; b_i < loop_ub; b_i++) {
+            for (b_i = b_scalarLB; b_i < loop_ub; b_i++) {
               b_data[b_i] = norm_sign * endogenous_variables_data[b_i];
             }
 
@@ -1345,41 +1342,41 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
             b_empty_non_axis_sizes = (vectorUB == 0);
             if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
-              input_sizes_idx_1 = instrumented_variables->size[1];
+              b_input_sizes_idx_1 = instrumented_variables->size[1];
+            } else {
+              b_input_sizes_idx_1 = 0;
+            }
+
+            if (b_empty_non_axis_sizes || (b->size[0] != 0)) {
+              input_sizes_idx_1 = 1;
             } else {
               input_sizes_idx_1 = 0;
             }
 
-            if (b_empty_non_axis_sizes || (b->size[0] != 0)) {
-              sizes_idx_1 = 1;
-            } else {
-              sizes_idx_1 = 0;
-            }
-
             scalarLB = b_irf_store->size[0] * b_irf_store->size[1];
             b_irf_store->size[0] = vectorUB;
-            d_input_sizes_idx_1 = input_sizes_idx_1 + sizes_idx_1;
-            b_irf_store->size[1] = d_input_sizes_idx_1;
+            c_input_sizes_idx_1 = b_input_sizes_idx_1 + input_sizes_idx_1;
+            b_irf_store->size[1] = c_input_sizes_idx_1;
             emxEnsureCapacity_real_T(b_irf_store, scalarLB);
             b_irf_store_data = b_irf_store->data;
-            for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
+            for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
               for (i1 = 0; i1 < vectorUB; i1++) {
                 b_irf_store_data[i1 + b_irf_store->size[0] * b_i] = y_data[i1 +
                   vectorUB * b_i];
               }
             }
 
-            for (b_i = 0; b_i < sizes_idx_1; b_i++) {
+            for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
               for (i1 = 0; i1 < vectorUB; i1++) {
-                b_irf_store_data[i1 + b_irf_store->size[0] * input_sizes_idx_1] =
-                  b_data[i1];
+                b_irf_store_data[i1 + b_irf_store->size[0] * b_input_sizes_idx_1]
+                  = b_data[i1];
               }
             }
 
             scalarLB = instrumented_variables->size[0] *
               instrumented_variables->size[1];
             instrumented_variables->size[0] = b_irf_store->size[0];
-            instrumented_variables->size[1] = d_input_sizes_idx_1;
+            instrumented_variables->size[1] = c_input_sizes_idx_1;
             emxEnsureCapacity_real_T(instrumented_variables, scalarLB);
             y_data = instrumented_variables->data;
             scalarLB = b_irf_store->size[0] * b_irf_store->size[1];
@@ -1393,7 +1390,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
         d = (double)T - h;
         if (p + 1.0 > d) {
-          f_input_sizes_idx_1 = 0;
+          sizes_idx_1 = 0;
           b_input_sizes_idx_1 = 0;
         } else {
           if (p + 1.0 != (int)floor(p + 1.0)) {
@@ -1406,7 +1403,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                                  size[0], &dc_emlrtBCI);
           }
 
-          f_input_sizes_idx_1 = (int)(p + 1.0) - 1;
+          sizes_idx_1 = (int)(p + 1.0) - 1;
           if (((int)d < 1) || ((int)d > instrumented_variables->size[0])) {
             rtDynamicBoundsError((int)d, 1, instrumented_variables->size[0],
                                  &ec_emlrtBCI);
@@ -1416,8 +1413,8 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
         }
 
         if (p > d - 1.0) {
-          b_loop_ub = 0;
-          sizes_idx_1 = 0;
+          b_scalarLB = 0;
+          c_input_sizes_idx_1 = 0;
         } else {
           if (p != (int)floor(p)) {
             rtIntegerError(p, &r_emlrtDCI);
@@ -1428,21 +1425,21 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                                  &bc_emlrtBCI);
           }
 
-          b_loop_ub = (int)p - 1;
+          b_scalarLB = (int)p - 1;
           if (((int)(d - 1.0) < 1) || ((int)(d - 1.0) >
                instrumented_variables->size[0])) {
             rtDynamicBoundsError((int)(d - 1.0), 1, instrumented_variables->
                                  size[0], &cc_emlrtBCI);
           }
 
-          sizes_idx_1 = (int)(d - 1.0);
+          c_input_sizes_idx_1 = (int)(d - 1.0);
         }
 
-        e_input_sizes_idx_1 = b_input_sizes_idx_1 - f_input_sizes_idx_1;
-        d_input_sizes_idx_1 = sizes_idx_1 - b_loop_ub;
-        if ((e_input_sizes_idx_1 != d_input_sizes_idx_1) &&
-            ((e_input_sizes_idx_1 != 1) && (d_input_sizes_idx_1 != 1))) {
-          emlrtDimSizeImpxCheckR2021b(e_input_sizes_idx_1, d_input_sizes_idx_1,
+        f_input_sizes_idx_1 = b_input_sizes_idx_1 - sizes_idx_1;
+        e_input_sizes_idx_1 = c_input_sizes_idx_1 - b_scalarLB;
+        if ((f_input_sizes_idx_1 != e_input_sizes_idx_1) &&
+            ((f_input_sizes_idx_1 != 1) && (e_input_sizes_idx_1 != 1))) {
+          emlrtDimSizeImpxCheckR2021b(f_input_sizes_idx_1, e_input_sizes_idx_1,
             &b_emlrtECI);
         }
 
@@ -1471,37 +1468,36 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           }
         }
 
-        if (e_input_sizes_idx_1 == d_input_sizes_idx_1) {
+        if (f_input_sizes_idx_1 == e_input_sizes_idx_1) {
           scalarLB = varargin_1->size[0] * varargin_1->size[1];
-          varargin_1->size[0] = e_input_sizes_idx_1;
+          varargin_1->size[0] = f_input_sizes_idx_1;
           input_sizes_idx_1 = instrumented_variables->size[1];
           varargin_1->size[1] = instrumented_variables->size[1];
           emxEnsureCapacity_real_T(varargin_1, scalarLB);
           b_irf_store_data = varargin_1->data;
           for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
-            scalarLB = (e_input_sizes_idx_1 / 2) << 1;
+            scalarLB = (f_input_sizes_idx_1 / 2) << 1;
             vectorUB = scalarLB - 2;
             for (i1 = 0; i1 <= vectorUB; i1 += 2) {
               __m128d r3;
-              r2 = _mm_loadu_pd(&y_data[(f_input_sizes_idx_1 + i1) +
+              r2 = _mm_loadu_pd(&y_data[(sizes_idx_1 + i1) +
                                 instrumented_variables->size[0] * b_i]);
-              r3 = _mm_loadu_pd(&y_data[(b_loop_ub + i1) +
+              r3 = _mm_loadu_pd(&y_data[(b_scalarLB + i1) +
                                 instrumented_variables->size[0] * b_i]);
               _mm_storeu_pd(&b_irf_store_data[i1 + varargin_1->size[0] * b_i],
                             _mm_sub_pd(r2, r3));
             }
 
-            for (i1 = scalarLB; i1 < e_input_sizes_idx_1; i1++) {
+            for (i1 = scalarLB; i1 < f_input_sizes_idx_1; i1++) {
               b_irf_store_data[i1 + varargin_1->size[0] * b_i] = y_data
-                [(f_input_sizes_idx_1 + i1) + instrumented_variables->size[0] *
-                b_i] - y_data[(b_loop_ub + i1) + instrumented_variables->size[0]
-                * b_i];
+                [(sizes_idx_1 + i1) + instrumented_variables->size[0] * b_i] -
+                y_data[(b_scalarLB + i1) + instrumented_variables->size[0] * b_i];
             }
           }
         } else {
-          binary_expand_op_1(varargin_1, instrumented_variables,
-                             f_input_sizes_idx_1, b_input_sizes_idx_1, b_loop_ub,
-                             sizes_idx_1);
+          binary_expand_op_1(varargin_1, instrumented_variables, sizes_idx_1,
+                             b_input_sizes_idx_1, b_scalarLB,
+                             c_input_sizes_idx_1);
           b_irf_store_data = varargin_1->data;
         }
 
@@ -1567,9 +1563,9 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
         }
 
         if (b_empty_non_axis_sizes || ((int)norm_sign != 0)) {
-          c_input_sizes_idx_1 = 1;
+          d_input_sizes_idx_1 = 1;
         } else {
-          c_input_sizes_idx_1 = 0;
+          d_input_sizes_idx_1 = 0;
         }
 
         if (b_empty_non_axis_sizes || ((instrumented_variables->size[0] != 0) &&
@@ -1581,7 +1577,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
         scalarLB = x->size[0] * x->size[1];
         x->size[0] = vectorUB;
-        x->size[1] = (input_sizes_idx_1 + c_input_sizes_idx_1) + sizes_idx_1;
+        x->size[1] = (input_sizes_idx_1 + d_input_sizes_idx_1) + sizes_idx_1;
         emxEnsureCapacity_real_T(x, scalarLB);
         x_data = x->data;
         for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
@@ -1590,7 +1586,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           }
         }
 
-        scalarLB = c_input_sizes_idx_1;
+        scalarLB = d_input_sizes_idx_1;
         for (b_i = 0; b_i < scalarLB; b_i++) {
           for (i1 = 0; i1 < vectorUB; i1++) {
             x_data[i1 + x->size[0] * input_sizes_idx_1] = 1.0;
@@ -1600,26 +1596,13 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
         for (b_i = 0; b_i < sizes_idx_1; b_i++) {
           for (i1 = 0; i1 < vectorUB; i1++) {
             x_data[i1 + x->size[0] * ((b_i + input_sizes_idx_1) +
-              c_input_sizes_idx_1)] = y_data[i1 + vectorUB * b_i];
+              d_input_sizes_idx_1)] = y_data[i1 + vectorUB * b_i];
           }
         }
 
         /* OCR, constant, time trend */
-        c_loop_ub = block_exogenous_controls->size[0];
-        scalarLB = b_block_exogenous_controls->size[0] *
-          b_block_exogenous_controls->size[1];
-        b_block_exogenous_controls->size[0] = block_exogenous_controls->size[0];
-        e_loop_ub = block_exogenous_controls->size[1];
-        b_block_exogenous_controls->size[1] = block_exogenous_controls->size[1];
-        emxEnsureCapacity_boolean_T(b_block_exogenous_controls, scalarLB);
-        b_shock_series_data = b_block_exogenous_controls->data;
-        d_loop_ub = block_exogenous_controls->size[0] *
-          block_exogenous_controls->size[1];
-        for (b_i = 0; b_i < d_loop_ub; b_i++) {
-          b_shock_series_data[b_i] = (block_exogenous_controls_data[b_i] != 0.0);
-        }
-
-        if (ifWhileCond(b_block_exogenous_controls)) {
+        c_b = !isequal(block_exogenous_controls);
+        if (c_b) {
           if (p + 1.0 > d) {
             input_sizes_idx_1 = 0;
             scalarLB = 0;
@@ -1646,83 +1629,84 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
           empty_non_axis_sizes = ((x->size[0] != 0) && (x->size[1] != 0));
           if (empty_non_axis_sizes) {
-            e_input_sizes_idx_1 = x->size[0];
+            c_input_sizes_idx_1 = x->size[0];
           } else {
             vectorUB = scalarLB - input_sizes_idx_1;
             if ((vectorUB != 0) && (block_exogenous_controls->size[1] != 0)) {
-              e_input_sizes_idx_1 = vectorUB;
+              c_input_sizes_idx_1 = vectorUB;
             } else {
-              e_input_sizes_idx_1 = x->size[0];
+              c_input_sizes_idx_1 = x->size[0];
               if (vectorUB > x->size[0]) {
-                e_input_sizes_idx_1 = vectorUB;
+                c_input_sizes_idx_1 = vectorUB;
               }
             }
           }
 
-          if ((x->size[0] != e_input_sizes_idx_1) && ((x->size[0] != 0) &&
+          if ((x->size[0] != c_input_sizes_idx_1) && ((x->size[0] != 0) &&
                (x->size[1] != 0))) {
             b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
           }
 
           vectorUB = scalarLB - input_sizes_idx_1;
-          if ((vectorUB != e_input_sizes_idx_1) && ((vectorUB != 0) &&
+          if ((vectorUB != c_input_sizes_idx_1) && ((vectorUB != 0) &&
                (block_exogenous_controls->size[1] != 0))) {
             b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
           }
 
-          b_empty_non_axis_sizes = (e_input_sizes_idx_1 == 0);
+          b_empty_non_axis_sizes = (c_input_sizes_idx_1 == 0);
           if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
-            d_input_sizes_idx_1 = x->size[1];
+            e_input_sizes_idx_1 = x->size[1];
           } else {
-            d_input_sizes_idx_1 = 0;
+            e_input_sizes_idx_1 = 0;
           }
 
           if (b_empty_non_axis_sizes || ((vectorUB != 0) &&
                (block_exogenous_controls->size[1] != 0))) {
-            c_input_sizes_idx_1 = (signed char)block_exogenous_controls->size[1];
+            d_input_sizes_idx_1 = (signed char)block_exogenous_controls->size[1];
           } else {
-            c_input_sizes_idx_1 = 0;
+            d_input_sizes_idx_1 = 0;
           }
 
-          scalarLB = c_block_exogenous_controls->size[0] *
-            c_block_exogenous_controls->size[1];
-          c_block_exogenous_controls->size[0] = vectorUB;
-          c_block_exogenous_controls->size[1] = block_exogenous_controls->size[1];
-          emxEnsureCapacity_real_T(c_block_exogenous_controls, scalarLB);
-          y_data = c_block_exogenous_controls->data;
-          for (b_i = 0; b_i < e_loop_ub; b_i++) {
+          scalarLB = b_block_exogenous_controls->size[0] *
+            b_block_exogenous_controls->size[1];
+          b_block_exogenous_controls->size[0] = vectorUB;
+          b_loop_ub = block_exogenous_controls->size[1];
+          b_block_exogenous_controls->size[1] = block_exogenous_controls->size[1];
+          emxEnsureCapacity_real_T(b_block_exogenous_controls, scalarLB);
+          y_data = b_block_exogenous_controls->data;
+          for (b_i = 0; b_i < b_loop_ub; b_i++) {
             for (i1 = 0; i1 < vectorUB; i1++) {
-              y_data[i1 + c_block_exogenous_controls->size[0] * b_i] =
+              y_data[i1 + b_block_exogenous_controls->size[0] * b_i] =
                 block_exogenous_controls_data[(input_sizes_idx_1 + i1) +
                 block_exogenous_controls->size[0] * b_i];
             }
           }
 
           scalarLB = b_x->size[0] * b_x->size[1];
-          b_x->size[0] = e_input_sizes_idx_1;
-          f_loop_ub = d_input_sizes_idx_1 + c_input_sizes_idx_1;
-          b_x->size[1] = f_loop_ub;
+          b_x->size[0] = c_input_sizes_idx_1;
+          i2 = e_input_sizes_idx_1 + d_input_sizes_idx_1;
+          b_x->size[1] = i2;
           emxEnsureCapacity_real_T(b_x, scalarLB);
           b_x_data = b_x->data;
-          for (b_i = 0; b_i < d_input_sizes_idx_1; b_i++) {
-            for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
+          for (b_i = 0; b_i < e_input_sizes_idx_1; b_i++) {
+            for (i1 = 0; i1 < c_input_sizes_idx_1; i1++) {
               b_x_data[i1 + b_x->size[0] * b_i] = x_data[i1 +
-                e_input_sizes_idx_1 * b_i];
+                c_input_sizes_idx_1 * b_i];
             }
           }
 
-          scalarLB = c_input_sizes_idx_1;
+          scalarLB = d_input_sizes_idx_1;
           for (b_i = 0; b_i < scalarLB; b_i++) {
-            for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
-              b_x_data[i1 + b_x->size[0] * (b_i + d_input_sizes_idx_1)] =
-                y_data[i1 + e_input_sizes_idx_1 * b_i];
+            for (i1 = 0; i1 < c_input_sizes_idx_1; i1++) {
+              b_x_data[i1 + b_x->size[0] * (b_i + e_input_sizes_idx_1)] =
+                y_data[i1 + c_input_sizes_idx_1 * b_i];
             }
           }
 
-          b_loop_ub = b_x->size[0];
+          f_input_sizes_idx_1 = b_x->size[0];
           scalarLB = x->size[0] * x->size[1];
           x->size[0] = b_x->size[0];
-          x->size[1] = f_loop_ub;
+          x->size[1] = i2;
           emxEnsureCapacity_real_T(x, scalarLB);
           x_data = x->data;
           scalarLB = b_x->size[0] * b_x->size[1];
@@ -1732,7 +1716,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
           if (ld == 1.0) {
             if (p + 1.0 > d) {
-              e_input_sizes_idx_1 = 0;
+              input_sizes_idx_1 = 0;
               vectorUB = 0;
             } else {
               if (p + 1.0 != (int)floor(p + 1.0)) {
@@ -1746,7 +1730,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                                      &wb_emlrtBCI);
               }
 
-              e_input_sizes_idx_1 = (int)(p + 1.0) - 1;
+              input_sizes_idx_1 = (int)(p + 1.0) - 1;
               if (((int)d < 1) || ((int)d > block_exogenous_controls->size[0]))
               {
                 rtDynamicBoundsError((int)d, 1, block_exogenous_controls->size[0],
@@ -1757,8 +1741,8 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
             }
 
             if (p > d - 1.0) {
-              d_input_sizes_idx_1 = 0;
-              input_sizes_idx_1 = 0;
+              sizes_idx_1 = 0;
+              b_input_sizes_idx_1 = 0;
             } else {
               if (p != (int)floor(p)) {
                 rtIntegerError(p, &o_emlrtDCI);
@@ -1770,7 +1754,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                                      &ub_emlrtBCI);
               }
 
-              d_input_sizes_idx_1 = (int)p - 1;
+              sizes_idx_1 = (int)p - 1;
               if (((int)(d - 1.0) < 1) || ((int)(d - 1.0) >
                    block_exogenous_controls->size[0])) {
                 rtDynamicBoundsError((int)(d - 1.0), 1,
@@ -1778,77 +1762,75 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                                      &vb_emlrtBCI);
               }
 
-              input_sizes_idx_1 = (int)(d - 1.0);
+              b_input_sizes_idx_1 = (int)(d - 1.0);
             }
 
-            b_input_sizes_idx_1 = vectorUB - e_input_sizes_idx_1;
-            sizes_idx_1 = input_sizes_idx_1 - d_input_sizes_idx_1;
-            if ((b_input_sizes_idx_1 != sizes_idx_1) && ((b_input_sizes_idx_1 !=
-                  1) && (sizes_idx_1 != 1))) {
-              emlrtDimSizeImpxCheckR2021b(b_input_sizes_idx_1, sizes_idx_1,
-                &e_emlrtECI);
+            e_input_sizes_idx_1 = vectorUB - input_sizes_idx_1;
+            c_input_sizes_idx_1 = b_input_sizes_idx_1 - sizes_idx_1;
+            if ((e_input_sizes_idx_1 != c_input_sizes_idx_1) &&
+                ((e_input_sizes_idx_1 != 1) && (c_input_sizes_idx_1 != 1))) {
+              emlrtDimSizeImpxCheckR2021b(e_input_sizes_idx_1,
+                c_input_sizes_idx_1, &e_emlrtECI);
             }
 
             norm_sign = (double)(x->size[1] - block_exogenous_controls->size[1])
               + 1.0;
             if (norm_sign > x->size[1]) {
-              f_input_sizes_idx_1 = 0;
-              f_loop_ub = 0;
+              b_scalarLB = 0;
+              i2 = 0;
             } else {
               scalarLB = (int)norm_sign;
-              if ((norm_sign < 1.0) || (scalarLB > f_loop_ub)) {
-                rtDynamicBoundsError(scalarLB, 1, f_loop_ub, &sb_emlrtBCI);
+              if ((norm_sign < 1.0) || (scalarLB > i2)) {
+                rtDynamicBoundsError(scalarLB, 1, i2, &sb_emlrtBCI);
               }
 
-              f_input_sizes_idx_1 = scalarLB - 1;
-              if (f_loop_ub < 1) {
-                rtDynamicBoundsError(f_loop_ub, 1, f_loop_ub, &tb_emlrtBCI);
+              b_scalarLB = scalarLB - 1;
+              if (i2 < 1) {
+                rtDynamicBoundsError(i2, 1, i2, &tb_emlrtBCI);
               }
             }
 
-            if (b_input_sizes_idx_1 == sizes_idx_1) {
+            if (e_input_sizes_idx_1 == c_input_sizes_idx_1) {
               scalarLB = r1->size[0] * r1->size[1];
-              r1->size[0] = b_input_sizes_idx_1;
+              r1->size[0] = e_input_sizes_idx_1;
               r1->size[1] = block_exogenous_controls->size[1];
               emxEnsureCapacity_real_T(r1, scalarLB);
               y_data = r1->data;
-              for (b_i = 0; b_i < e_loop_ub; b_i++) {
-                scalarLB = (b_input_sizes_idx_1 / 2) << 1;
+              for (b_i = 0; b_i < b_loop_ub; b_i++) {
+                scalarLB = (e_input_sizes_idx_1 / 2) << 1;
                 vectorUB = scalarLB - 2;
                 for (i1 = 0; i1 <= vectorUB; i1 += 2) {
                   _mm_storeu_pd(&y_data[i1 + r1->size[0] * b_i], _mm_sub_pd
                                 (_mm_loadu_pd(&block_exogenous_controls_data
-                    [(e_input_sizes_idx_1 + i1) + block_exogenous_controls->
-                    size[0] * b_i]), _mm_loadu_pd
-                                 (&block_exogenous_controls_data
-                                  [(d_input_sizes_idx_1 + i1) +
-                                  block_exogenous_controls->size[0] * b_i])));
+                    [(input_sizes_idx_1 + i1) + block_exogenous_controls->size[0]
+                    * b_i]), _mm_loadu_pd(&block_exogenous_controls_data
+                    [(sizes_idx_1 + i1) + block_exogenous_controls->size[0] *
+                    b_i])));
                 }
 
-                for (i1 = scalarLB; i1 < b_input_sizes_idx_1; i1++) {
+                for (i1 = scalarLB; i1 < e_input_sizes_idx_1; i1++) {
                   y_data[i1 + r1->size[0] * b_i] =
-                    block_exogenous_controls_data[(e_input_sizes_idx_1 + i1) +
+                    block_exogenous_controls_data[(input_sizes_idx_1 + i1) +
                     block_exogenous_controls->size[0] * b_i] -
-                    block_exogenous_controls_data[(d_input_sizes_idx_1 + i1) +
+                    block_exogenous_controls_data[(sizes_idx_1 + i1) +
                     block_exogenous_controls->size[0] * b_i];
                 }
               }
             } else {
-              binary_expand_op_1(r1, block_exogenous_controls,
-                                 e_input_sizes_idx_1, vectorUB,
-                                 d_input_sizes_idx_1, input_sizes_idx_1);
+              binary_expand_op_1(r1, block_exogenous_controls, input_sizes_idx_1,
+                                 vectorUB, sizes_idx_1, b_input_sizes_idx_1);
               y_data = r1->data;
             }
 
             result[0] = b_x->size[0];
-            scalarLB = f_loop_ub - f_input_sizes_idx_1;
+            scalarLB = i2 - b_scalarLB;
             result[1] = scalarLB;
             rtSubAssignSizeCheck(&result[0], 2, &r1->size[0], 2, &f_emlrtECI);
             result[0] = b_x->size[0];
             for (b_i = 0; b_i < scalarLB; b_i++) {
-              for (i1 = 0; i1 < b_loop_ub; i1++) {
-                x_data[i1 + x->size[0] * (f_input_sizes_idx_1 + b_i)] =
-                  y_data[i1 + result[0] * b_i];
+              for (i1 = 0; i1 < f_input_sizes_idx_1; i1++) {
+                x_data[i1 + x->size[0] * (b_scalarLB + b_i)] = y_data[i1 +
+                  result[0] * b_i];
               }
             }
           }
@@ -1879,42 +1861,42 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
           empty_non_axis_sizes = ((x->size[0] != 0) && (x->size[1] != 0));
           if (empty_non_axis_sizes) {
-            e_input_sizes_idx_1 = x->size[0];
+            sizes_idx_1 = x->size[0];
           } else {
             vectorUB = scalarLB - input_sizes_idx_1;
             if ((vectorUB != 0) && (endogenous_variables->size[1] != 0)) {
-              e_input_sizes_idx_1 = vectorUB;
+              sizes_idx_1 = vectorUB;
             } else {
-              e_input_sizes_idx_1 = x->size[0];
+              sizes_idx_1 = x->size[0];
               if (vectorUB > x->size[0]) {
-                e_input_sizes_idx_1 = vectorUB;
+                sizes_idx_1 = vectorUB;
               }
             }
           }
 
-          if ((x->size[0] != e_input_sizes_idx_1) && ((x->size[0] != 0) &&
-               (x->size[1] != 0))) {
+          if ((x->size[0] != sizes_idx_1) && ((x->size[0] != 0) && (x->size[1]
+                != 0))) {
             b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
           }
 
           vectorUB = scalarLB - input_sizes_idx_1;
-          if ((vectorUB != e_input_sizes_idx_1) && ((vectorUB != 0) &&
+          if ((vectorUB != sizes_idx_1) && ((vectorUB != 0) &&
                (endogenous_variables->size[1] != 0))) {
             b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
           }
 
-          b_empty_non_axis_sizes = (e_input_sizes_idx_1 == 0);
+          b_empty_non_axis_sizes = (sizes_idx_1 == 0);
           if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
-            b_input_sizes_idx_1 = x->size[1];
+            c_input_sizes_idx_1 = x->size[1];
           } else {
-            b_input_sizes_idx_1 = 0;
+            c_input_sizes_idx_1 = 0;
           }
 
           if (b_empty_non_axis_sizes || ((vectorUB != 0) &&
                (endogenous_variables->size[1] != 0))) {
-            c_input_sizes_idx_1 = (signed char)endogenous_variables->size[1];
+            d_input_sizes_idx_1 = (signed char)endogenous_variables->size[1];
           } else {
-            c_input_sizes_idx_1 = 0;
+            d_input_sizes_idx_1 = 0;
           }
 
           scalarLB = b_endogenous_variables->size[0] *
@@ -1932,30 +1914,29 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           }
 
           scalarLB = b_x->size[0] * b_x->size[1];
-          b_x->size[0] = e_input_sizes_idx_1;
-          f_loop_ub = b_input_sizes_idx_1 + c_input_sizes_idx_1;
-          b_x->size[1] = f_loop_ub;
+          b_x->size[0] = sizes_idx_1;
+          i2 = c_input_sizes_idx_1 + d_input_sizes_idx_1;
+          b_x->size[1] = i2;
           emxEnsureCapacity_real_T(b_x, scalarLB);
           b_x_data = b_x->data;
-          for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
-            for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
-              b_x_data[i1 + b_x->size[0] * b_i] = x_data[i1 +
-                e_input_sizes_idx_1 * b_i];
+          for (b_i = 0; b_i < c_input_sizes_idx_1; b_i++) {
+            for (i1 = 0; i1 < sizes_idx_1; i1++) {
+              b_x_data[i1 + b_x->size[0] * b_i] = x_data[i1 + sizes_idx_1 * b_i];
             }
           }
 
-          scalarLB = c_input_sizes_idx_1;
+          scalarLB = d_input_sizes_idx_1;
           for (b_i = 0; b_i < scalarLB; b_i++) {
-            for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
-              b_x_data[i1 + b_x->size[0] * (b_i + b_input_sizes_idx_1)] =
-                y_data[i1 + e_input_sizes_idx_1 * b_i];
+            for (i1 = 0; i1 < sizes_idx_1; i1++) {
+              b_x_data[i1 + b_x->size[0] * (b_i + c_input_sizes_idx_1)] =
+                y_data[i1 + sizes_idx_1 * b_i];
             }
           }
 
-          b_loop_ub = b_x->size[0];
+          f_input_sizes_idx_1 = b_x->size[0];
           scalarLB = x->size[0] * x->size[1];
           x->size[0] = b_x->size[0];
-          x->size[1] = f_loop_ub;
+          x->size[1] = i2;
           emxEnsureCapacity_real_T(x, scalarLB);
           x_data = x->data;
           scalarLB = b_x->size[0] * b_x->size[1];
@@ -1968,7 +1949,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
             double d1;
             double d2;
             if (norm_sign > b_b) {
-              e_input_sizes_idx_1 = 0;
+              c_input_sizes_idx_1 = 0;
               vectorUB = 0;
             } else {
               if (norm_sign != (int)floor(norm_sign)) {
@@ -1979,7 +1960,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 rtDynamicBoundsError((int)norm_sign, 1, loop_ub, &w_emlrtBCI);
               }
 
-              e_input_sizes_idx_1 = (int)norm_sign - 1;
+              c_input_sizes_idx_1 = (int)norm_sign - 1;
               if (((int)b_b < 1) || ((int)b_b > loop_ub)) {
                 rtDynamicBoundsError((int)b_b, 1, loop_ub, &x_emlrtBCI);
               }
@@ -1990,7 +1971,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
             d1 = p - j;
             d2 = (d - 1.0) - j;
             if (d1 > d2) {
-              d_input_sizes_idx_1 = 0;
+              sizes_idx_1 = 0;
               input_sizes_idx_1 = 0;
             } else {
               if (d1 != (int)floor(d1)) {
@@ -2001,7 +1982,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 rtDynamicBoundsError((int)d1, 1, loop_ub, &u_emlrtBCI);
               }
 
-              d_input_sizes_idx_1 = (int)d1 - 1;
+              sizes_idx_1 = (int)d1 - 1;
               if (((int)d2 < 1) || ((int)d2 > loop_ub)) {
                 rtDynamicBoundsError((int)d2, 1, loop_ub, &v_emlrtBCI);
               }
@@ -2009,89 +1990,78 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               input_sizes_idx_1 = (int)d2;
             }
 
-            b_input_sizes_idx_1 = vectorUB - e_input_sizes_idx_1;
-            sizes_idx_1 = input_sizes_idx_1 - d_input_sizes_idx_1;
-            if ((b_input_sizes_idx_1 != sizes_idx_1) && ((b_input_sizes_idx_1 !=
-                  1) && (sizes_idx_1 != 1))) {
-              emlrtDimSizeImpxCheckR2021b(b_input_sizes_idx_1, sizes_idx_1,
-                &g_emlrtECI);
+            e_input_sizes_idx_1 = vectorUB - c_input_sizes_idx_1;
+            b_input_sizes_idx_1 = input_sizes_idx_1 - sizes_idx_1;
+            if ((e_input_sizes_idx_1 != b_input_sizes_idx_1) &&
+                ((e_input_sizes_idx_1 != 1) && (b_input_sizes_idx_1 != 1))) {
+              emlrtDimSizeImpxCheckR2021b(e_input_sizes_idx_1,
+                b_input_sizes_idx_1, &g_emlrtECI);
             }
 
             scalarLB = (x->size[1] - N) + 1;
             if (scalarLB > x->size[1]) {
-              f_input_sizes_idx_1 = 0;
-              f_loop_ub = 0;
+              b_scalarLB = 0;
+              i2 = 0;
             } else {
-              if ((scalarLB < 1) || (scalarLB > f_loop_ub)) {
-                rtDynamicBoundsError(scalarLB, 1, f_loop_ub, &s_emlrtBCI);
+              if ((scalarLB < 1) || (scalarLB > i2)) {
+                rtDynamicBoundsError(scalarLB, 1, i2, &s_emlrtBCI);
               }
 
-              f_input_sizes_idx_1 = scalarLB - 1;
-              if (f_loop_ub < 1) {
-                rtDynamicBoundsError(f_loop_ub, 1, f_loop_ub, &t_emlrtBCI);
+              b_scalarLB = scalarLB - 1;
+              if (i2 < 1) {
+                rtDynamicBoundsError(i2, 1, i2, &t_emlrtBCI);
               }
             }
 
-            if (b_input_sizes_idx_1 == sizes_idx_1) {
+            if (e_input_sizes_idx_1 == b_input_sizes_idx_1) {
               scalarLB = instrumented_variables->size[0] *
                 instrumented_variables->size[1];
-              instrumented_variables->size[0] = b_input_sizes_idx_1;
+              instrumented_variables->size[0] = e_input_sizes_idx_1;
               instrumented_variables->size[1] = N;
               emxEnsureCapacity_real_T(instrumented_variables, scalarLB);
               y_data = instrumented_variables->data;
-              scalarLB = (b_input_sizes_idx_1 / 2) << 1;
+              scalarLB = (e_input_sizes_idx_1 / 2) << 1;
               vectorUB = scalarLB - 2;
               for (b_i = 0; b_i < N; b_i++) {
                 for (i1 = 0; i1 <= vectorUB; i1 += 2) {
                   _mm_storeu_pd(&y_data[i1 + instrumented_variables->size[0] *
                                 b_i], _mm_sub_pd(_mm_loadu_pd
-                    (&endogenous_variables_data[(e_input_sizes_idx_1 + i1) +
+                    (&endogenous_variables_data[(c_input_sizes_idx_1 + i1) +
                      endogenous_variables->size[0] * b_i]), _mm_loadu_pd
-                    (&endogenous_variables_data[(d_input_sizes_idx_1 + i1) +
+                    (&endogenous_variables_data[(sizes_idx_1 + i1) +
                      endogenous_variables->size[0] * b_i])));
                 }
 
-                for (i1 = scalarLB; i1 < b_input_sizes_idx_1; i1++) {
+                for (i1 = scalarLB; i1 < e_input_sizes_idx_1; i1++) {
                   y_data[i1 + instrumented_variables->size[0] * b_i] =
-                    endogenous_variables_data[(e_input_sizes_idx_1 + i1) +
+                    endogenous_variables_data[(c_input_sizes_idx_1 + i1) +
                     endogenous_variables->size[0] * b_i] -
-                    endogenous_variables_data[(d_input_sizes_idx_1 + i1) +
+                    endogenous_variables_data[(sizes_idx_1 + i1) +
                     endogenous_variables->size[0] * b_i];
                 }
               }
             } else {
               binary_expand_op_1(instrumented_variables, endogenous_variables,
-                                 e_input_sizes_idx_1, vectorUB,
-                                 d_input_sizes_idx_1, input_sizes_idx_1);
+                                 c_input_sizes_idx_1, vectorUB, sizes_idx_1,
+                                 input_sizes_idx_1);
               y_data = instrumented_variables->data;
             }
 
             result[0] = b_x->size[0];
-            scalarLB = f_loop_ub - f_input_sizes_idx_1;
+            scalarLB = i2 - b_scalarLB;
             result[1] = scalarLB;
             rtSubAssignSizeCheck(&result[0], 2, &instrumented_variables->size[0],
                                  2, &h_emlrtECI);
             result[0] = b_x->size[0];
             for (b_i = 0; b_i < scalarLB; b_i++) {
-              for (i1 = 0; i1 < b_loop_ub; i1++) {
-                x_data[i1 + x->size[0] * (f_input_sizes_idx_1 + b_i)] =
-                  y_data[i1 + result[0] * b_i];
+              for (i1 = 0; i1 < f_input_sizes_idx_1; i1++) {
+                x_data[i1 + x->size[0] * (b_scalarLB + b_i)] = y_data[i1 +
+                  result[0] * b_i];
               }
             }
           }
 
-          scalarLB = b_block_exogenous_controls->size[0] *
-            b_block_exogenous_controls->size[1];
-          b_block_exogenous_controls->size[0] = c_loop_ub;
-          b_block_exogenous_controls->size[1] = e_loop_ub;
-          emxEnsureCapacity_boolean_T(b_block_exogenous_controls, scalarLB);
-          b_shock_series_data = b_block_exogenous_controls->data;
-          for (b_i = 0; b_i < d_loop_ub; b_i++) {
-            b_shock_series_data[b_i] = (block_exogenous_controls_data[b_i] !=
-              0.0);
-          }
-
-          if (ifWhileCond(b_block_exogenous_controls)) {
+          if (c_b) {
             if (norm_sign > b_b) {
               input_sizes_idx_1 = 0;
               scalarLB = 0;
@@ -2100,13 +2070,18 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 rtIntegerError(norm_sign, &f_emlrtDCI);
               }
 
-              if (((int)norm_sign < 1) || ((int)norm_sign > c_loop_ub)) {
-                rtDynamicBoundsError((int)norm_sign, 1, c_loop_ub, &q_emlrtBCI);
+              if (((int)norm_sign < 1) || ((int)norm_sign >
+                   block_exogenous_controls->size[0])) {
+                rtDynamicBoundsError((int)norm_sign, 1,
+                                     block_exogenous_controls->size[0],
+                                     &q_emlrtBCI);
               }
 
               input_sizes_idx_1 = (int)norm_sign - 1;
-              if (((int)b_b < 1) || ((int)b_b > c_loop_ub)) {
-                rtDynamicBoundsError((int)b_b, 1, c_loop_ub, &r_emlrtBCI);
+              if (((int)b_b < 1) || ((int)b_b > block_exogenous_controls->size[0]))
+              {
+                rtDynamicBoundsError((int)b_b, 1, block_exogenous_controls->
+                                     size[0], &r_emlrtBCI);
               }
 
               scalarLB = (int)b_b;
@@ -2114,51 +2089,52 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
             empty_non_axis_sizes = ((x->size[0] != 0) && (x->size[1] != 0));
             if (empty_non_axis_sizes) {
-              e_input_sizes_idx_1 = b_x->size[0];
+              c_input_sizes_idx_1 = b_x->size[0];
             } else {
               vectorUB = scalarLB - input_sizes_idx_1;
               if ((vectorUB != 0) && (block_exogenous_controls->size[1] != 0)) {
-                e_input_sizes_idx_1 = vectorUB;
+                c_input_sizes_idx_1 = vectorUB;
               } else {
-                e_input_sizes_idx_1 = b_x->size[0];
+                c_input_sizes_idx_1 = b_x->size[0];
                 if (vectorUB > b_x->size[0]) {
-                  e_input_sizes_idx_1 = vectorUB;
+                  c_input_sizes_idx_1 = vectorUB;
                 }
               }
             }
 
-            if ((x->size[0] != e_input_sizes_idx_1) && ((x->size[0] != 0) &&
+            if ((x->size[0] != c_input_sizes_idx_1) && ((x->size[0] != 0) &&
                  (x->size[1] != 0))) {
               b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
             }
 
             vectorUB = scalarLB - input_sizes_idx_1;
-            if ((vectorUB != e_input_sizes_idx_1) && ((vectorUB != 0) &&
+            if ((vectorUB != c_input_sizes_idx_1) && ((vectorUB != 0) &&
                  (block_exogenous_controls->size[1] != 0))) {
               b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
             }
 
-            b_empty_non_axis_sizes = (e_input_sizes_idx_1 == 0);
+            b_empty_non_axis_sizes = (c_input_sizes_idx_1 == 0);
             if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
-              sizes_idx_1 = x->size[1];
+              b_input_sizes_idx_1 = x->size[1];
             } else {
-              sizes_idx_1 = 0;
+              b_input_sizes_idx_1 = 0;
             }
 
             if (b_empty_non_axis_sizes || ((vectorUB != 0) &&
                  (block_exogenous_controls->size[1] != 0))) {
-              c_input_sizes_idx_1 = (signed char)block_exogenous_controls->size
+              d_input_sizes_idx_1 = (signed char)block_exogenous_controls->size
                 [1];
             } else {
-              c_input_sizes_idx_1 = 0;
+              d_input_sizes_idx_1 = 0;
             }
 
             scalarLB = b_irf_store->size[0] * b_irf_store->size[1];
             b_irf_store->size[0] = vectorUB;
-            b_irf_store->size[1] = e_loop_ub;
+            b_loop_ub = block_exogenous_controls->size[1];
+            b_irf_store->size[1] = block_exogenous_controls->size[1];
             emxEnsureCapacity_real_T(b_irf_store, scalarLB);
             b_irf_store_data = b_irf_store->data;
-            for (b_i = 0; b_i < e_loop_ub; b_i++) {
+            for (b_i = 0; b_i < b_loop_ub; b_i++) {
               for (i1 = 0; i1 < vectorUB; i1++) {
                 b_irf_store_data[i1 + b_irf_store->size[0] * b_i] =
                   block_exogenous_controls_data[(input_sizes_idx_1 + i1) +
@@ -2167,30 +2143,30 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
             }
 
             scalarLB = b_x->size[0] * b_x->size[1];
-            b_x->size[0] = e_input_sizes_idx_1;
-            f_loop_ub = sizes_idx_1 + c_input_sizes_idx_1;
-            b_x->size[1] = f_loop_ub;
+            b_x->size[0] = c_input_sizes_idx_1;
+            i2 = b_input_sizes_idx_1 + d_input_sizes_idx_1;
+            b_x->size[1] = i2;
             emxEnsureCapacity_real_T(b_x, scalarLB);
             b_x_data = b_x->data;
-            for (b_i = 0; b_i < sizes_idx_1; b_i++) {
-              for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
+            for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
+              for (i1 = 0; i1 < c_input_sizes_idx_1; i1++) {
                 b_x_data[i1 + b_x->size[0] * b_i] = x_data[i1 +
-                  e_input_sizes_idx_1 * b_i];
+                  c_input_sizes_idx_1 * b_i];
               }
             }
 
-            scalarLB = c_input_sizes_idx_1;
+            scalarLB = d_input_sizes_idx_1;
             for (b_i = 0; b_i < scalarLB; b_i++) {
-              for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
-                b_x_data[i1 + b_x->size[0] * (b_i + sizes_idx_1)] =
-                  b_irf_store_data[i1 + e_input_sizes_idx_1 * b_i];
+              for (i1 = 0; i1 < c_input_sizes_idx_1; i1++) {
+                b_x_data[i1 + b_x->size[0] * (b_i + b_input_sizes_idx_1)] =
+                  b_irf_store_data[i1 + c_input_sizes_idx_1 * b_i];
               }
             }
 
-            b_loop_ub = b_x->size[0];
+            f_input_sizes_idx_1 = b_x->size[0];
             scalarLB = x->size[0] * x->size[1];
             x->size[0] = b_x->size[0];
-            x->size[1] = f_loop_ub;
+            x->size[1] = i2;
             emxEnsureCapacity_real_T(x, scalarLB);
             x_data = x->data;
             scalarLB = b_x->size[0] * b_x->size[1];
@@ -2200,20 +2176,26 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
             if (ld == 1.0) {
               if (norm_sign > b_b) {
-                e_input_sizes_idx_1 = 0;
+                input_sizes_idx_1 = 0;
                 vectorUB = 0;
               } else {
                 if (norm_sign != (int)floor(norm_sign)) {
                   rtIntegerError(norm_sign, &e_emlrtDCI);
                 }
 
-                if (((int)norm_sign < 1) || ((int)norm_sign > c_loop_ub)) {
-                  rtDynamicBoundsError((int)norm_sign, 1, c_loop_ub, &o_emlrtBCI);
+                if (((int)norm_sign < 1) || ((int)norm_sign >
+                     block_exogenous_controls->size[0])) {
+                  rtDynamicBoundsError((int)norm_sign, 1,
+                                       block_exogenous_controls->size[0],
+                                       &o_emlrtBCI);
                 }
 
-                e_input_sizes_idx_1 = (int)norm_sign - 1;
-                if (((int)b_b < 1) || ((int)b_b > c_loop_ub)) {
-                  rtDynamicBoundsError((int)b_b, 1, c_loop_ub, &p_emlrtBCI);
+                input_sizes_idx_1 = (int)norm_sign - 1;
+                if (((int)b_b < 1) || ((int)b_b > block_exogenous_controls->
+                                       size[0])) {
+                  rtDynamicBoundsError((int)b_b, 1,
+                                       block_exogenous_controls->size[0],
+                                       &p_emlrtBCI);
                 }
 
                 vectorUB = (int)b_b;
@@ -2222,95 +2204,102 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               norm_sign = p - j;
               b_b = (d - 1.0) - j;
               if (norm_sign > b_b) {
-                d_input_sizes_idx_1 = 0;
-                input_sizes_idx_1 = 0;
+                e_input_sizes_idx_1 = 0;
+                b_input_sizes_idx_1 = 0;
               } else {
                 if (norm_sign != (int)floor(norm_sign)) {
                   rtIntegerError(norm_sign, &d_emlrtDCI);
                 }
 
-                if (((int)norm_sign < 1) || ((int)norm_sign > c_loop_ub)) {
-                  rtDynamicBoundsError((int)norm_sign, 1, c_loop_ub, &m_emlrtBCI);
+                if (((int)norm_sign < 1) || ((int)norm_sign >
+                     block_exogenous_controls->size[0])) {
+                  rtDynamicBoundsError((int)norm_sign, 1,
+                                       block_exogenous_controls->size[0],
+                                       &m_emlrtBCI);
                 }
 
-                d_input_sizes_idx_1 = (int)norm_sign - 1;
-                if (((int)b_b < 1) || ((int)b_b > c_loop_ub)) {
-                  rtDynamicBoundsError((int)b_b, 1, c_loop_ub, &n_emlrtBCI);
+                e_input_sizes_idx_1 = (int)norm_sign - 1;
+                if (((int)b_b < 1) || ((int)b_b > block_exogenous_controls->
+                                       size[0])) {
+                  rtDynamicBoundsError((int)b_b, 1,
+                                       block_exogenous_controls->size[0],
+                                       &n_emlrtBCI);
                 }
 
-                input_sizes_idx_1 = (int)b_b;
+                b_input_sizes_idx_1 = (int)b_b;
               }
 
-              b_input_sizes_idx_1 = vectorUB - e_input_sizes_idx_1;
-              sizes_idx_1 = input_sizes_idx_1 - d_input_sizes_idx_1;
-              if ((b_input_sizes_idx_1 != sizes_idx_1) && ((b_input_sizes_idx_1
-                    != 1) && (sizes_idx_1 != 1))) {
-                emlrtDimSizeImpxCheckR2021b(b_input_sizes_idx_1, sizes_idx_1,
+              sizes_idx_1 = vectorUB - input_sizes_idx_1;
+              c_input_sizes_idx_1 = b_input_sizes_idx_1 - e_input_sizes_idx_1;
+              if ((sizes_idx_1 != c_input_sizes_idx_1) && ((sizes_idx_1 != 1) &&
+                   (c_input_sizes_idx_1 != 1))) {
+                emlrtDimSizeImpxCheckR2021b(sizes_idx_1, c_input_sizes_idx_1,
                   &i_emlrtECI);
               }
 
               norm_sign = (double)(x->size[1] - block_exogenous_controls->size[1])
                 + 1.0;
               if (norm_sign > x->size[1]) {
-                f_input_sizes_idx_1 = 0;
-                f_loop_ub = 0;
+                b_scalarLB = 0;
+                i2 = 0;
               } else {
                 scalarLB = (int)norm_sign;
-                if ((norm_sign < 1.0) || (scalarLB > f_loop_ub)) {
-                  rtDynamicBoundsError(scalarLB, 1, f_loop_ub, &k_emlrtBCI);
+                if ((norm_sign < 1.0) || (scalarLB > i2)) {
+                  rtDynamicBoundsError(scalarLB, 1, i2, &k_emlrtBCI);
                 }
 
-                f_input_sizes_idx_1 = scalarLB - 1;
-                if (f_loop_ub < 1) {
-                  rtDynamicBoundsError(f_loop_ub, 1, f_loop_ub, &l_emlrtBCI);
+                b_scalarLB = scalarLB - 1;
+                if (i2 < 1) {
+                  rtDynamicBoundsError(i2, 1, i2, &l_emlrtBCI);
                 }
               }
 
-              if (b_input_sizes_idx_1 == sizes_idx_1) {
+              if (sizes_idx_1 == c_input_sizes_idx_1) {
                 scalarLB = instrumented_variables->size[0] *
                   instrumented_variables->size[1];
-                instrumented_variables->size[0] = b_input_sizes_idx_1;
-                instrumented_variables->size[1] = e_loop_ub;
+                instrumented_variables->size[0] = sizes_idx_1;
+                instrumented_variables->size[1] = block_exogenous_controls->
+                  size[1];
                 emxEnsureCapacity_real_T(instrumented_variables, scalarLB);
                 y_data = instrumented_variables->data;
-                for (b_i = 0; b_i < e_loop_ub; b_i++) {
-                  scalarLB = (b_input_sizes_idx_1 / 2) << 1;
+                for (b_i = 0; b_i < b_loop_ub; b_i++) {
+                  scalarLB = (sizes_idx_1 / 2) << 1;
                   vectorUB = scalarLB - 2;
                   for (i1 = 0; i1 <= vectorUB; i1 += 2) {
                     _mm_storeu_pd(&y_data[i1 + instrumented_variables->size[0] *
                                   b_i], _mm_sub_pd(_mm_loadu_pd
+                      (&block_exogenous_controls_data[(input_sizes_idx_1 + i1) +
+                       block_exogenous_controls->size[0] * b_i]), _mm_loadu_pd
                       (&block_exogenous_controls_data[(e_input_sizes_idx_1 + i1)
-                       + block_exogenous_controls->size[0] * b_i]), _mm_loadu_pd
-                      (&block_exogenous_controls_data[(d_input_sizes_idx_1 + i1)
                        + block_exogenous_controls->size[0] * b_i])));
                   }
 
-                  for (i1 = scalarLB; i1 < b_input_sizes_idx_1; i1++) {
+                  for (i1 = scalarLB; i1 < sizes_idx_1; i1++) {
                     y_data[i1 + instrumented_variables->size[0] * b_i] =
-                      block_exogenous_controls_data[(e_input_sizes_idx_1 + i1) +
+                      block_exogenous_controls_data[(input_sizes_idx_1 + i1) +
                       block_exogenous_controls->size[0] * b_i] -
-                      block_exogenous_controls_data[(d_input_sizes_idx_1 + i1) +
+                      block_exogenous_controls_data[(e_input_sizes_idx_1 + i1) +
                       block_exogenous_controls->size[0] * b_i];
                   }
                 }
               } else {
                 binary_expand_op_1(instrumented_variables,
-                                   block_exogenous_controls, e_input_sizes_idx_1,
-                                   vectorUB, d_input_sizes_idx_1,
-                                   input_sizes_idx_1);
+                                   block_exogenous_controls, input_sizes_idx_1,
+                                   vectorUB, e_input_sizes_idx_1,
+                                   b_input_sizes_idx_1);
                 y_data = instrumented_variables->data;
               }
 
               result[0] = b_x->size[0];
-              scalarLB = f_loop_ub - f_input_sizes_idx_1;
+              scalarLB = i2 - b_scalarLB;
               result[1] = scalarLB;
               rtSubAssignSizeCheck(&result[0], 2, &instrumented_variables->size
                                    [0], 2, &j_emlrtECI);
               result[0] = b_x->size[0];
               for (b_i = 0; b_i < scalarLB; b_i++) {
-                for (i1 = 0; i1 < b_loop_ub; i1++) {
-                  x_data[i1 + x->size[0] * (f_input_sizes_idx_1 + b_i)] =
-                    y_data[i1 + result[0] * b_i];
+                for (i1 = 0; i1 < f_input_sizes_idx_1; i1++) {
+                  x_data[i1 + x->size[0] * (b_scalarLB + b_i)] = y_data[i1 +
+                    result[0] * b_i];
                 }
               }
             }
@@ -2340,49 +2329,49 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
         }
 
         if (l + 1.0 > x->size[1]) {
-          d_input_sizes_idx_1 = 0;
+          e_input_sizes_idx_1 = 0;
           b_input_sizes_idx_1 = 0;
         } else {
           if ((int)(l + 1.0) > x->size[1]) {
             rtDynamicBoundsError(3, 1, x->size[1], &pb_emlrtBCI);
           }
 
-          d_input_sizes_idx_1 = (int)(l + 1.0) - 1;
+          e_input_sizes_idx_1 = (int)(l + 1.0) - 1;
           b_input_sizes_idx_1 = x->size[1];
         }
 
         vectorUB = scalarLB - input_sizes_idx_1;
         if (vectorUB != 0) {
-          e_input_sizes_idx_1 = vectorUB;
+          c_input_sizes_idx_1 = vectorUB;
         } else if ((x->size[0] != 0) && (b_input_sizes_idx_1 -
-                    d_input_sizes_idx_1 != 0)) {
-          e_input_sizes_idx_1 = x->size[0];
+                    e_input_sizes_idx_1 != 0)) {
+          c_input_sizes_idx_1 = x->size[0];
         } else {
-          e_input_sizes_idx_1 = 0;
+          c_input_sizes_idx_1 = 0;
           if (x->size[0] > 0) {
-            e_input_sizes_idx_1 = x->size[0];
+            c_input_sizes_idx_1 = x->size[0];
           }
         }
 
-        if ((vectorUB != e_input_sizes_idx_1) && (vectorUB != 0)) {
+        if ((vectorUB != c_input_sizes_idx_1) && (vectorUB != 0)) {
           b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
         }
 
-        if ((x->size[0] != e_input_sizes_idx_1) && ((x->size[0] != 0) &&
-             (b_input_sizes_idx_1 - d_input_sizes_idx_1 != 0))) {
+        if ((x->size[0] != c_input_sizes_idx_1) && ((x->size[0] != 0) &&
+             (b_input_sizes_idx_1 - e_input_sizes_idx_1 != 0))) {
           b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
         }
 
-        empty_non_axis_sizes = (e_input_sizes_idx_1 == 0);
+        empty_non_axis_sizes = (c_input_sizes_idx_1 == 0);
         if (empty_non_axis_sizes || (vectorUB != 0)) {
-          c_input_sizes_idx_1 = (signed char)shock_series->size[1];
+          d_input_sizes_idx_1 = (signed char)shock_series->size[1];
         } else {
-          c_input_sizes_idx_1 = 0;
+          d_input_sizes_idx_1 = 0;
         }
 
         if (empty_non_axis_sizes || ((x->size[0] != 0) && (b_input_sizes_idx_1 -
-              d_input_sizes_idx_1 != 0))) {
-          sizes_idx_1 = b_input_sizes_idx_1 - d_input_sizes_idx_1;
+              e_input_sizes_idx_1 != 0))) {
+          sizes_idx_1 = b_input_sizes_idx_1 - e_input_sizes_idx_1;
         } else {
           sizes_idx_1 = 0;
         }
@@ -2403,35 +2392,35 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
         input_sizes_idx_1 = x->size[0];
         scalarLB = b_x->size[0] * b_x->size[1];
         b_x->size[0] = x->size[0];
-        vectorUB = b_input_sizes_idx_1 - d_input_sizes_idx_1;
+        vectorUB = b_input_sizes_idx_1 - e_input_sizes_idx_1;
         b_x->size[1] = vectorUB;
         emxEnsureCapacity_real_T(b_x, scalarLB);
         b_x_data = b_x->data;
         for (b_i = 0; b_i < vectorUB; b_i++) {
           for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
             b_x_data[i1 + b_x->size[0] * b_i] = x_data[i1 + x->size[0] *
-              (d_input_sizes_idx_1 + b_i)];
+              (e_input_sizes_idx_1 + b_i)];
           }
         }
 
         scalarLB = instrumented_variables->size[0] *
           instrumented_variables->size[1];
-        instrumented_variables->size[0] = e_input_sizes_idx_1;
-        instrumented_variables->size[1] = c_input_sizes_idx_1 + sizes_idx_1;
+        instrumented_variables->size[0] = c_input_sizes_idx_1;
+        instrumented_variables->size[1] = d_input_sizes_idx_1 + sizes_idx_1;
         emxEnsureCapacity_real_T(instrumented_variables, scalarLB);
         y_data = instrumented_variables->data;
-        scalarLB = c_input_sizes_idx_1;
+        scalarLB = d_input_sizes_idx_1;
         for (b_i = 0; b_i < scalarLB; b_i++) {
-          for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
+          for (i1 = 0; i1 < c_input_sizes_idx_1; i1++) {
             y_data[i1 + instrumented_variables->size[0] * b_i] =
-              b_irf_store_data[i1 + e_input_sizes_idx_1 * b_i];
+              b_irf_store_data[i1 + c_input_sizes_idx_1 * b_i];
           }
         }
 
         for (b_i = 0; b_i < sizes_idx_1; b_i++) {
-          for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
+          for (i1 = 0; i1 < c_input_sizes_idx_1; i1++) {
             y_data[i1 + instrumented_variables->size[0] * (b_i +
-              c_input_sizes_idx_1)] = b_x_data[i1 + e_input_sizes_idx_1 * b_i];
+              d_input_sizes_idx_1)] = b_x_data[i1 + c_input_sizes_idx_1 * b_i];
           }
         }
 
@@ -2469,38 +2458,38 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
             empty_non_axis_sizes = ((x->size[0] != 0) && (x->size[1] != 0));
             if (empty_non_axis_sizes) {
-              d_input_sizes_idx_1 = x->size[0];
+              e_input_sizes_idx_1 = x->size[0];
             } else {
-              d_input_sizes_idx_1 = scalarLB - input_sizes_idx_1;
-              if (d_input_sizes_idx_1 == 0) {
-                d_input_sizes_idx_1 = x->size[0];
+              e_input_sizes_idx_1 = scalarLB - input_sizes_idx_1;
+              if (e_input_sizes_idx_1 == 0) {
+                e_input_sizes_idx_1 = x->size[0];
                 if (x->size[0] < 0) {
-                  d_input_sizes_idx_1 = 0;
+                  e_input_sizes_idx_1 = 0;
                 }
               }
             }
 
-            if ((x->size[0] != d_input_sizes_idx_1) && ((x->size[0] != 0) &&
+            if ((x->size[0] != e_input_sizes_idx_1) && ((x->size[0] != 0) &&
                  (x->size[1] != 0))) {
               b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
             }
 
             vectorUB = scalarLB - input_sizes_idx_1;
-            if ((vectorUB != d_input_sizes_idx_1) && (vectorUB != 0)) {
+            if ((vectorUB != e_input_sizes_idx_1) && (vectorUB != 0)) {
               b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
             }
 
-            b_empty_non_axis_sizes = (d_input_sizes_idx_1 == 0);
+            b_empty_non_axis_sizes = (e_input_sizes_idx_1 == 0);
             if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
-              sizes_idx_1 = x->size[1];
+              b_input_sizes_idx_1 = x->size[1];
             } else {
-              sizes_idx_1 = 0;
+              b_input_sizes_idx_1 = 0;
             }
 
             if (b_empty_non_axis_sizes || (vectorUB != 0)) {
-              c_input_sizes_idx_1 = (signed char)shock_series->size[1];
+              d_input_sizes_idx_1 = (signed char)shock_series->size[1];
             } else {
-              c_input_sizes_idx_1 = 0;
+              d_input_sizes_idx_1 = 0;
             }
 
             scalarLB = c_shock_series->size[0] * c_shock_series->size[1];
@@ -2517,23 +2506,23 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
             }
 
             scalarLB = b_x->size[0] * b_x->size[1];
-            b_x->size[0] = d_input_sizes_idx_1;
-            vectorUB = sizes_idx_1 + c_input_sizes_idx_1;
+            b_x->size[0] = e_input_sizes_idx_1;
+            vectorUB = b_input_sizes_idx_1 + d_input_sizes_idx_1;
             b_x->size[1] = vectorUB;
             emxEnsureCapacity_real_T(b_x, scalarLB);
             b_x_data = b_x->data;
-            for (b_i = 0; b_i < sizes_idx_1; b_i++) {
-              for (i1 = 0; i1 < d_input_sizes_idx_1; i1++) {
+            for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
+              for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
                 b_x_data[i1 + b_x->size[0] * b_i] = x_data[i1 +
-                  d_input_sizes_idx_1 * b_i];
+                  e_input_sizes_idx_1 * b_i];
               }
             }
 
-            scalarLB = c_input_sizes_idx_1;
+            scalarLB = d_input_sizes_idx_1;
             for (b_i = 0; b_i < scalarLB; b_i++) {
-              for (i1 = 0; i1 < d_input_sizes_idx_1; i1++) {
-                b_x_data[i1 + b_x->size[0] * (b_i + sizes_idx_1)] =
-                  b_irf_store_data[i1 + d_input_sizes_idx_1 * b_i];
+              for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
+                b_x_data[i1 + b_x->size[0] * (b_i + b_input_sizes_idx_1)] =
+                  b_irf_store_data[i1 + e_input_sizes_idx_1 * b_i];
               }
             }
 
@@ -2572,14 +2561,11 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
       } else {
         if (ps == 1.0) {
           double d1;
-          int c_loop_ub;
-          int d_loop_ub;
-          int e_input_sizes_idx_1;
-          int f_loop_ub;
           signed char g_input_sizes_idx_1;
+          bool c_b;
           d1 = (double)T - h;
           if (p + 1.0 > d1) {
-            d_input_sizes_idx_1 = 0;
+            c_input_sizes_idx_1 = 0;
             b_input_sizes_idx_1 = 0;
           } else {
             if (p + 1.0 != (int)floor(p + 1.0)) {
@@ -2592,7 +2578,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                                    &cd_emlrtBCI);
             }
 
-            d_input_sizes_idx_1 = (int)(p + 1.0) - 1;
+            c_input_sizes_idx_1 = (int)(p + 1.0) - 1;
             if (((int)d1 < 1) || ((int)d1 > shock_series->size[0])) {
               rtDynamicBoundsError((int)d1, 1, shock_series->size[0],
                                    &dd_emlrtBCI);
@@ -2653,7 +2639,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
           repmat(u, trend, instrumented_variables);
           y_data = instrumented_variables->data;
-          vectorUB = b_input_sizes_idx_1 - d_input_sizes_idx_1;
+          vectorUB = b_input_sizes_idx_1 - c_input_sizes_idx_1;
           if (vectorUB != 0) {
             input_sizes_idx_1 = vectorUB;
           } else if ((int)norm_sign != 0) {
@@ -2688,9 +2674,9 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
           empty_non_axis_sizes = (input_sizes_idx_1 == 0);
           if (empty_non_axis_sizes || (vectorUB != 0)) {
-            c_input_sizes_idx_1 = (signed char)shock_series->size[1];
+            d_input_sizes_idx_1 = (signed char)shock_series->size[1];
           } else {
-            c_input_sizes_idx_1 = 0;
+            d_input_sizes_idx_1 = 0;
           }
 
           if (empty_non_axis_sizes || ((int)norm_sign != 0)) {
@@ -2714,17 +2700,17 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           for (b_i = 0; b_i < k; b_i++) {
             for (i1 = 0; i1 < vectorUB; i1++) {
               b_irf_store_data[i1 + c_shock_series->size[0] * b_i] =
-                shock_series_data[(d_input_sizes_idx_1 + i1) +
+                shock_series_data[(c_input_sizes_idx_1 + i1) +
                 shock_series->size[0] * b_i];
             }
           }
 
           scalarLB = x->size[0] * x->size[1];
           x->size[0] = input_sizes_idx_1;
-          x->size[1] = (c_input_sizes_idx_1 + g_input_sizes_idx_1) + sizes_idx_1;
+          x->size[1] = (d_input_sizes_idx_1 + g_input_sizes_idx_1) + sizes_idx_1;
           emxEnsureCapacity_real_T(x, scalarLB);
           x_data = x->data;
-          scalarLB = c_input_sizes_idx_1;
+          scalarLB = d_input_sizes_idx_1;
           for (b_i = 0; b_i < scalarLB; b_i++) {
             for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
               x_data[i1 + x->size[0] * b_i] = b_irf_store_data[i1 +
@@ -2735,34 +2721,20 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           scalarLB = g_input_sizes_idx_1;
           for (b_i = 0; b_i < scalarLB; b_i++) {
             for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
-              x_data[i1 + x->size[0] * c_input_sizes_idx_1] = 1.0;
+              x_data[i1 + x->size[0] * d_input_sizes_idx_1] = 1.0;
             }
           }
 
           for (b_i = 0; b_i < sizes_idx_1; b_i++) {
             for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
-              x_data[i1 + x->size[0] * ((b_i + c_input_sizes_idx_1) +
+              x_data[i1 + x->size[0] * ((b_i + d_input_sizes_idx_1) +
                 g_input_sizes_idx_1)] = y_data[i1 + input_sizes_idx_1 * b_i];
             }
           }
 
           /* mp shock, constant, time trend@ */
-          d_loop_ub = block_exogenous_controls->size[0];
-          scalarLB = b_block_exogenous_controls->size[0] *
-            b_block_exogenous_controls->size[1];
-          b_block_exogenous_controls->size[0] = block_exogenous_controls->size[0];
-          c_loop_ub = block_exogenous_controls->size[1];
-          b_block_exogenous_controls->size[1] = block_exogenous_controls->size[1];
-          emxEnsureCapacity_boolean_T(b_block_exogenous_controls, scalarLB);
-          b_shock_series_data = b_block_exogenous_controls->data;
-          f_loop_ub = block_exogenous_controls->size[0] *
-            block_exogenous_controls->size[1];
-          for (b_i = 0; b_i < f_loop_ub; b_i++) {
-            b_shock_series_data[b_i] = (block_exogenous_controls_data[b_i] !=
-              0.0);
-          }
-
-          if (ifWhileCond(b_block_exogenous_controls)) {
+          c_b = !isequal(block_exogenous_controls);
+          if (c_b) {
             if (p + 1.0 > d1) {
               b_input_sizes_idx_1 = 0;
               scalarLB = 0;
@@ -2790,78 +2762,79 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
             empty_non_axis_sizes = ((x->size[0] != 0) && (x->size[1] != 0));
             if (empty_non_axis_sizes) {
-              e_input_sizes_idx_1 = x->size[0];
+              c_input_sizes_idx_1 = x->size[0];
             } else {
               vectorUB = scalarLB - b_input_sizes_idx_1;
               if ((vectorUB != 0) && (block_exogenous_controls->size[1] != 0)) {
-                e_input_sizes_idx_1 = vectorUB;
+                c_input_sizes_idx_1 = vectorUB;
               } else {
-                e_input_sizes_idx_1 = x->size[0];
+                c_input_sizes_idx_1 = x->size[0];
                 if (vectorUB > x->size[0]) {
-                  e_input_sizes_idx_1 = vectorUB;
+                  c_input_sizes_idx_1 = vectorUB;
                 }
               }
             }
 
-            if ((x->size[0] != e_input_sizes_idx_1) && ((x->size[0] != 0) &&
+            if ((x->size[0] != c_input_sizes_idx_1) && ((x->size[0] != 0) &&
                  (x->size[1] != 0))) {
               b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
             }
 
             vectorUB = scalarLB - b_input_sizes_idx_1;
-            if ((vectorUB != e_input_sizes_idx_1) && ((vectorUB != 0) &&
+            if ((vectorUB != c_input_sizes_idx_1) && ((vectorUB != 0) &&
                  (block_exogenous_controls->size[1] != 0))) {
               b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
             }
 
-            b_empty_non_axis_sizes = (e_input_sizes_idx_1 == 0);
+            b_empty_non_axis_sizes = (c_input_sizes_idx_1 == 0);
             if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
-              input_sizes_idx_1 = x->size[1];
+              e_input_sizes_idx_1 = x->size[1];
             } else {
-              input_sizes_idx_1 = 0;
+              e_input_sizes_idx_1 = 0;
             }
 
             if (b_empty_non_axis_sizes || ((vectorUB != 0) &&
                  (block_exogenous_controls->size[1] != 0))) {
-              c_input_sizes_idx_1 = (signed char)block_exogenous_controls->size
+              d_input_sizes_idx_1 = (signed char)block_exogenous_controls->size
                 [1];
             } else {
-              c_input_sizes_idx_1 = 0;
+              d_input_sizes_idx_1 = 0;
             }
 
-            scalarLB = c_block_exogenous_controls->size[0] *
-              c_block_exogenous_controls->size[1];
-            c_block_exogenous_controls->size[0] = vectorUB;
-            c_block_exogenous_controls->size[1] = block_exogenous_controls->
+            scalarLB = b_block_exogenous_controls->size[0] *
+              b_block_exogenous_controls->size[1];
+            b_block_exogenous_controls->size[0] = vectorUB;
+            input_sizes_idx_1 = block_exogenous_controls->size[1];
+            b_block_exogenous_controls->size[1] = block_exogenous_controls->
               size[1];
-            emxEnsureCapacity_real_T(c_block_exogenous_controls, scalarLB);
-            y_data = c_block_exogenous_controls->data;
-            for (b_i = 0; b_i < c_loop_ub; b_i++) {
+            emxEnsureCapacity_real_T(b_block_exogenous_controls, scalarLB);
+            y_data = b_block_exogenous_controls->data;
+            for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
               for (i1 = 0; i1 < vectorUB; i1++) {
-                y_data[i1 + c_block_exogenous_controls->size[0] * b_i] =
+                y_data[i1 + b_block_exogenous_controls->size[0] * b_i] =
                   block_exogenous_controls_data[(b_input_sizes_idx_1 + i1) +
                   block_exogenous_controls->size[0] * b_i];
               }
             }
 
             scalarLB = b_x->size[0] * b_x->size[1];
-            b_x->size[0] = e_input_sizes_idx_1;
-            vectorUB = input_sizes_idx_1 + c_input_sizes_idx_1;
+            b_x->size[0] = c_input_sizes_idx_1;
+            vectorUB = e_input_sizes_idx_1 + d_input_sizes_idx_1;
             b_x->size[1] = vectorUB;
             emxEnsureCapacity_real_T(b_x, scalarLB);
             b_x_data = b_x->data;
-            for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
-              for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
+            for (b_i = 0; b_i < e_input_sizes_idx_1; b_i++) {
+              for (i1 = 0; i1 < c_input_sizes_idx_1; i1++) {
                 b_x_data[i1 + b_x->size[0] * b_i] = x_data[i1 +
-                  e_input_sizes_idx_1 * b_i];
+                  c_input_sizes_idx_1 * b_i];
               }
             }
 
-            scalarLB = c_input_sizes_idx_1;
+            scalarLB = d_input_sizes_idx_1;
             for (b_i = 0; b_i < scalarLB; b_i++) {
-              for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
-                b_x_data[i1 + b_x->size[0] * (b_i + input_sizes_idx_1)] =
-                  y_data[i1 + e_input_sizes_idx_1 * b_i];
+              for (i1 = 0; i1 < c_input_sizes_idx_1; i1++) {
+                b_x_data[i1 + b_x->size[0] * (b_i + e_input_sizes_idx_1)] =
+                  y_data[i1 + c_input_sizes_idx_1 * b_i];
               }
             }
 
@@ -2883,7 +2856,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               norm_sign = (p + 1.0) - j;
               b_b = d1 - j;
               if (norm_sign > b_b) {
-                sizes_idx_1 = 0;
+                b_input_sizes_idx_1 = 0;
                 scalarLB = 0;
               } else {
                 if (norm_sign != (int)floor(norm_sign)) {
@@ -2897,7 +2870,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                                        &vc_emlrtBCI);
                 }
 
-                sizes_idx_1 = (int)norm_sign - 1;
+                b_input_sizes_idx_1 = (int)norm_sign - 1;
                 if (((int)b_b < 1) || ((int)b_b > endogenous_variables->size[0]))
                 {
                   rtDynamicBoundsError((int)b_b, 1, endogenous_variables->size[0],
@@ -2910,7 +2883,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               norm_sign = p - j;
               b_b = (d1 - 1.0) - j;
               if (norm_sign > b_b) {
-                d_input_sizes_idx_1 = 0;
+                c_input_sizes_idx_1 = 0;
                 vectorUB = 0;
               } else {
                 if (norm_sign != (int)floor(norm_sign)) {
@@ -2924,7 +2897,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                                        &tc_emlrtBCI);
                 }
 
-                d_input_sizes_idx_1 = (int)norm_sign - 1;
+                c_input_sizes_idx_1 = (int)norm_sign - 1;
                 if (((int)b_b < 1) || ((int)b_b > endogenous_variables->size[0]))
                 {
                   rtDynamicBoundsError((int)b_b, 1, endogenous_variables->size[0],
@@ -2938,38 +2911,38 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 rtDynamicBoundsError(i, 1, N, &fc_emlrtBCI);
               }
 
-              b_input_sizes_idx_1 = scalarLB - sizes_idx_1;
-              input_sizes_idx_1 = vectorUB - d_input_sizes_idx_1;
-              if ((b_input_sizes_idx_1 != input_sizes_idx_1) &&
-                  ((b_input_sizes_idx_1 != 1) && (input_sizes_idx_1 != 1))) {
-                emlrtDimSizeImpxCheckR2021b(b_input_sizes_idx_1,
+              e_input_sizes_idx_1 = scalarLB - b_input_sizes_idx_1;
+              input_sizes_idx_1 = vectorUB - c_input_sizes_idx_1;
+              if ((e_input_sizes_idx_1 != input_sizes_idx_1) &&
+                  ((e_input_sizes_idx_1 != 1) && (input_sizes_idx_1 != 1))) {
+                emlrtDimSizeImpxCheckR2021b(e_input_sizes_idx_1,
                   input_sizes_idx_1, &k_emlrtECI);
               }
 
-              if (b_input_sizes_idx_1 == input_sizes_idx_1) {
+              if (e_input_sizes_idx_1 == input_sizes_idx_1) {
                 scalarLB = b->size[0];
-                b->size[0] = b_input_sizes_idx_1;
+                b->size[0] = e_input_sizes_idx_1;
                 emxEnsureCapacity_real_T(b, scalarLB);
                 b_data = b->data;
-                scalarLB = (b_input_sizes_idx_1 / 2) << 1;
+                scalarLB = (e_input_sizes_idx_1 / 2) << 1;
                 vectorUB = scalarLB - 2;
                 for (b_i = 0; b_i <= vectorUB; b_i += 2) {
                   _mm_storeu_pd(&b_data[b_i], _mm_sub_pd(_mm_loadu_pd
-                    (&endogenous_variables_data[(sizes_idx_1 + b_i) +
+                    (&endogenous_variables_data[(b_input_sizes_idx_1 + b_i) +
                      endogenous_variables->size[0] * (i - 1)]), _mm_loadu_pd
-                    (&endogenous_variables_data[(d_input_sizes_idx_1 + b_i) +
+                    (&endogenous_variables_data[(c_input_sizes_idx_1 + b_i) +
                      endogenous_variables->size[0] * (i - 1)])));
                 }
 
-                for (b_i = scalarLB; b_i < b_input_sizes_idx_1; b_i++) {
-                  b_data[b_i] = endogenous_variables_data[(sizes_idx_1 + b_i) +
-                    endogenous_variables->size[0] * (i - 1)] -
-                    endogenous_variables_data[(d_input_sizes_idx_1 + b_i) +
+                for (b_i = scalarLB; b_i < e_input_sizes_idx_1; b_i++) {
+                  b_data[b_i] = endogenous_variables_data[(b_input_sizes_idx_1 +
+                    b_i) + endogenous_variables->size[0] * (i - 1)] -
+                    endogenous_variables_data[(c_input_sizes_idx_1 + b_i) +
                     endogenous_variables->size[0] * (i - 1)];
                 }
               } else {
-                binary_expand_op_5(b, endogenous_variables, sizes_idx_1,
-                                   scalarLB, i, d_input_sizes_idx_1, vectorUB);
+                binary_expand_op_5(b, endogenous_variables, b_input_sizes_idx_1,
+                                   scalarLB, i, c_input_sizes_idx_1, vectorUB);
                 b_data = b->data;
               }
 
@@ -2993,9 +2966,9 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
               b_empty_non_axis_sizes = (vectorUB == 0);
               if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
-                b_input_sizes_idx_1 = x->size[1];
+                input_sizes_idx_1 = x->size[1];
               } else {
-                b_input_sizes_idx_1 = 0;
+                input_sizes_idx_1 = 0;
               }
 
               if (b_empty_non_axis_sizes || (b->size[0] != 0)) {
@@ -3006,11 +2979,11 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
               scalarLB = b_x->size[0] * b_x->size[1];
               b_x->size[0] = vectorUB;
-              input_sizes_idx_1 = b_input_sizes_idx_1 + sizes_idx_1;
-              b_x->size[1] = input_sizes_idx_1;
+              b_input_sizes_idx_1 = input_sizes_idx_1 + sizes_idx_1;
+              b_x->size[1] = b_input_sizes_idx_1;
               emxEnsureCapacity_real_T(b_x, scalarLB);
               b_x_data = b_x->data;
-              for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
+              for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
                 for (i1 = 0; i1 < vectorUB; i1++) {
                   b_x_data[i1 + b_x->size[0] * b_i] = x_data[i1 + vectorUB * b_i];
                 }
@@ -3018,13 +2991,13 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
               for (b_i = 0; b_i < sizes_idx_1; b_i++) {
                 for (i1 = 0; i1 < vectorUB; i1++) {
-                  b_x_data[i1 + b_x->size[0] * b_input_sizes_idx_1] = b_data[i1];
+                  b_x_data[i1 + b_x->size[0] * input_sizes_idx_1] = b_data[i1];
                 }
               }
 
               scalarLB = x->size[0] * x->size[1];
               x->size[0] = b_x->size[0];
-              x->size[1] = input_sizes_idx_1;
+              x->size[1] = b_input_sizes_idx_1;
               emxEnsureCapacity_real_T(x, scalarLB);
               x_data = x->data;
               scalarLB = b_x->size[0] * b_x->size[1];
@@ -3036,10 +3009,11 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
             }
 
             if (i == 1) {
+              int b_scalarLB;
               norm_sign = (p + 1.0) - j;
               b_b = d1 - j;
               if (norm_sign > b_b) {
-                d_input_sizes_idx_1 = 0;
+                c_input_sizes_idx_1 = 0;
                 scalarLB = 0;
               } else {
                 if (norm_sign != (int)floor(norm_sign)) {
@@ -3053,7 +3027,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                                        &kc_emlrtBCI);
                 }
 
-                d_input_sizes_idx_1 = (int)norm_sign - 1;
+                c_input_sizes_idx_1 = (int)norm_sign - 1;
                 if (((int)b_b < 1) || ((int)b_b > endogenous_variables->size[0]))
                 {
                   rtDynamicBoundsError((int)b_b, 1, endogenous_variables->size[0],
@@ -3064,90 +3038,89 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               }
 
               if (N < 2) {
-                b_input_sizes_idx_1 = 0;
+                e_input_sizes_idx_1 = 0;
                 input_sizes_idx_1 = 0;
               } else {
-                b_input_sizes_idx_1 = 1;
+                e_input_sizes_idx_1 = 1;
                 input_sizes_idx_1 = N;
               }
 
               empty_non_axis_sizes = ((x_other_lags->size[0] != 0) &&
                 (x_other_lags->size[1] != 0));
               if (empty_non_axis_sizes) {
-                f_input_sizes_idx_1 = x_other_lags->size[0];
+                b_scalarLB = x_other_lags->size[0];
               } else {
-                vectorUB = scalarLB - d_input_sizes_idx_1;
-                if ((vectorUB != 0) && (input_sizes_idx_1 - b_input_sizes_idx_1
+                vectorUB = scalarLB - c_input_sizes_idx_1;
+                if ((vectorUB != 0) && (input_sizes_idx_1 - e_input_sizes_idx_1
                                         != 0)) {
-                  f_input_sizes_idx_1 = vectorUB;
+                  b_scalarLB = vectorUB;
                 } else {
-                  f_input_sizes_idx_1 = x_other_lags->size[0];
+                  b_scalarLB = x_other_lags->size[0];
                   if (vectorUB > x_other_lags->size[0]) {
-                    f_input_sizes_idx_1 = vectorUB;
+                    b_scalarLB = vectorUB;
                   }
                 }
               }
 
-              if ((x_other_lags->size[0] != f_input_sizes_idx_1) &&
-                  ((x_other_lags->size[0] != 0) && (x_other_lags->size[1] != 0)))
-              {
+              if ((x_other_lags->size[0] != b_scalarLB) && ((x_other_lags->size
+                    [0] != 0) && (x_other_lags->size[1] != 0))) {
                 b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
               }
 
-              sizes_idx_1 = scalarLB - d_input_sizes_idx_1;
-              if ((sizes_idx_1 != f_input_sizes_idx_1) && ((sizes_idx_1 != 0) &&
-                   (input_sizes_idx_1 - b_input_sizes_idx_1 != 0))) {
+              b_input_sizes_idx_1 = scalarLB - c_input_sizes_idx_1;
+              if ((b_input_sizes_idx_1 != b_scalarLB) && ((b_input_sizes_idx_1
+                    != 0) && (input_sizes_idx_1 - e_input_sizes_idx_1 != 0))) {
                 b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
               }
 
-              b_empty_non_axis_sizes = (f_input_sizes_idx_1 == 0);
+              b_empty_non_axis_sizes = (b_scalarLB == 0);
               if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
-                e_input_sizes_idx_1 = x_other_lags->size[1];
+                sizes_idx_1 = x_other_lags->size[1];
               } else {
-                e_input_sizes_idx_1 = 0;
+                sizes_idx_1 = 0;
               }
 
-              if (b_empty_non_axis_sizes || ((sizes_idx_1 != 0) &&
-                   (input_sizes_idx_1 - b_input_sizes_idx_1 != 0))) {
-                c_input_sizes_idx_1 = (signed char)(input_sizes_idx_1 -
-                  b_input_sizes_idx_1);
+              if (b_empty_non_axis_sizes || ((b_input_sizes_idx_1 != 0) &&
+                   (input_sizes_idx_1 - e_input_sizes_idx_1 != 0))) {
+                d_input_sizes_idx_1 = (signed char)(input_sizes_idx_1 -
+                  e_input_sizes_idx_1);
               } else {
-                c_input_sizes_idx_1 = 0;
+                d_input_sizes_idx_1 = 0;
               }
 
               scalarLB = b_endogenous_variables->size[0] *
                 b_endogenous_variables->size[1];
-              b_endogenous_variables->size[0] = sizes_idx_1;
-              vectorUB = input_sizes_idx_1 - b_input_sizes_idx_1;
+              b_endogenous_variables->size[0] = b_input_sizes_idx_1;
+              vectorUB = input_sizes_idx_1 - e_input_sizes_idx_1;
               b_endogenous_variables->size[1] = vectorUB;
               emxEnsureCapacity_real_T(b_endogenous_variables, scalarLB);
               y_data = b_endogenous_variables->data;
               for (b_i = 0; b_i < vectorUB; b_i++) {
-                for (i1 = 0; i1 < sizes_idx_1; i1++) {
+                for (i1 = 0; i1 < b_input_sizes_idx_1; i1++) {
                   y_data[i1 + b_endogenous_variables->size[0] * b_i] =
-                    endogenous_variables_data[(d_input_sizes_idx_1 + i1) +
-                    endogenous_variables->size[0] * (b_input_sizes_idx_1 + b_i)];
+                    endogenous_variables_data[(c_input_sizes_idx_1 + i1) +
+                    endogenous_variables->size[0] * (e_input_sizes_idx_1 + b_i)];
                 }
               }
 
               scalarLB = b_x->size[0] * b_x->size[1];
-              b_x->size[0] = f_input_sizes_idx_1;
-              vectorUB = e_input_sizes_idx_1 + c_input_sizes_idx_1;
+              b_x->size[0] = b_scalarLB;
+              vectorUB = sizes_idx_1 + d_input_sizes_idx_1;
               b_x->size[1] = vectorUB;
               emxEnsureCapacity_real_T(b_x, scalarLB);
               b_x_data = b_x->data;
-              for (b_i = 0; b_i < e_input_sizes_idx_1; b_i++) {
-                for (i1 = 0; i1 < f_input_sizes_idx_1; i1++) {
+              for (b_i = 0; b_i < sizes_idx_1; b_i++) {
+                for (i1 = 0; i1 < b_scalarLB; i1++) {
                   b_x_data[i1 + b_x->size[0] * b_i] = x_other_lags_data[i1 +
-                    f_input_sizes_idx_1 * b_i];
+                    b_scalarLB * b_i];
                 }
               }
 
-              scalarLB = c_input_sizes_idx_1;
+              scalarLB = d_input_sizes_idx_1;
               for (b_i = 0; b_i < scalarLB; b_i++) {
-                for (i1 = 0; i1 < f_input_sizes_idx_1; i1++) {
-                  b_x_data[i1 + b_x->size[0] * (b_i + e_input_sizes_idx_1)] =
-                    y_data[i1 + f_input_sizes_idx_1 * b_i];
+                for (i1 = 0; i1 < b_scalarLB; i1++) {
+                  b_x_data[i1 + b_x->size[0] * (b_i + sizes_idx_1)] = y_data[i1
+                    + b_scalarLB * b_i];
                 }
               }
 
@@ -3163,10 +3136,11 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
               /*  for OCR, includes levels of all variables except OCR */
             } else {
+              int b_scalarLB;
               norm_sign = (p + 1.0) - j;
               b_b = d1 - j;
               if (norm_sign > b_b) {
-                d_input_sizes_idx_1 = 0;
+                c_input_sizes_idx_1 = 0;
                 scalarLB = 0;
               } else {
                 if (norm_sign != (int)floor(norm_sign)) {
@@ -3180,7 +3154,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                                        &rc_emlrtBCI);
                 }
 
-                d_input_sizes_idx_1 = (int)norm_sign - 1;
+                c_input_sizes_idx_1 = (int)norm_sign - 1;
                 if (((int)b_b < 1) || ((int)b_b > endogenous_variables->size[0]))
                 {
                   rtDynamicBoundsError((int)b_b, 1, endogenous_variables->size[0],
@@ -3238,44 +3212,44 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               empty_non_axis_sizes = ((x_other_lags->size[0] != 0) &&
                 (x_other_lags->size[1] != 0));
               if (empty_non_axis_sizes) {
-                b_loop_ub = x_other_lags->size[0];
+                b_scalarLB = x_other_lags->size[0];
               } else {
-                b_loop_ub = scalarLB - d_input_sizes_idx_1;
-                if (b_loop_ub == 0) {
+                b_scalarLB = scalarLB - c_input_sizes_idx_1;
+                if (b_scalarLB == 0) {
                   vectorUB = input_sizes_idx_1 - b_input_sizes_idx_1;
                   if ((vectorUB != 0) && (e_input_sizes_idx_1 - sizes_idx_1 != 0))
                   {
-                    b_loop_ub = vectorUB;
+                    b_scalarLB = vectorUB;
                   } else {
-                    b_loop_ub = x_other_lags->size[0];
+                    b_scalarLB = x_other_lags->size[0];
                     if (x_other_lags->size[0] < 0) {
-                      b_loop_ub = scalarLB - d_input_sizes_idx_1;
+                      b_scalarLB = scalarLB - c_input_sizes_idx_1;
                     }
 
-                    if (vectorUB > b_loop_ub) {
-                      b_loop_ub = vectorUB;
+                    if (vectorUB > b_scalarLB) {
+                      b_scalarLB = vectorUB;
                     }
                   }
                 }
               }
 
-              if ((x_other_lags->size[0] != b_loop_ub) && ((x_other_lags->size[0]
-                    != 0) && (x_other_lags->size[1] != 0))) {
+              if ((x_other_lags->size[0] != b_scalarLB) && ((x_other_lags->size
+                    [0] != 0) && (x_other_lags->size[1] != 0))) {
                 b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
               }
 
-              vectorUB = scalarLB - d_input_sizes_idx_1;
-              if ((vectorUB != b_loop_ub) && (vectorUB != 0)) {
+              vectorUB = scalarLB - c_input_sizes_idx_1;
+              if ((vectorUB != b_scalarLB) && (vectorUB != 0)) {
                 b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
               }
 
               input_sizes_idx_1 -= b_input_sizes_idx_1;
-              if ((input_sizes_idx_1 != b_loop_ub) && ((input_sizes_idx_1 != 0) &&
-                   (e_input_sizes_idx_1 - sizes_idx_1 != 0))) {
+              if ((input_sizes_idx_1 != b_scalarLB) && ((input_sizes_idx_1 != 0)
+                   && (e_input_sizes_idx_1 - sizes_idx_1 != 0))) {
                 b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
               }
 
-              b_empty_non_axis_sizes = (b_loop_ub == 0);
+              b_empty_non_axis_sizes = (b_scalarLB == 0);
               if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
                 f_input_sizes_idx_1 = x_other_lags->size[1];
               } else {
@@ -3283,9 +3257,9 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               }
 
               if (b_empty_non_axis_sizes || (vectorUB != 0)) {
-                c_input_sizes_idx_1 = (signed char)(i - 1);
+                d_input_sizes_idx_1 = (signed char)(i - 1);
               } else {
-                c_input_sizes_idx_1 = 0;
+                d_input_sizes_idx_1 = 0;
               }
 
               if (b_empty_non_axis_sizes || ((input_sizes_idx_1 != 0) &&
@@ -3305,7 +3279,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               for (b_i = 0; b_i <= i - 2; b_i++) {
                 for (i1 = 0; i1 < vectorUB; i1++) {
                   y_data[i1 + b_endogenous_variables->size[0] * b_i] =
-                    endogenous_variables_data[(d_input_sizes_idx_1 + i1) +
+                    endogenous_variables_data[(c_input_sizes_idx_1 + i1) +
                     endogenous_variables->size[0] * b_i];
                 }
               }
@@ -3325,32 +3299,32 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               }
 
               scalarLB = b_x->size[0] * b_x->size[1];
-              b_x->size[0] = b_loop_ub;
-              vectorUB = (f_input_sizes_idx_1 + c_input_sizes_idx_1) +
+              b_x->size[0] = b_scalarLB;
+              vectorUB = (f_input_sizes_idx_1 + d_input_sizes_idx_1) +
                 g_input_sizes_idx_1;
               b_x->size[1] = vectorUB;
               emxEnsureCapacity_real_T(b_x, scalarLB);
               b_x_data = b_x->data;
               for (b_i = 0; b_i < f_input_sizes_idx_1; b_i++) {
-                for (i1 = 0; i1 < b_loop_ub; i1++) {
+                for (i1 = 0; i1 < b_scalarLB; i1++) {
                   b_x_data[i1 + b_x->size[0] * b_i] = x_other_lags_data[i1 +
-                    b_loop_ub * b_i];
+                    b_scalarLB * b_i];
                 }
               }
 
-              scalarLB = c_input_sizes_idx_1;
+              scalarLB = d_input_sizes_idx_1;
               for (b_i = 0; b_i < scalarLB; b_i++) {
-                for (i1 = 0; i1 < b_loop_ub; i1++) {
+                for (i1 = 0; i1 < b_scalarLB; i1++) {
                   b_x_data[i1 + b_x->size[0] * (b_i + f_input_sizes_idx_1)] =
-                    y_data[i1 + b_loop_ub * b_i];
+                    y_data[i1 + b_scalarLB * b_i];
                 }
               }
 
               scalarLB = g_input_sizes_idx_1;
               for (b_i = 0; b_i < scalarLB; b_i++) {
-                for (i1 = 0; i1 < b_loop_ub; i1++) {
+                for (i1 = 0; i1 < b_scalarLB; i1++) {
                   b_x_data[i1 + b_x->size[0] * ((b_i + f_input_sizes_idx_1) +
-                    c_input_sizes_idx_1)] = b_irf_store_data[i1 + b_loop_ub *
+                    d_input_sizes_idx_1)] = b_irf_store_data[i1 + b_scalarLB *
                     b_i];
                 }
               }
@@ -3368,36 +3342,30 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               /*  includes levels of all variables except the response variable (other than OCR) */
             }
 
-            scalarLB = b_block_exogenous_controls->size[0] *
-              b_block_exogenous_controls->size[1];
-            b_block_exogenous_controls->size[0] = d_loop_ub;
-            b_block_exogenous_controls->size[1] = c_loop_ub;
-            emxEnsureCapacity_boolean_T(b_block_exogenous_controls, scalarLB);
-            b_shock_series_data = b_block_exogenous_controls->data;
-            for (b_i = 0; b_i < f_loop_ub; b_i++) {
-              b_shock_series_data[b_i] = (block_exogenous_controls_data[b_i] !=
-                0.0);
-            }
-
-            if (ifWhileCond(b_block_exogenous_controls)) {
+            if (c_b) {
               norm_sign = (p + 1.0) - j;
               b_b = d1 - j;
               if (norm_sign > b_b) {
-                input_sizes_idx_1 = 0;
+                b_input_sizes_idx_1 = 0;
                 scalarLB = 0;
               } else {
                 if (norm_sign != (int)floor(norm_sign)) {
                   rtIntegerError(norm_sign, &w_emlrtDCI);
                 }
 
-                if (((int)norm_sign < 1) || ((int)norm_sign > d_loop_ub)) {
-                  rtDynamicBoundsError((int)norm_sign, 1, d_loop_ub,
+                if (((int)norm_sign < 1) || ((int)norm_sign >
+                     block_exogenous_controls->size[0])) {
+                  rtDynamicBoundsError((int)norm_sign, 1,
+                                       block_exogenous_controls->size[0],
                                        &ic_emlrtBCI);
                 }
 
-                input_sizes_idx_1 = (int)norm_sign - 1;
-                if (((int)b_b < 1) || ((int)b_b > d_loop_ub)) {
-                  rtDynamicBoundsError((int)b_b, 1, d_loop_ub, &jc_emlrtBCI);
+                b_input_sizes_idx_1 = (int)norm_sign - 1;
+                if (((int)b_b < 1) || ((int)b_b > block_exogenous_controls->
+                                       size[0])) {
+                  rtDynamicBoundsError((int)b_b, 1,
+                                       block_exogenous_controls->size[0],
+                                       &jc_emlrtBCI);
                 }
 
                 scalarLB = (int)b_b;
@@ -3405,77 +3373,78 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
               empty_non_axis_sizes = ((x->size[0] != 0) && (x->size[1] != 0));
               if (empty_non_axis_sizes) {
-                e_input_sizes_idx_1 = x->size[0];
+                c_input_sizes_idx_1 = x->size[0];
               } else {
-                vectorUB = scalarLB - input_sizes_idx_1;
+                vectorUB = scalarLB - b_input_sizes_idx_1;
                 if ((vectorUB != 0) && (block_exogenous_controls->size[1] != 0))
                 {
-                  e_input_sizes_idx_1 = vectorUB;
+                  c_input_sizes_idx_1 = vectorUB;
                 } else {
-                  e_input_sizes_idx_1 = x->size[0];
+                  c_input_sizes_idx_1 = x->size[0];
                   if (vectorUB > x->size[0]) {
-                    e_input_sizes_idx_1 = vectorUB;
+                    c_input_sizes_idx_1 = vectorUB;
                   }
                 }
               }
 
-              if ((x->size[0] != e_input_sizes_idx_1) && ((x->size[0] != 0) &&
+              if ((x->size[0] != c_input_sizes_idx_1) && ((x->size[0] != 0) &&
                    (x->size[1] != 0))) {
                 b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
               }
 
-              vectorUB = scalarLB - input_sizes_idx_1;
-              if ((vectorUB != e_input_sizes_idx_1) && ((vectorUB != 0) &&
+              vectorUB = scalarLB - b_input_sizes_idx_1;
+              if ((vectorUB != c_input_sizes_idx_1) && ((vectorUB != 0) &&
                    (block_exogenous_controls->size[1] != 0))) {
                 b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
               }
 
-              b_empty_non_axis_sizes = (e_input_sizes_idx_1 == 0);
+              b_empty_non_axis_sizes = (c_input_sizes_idx_1 == 0);
               if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
-                d_input_sizes_idx_1 = x->size[1];
+                e_input_sizes_idx_1 = x->size[1];
               } else {
-                d_input_sizes_idx_1 = 0;
+                e_input_sizes_idx_1 = 0;
               }
 
               if (b_empty_non_axis_sizes || ((vectorUB != 0) &&
                    (block_exogenous_controls->size[1] != 0))) {
-                c_input_sizes_idx_1 = (signed char)
+                d_input_sizes_idx_1 = (signed char)
                   block_exogenous_controls->size[1];
               } else {
-                c_input_sizes_idx_1 = 0;
+                d_input_sizes_idx_1 = 0;
               }
 
               scalarLB = b_irf_store->size[0] * b_irf_store->size[1];
               b_irf_store->size[0] = vectorUB;
-              b_irf_store->size[1] = c_loop_ub;
+              input_sizes_idx_1 = block_exogenous_controls->size[1];
+              b_irf_store->size[1] = block_exogenous_controls->size[1];
               emxEnsureCapacity_real_T(b_irf_store, scalarLB);
               b_irf_store_data = b_irf_store->data;
-              for (b_i = 0; b_i < c_loop_ub; b_i++) {
+              for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
                 for (i1 = 0; i1 < vectorUB; i1++) {
                   b_irf_store_data[i1 + b_irf_store->size[0] * b_i] =
-                    block_exogenous_controls_data[(input_sizes_idx_1 + i1) +
+                    block_exogenous_controls_data[(b_input_sizes_idx_1 + i1) +
                     block_exogenous_controls->size[0] * b_i];
                 }
               }
 
               scalarLB = b_x->size[0] * b_x->size[1];
-              b_x->size[0] = e_input_sizes_idx_1;
-              vectorUB = d_input_sizes_idx_1 + c_input_sizes_idx_1;
+              b_x->size[0] = c_input_sizes_idx_1;
+              vectorUB = e_input_sizes_idx_1 + d_input_sizes_idx_1;
               b_x->size[1] = vectorUB;
               emxEnsureCapacity_real_T(b_x, scalarLB);
               b_x_data = b_x->data;
-              for (b_i = 0; b_i < d_input_sizes_idx_1; b_i++) {
-                for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
+              for (b_i = 0; b_i < e_input_sizes_idx_1; b_i++) {
+                for (i1 = 0; i1 < c_input_sizes_idx_1; i1++) {
                   b_x_data[i1 + b_x->size[0] * b_i] = x_data[i1 +
-                    e_input_sizes_idx_1 * b_i];
+                    c_input_sizes_idx_1 * b_i];
                 }
               }
 
-              scalarLB = c_input_sizes_idx_1;
+              scalarLB = d_input_sizes_idx_1;
               for (b_i = 0; b_i < scalarLB; b_i++) {
-                for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
-                  b_x_data[i1 + b_x->size[0] * (b_i + d_input_sizes_idx_1)] =
-                    b_irf_store_data[i1 + e_input_sizes_idx_1 * b_i];
+                for (i1 = 0; i1 < c_input_sizes_idx_1; i1++) {
+                  b_x_data[i1 + b_x->size[0] * (b_i + e_input_sizes_idx_1)] =
+                    b_irf_store_data[i1 + c_input_sizes_idx_1 * b_i];
                 }
               }
 
@@ -3520,38 +3489,38 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
               empty_non_axis_sizes = ((x->size[0] != 0) && (x->size[1] != 0));
               if (empty_non_axis_sizes) {
-                b_loop_ub = x->size[0];
+                e_input_sizes_idx_1 = x->size[0];
               } else {
-                b_loop_ub = scalarLB - input_sizes_idx_1;
-                if (b_loop_ub == 0) {
-                  b_loop_ub = x->size[0];
+                e_input_sizes_idx_1 = scalarLB - input_sizes_idx_1;
+                if (e_input_sizes_idx_1 == 0) {
+                  e_input_sizes_idx_1 = x->size[0];
                   if (x->size[0] < 0) {
-                    b_loop_ub = 0;
+                    e_input_sizes_idx_1 = 0;
                   }
                 }
               }
 
-              if ((x->size[0] != b_loop_ub) && ((x->size[0] != 0) && (x->size[1]
-                    != 0))) {
+              if ((x->size[0] != e_input_sizes_idx_1) && ((x->size[0] != 0) &&
+                   (x->size[1] != 0))) {
                 b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
               }
 
               vectorUB = scalarLB - input_sizes_idx_1;
-              if ((vectorUB != b_loop_ub) && (vectorUB != 0)) {
+              if ((vectorUB != e_input_sizes_idx_1) && (vectorUB != 0)) {
                 b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
               }
 
-              b_empty_non_axis_sizes = (b_loop_ub == 0);
+              b_empty_non_axis_sizes = (e_input_sizes_idx_1 == 0);
               if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
-                d_input_sizes_idx_1 = x->size[1];
+                c_input_sizes_idx_1 = x->size[1];
               } else {
-                d_input_sizes_idx_1 = 0;
+                c_input_sizes_idx_1 = 0;
               }
 
               if (b_empty_non_axis_sizes || (vectorUB != 0)) {
-                c_input_sizes_idx_1 = (signed char)shock_series->size[1];
+                d_input_sizes_idx_1 = (signed char)shock_series->size[1];
               } else {
-                c_input_sizes_idx_1 = 0;
+                d_input_sizes_idx_1 = 0;
               }
 
               scalarLB = b_irf_store->size[0] * b_irf_store->size[1];
@@ -3568,23 +3537,23 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               }
 
               scalarLB = b_x->size[0] * b_x->size[1];
-              b_x->size[0] = b_loop_ub;
-              vectorUB = d_input_sizes_idx_1 + c_input_sizes_idx_1;
+              b_x->size[0] = e_input_sizes_idx_1;
+              vectorUB = c_input_sizes_idx_1 + d_input_sizes_idx_1;
               b_x->size[1] = vectorUB;
               emxEnsureCapacity_real_T(b_x, scalarLB);
               b_x_data = b_x->data;
-              for (b_i = 0; b_i < d_input_sizes_idx_1; b_i++) {
-                for (i1 = 0; i1 < b_loop_ub; i1++) {
-                  b_x_data[i1 + b_x->size[0] * b_i] = x_data[i1 + b_loop_ub *
-                    b_i];
+              for (b_i = 0; b_i < c_input_sizes_idx_1; b_i++) {
+                for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
+                  b_x_data[i1 + b_x->size[0] * b_i] = x_data[i1 +
+                    e_input_sizes_idx_1 * b_i];
                 }
               }
 
-              scalarLB = c_input_sizes_idx_1;
+              scalarLB = d_input_sizes_idx_1;
               for (b_i = 0; b_i < scalarLB; b_i++) {
-                for (i1 = 0; i1 < b_loop_ub; i1++) {
-                  b_x_data[i1 + b_x->size[0] * (b_i + d_input_sizes_idx_1)] =
-                    b_irf_store_data[i1 + b_loop_ub * b_i];
+                for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
+                  b_x_data[i1 + b_x->size[0] * (b_i + c_input_sizes_idx_1)] =
+                    b_irf_store_data[i1 + e_input_sizes_idx_1 * b_i];
                 }
               }
 
@@ -3639,8 +3608,8 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
           scalarLB = b_x->size[0] * b_x->size[1];
           b_x->size[0] = vectorUB;
-          sizes_idx_1 = input_sizes_idx_1 + b_input_sizes_idx_1;
-          b_x->size[1] = sizes_idx_1;
+          c_input_sizes_idx_1 = input_sizes_idx_1 + b_input_sizes_idx_1;
+          b_x->size[1] = c_input_sizes_idx_1;
           emxEnsureCapacity_real_T(b_x, scalarLB);
           b_x_data = b_x->data;
           for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
@@ -3658,7 +3627,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
           scalarLB = c_x->size[0] * c_x->size[1];
           c_x->size[0] = b_x->size[0];
-          c_x->size[1] = sizes_idx_1;
+          c_x->size[1] = c_input_sizes_idx_1;
           emxEnsureCapacity_real_T(c_x, scalarLB);
           x_data = c_x->data;
           scalarLB = b_x->size[0] * b_x->size[1];
@@ -3670,15 +3639,14 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           x_other_lags->size[1] = 0;
         } else {
           double d;
-          int c_loop_ub;
-          int d_loop_ub;
-          int e_input_sizes_idx_1;
-          int e_loop_ub;
-          int f_loop_ub;
+          int b_loop_ub;
+          int b_scalarLB;
+          int i2;
           signed char g_input_sizes_idx_1;
+          bool c_b;
           d = (double)T - h;
           if (p + 1.0 > d) {
-            d_input_sizes_idx_1 = 0;
+            c_input_sizes_idx_1 = 0;
             b_input_sizes_idx_1 = 0;
           } else {
             if (p + 1.0 != (int)floor(p + 1.0)) {
@@ -3691,7 +3659,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                                    &ge_emlrtBCI);
             }
 
-            d_input_sizes_idx_1 = (int)(p + 1.0) - 1;
+            c_input_sizes_idx_1 = (int)(p + 1.0) - 1;
             if (((int)d < 1) || ((int)d > shock_series->size[0])) {
               rtDynamicBoundsError((int)d, 1, shock_series->size[0],
                                    &he_emlrtBCI);
@@ -3752,7 +3720,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
           repmat(u, trend, instrumented_variables);
           y_data = instrumented_variables->data;
-          vectorUB = b_input_sizes_idx_1 - d_input_sizes_idx_1;
+          vectorUB = b_input_sizes_idx_1 - c_input_sizes_idx_1;
           if (vectorUB != 0) {
             input_sizes_idx_1 = vectorUB;
           } else if ((int)norm_sign != 0) {
@@ -3787,9 +3755,9 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
           empty_non_axis_sizes = (input_sizes_idx_1 == 0);
           if (empty_non_axis_sizes || (vectorUB != 0)) {
-            c_input_sizes_idx_1 = (signed char)shock_series->size[1];
+            d_input_sizes_idx_1 = (signed char)shock_series->size[1];
           } else {
-            c_input_sizes_idx_1 = 0;
+            d_input_sizes_idx_1 = 0;
           }
 
           if (empty_non_axis_sizes || ((int)norm_sign != 0)) {
@@ -3813,18 +3781,18 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           for (b_i = 0; b_i < k; b_i++) {
             for (i1 = 0; i1 < vectorUB; i1++) {
               b_irf_store_data[i1 + c_shock_series->size[0] * b_i] =
-                shock_series_data[(d_input_sizes_idx_1 + i1) +
+                shock_series_data[(c_input_sizes_idx_1 + i1) +
                 shock_series->size[0] * b_i];
             }
           }
 
           scalarLB = c_x->size[0] * c_x->size[1];
           c_x->size[0] = input_sizes_idx_1;
-          c_x->size[1] = (c_input_sizes_idx_1 + g_input_sizes_idx_1) +
+          c_x->size[1] = (d_input_sizes_idx_1 + g_input_sizes_idx_1) +
             sizes_idx_1;
           emxEnsureCapacity_real_T(c_x, scalarLB);
           x_data = c_x->data;
-          scalarLB = c_input_sizes_idx_1;
+          scalarLB = d_input_sizes_idx_1;
           for (b_i = 0; b_i < scalarLB; b_i++) {
             for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
               x_data[i1 + c_x->size[0] * b_i] = b_irf_store_data[i1 +
@@ -3835,34 +3803,20 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           scalarLB = g_input_sizes_idx_1;
           for (b_i = 0; b_i < scalarLB; b_i++) {
             for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
-              x_data[i1 + c_x->size[0] * c_input_sizes_idx_1] = 1.0;
+              x_data[i1 + c_x->size[0] * d_input_sizes_idx_1] = 1.0;
             }
           }
 
           for (b_i = 0; b_i < sizes_idx_1; b_i++) {
             for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
-              x_data[i1 + c_x->size[0] * ((b_i + c_input_sizes_idx_1) +
+              x_data[i1 + c_x->size[0] * ((b_i + d_input_sizes_idx_1) +
                 g_input_sizes_idx_1)] = y_data[i1 + input_sizes_idx_1 * b_i];
             }
           }
 
           /* mp shock, constant, time trend@ */
-          c_loop_ub = block_exogenous_controls->size[0];
-          scalarLB = b_block_exogenous_controls->size[0] *
-            b_block_exogenous_controls->size[1];
-          b_block_exogenous_controls->size[0] = block_exogenous_controls->size[0];
-          e_loop_ub = block_exogenous_controls->size[1];
-          b_block_exogenous_controls->size[1] = block_exogenous_controls->size[1];
-          emxEnsureCapacity_boolean_T(b_block_exogenous_controls, scalarLB);
-          b_shock_series_data = b_block_exogenous_controls->data;
-          d_loop_ub = block_exogenous_controls->size[0] *
-            block_exogenous_controls->size[1];
-          for (b_i = 0; b_i < d_loop_ub; b_i++) {
-            b_shock_series_data[b_i] = (block_exogenous_controls_data[b_i] !=
-              0.0);
-          }
-
-          if (ifWhileCond(b_block_exogenous_controls)) {
+          c_b = !isequal(block_exogenous_controls);
+          if (c_b) {
             if (p + 1.0 > d) {
               input_sizes_idx_1 = 0;
               scalarLB = 0;
@@ -3890,85 +3844,86 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
             empty_non_axis_sizes = ((c_x->size[0] != 0) && (c_x->size[1] != 0));
             if (empty_non_axis_sizes) {
-              e_input_sizes_idx_1 = c_x->size[0];
+              c_input_sizes_idx_1 = c_x->size[0];
             } else {
               vectorUB = scalarLB - input_sizes_idx_1;
               if ((vectorUB != 0) && (block_exogenous_controls->size[1] != 0)) {
-                e_input_sizes_idx_1 = vectorUB;
+                c_input_sizes_idx_1 = vectorUB;
               } else {
-                e_input_sizes_idx_1 = c_x->size[0];
+                c_input_sizes_idx_1 = c_x->size[0];
                 if (vectorUB > c_x->size[0]) {
-                  e_input_sizes_idx_1 = vectorUB;
+                  c_input_sizes_idx_1 = vectorUB;
                 }
               }
             }
 
-            if ((c_x->size[0] != e_input_sizes_idx_1) && ((c_x->size[0] != 0) &&
+            if ((c_x->size[0] != c_input_sizes_idx_1) && ((c_x->size[0] != 0) &&
                  (c_x->size[1] != 0))) {
               b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
             }
 
             vectorUB = scalarLB - input_sizes_idx_1;
-            if ((vectorUB != e_input_sizes_idx_1) && ((vectorUB != 0) &&
+            if ((vectorUB != c_input_sizes_idx_1) && ((vectorUB != 0) &&
                  (block_exogenous_controls->size[1] != 0))) {
               b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
             }
 
-            b_empty_non_axis_sizes = (e_input_sizes_idx_1 == 0);
+            b_empty_non_axis_sizes = (c_input_sizes_idx_1 == 0);
             if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
-              d_input_sizes_idx_1 = c_x->size[1];
+              e_input_sizes_idx_1 = c_x->size[1];
             } else {
-              d_input_sizes_idx_1 = 0;
+              e_input_sizes_idx_1 = 0;
             }
 
             if (b_empty_non_axis_sizes || ((vectorUB != 0) &&
                  (block_exogenous_controls->size[1] != 0))) {
-              c_input_sizes_idx_1 = (signed char)block_exogenous_controls->size
+              d_input_sizes_idx_1 = (signed char)block_exogenous_controls->size
                 [1];
             } else {
-              c_input_sizes_idx_1 = 0;
+              d_input_sizes_idx_1 = 0;
             }
 
-            scalarLB = c_block_exogenous_controls->size[0] *
-              c_block_exogenous_controls->size[1];
-            c_block_exogenous_controls->size[0] = vectorUB;
-            c_block_exogenous_controls->size[1] = block_exogenous_controls->
+            scalarLB = b_block_exogenous_controls->size[0] *
+              b_block_exogenous_controls->size[1];
+            b_block_exogenous_controls->size[0] = vectorUB;
+            b_loop_ub = block_exogenous_controls->size[1];
+            b_block_exogenous_controls->size[1] = block_exogenous_controls->
               size[1];
-            emxEnsureCapacity_real_T(c_block_exogenous_controls, scalarLB);
-            y_data = c_block_exogenous_controls->data;
-            for (b_i = 0; b_i < e_loop_ub; b_i++) {
+            emxEnsureCapacity_real_T(b_block_exogenous_controls, scalarLB);
+            y_data = b_block_exogenous_controls->data;
+            for (b_i = 0; b_i < b_loop_ub; b_i++) {
               for (i1 = 0; i1 < vectorUB; i1++) {
-                y_data[i1 + c_block_exogenous_controls->size[0] * b_i] =
+                y_data[i1 + b_block_exogenous_controls->size[0] * b_i] =
                   block_exogenous_controls_data[(input_sizes_idx_1 + i1) +
                   block_exogenous_controls->size[0] * b_i];
               }
             }
 
             scalarLB = b_x->size[0] * b_x->size[1];
-            b_x->size[0] = e_input_sizes_idx_1;
-            f_loop_ub = d_input_sizes_idx_1 + c_input_sizes_idx_1;
-            b_x->size[1] = f_loop_ub;
+            b_x->size[0] = c_input_sizes_idx_1;
+            i2 = e_input_sizes_idx_1 + d_input_sizes_idx_1;
+            b_x->size[1] = i2;
             emxEnsureCapacity_real_T(b_x, scalarLB);
             b_x_data = b_x->data;
-            for (b_i = 0; b_i < d_input_sizes_idx_1; b_i++) {
-              for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
+            for (b_i = 0; b_i < e_input_sizes_idx_1; b_i++) {
+              for (i1 = 0; i1 < c_input_sizes_idx_1; i1++) {
                 b_x_data[i1 + b_x->size[0] * b_i] = x_data[i1 +
-                  e_input_sizes_idx_1 * b_i];
+                  c_input_sizes_idx_1 * b_i];
               }
             }
 
-            scalarLB = c_input_sizes_idx_1;
+            scalarLB = d_input_sizes_idx_1;
             for (b_i = 0; b_i < scalarLB; b_i++) {
-              for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
-                b_x_data[i1 + b_x->size[0] * (b_i + d_input_sizes_idx_1)] =
-                  y_data[i1 + e_input_sizes_idx_1 * b_i];
+              for (i1 = 0; i1 < c_input_sizes_idx_1; i1++) {
+                b_x_data[i1 + b_x->size[0] * (b_i + e_input_sizes_idx_1)] =
+                  y_data[i1 + c_input_sizes_idx_1 * b_i];
               }
             }
 
-            b_loop_ub = b_x->size[0];
+            f_input_sizes_idx_1 = b_x->size[0];
             scalarLB = c_x->size[0] * c_x->size[1];
             c_x->size[0] = b_x->size[0];
-            c_x->size[1] = f_loop_ub;
+            c_x->size[1] = i2;
             emxEnsureCapacity_real_T(c_x, scalarLB);
             x_data = c_x->data;
             scalarLB = b_x->size[0] * b_x->size[1];
@@ -3978,7 +3933,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
             if (ld == 1.0) {
               if (p + 1.0 > d) {
-                e_input_sizes_idx_1 = 0;
+                c_input_sizes_idx_1 = 0;
                 vectorUB = 0;
               } else {
                 if (p + 1.0 != (int)floor(p + 1.0)) {
@@ -3992,7 +3947,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                                        &ce_emlrtBCI);
                 }
 
-                e_input_sizes_idx_1 = (int)(p + 1.0) - 1;
+                c_input_sizes_idx_1 = (int)(p + 1.0) - 1;
                 if (((int)d < 1) || ((int)d > block_exogenous_controls->size[0]))
                 {
                   rtDynamicBoundsError((int)d, 1, block_exogenous_controls->
@@ -4003,7 +3958,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               }
 
               if (p > d - 1.0) {
-                d_input_sizes_idx_1 = 0;
+                sizes_idx_1 = 0;
                 input_sizes_idx_1 = 0;
               } else {
                 if (p != (int)floor(p)) {
@@ -4016,7 +3971,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                                        size[0], &ae_emlrtBCI);
                 }
 
-                d_input_sizes_idx_1 = (int)p - 1;
+                sizes_idx_1 = (int)p - 1;
                 if (((int)(d - 1.0) < 1) || ((int)(d - 1.0) >
                      block_exogenous_controls->size[0])) {
                   rtDynamicBoundsError((int)(d - 1.0), 1,
@@ -4027,74 +3982,73 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 input_sizes_idx_1 = (int)(d - 1.0);
               }
 
-              b_input_sizes_idx_1 = vectorUB - e_input_sizes_idx_1;
-              sizes_idx_1 = input_sizes_idx_1 - d_input_sizes_idx_1;
-              if ((b_input_sizes_idx_1 != sizes_idx_1) && ((b_input_sizes_idx_1
-                    != 1) && (sizes_idx_1 != 1))) {
-                emlrtDimSizeImpxCheckR2021b(b_input_sizes_idx_1, sizes_idx_1,
-                  &l_emlrtECI);
+              e_input_sizes_idx_1 = vectorUB - c_input_sizes_idx_1;
+              b_input_sizes_idx_1 = input_sizes_idx_1 - sizes_idx_1;
+              if ((e_input_sizes_idx_1 != b_input_sizes_idx_1) &&
+                  ((e_input_sizes_idx_1 != 1) && (b_input_sizes_idx_1 != 1))) {
+                emlrtDimSizeImpxCheckR2021b(e_input_sizes_idx_1,
+                  b_input_sizes_idx_1, &l_emlrtECI);
               }
 
               norm_sign = (double)(c_x->size[1] - block_exogenous_controls->
                                    size[1]) + 1.0;
               if (norm_sign > c_x->size[1]) {
-                f_input_sizes_idx_1 = 0;
-                f_loop_ub = 0;
+                b_scalarLB = 0;
+                i2 = 0;
               } else {
                 scalarLB = (int)norm_sign;
-                if ((norm_sign < 1.0) || (scalarLB > f_loop_ub)) {
-                  rtDynamicBoundsError(scalarLB, 1, f_loop_ub, &xd_emlrtBCI);
+                if ((norm_sign < 1.0) || (scalarLB > i2)) {
+                  rtDynamicBoundsError(scalarLB, 1, i2, &xd_emlrtBCI);
                 }
 
-                f_input_sizes_idx_1 = scalarLB - 1;
-                if (f_loop_ub < 1) {
-                  rtDynamicBoundsError(f_loop_ub, 1, f_loop_ub, &yd_emlrtBCI);
+                b_scalarLB = scalarLB - 1;
+                if (i2 < 1) {
+                  rtDynamicBoundsError(i2, 1, i2, &yd_emlrtBCI);
                 }
               }
 
-              if (b_input_sizes_idx_1 == sizes_idx_1) {
+              if (e_input_sizes_idx_1 == b_input_sizes_idx_1) {
                 scalarLB = r1->size[0] * r1->size[1];
-                r1->size[0] = b_input_sizes_idx_1;
+                r1->size[0] = e_input_sizes_idx_1;
                 r1->size[1] = block_exogenous_controls->size[1];
                 emxEnsureCapacity_real_T(r1, scalarLB);
                 y_data = r1->data;
-                for (b_i = 0; b_i < e_loop_ub; b_i++) {
-                  scalarLB = (b_input_sizes_idx_1 / 2) << 1;
+                for (b_i = 0; b_i < b_loop_ub; b_i++) {
+                  scalarLB = (e_input_sizes_idx_1 / 2) << 1;
                   vectorUB = scalarLB - 2;
                   for (i1 = 0; i1 <= vectorUB; i1 += 2) {
                     _mm_storeu_pd(&y_data[i1 + r1->size[0] * b_i], _mm_sub_pd
                                   (_mm_loadu_pd(&block_exogenous_controls_data
-                      [(e_input_sizes_idx_1 + i1) +
+                      [(c_input_sizes_idx_1 + i1) +
                       block_exogenous_controls->size[0] * b_i]), _mm_loadu_pd
-                                   (&block_exogenous_controls_data
-                                    [(d_input_sizes_idx_1 + i1) +
-                                    block_exogenous_controls->size[0] * b_i])));
+                                   (&block_exogenous_controls_data[(sizes_idx_1
+                      + i1) + block_exogenous_controls->size[0] * b_i])));
                   }
 
-                  for (i1 = scalarLB; i1 < b_input_sizes_idx_1; i1++) {
+                  for (i1 = scalarLB; i1 < e_input_sizes_idx_1; i1++) {
                     y_data[i1 + r1->size[0] * b_i] =
-                      block_exogenous_controls_data[(e_input_sizes_idx_1 + i1) +
+                      block_exogenous_controls_data[(c_input_sizes_idx_1 + i1) +
                       block_exogenous_controls->size[0] * b_i] -
-                      block_exogenous_controls_data[(d_input_sizes_idx_1 + i1) +
+                      block_exogenous_controls_data[(sizes_idx_1 + i1) +
                       block_exogenous_controls->size[0] * b_i];
                   }
                 }
               } else {
                 binary_expand_op_1(r1, block_exogenous_controls,
-                                   e_input_sizes_idx_1, vectorUB,
-                                   d_input_sizes_idx_1, input_sizes_idx_1);
+                                   c_input_sizes_idx_1, vectorUB, sizes_idx_1,
+                                   input_sizes_idx_1);
                 y_data = r1->data;
               }
 
               result[0] = b_x->size[0];
-              scalarLB = f_loop_ub - f_input_sizes_idx_1;
+              scalarLB = i2 - b_scalarLB;
               result[1] = scalarLB;
               rtSubAssignSizeCheck(&result[0], 2, &r1->size[0], 2, &m_emlrtECI);
               result[0] = b_x->size[0];
               for (b_i = 0; b_i < scalarLB; b_i++) {
-                for (i1 = 0; i1 < b_loop_ub; i1++) {
-                  x_data[i1 + c_x->size[0] * (f_input_sizes_idx_1 + b_i)] =
-                    y_data[i1 + result[0] * b_i];
+                for (i1 = 0; i1 < f_input_sizes_idx_1; i1++) {
+                  x_data[i1 + c_x->size[0] * (b_scalarLB + b_i)] = y_data[i1 +
+                    result[0] * b_i];
                 }
               }
             }
@@ -4156,9 +4110,9 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
             b_empty_non_axis_sizes = (e_input_sizes_idx_1 == 0);
             if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
-              d_input_sizes_idx_1 = c_x->size[1];
+              c_input_sizes_idx_1 = c_x->size[1];
             } else {
-              d_input_sizes_idx_1 = 0;
+              c_input_sizes_idx_1 = 0;
             }
 
             if (b_empty_non_axis_sizes || (vectorUB != 0)) {
@@ -4183,11 +4137,11 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
             scalarLB = b_x->size[0] * b_x->size[1];
             b_x->size[0] = e_input_sizes_idx_1;
-            f_loop_ub = d_input_sizes_idx_1 + sizes_idx_1;
-            b_x->size[1] = f_loop_ub;
+            i2 = c_input_sizes_idx_1 + sizes_idx_1;
+            b_x->size[1] = i2;
             emxEnsureCapacity_real_T(b_x, scalarLB);
             b_x_data = b_x->data;
-            for (b_i = 0; b_i < d_input_sizes_idx_1; b_i++) {
+            for (b_i = 0; b_i < c_input_sizes_idx_1; b_i++) {
               for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
                 b_x_data[i1 + b_x->size[0] * b_i] = x_data[i1 +
                   e_input_sizes_idx_1 * b_i];
@@ -4196,15 +4150,15 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
             for (b_i = 0; b_i < sizes_idx_1; b_i++) {
               for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
-                b_x_data[i1 + b_x->size[0] * (b_i + d_input_sizes_idx_1)] =
+                b_x_data[i1 + b_x->size[0] * (b_i + c_input_sizes_idx_1)] =
                   y_data[i1 + e_input_sizes_idx_1 * b_i];
               }
             }
 
-            b_loop_ub = b_x->size[0];
+            f_input_sizes_idx_1 = b_x->size[0];
             scalarLB = c_x->size[0] * c_x->size[1];
             c_x->size[0] = b_x->size[0];
-            c_x->size[1] = f_loop_ub;
+            c_x->size[1] = i2;
             emxEnsureCapacity_real_T(c_x, scalarLB);
             x_data = c_x->data;
             scalarLB = b_x->size[0] * b_x->size[1];
@@ -4241,7 +4195,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               norm_sign = p - j;
               b_b = (d - 1.0) - j;
               if (norm_sign > b_b) {
-                d_input_sizes_idx_1 = 0;
+                c_input_sizes_idx_1 = 0;
                 input_sizes_idx_1 = 0;
               } else {
                 if (norm_sign != (int)floor(norm_sign)) {
@@ -4255,7 +4209,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                                        &rd_emlrtBCI);
                 }
 
-                d_input_sizes_idx_1 = (int)norm_sign - 1;
+                c_input_sizes_idx_1 = (int)norm_sign - 1;
                 if (((int)b_b < 1) || ((int)b_b > endogenous_variables->size[0]))
                 {
                   rtDynamicBoundsError((int)b_b, 1, endogenous_variables->size[0],
@@ -4265,37 +4219,37 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 input_sizes_idx_1 = (int)b_b;
               }
 
-              b_input_sizes_idx_1 = vectorUB - e_input_sizes_idx_1;
-              sizes_idx_1 = input_sizes_idx_1 - d_input_sizes_idx_1;
-              if ((b_input_sizes_idx_1 != sizes_idx_1) && ((b_input_sizes_idx_1
-                    != 1) && (sizes_idx_1 != 1))) {
-                emlrtDimSizeImpxCheckR2021b(b_input_sizes_idx_1, sizes_idx_1,
+              sizes_idx_1 = vectorUB - e_input_sizes_idx_1;
+              b_input_sizes_idx_1 = input_sizes_idx_1 - c_input_sizes_idx_1;
+              if ((sizes_idx_1 != b_input_sizes_idx_1) && ((sizes_idx_1 != 1) &&
+                   (b_input_sizes_idx_1 != 1))) {
+                emlrtDimSizeImpxCheckR2021b(sizes_idx_1, b_input_sizes_idx_1,
                   &n_emlrtECI);
               }
 
               scalarLB = (c_x->size[1] - N) + 1;
               if (scalarLB > c_x->size[1]) {
-                f_input_sizes_idx_1 = 0;
-                f_loop_ub = 0;
+                b_scalarLB = 0;
+                i2 = 0;
               } else {
-                if ((scalarLB < 1) || (scalarLB > f_loop_ub)) {
-                  rtDynamicBoundsError(scalarLB, 1, f_loop_ub, &pd_emlrtBCI);
+                if ((scalarLB < 1) || (scalarLB > i2)) {
+                  rtDynamicBoundsError(scalarLB, 1, i2, &pd_emlrtBCI);
                 }
 
-                f_input_sizes_idx_1 = scalarLB - 1;
-                if (f_loop_ub < 1) {
-                  rtDynamicBoundsError(f_loop_ub, 1, f_loop_ub, &qd_emlrtBCI);
+                b_scalarLB = scalarLB - 1;
+                if (i2 < 1) {
+                  rtDynamicBoundsError(i2, 1, i2, &qd_emlrtBCI);
                 }
               }
 
-              if (b_input_sizes_idx_1 == sizes_idx_1) {
+              if (sizes_idx_1 == b_input_sizes_idx_1) {
                 scalarLB = instrumented_variables->size[0] *
                   instrumented_variables->size[1];
-                instrumented_variables->size[0] = b_input_sizes_idx_1;
+                instrumented_variables->size[0] = sizes_idx_1;
                 instrumented_variables->size[1] = N;
                 emxEnsureCapacity_real_T(instrumented_variables, scalarLB);
                 y_data = instrumented_variables->data;
-                scalarLB = (b_input_sizes_idx_1 / 2) << 1;
+                scalarLB = (sizes_idx_1 / 2) << 1;
                 vectorUB = scalarLB - 2;
                 for (b_i = 0; b_i < N; b_i++) {
                   for (i1 = 0; i1 <= vectorUB; i1 += 2) {
@@ -4303,51 +4257,40 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                                   b_i], _mm_sub_pd(_mm_loadu_pd
                       (&endogenous_variables_data[(e_input_sizes_idx_1 + i1) +
                        endogenous_variables->size[0] * b_i]), _mm_loadu_pd
-                      (&endogenous_variables_data[(d_input_sizes_idx_1 + i1) +
+                      (&endogenous_variables_data[(c_input_sizes_idx_1 + i1) +
                        endogenous_variables->size[0] * b_i])));
                   }
 
-                  for (i1 = scalarLB; i1 < b_input_sizes_idx_1; i1++) {
+                  for (i1 = scalarLB; i1 < sizes_idx_1; i1++) {
                     y_data[i1 + instrumented_variables->size[0] * b_i] =
                       endogenous_variables_data[(e_input_sizes_idx_1 + i1) +
                       endogenous_variables->size[0] * b_i] -
-                      endogenous_variables_data[(d_input_sizes_idx_1 + i1) +
+                      endogenous_variables_data[(c_input_sizes_idx_1 + i1) +
                       endogenous_variables->size[0] * b_i];
                   }
                 }
               } else {
                 binary_expand_op_7(instrumented_variables, endogenous_variables,
                                    e_input_sizes_idx_1, vectorUB, N,
-                                   d_input_sizes_idx_1, input_sizes_idx_1);
+                                   c_input_sizes_idx_1, input_sizes_idx_1);
                 y_data = instrumented_variables->data;
               }
 
               result[0] = b_x->size[0];
-              scalarLB = f_loop_ub - f_input_sizes_idx_1;
+              scalarLB = i2 - b_scalarLB;
               result[1] = scalarLB;
               rtSubAssignSizeCheck(&result[0], 2, &instrumented_variables->size
                                    [0], 2, &o_emlrtECI);
               result[0] = b_x->size[0];
               for (b_i = 0; b_i < scalarLB; b_i++) {
-                for (i1 = 0; i1 < b_loop_ub; i1++) {
-                  x_data[i1 + c_x->size[0] * (f_input_sizes_idx_1 + b_i)] =
-                    y_data[i1 + result[0] * b_i];
+                for (i1 = 0; i1 < f_input_sizes_idx_1; i1++) {
+                  x_data[i1 + c_x->size[0] * (b_scalarLB + b_i)] = y_data[i1 +
+                    result[0] * b_i];
                 }
               }
             }
 
-            scalarLB = b_block_exogenous_controls->size[0] *
-              b_block_exogenous_controls->size[1];
-            b_block_exogenous_controls->size[0] = c_loop_ub;
-            b_block_exogenous_controls->size[1] = e_loop_ub;
-            emxEnsureCapacity_boolean_T(b_block_exogenous_controls, scalarLB);
-            b_shock_series_data = b_block_exogenous_controls->data;
-            for (b_i = 0; b_i < d_loop_ub; b_i++) {
-              b_shock_series_data[b_i] = (block_exogenous_controls_data[b_i] !=
-                0.0);
-            }
-
-            if (ifWhileCond(b_block_exogenous_controls)) {
+            if (c_b) {
               if (d1 > d2) {
                 input_sizes_idx_1 = 0;
                 scalarLB = 0;
@@ -4356,13 +4299,19 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                   rtIntegerError(d1, &mb_emlrtDCI);
                 }
 
-                if (((int)d1 < 1) || ((int)d1 > c_loop_ub)) {
-                  rtDynamicBoundsError((int)d1, 1, c_loop_ub, &nd_emlrtBCI);
+                if (((int)d1 < 1) || ((int)d1 > block_exogenous_controls->size[0]))
+                {
+                  rtDynamicBoundsError((int)d1, 1,
+                                       block_exogenous_controls->size[0],
+                                       &nd_emlrtBCI);
                 }
 
                 input_sizes_idx_1 = (int)d1 - 1;
-                if (((int)d2 < 1) || ((int)d2 > c_loop_ub)) {
-                  rtDynamicBoundsError((int)d2, 1, c_loop_ub, &od_emlrtBCI);
+                if (((int)d2 < 1) || ((int)d2 > block_exogenous_controls->size[0]))
+                {
+                  rtDynamicBoundsError((int)d2, 1,
+                                       block_exogenous_controls->size[0],
+                                       &od_emlrtBCI);
                 }
 
                 scalarLB = (int)d2;
@@ -4370,52 +4319,53 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
               empty_non_axis_sizes = ((c_x->size[0] != 0) && (c_x->size[1] != 0));
               if (empty_non_axis_sizes) {
-                e_input_sizes_idx_1 = b_x->size[0];
+                c_input_sizes_idx_1 = b_x->size[0];
               } else {
                 vectorUB = scalarLB - input_sizes_idx_1;
                 if ((vectorUB != 0) && (block_exogenous_controls->size[1] != 0))
                 {
-                  e_input_sizes_idx_1 = vectorUB;
+                  c_input_sizes_idx_1 = vectorUB;
                 } else {
-                  e_input_sizes_idx_1 = b_x->size[0];
+                  c_input_sizes_idx_1 = b_x->size[0];
                   if (vectorUB > b_x->size[0]) {
-                    e_input_sizes_idx_1 = vectorUB;
+                    c_input_sizes_idx_1 = vectorUB;
                   }
                 }
               }
 
-              if ((c_x->size[0] != e_input_sizes_idx_1) && ((c_x->size[0] != 0) &&
+              if ((c_x->size[0] != c_input_sizes_idx_1) && ((c_x->size[0] != 0) &&
                    (c_x->size[1] != 0))) {
                 b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
               }
 
               vectorUB = scalarLB - input_sizes_idx_1;
-              if ((vectorUB != e_input_sizes_idx_1) && ((vectorUB != 0) &&
+              if ((vectorUB != c_input_sizes_idx_1) && ((vectorUB != 0) &&
                    (block_exogenous_controls->size[1] != 0))) {
                 b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
               }
 
-              b_empty_non_axis_sizes = (e_input_sizes_idx_1 == 0);
+              b_empty_non_axis_sizes = (c_input_sizes_idx_1 == 0);
               if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
-                d_input_sizes_idx_1 = c_x->size[1];
+                e_input_sizes_idx_1 = c_x->size[1];
               } else {
-                d_input_sizes_idx_1 = 0;
+                e_input_sizes_idx_1 = 0;
               }
 
               if (b_empty_non_axis_sizes || ((vectorUB != 0) &&
                    (block_exogenous_controls->size[1] != 0))) {
-                c_input_sizes_idx_1 = (signed char)
+                d_input_sizes_idx_1 = (signed char)
                   block_exogenous_controls->size[1];
               } else {
-                c_input_sizes_idx_1 = 0;
+                d_input_sizes_idx_1 = 0;
               }
 
               scalarLB = b_irf_store->size[0] * b_irf_store->size[1];
               b_irf_store->size[0] = vectorUB;
-              b_irf_store->size[1] = e_loop_ub;
+              b_loop_ub = block_exogenous_controls->size[1];
+              b_irf_store->size[1] = block_exogenous_controls->size[1];
               emxEnsureCapacity_real_T(b_irf_store, scalarLB);
               b_irf_store_data = b_irf_store->data;
-              for (b_i = 0; b_i < e_loop_ub; b_i++) {
+              for (b_i = 0; b_i < b_loop_ub; b_i++) {
                 for (i1 = 0; i1 < vectorUB; i1++) {
                   b_irf_store_data[i1 + b_irf_store->size[0] * b_i] =
                     block_exogenous_controls_data[(input_sizes_idx_1 + i1) +
@@ -4424,30 +4374,30 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               }
 
               scalarLB = b_x->size[0] * b_x->size[1];
-              b_x->size[0] = e_input_sizes_idx_1;
-              f_loop_ub = d_input_sizes_idx_1 + c_input_sizes_idx_1;
-              b_x->size[1] = f_loop_ub;
+              b_x->size[0] = c_input_sizes_idx_1;
+              i2 = e_input_sizes_idx_1 + d_input_sizes_idx_1;
+              b_x->size[1] = i2;
               emxEnsureCapacity_real_T(b_x, scalarLB);
               b_x_data = b_x->data;
-              for (b_i = 0; b_i < d_input_sizes_idx_1; b_i++) {
-                for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
+              for (b_i = 0; b_i < e_input_sizes_idx_1; b_i++) {
+                for (i1 = 0; i1 < c_input_sizes_idx_1; i1++) {
                   b_x_data[i1 + b_x->size[0] * b_i] = x_data[i1 +
-                    e_input_sizes_idx_1 * b_i];
+                    c_input_sizes_idx_1 * b_i];
                 }
               }
 
-              scalarLB = c_input_sizes_idx_1;
+              scalarLB = d_input_sizes_idx_1;
               for (b_i = 0; b_i < scalarLB; b_i++) {
-                for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
-                  b_x_data[i1 + b_x->size[0] * (b_i + d_input_sizes_idx_1)] =
-                    b_irf_store_data[i1 + e_input_sizes_idx_1 * b_i];
+                for (i1 = 0; i1 < c_input_sizes_idx_1; i1++) {
+                  b_x_data[i1 + b_x->size[0] * (b_i + e_input_sizes_idx_1)] =
+                    b_irf_store_data[i1 + c_input_sizes_idx_1 * b_i];
                 }
               }
 
-              b_loop_ub = b_x->size[0];
+              f_input_sizes_idx_1 = b_x->size[0];
               scalarLB = c_x->size[0] * c_x->size[1];
               c_x->size[0] = b_x->size[0];
-              c_x->size[1] = f_loop_ub;
+              c_x->size[1] = i2;
               emxEnsureCapacity_real_T(c_x, scalarLB);
               x_data = c_x->data;
               scalarLB = b_x->size[0] * b_x->size[1];
@@ -4457,20 +4407,26 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
               if (ld == 1.0) {
                 if (d1 > d2) {
-                  e_input_sizes_idx_1 = 0;
+                  c_input_sizes_idx_1 = 0;
                   vectorUB = 0;
                 } else {
                   if (d1 != (int)floor(d1)) {
                     rtIntegerError(d1, &lb_emlrtDCI);
                   }
 
-                  if (((int)d1 < 1) || ((int)d1 > c_loop_ub)) {
-                    rtDynamicBoundsError((int)d1, 1, c_loop_ub, &ld_emlrtBCI);
+                  if (((int)d1 < 1) || ((int)d1 > block_exogenous_controls->
+                                        size[0])) {
+                    rtDynamicBoundsError((int)d1, 1,
+                                         block_exogenous_controls->size[0],
+                                         &ld_emlrtBCI);
                   }
 
-                  e_input_sizes_idx_1 = (int)d1 - 1;
-                  if (((int)d2 < 1) || ((int)d2 > c_loop_ub)) {
-                    rtDynamicBoundsError((int)d2, 1, c_loop_ub, &md_emlrtBCI);
+                  c_input_sizes_idx_1 = (int)d1 - 1;
+                  if (((int)d2 < 1) || ((int)d2 > block_exogenous_controls->
+                                        size[0])) {
+                    rtDynamicBoundsError((int)d2, 1,
+                                         block_exogenous_controls->size[0],
+                                         &md_emlrtBCI);
                   }
 
                   vectorUB = (int)d2;
@@ -4479,98 +4435,104 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 norm_sign = p - j;
                 b_b = (d - 1.0) - j;
                 if (norm_sign > b_b) {
-                  d_input_sizes_idx_1 = 0;
+                  sizes_idx_1 = 0;
                   input_sizes_idx_1 = 0;
                 } else {
                   if (norm_sign != (int)floor(norm_sign)) {
                     rtIntegerError(norm_sign, &kb_emlrtDCI);
                   }
 
-                  if (((int)norm_sign < 1) || ((int)norm_sign > c_loop_ub)) {
-                    rtDynamicBoundsError((int)norm_sign, 1, c_loop_ub,
+                  if (((int)norm_sign < 1) || ((int)norm_sign >
+                       block_exogenous_controls->size[0])) {
+                    rtDynamicBoundsError((int)norm_sign, 1,
+                                         block_exogenous_controls->size[0],
                                          &jd_emlrtBCI);
                   }
 
-                  d_input_sizes_idx_1 = (int)norm_sign - 1;
-                  if (((int)b_b < 1) || ((int)b_b > c_loop_ub)) {
-                    rtDynamicBoundsError((int)b_b, 1, c_loop_ub, &kd_emlrtBCI);
+                  sizes_idx_1 = (int)norm_sign - 1;
+                  if (((int)b_b < 1) || ((int)b_b >
+                                         block_exogenous_controls->size[0])) {
+                    rtDynamicBoundsError((int)b_b, 1,
+                                         block_exogenous_controls->size[0],
+                                         &kd_emlrtBCI);
                   }
 
                   input_sizes_idx_1 = (int)b_b;
                 }
 
-                b_input_sizes_idx_1 = vectorUB - e_input_sizes_idx_1;
-                sizes_idx_1 = input_sizes_idx_1 - d_input_sizes_idx_1;
-                if ((b_input_sizes_idx_1 != sizes_idx_1) &&
-                    ((b_input_sizes_idx_1 != 1) && (sizes_idx_1 != 1))) {
-                  emlrtDimSizeImpxCheckR2021b(b_input_sizes_idx_1, sizes_idx_1,
-                    &p_emlrtECI);
+                e_input_sizes_idx_1 = vectorUB - c_input_sizes_idx_1;
+                b_input_sizes_idx_1 = input_sizes_idx_1 - sizes_idx_1;
+                if ((e_input_sizes_idx_1 != b_input_sizes_idx_1) &&
+                    ((e_input_sizes_idx_1 != 1) && (b_input_sizes_idx_1 != 1)))
+                {
+                  emlrtDimSizeImpxCheckR2021b(e_input_sizes_idx_1,
+                    b_input_sizes_idx_1, &p_emlrtECI);
                 }
 
                 norm_sign = (double)(c_x->size[1] -
                                      block_exogenous_controls->size[1]) + 1.0;
                 if (norm_sign > c_x->size[1]) {
-                  f_input_sizes_idx_1 = 0;
-                  f_loop_ub = 0;
+                  b_scalarLB = 0;
+                  i2 = 0;
                 } else {
                   scalarLB = (int)norm_sign;
-                  if ((norm_sign < 1.0) || (scalarLB > f_loop_ub)) {
-                    rtDynamicBoundsError(scalarLB, 1, f_loop_ub, &hd_emlrtBCI);
+                  if ((norm_sign < 1.0) || (scalarLB > i2)) {
+                    rtDynamicBoundsError(scalarLB, 1, i2, &hd_emlrtBCI);
                   }
 
-                  f_input_sizes_idx_1 = scalarLB - 1;
-                  if (f_loop_ub < 1) {
-                    rtDynamicBoundsError(f_loop_ub, 1, f_loop_ub, &id_emlrtBCI);
+                  b_scalarLB = scalarLB - 1;
+                  if (i2 < 1) {
+                    rtDynamicBoundsError(i2, 1, i2, &id_emlrtBCI);
                   }
                 }
 
-                if (b_input_sizes_idx_1 == sizes_idx_1) {
+                if (e_input_sizes_idx_1 == b_input_sizes_idx_1) {
                   scalarLB = instrumented_variables->size[0] *
                     instrumented_variables->size[1];
-                  instrumented_variables->size[0] = b_input_sizes_idx_1;
-                  instrumented_variables->size[1] = e_loop_ub;
+                  instrumented_variables->size[0] = e_input_sizes_idx_1;
+                  instrumented_variables->size[1] =
+                    block_exogenous_controls->size[1];
                   emxEnsureCapacity_real_T(instrumented_variables, scalarLB);
                   y_data = instrumented_variables->data;
-                  for (b_i = 0; b_i < e_loop_ub; b_i++) {
-                    scalarLB = (b_input_sizes_idx_1 / 2) << 1;
+                  for (b_i = 0; b_i < b_loop_ub; b_i++) {
+                    scalarLB = (e_input_sizes_idx_1 / 2) << 1;
                     vectorUB = scalarLB - 2;
                     for (i1 = 0; i1 <= vectorUB; i1 += 2) {
                       _mm_storeu_pd(&y_data[i1 + instrumented_variables->size[0]
                                     * b_i], _mm_sub_pd(_mm_loadu_pd
-                        (&block_exogenous_controls_data[(e_input_sizes_idx_1 +
+                        (&block_exogenous_controls_data[(c_input_sizes_idx_1 +
                         i1) + block_exogenous_controls->size[0] * b_i]),
-                        _mm_loadu_pd(&block_exogenous_controls_data
-                                     [(d_input_sizes_idx_1 + i1) +
-                                     block_exogenous_controls->size[0] * b_i])));
+                        _mm_loadu_pd(&block_exogenous_controls_data[(sizes_idx_1
+                        + i1) + block_exogenous_controls->size[0] * b_i])));
                     }
 
-                    for (i1 = scalarLB; i1 < b_input_sizes_idx_1; i1++) {
+                    for (i1 = scalarLB; i1 < e_input_sizes_idx_1; i1++) {
                       y_data[i1 + instrumented_variables->size[0] * b_i] =
-                        block_exogenous_controls_data[(e_input_sizes_idx_1 + i1)
+                        block_exogenous_controls_data[(c_input_sizes_idx_1 + i1)
                         + block_exogenous_controls->size[0] * b_i] -
-                        block_exogenous_controls_data[(d_input_sizes_idx_1 + i1)
-                        + block_exogenous_controls->size[0] * b_i];
+                        block_exogenous_controls_data[(sizes_idx_1 + i1) +
+                        block_exogenous_controls->size[0] * b_i];
                     }
                   }
                 } else {
                   binary_expand_op_1(instrumented_variables,
                                      block_exogenous_controls,
-                                     e_input_sizes_idx_1, vectorUB,
-                                     d_input_sizes_idx_1, input_sizes_idx_1);
+                                     c_input_sizes_idx_1, vectorUB, sizes_idx_1,
+                                     input_sizes_idx_1);
                   y_data = instrumented_variables->data;
                 }
 
                 result[0] = b_x->size[0];
-                scalarLB = f_loop_ub - f_input_sizes_idx_1;
+                scalarLB = i2 - b_scalarLB;
                 result[1] = scalarLB;
                 rtSubAssignSizeCheck(&result[0], 2,
                                      &instrumented_variables->size[0], 2,
                                      &q_emlrtECI);
                 result[0] = b_x->size[0];
                 for (b_i = 0; b_i < scalarLB; b_i++) {
-                  for (i1 = 0; i1 < b_loop_ub; i1++) {
-                    x_data[i1 + c_x->size[0] * (f_input_sizes_idx_1 + b_i)] =
-                      y_data[i1 + result[0] * b_i];
+                  for (i1 = 0; i1 < f_input_sizes_idx_1; i1++) {
+                    x_data[i1 + c_x->size[0] * (b_scalarLB + b_i)] = y_data[i1 +
+                      result[0] * b_i];
                   }
                 }
               }
@@ -4624,15 +4586,15 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
               b_empty_non_axis_sizes = (e_input_sizes_idx_1 == 0);
               if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
-                d_input_sizes_idx_1 = c_x->size[1];
+                c_input_sizes_idx_1 = c_x->size[1];
               } else {
-                d_input_sizes_idx_1 = 0;
+                c_input_sizes_idx_1 = 0;
               }
 
               if (b_empty_non_axis_sizes || (vectorUB != 0)) {
-                c_input_sizes_idx_1 = (signed char)shock_series->size[1];
+                d_input_sizes_idx_1 = (signed char)shock_series->size[1];
               } else {
-                c_input_sizes_idx_1 = 0;
+                d_input_sizes_idx_1 = 0;
               }
 
               scalarLB = b_irf_store->size[0] * b_irf_store->size[1];
@@ -4650,21 +4612,21 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
               scalarLB = b_x->size[0] * b_x->size[1];
               b_x->size[0] = e_input_sizes_idx_1;
-              vectorUB = d_input_sizes_idx_1 + c_input_sizes_idx_1;
+              vectorUB = c_input_sizes_idx_1 + d_input_sizes_idx_1;
               b_x->size[1] = vectorUB;
               emxEnsureCapacity_real_T(b_x, scalarLB);
               b_x_data = b_x->data;
-              for (b_i = 0; b_i < d_input_sizes_idx_1; b_i++) {
+              for (b_i = 0; b_i < c_input_sizes_idx_1; b_i++) {
                 for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
                   b_x_data[i1 + b_x->size[0] * b_i] = x_data[i1 +
                     e_input_sizes_idx_1 * b_i];
                 }
               }
 
-              scalarLB = c_input_sizes_idx_1;
+              scalarLB = d_input_sizes_idx_1;
               for (b_i = 0; b_i < scalarLB; b_i++) {
                 for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
-                  b_x_data[i1 + b_x->size[0] * (b_i + d_input_sizes_idx_1)] =
+                  b_x_data[i1 + b_x->size[0] * (b_i + c_input_sizes_idx_1)] =
                     b_irf_store_data[i1 + e_input_sizes_idx_1 * b_i];
                 }
               }
@@ -4715,38 +4677,38 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
             empty_non_axis_sizes = ((c_x->size[0] != 0) && (c_x->size[1] != 0));
             if (empty_non_axis_sizes) {
-              b_input_sizes_idx_1 = c_x->size[0];
+              e_input_sizes_idx_1 = c_x->size[0];
             } else {
-              b_input_sizes_idx_1 = scalarLB - input_sizes_idx_1;
-              if (b_input_sizes_idx_1 == 0) {
-                b_input_sizes_idx_1 = c_x->size[0];
+              e_input_sizes_idx_1 = scalarLB - input_sizes_idx_1;
+              if (e_input_sizes_idx_1 == 0) {
+                e_input_sizes_idx_1 = c_x->size[0];
                 if (c_x->size[0] < 0) {
-                  b_input_sizes_idx_1 = 0;
+                  e_input_sizes_idx_1 = 0;
                 }
               }
             }
 
-            if ((c_x->size[0] != b_input_sizes_idx_1) && ((c_x->size[0] != 0) &&
+            if ((c_x->size[0] != e_input_sizes_idx_1) && ((c_x->size[0] != 0) &&
                  (c_x->size[1] != 0))) {
               b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
             }
 
             vectorUB = scalarLB - input_sizes_idx_1;
-            if ((vectorUB != b_input_sizes_idx_1) && (vectorUB != 0)) {
+            if ((vectorUB != e_input_sizes_idx_1) && (vectorUB != 0)) {
               b_rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
             }
 
-            b_empty_non_axis_sizes = (b_input_sizes_idx_1 == 0);
+            b_empty_non_axis_sizes = (e_input_sizes_idx_1 == 0);
             if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
-              d_input_sizes_idx_1 = c_x->size[1];
+              c_input_sizes_idx_1 = c_x->size[1];
             } else {
-              d_input_sizes_idx_1 = 0;
+              c_input_sizes_idx_1 = 0;
             }
 
             if (b_empty_non_axis_sizes || (vectorUB != 0)) {
-              c_input_sizes_idx_1 = (signed char)shock_series->size[1];
+              d_input_sizes_idx_1 = (signed char)shock_series->size[1];
             } else {
-              c_input_sizes_idx_1 = 0;
+              d_input_sizes_idx_1 = 0;
             }
 
             scalarLB = c_shock_series->size[0] * c_shock_series->size[1];
@@ -4763,23 +4725,23 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
             }
 
             scalarLB = b_x->size[0] * b_x->size[1];
-            b_x->size[0] = b_input_sizes_idx_1;
-            vectorUB = d_input_sizes_idx_1 + c_input_sizes_idx_1;
+            b_x->size[0] = e_input_sizes_idx_1;
+            vectorUB = c_input_sizes_idx_1 + d_input_sizes_idx_1;
             b_x->size[1] = vectorUB;
             emxEnsureCapacity_real_T(b_x, scalarLB);
             b_x_data = b_x->data;
-            for (b_i = 0; b_i < d_input_sizes_idx_1; b_i++) {
-              for (i1 = 0; i1 < b_input_sizes_idx_1; i1++) {
+            for (b_i = 0; b_i < c_input_sizes_idx_1; b_i++) {
+              for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
                 b_x_data[i1 + b_x->size[0] * b_i] = x_data[i1 +
-                  b_input_sizes_idx_1 * b_i];
+                  e_input_sizes_idx_1 * b_i];
               }
             }
 
-            scalarLB = c_input_sizes_idx_1;
+            scalarLB = d_input_sizes_idx_1;
             for (b_i = 0; b_i < scalarLB; b_i++) {
-              for (i1 = 0; i1 < b_input_sizes_idx_1; i1++) {
-                b_x_data[i1 + b_x->size[0] * (b_i + d_input_sizes_idx_1)] =
-                  b_irf_store_data[i1 + b_input_sizes_idx_1 * b_i];
+              for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
+                b_x_data[i1 + b_x->size[0] * (b_i + c_input_sizes_idx_1)] =
+                  b_irf_store_data[i1 + e_input_sizes_idx_1 * b_i];
               }
             }
 
@@ -4906,7 +4868,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
         y_data = se->data;
       }
 
-      b_loop_ub = b->size[0];
+      f_input_sizes_idx_1 = b->size[0];
       if (b->size[0] < 1) {
         rtDynamicBoundsError(1, 1, b->size[0], &db_emlrtBCI);
       }
@@ -4935,9 +4897,9 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
       }
 
       if (empty_non_axis_sizes) {
-        f_input_sizes_idx_1 = bh->size[0];
+        input_sizes_idx_1 = bh->size[0];
       } else {
-        f_input_sizes_idx_1 = 0;
+        input_sizes_idx_1 = 0;
       }
 
       for (b_i = 0; b_i < vectorUB; b_i++) {
@@ -4945,29 +4907,29 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
       }
 
       scalarLB = c_shock_series->size[0] * c_shock_series->size[1];
-      c_shock_series->size[0] = f_input_sizes_idx_1 + 1;
+      c_shock_series->size[0] = input_sizes_idx_1 + 1;
       c_shock_series->size[1] = sizes_idx_1;
       emxEnsureCapacity_real_T(c_shock_series, scalarLB);
       b_irf_store_data = c_shock_series->data;
       for (b_i = 0; b_i < sizes_idx_1; b_i++) {
-        for (i1 = 0; i1 < f_input_sizes_idx_1; i1++) {
+        for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
           b_irf_store_data[i1 + c_shock_series->size[0] * b_i] = bh_data[i1 +
-            f_input_sizes_idx_1 * b_i];
+            input_sizes_idx_1 * b_i];
         }
       }
 
       for (b_i = 0; b_i < sizes_idx_1; b_i++) {
-        b_irf_store_data[f_input_sizes_idx_1 + c_shock_series->size[0] * b_i] =
+        b_irf_store_data[input_sizes_idx_1 + c_shock_series->size[0] * b_i] =
           b_b_data[b_i];
       }
 
       scalarLB = bh->size[0] * bh->size[1];
-      bh->size[0] = f_input_sizes_idx_1 + 1;
+      bh->size[0] = input_sizes_idx_1 + 1;
       bh->size[1] = sizes_idx_1;
       emxEnsureCapacity_real_T(bh, scalarLB);
       bh_data = bh->data;
-      input_sizes_idx_1 = c_shock_series->size[0] * c_shock_series->size[1];
-      for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
+      b_input_sizes_idx_1 = c_shock_series->size[0] * c_shock_series->size[1];
+      for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
         bh_data[b_i] = b_irf_store_data[b_i];
       }
 
@@ -4991,28 +4953,28 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
       }
 
       scalarLB = c_shock_series->size[0] * c_shock_series->size[1];
-      c_shock_series->size[0] = f_input_sizes_idx_1 + 1;
+      c_shock_series->size[0] = input_sizes_idx_1 + 1;
       c_shock_series->size[1] = sizes_idx_1;
       emxEnsureCapacity_real_T(c_shock_series, scalarLB);
       b_irf_store_data = c_shock_series->data;
       for (b_i = 0; b_i < sizes_idx_1; b_i++) {
-        for (i1 = 0; i1 < f_input_sizes_idx_1; i1++) {
+        for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
           b_irf_store_data[i1 + c_shock_series->size[0] * b_i] = seh_data[i1 +
-            f_input_sizes_idx_1 * b_i];
+            input_sizes_idx_1 * b_i];
         }
       }
 
       for (b_i = 0; b_i < sizes_idx_1; b_i++) {
-        b_irf_store_data[f_input_sizes_idx_1 + c_shock_series->size[0] * b_i] =
+        b_irf_store_data[input_sizes_idx_1 + c_shock_series->size[0] * b_i] =
           b_b_data[b_i];
       }
 
       scalarLB = seh->size[0] * seh->size[1];
-      seh->size[0] = f_input_sizes_idx_1 + 1;
+      seh->size[0] = input_sizes_idx_1 + 1;
       seh->size[1] = sizes_idx_1;
       emxEnsureCapacity_real_T(seh, scalarLB);
       seh_data = seh->data;
-      for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
+      for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
         seh_data[b_i] = b_irf_store_data[b_i];
       }
 
@@ -5038,15 +5000,15 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
       b_empty_non_axis_sizes = (b_input_sizes_idx_1 == 0);
       if (b_empty_non_axis_sizes || empty_non_axis_sizes) {
-        sizes_idx_1 = prmtr_point_store->size[0];
+        c_input_sizes_idx_1 = prmtr_point_store->size[0];
       } else {
-        sizes_idx_1 = 0;
+        c_input_sizes_idx_1 = 0;
       }
 
       if (b_empty_non_axis_sizes || (b->size[0] != 0)) {
-        d_input_sizes_idx_1 = 1;
+        e_input_sizes_idx_1 = 1;
       } else {
-        d_input_sizes_idx_1 = 0;
+        e_input_sizes_idx_1 = 0;
       }
 
       scalarLB = b_y->size[0] * b_y->size[1];
@@ -5054,27 +5016,27 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
       b_y->size[1] = b->size[0];
       emxEnsureCapacity_real_T(b_y, scalarLB);
       x_data = b_y->data;
-      for (b_i = 0; b_i < b_loop_ub; b_i++) {
+      for (b_i = 0; b_i < f_input_sizes_idx_1; b_i++) {
         x_data[b_i] = b_data[b_i];
       }
 
-      vectorUB = sizes_idx_1 + d_input_sizes_idx_1;
+      vectorUB = c_input_sizes_idx_1 + e_input_sizes_idx_1;
       scalarLB = b_irf_store->size[0] * b_irf_store->size[1];
       b_irf_store->size[0] = vectorUB;
       b_irf_store->size[1] = b_input_sizes_idx_1;
       emxEnsureCapacity_real_T(b_irf_store, scalarLB);
       b_irf_store_data = b_irf_store->data;
       for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
-        for (i1 = 0; i1 < sizes_idx_1; i1++) {
+        for (i1 = 0; i1 < c_input_sizes_idx_1; i1++) {
           b_irf_store_data[i1 + b_irf_store->size[0] * b_i] =
-            prmtr_point_store_data[i1 + sizes_idx_1 * b_i];
+            prmtr_point_store_data[i1 + c_input_sizes_idx_1 * b_i];
         }
       }
 
       for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
-        for (i1 = 0; i1 < d_input_sizes_idx_1; i1++) {
-          b_irf_store_data[sizes_idx_1 + b_irf_store->size[0] * b_i] =
-            x_data[d_input_sizes_idx_1 * b_i];
+        for (i1 = 0; i1 < e_input_sizes_idx_1; i1++) {
+          b_irf_store_data[c_input_sizes_idx_1 + b_irf_store->size[0] * b_i] =
+            x_data[e_input_sizes_idx_1 * b_i];
         }
       }
 
@@ -5120,14 +5082,14 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
     }
 
     if (b_empty_non_axis_sizes || ((bh->size[0] != 0) && (bh->size[1] != 0))) {
-      c_input_sizes_idx_1 = (signed char)bh->size[1];
+      d_input_sizes_idx_1 = (signed char)bh->size[1];
     } else {
-      c_input_sizes_idx_1 = 0;
+      d_input_sizes_idx_1 = 0;
     }
 
     scalarLB = b_irf_store->size[0] * b_irf_store->size[1];
     b_irf_store->size[0] = vectorUB;
-    b_input_sizes_idx_1 = input_sizes_idx_1 + c_input_sizes_idx_1;
+    b_input_sizes_idx_1 = input_sizes_idx_1 + d_input_sizes_idx_1;
     b_irf_store->size[1] = b_input_sizes_idx_1;
     emxEnsureCapacity_real_T(b_irf_store, scalarLB);
     b_irf_store_data = b_irf_store->data;
@@ -5138,7 +5100,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
       }
     }
 
-    scalarLB = c_input_sizes_idx_1;
+    scalarLB = d_input_sizes_idx_1;
     for (b_i = 0; b_i < scalarLB; b_i++) {
       for (i1 = 0; i1 < vectorUB; i1++) {
         b_irf_store_data[i1 + b_irf_store->size[0] * (b_i + input_sizes_idx_1)] =
@@ -5228,8 +5190,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
   emxFree_real_T(&c_x);
   emxFree_real_T(&b_endogenous_variables);
   emxFree_real_T(&b_x);
-  emxFree_real_T(&c_block_exogenous_controls);
-  emxFree_boolean_T(&b_block_exogenous_controls);
+  emxFree_real_T(&b_block_exogenous_controls);
   emxFree_real_T(&c_shock_series);
   emxFree_boolean_T(&b_shock_series);
   emxFree_real_T(&b_irf_store);

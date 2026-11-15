@@ -30,14 +30,17 @@ extern void b_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 extern void c_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
-extern void e_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+extern void d_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 extern void emlrtDimSizeImpxCheckR2021b(const int aDim1, const int aDim2,
                                         const rtEqualityCheckInfo *aInfo);
 
+extern void j_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+
 extern void k_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
-extern void l_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+extern void r_rtErrorWithMessageID(const char *r, const char *aFcnName,
+                                   int aLineNum);
 
 extern void rtAddSizeString(char *aBuf, const int aDim);
 
@@ -65,10 +68,7 @@ extern void rtSubAssignSizeCheck(const int *aDims1, const int aNDims1,
 
 extern double rt_powd_snf(double u0, double u1);
 
-extern void s_rtErrorWithMessageID(const char *r, const char *aFcnName,
-                                   int aLineNum);
-
-extern void t_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+extern void s_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 #ifdef __cplusplus
 }

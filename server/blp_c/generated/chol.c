@@ -20,16 +20,16 @@
 #include <string.h>
 
 /* Variable Definitions */
-static rtRunTimeErrorInfo m_emlrtRTEI = {
+static rtRunTimeErrorInfo l_emlrtRTEI = {
     56,    /* lineNo */
     "chol" /* fName */
 };
 
 /* Function Declarations */
-static void y_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void x_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
-static void y_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void x_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Matrix must be positive definite.");
   fprintf(stderr, "\n");
@@ -41,7 +41,7 @@ static void y_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 
 void b_chol(emxArray_real_T *A)
 {
-  static rtRunTimeErrorInfo n_emlrtRTEI = {
+  static rtRunTimeErrorInfo m_emlrtRTEI = {
       109,   /* lineNo */
       "chol" /* fName */
   };
@@ -51,7 +51,7 @@ void b_chol(emxArray_real_T *A)
   int n;
   int u0;
   if (A->size[0] != A->size[1]) {
-    l_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    k_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
   }
   u0 = A->size[0];
   n = A->size[1];
@@ -73,7 +73,7 @@ void b_chol(emxArray_real_T *A)
       }
     }
     if (u0 != 0) {
-      y_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+      x_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
     }
   }
 }
@@ -86,7 +86,7 @@ int chol(emxArray_real_T *A, int *jmax)
   int j;
   int n;
   if (A->size[0] != A->size[1]) {
-    l_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    k_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
   }
   flag = A->size[0];
   n = A->size[1];

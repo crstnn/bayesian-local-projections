@@ -43,7 +43,7 @@ void c_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
   abort();
 }
 
-void e_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+void d_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Vector expression with zero stride is not supported.");
   fprintf(stderr, "\n");
@@ -66,7 +66,7 @@ void emlrtDimSizeImpxCheckR2021b(const int aDim1, const int aDim2,
   abort();
 }
 
-void k_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+void j_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Matrix dimensions must agree.");
   fprintf(stderr, "\n");
@@ -76,9 +76,22 @@ void k_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
   abort();
 }
 
-void l_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+void k_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Matrix must be square.");
+  fprintf(stderr, "\n");
+  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
+  fprintf(stderr, "\n");
+  fflush(stderr);
+  abort();
+}
+
+void r_rtErrorWithMessageID(const char *r, const char *aFcnName, int aLineNum)
+{
+  fprintf(stderr,
+          "Domain error. To compute complex results from real x, use "
+          "\'%.*s(complex(x))\'.",
+          4, r);
   fprintf(stderr, "\n");
   fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
   fprintf(stderr, "\n");
@@ -256,20 +269,7 @@ double rt_powd_snf(double u0, double u1)
   return y;
 }
 
-void s_rtErrorWithMessageID(const char *r, const char *aFcnName, int aLineNum)
-{
-  fprintf(stderr,
-          "Domain error. To compute complex results from real x, use "
-          "\'%.*s(complex(x))\'.",
-          4, r);
-  fprintf(stderr, "\n");
-  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
-  fprintf(stderr, "\n");
-  fflush(stderr);
-  abort();
-}
-
-void t_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+void s_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "If the input is a variable-size array, it cannot be 0-by-0 "
                   "at run time.");

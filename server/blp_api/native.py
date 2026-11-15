@@ -4,7 +4,7 @@ C signature (server/blp_c/generated/blp_webtool_entry.h):
 
     void blp_webtool_entry(const emxArray_real_T *endog, const emxArray_real_T *shock,
                            const emxArray_real_T *bx, const double sign_restr_data[],
-                           const int sign_restr_size[1], const double settings[17],
+                           const int sign_restr_size[1], const double settings[18],
                            emxArray_real_T *R, double S[7]);
 
 Arrays are column-major (MATLAB order). The generated emxAPI functions create
@@ -25,7 +25,7 @@ from typing import Callable
 
 import numpy as np
 
-N_SETTINGS = 17
+N_SETTINGS = 18
 N_SUMMARY = 7
 MAX_SIGN = 5
 

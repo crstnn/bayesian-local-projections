@@ -18,10 +18,10 @@
 #include <string.h>
 
 /* Function Declarations */
-static void p_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void o_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
-static void p_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void o_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Replication factors must be nonnegative integer-valued "
                   "scalars or vectors.");
@@ -34,7 +34,7 @@ static void p_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 
 int repelem(const double x_data[], double varargin_1, double y_data[])
 {
-  static rtRunTimeErrorInfo n_emlrtRTEI = {
+  static rtRunTimeErrorInfo m_emlrtRTEI = {
       19,       /* lineNo */
       "repelem" /* fName */
   };
@@ -42,7 +42,7 @@ int repelem(const double x_data[], double varargin_1, double y_data[])
   int k;
   int y_size;
   if (!(floor(varargin_1) == varargin_1)) {
-    p_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    o_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
   }
   y_size = (int)varargin_1 << 1;
   if (y_size != 0) {

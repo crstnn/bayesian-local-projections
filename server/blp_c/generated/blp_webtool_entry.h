@@ -29,7 +29,7 @@ extern "C" {
 extern void
 blp_webtool_entry(const emxArray_real_T *endog, const emxArray_real_T *shock,
                   const emxArray_real_T *bx, const double sign_restr_data[],
-                  const int sign_restr_size[1], const double settings[17],
+                  const int sign_restr_size[1], const double settings[18],
                   emxArray_real_T *R, double S[7]);
 
 #ifdef __cplusplus

@@ -20,20 +20,15 @@
 #include <string.h>
 
 /* Function Definitions */
-bool any(const emxArray_boolean_T *x)
+bool any(const bool x_data[], int x_size)
 {
   int ix;
-  const bool *x_data;
   bool exitg1;
   bool y;
-  x_data = x->data;
   y = false;
-  if (x->size[0] > 2147483646) {
-    eml_int_forloop_overflow_error();
-  }
   ix = 1;
   exitg1 = false;
-  while (!exitg1 && (ix <= x->size[0])) {
+  while (!exitg1 && (ix <= x_size)) {
     if (x_data[ix - 1]) {
       y = true;
       exitg1 = true;
@@ -81,7 +76,7 @@ void b_any(const emxArray_boolean_T *x, emxArray_boolean_T *y)
       overflow = (i2 > MAX_int32_T - vstride);
     }
     if (vstride == 0) {
-      e_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);
+      d_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
     }
     if (overflow) {
       eml_int_forloop_overflow_error();

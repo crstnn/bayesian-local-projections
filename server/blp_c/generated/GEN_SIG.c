@@ -79,7 +79,7 @@ static void binary_expand_op_44(emxArray_real_T *in1,
 double GEN_SIG(const emxArray_real_T *y, const emxArray_real_T *x,
                const emxArray_real_T *betagl, double d0, bool prior_only)
 {
-  static rtRunTimeErrorInfo n_emlrtRTEI = {
+  static rtRunTimeErrorInfo m_emlrtRTEI = {
       16,               /* lineNo */
       "mrdivide_helper" /* fName */
   };
@@ -229,11 +229,11 @@ double GEN_SIG(const emxArray_real_T *y, const emxArray_real_T *x,
   /* MATLAB Coder: define w on every path (only stays NaN if a is NaN) */
   var_draw = rg2(var_draw);
   if (d1_size[1] != 1) {
-    k_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    j_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
   }
   mrdiv(var_draw * 2.0, d1_data, d1_size, t2_data, t2_size);
   if (t2_size[1] != 1) {
-    k_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    j_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
   }
   return 1.0 / t2_data[0];
 }

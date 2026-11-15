@@ -24,7 +24,7 @@
 /* Function Definitions */
 void inv(const emxArray_real_T *x, emxArray_real_T *y)
 {
-  static rtRunTimeErrorInfo n_emlrtRTEI = {
+  static rtRunTimeErrorInfo m_emlrtRTEI = {
       14,   /* lineNo */
       "inv" /* fName */
   };
@@ -41,7 +41,7 @@ void inv(const emxArray_real_T *x, emxArray_real_T *y)
   int *p_data;
   x_data = x->data;
   if (x->size[0] != x->size[1]) {
-    l_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    k_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
   }
   if ((x->size[0] == 0) || (x->size[1] == 0)) {
     int loop_ub;

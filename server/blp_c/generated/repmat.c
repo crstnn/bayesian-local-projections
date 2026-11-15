@@ -22,12 +22,12 @@
 #include <string.h>
 
 /* Function Declarations */
+static void e_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+
 static void f_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
-static void g_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
-
 /* Function Definitions */
-static void f_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void e_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Maximum variable size allowed by the program is exceeded.");
   fprintf(stderr, "\n");
@@ -37,7 +37,7 @@ static void f_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
   abort();
 }
 
-static void g_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void f_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Size argument must be an integer in the range: %d to %d.",
           MIN_int32_T, MAX_int32_T);
@@ -54,11 +54,11 @@ void repmat(const emxArray_real_T *a, double varargin_2, emxArray_real_T *b)
       37,      /* lineNo */
       "repmat" /* fName */
   };
-  static rtRunTimeErrorInfo n_emlrtRTEI = {
+  static rtRunTimeErrorInfo m_emlrtRTEI = {
       58,                  /* lineNo */
       "assertValidSizeArg" /* fName */
   };
-  static rtRunTimeErrorInfo o_emlrtRTEI = {
+  static rtRunTimeErrorInfo n_emlrtRTEI = {
       64,                  /* lineNo */
       "assertValidSizeArg" /* fName */
   };
@@ -73,7 +73,7 @@ void repmat(const emxArray_real_T *a, double varargin_2, emxArray_real_T *b)
   a_data = a->data;
   if ((varargin_2 != floor(varargin_2)) || rtIsInf(varargin_2) ||
       (varargin_2 < -2.147483648E+9) || (varargin_2 > 2.147483647E+9)) {
-    g_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    f_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
   }
   if (varargin_2 <= 0.0) {
     d = 0.0;
@@ -81,7 +81,7 @@ void repmat(const emxArray_real_T *a, double varargin_2, emxArray_real_T *b)
     d = varargin_2;
   }
   if (!(d <= 2.147483647E+9)) {
-    f_rtErrorWithMessageID(o_emlrtRTEI.fName, o_emlrtRTEI.lineNo);
+    e_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if (!(varargin_2 >= 0.0)) {
     rtNonNegativeError(varargin_2, &emlrtDCI);

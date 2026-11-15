@@ -13,7 +13,6 @@
 #define ABS_H
 
 /* Include files */
-#include "blp_webtool_entry_types.h"
 #include "rtwtypes.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -26,9 +25,7 @@ extern "C" {
 #endif
 
 /* Function Declarations */
-void b_abs(const emxArray_real_T *x, emxArray_real_T *y);
-
-void c_abs(const double x_data[], const int x_size[2], double y_data[],
+void b_abs(const double x_data[], const int x_size[2], double y_data[],
            int y_size[2]);
 
 #ifdef __cplusplus

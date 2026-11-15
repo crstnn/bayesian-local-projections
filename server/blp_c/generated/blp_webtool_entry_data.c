@@ -23,12 +23,12 @@ rtRunTimeErrorInfo emlrtRTEI = {
     "check_non_axis_size" /* fName */
 };
 
-rtRunTimeErrorInfo d_emlrtRTEI = {
+rtRunTimeErrorInfo c_emlrtRTEI = {
     19,                              /* lineNo */
     "eml_int_forloop_overflow_check" /* fName */
 };
 
-rtRunTimeErrorInfo j_emlrtRTEI = {
+rtRunTimeErrorInfo i_emlrtRTEI = {
     13,    /* lineNo */
     "sqrt" /* fName */
 };

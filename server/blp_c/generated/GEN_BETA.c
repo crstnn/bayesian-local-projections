@@ -47,7 +47,7 @@ static void rtDivisionByZeroErrorN(void);
 
 static void times(emxArray_real_T *in1, const emxArray_real_T *in2);
 
-static void w_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void v_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
 static void binary_expand_op_45(emxArray_real_T *in1,
@@ -233,7 +233,7 @@ static void times(emxArray_real_T *in1, const emxArray_real_T *in2)
   emxFree_real_T(&b_in1);
 }
 
-static void w_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void v_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Assertion failed.");
   fprintf(stderr, "\n");
@@ -313,7 +313,7 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
       96,        /* lineNo */
       "GEN_BETA" /* fName */
   };
-  static rtRunTimeErrorInfo n_emlrtRTEI = {
+  static rtRunTimeErrorInfo m_emlrtRTEI = {
       16,    /* lineNo */
       "chol" /* fName */
   };
@@ -630,7 +630,7 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
     vectorUB = chol(xstar, &accept);
     xstar_data = xstar->data;
     if ((accept > xstar->size[0]) || (accept > xstar->size[1])) {
-      w_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+      v_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
     }
     if (accept < 1) {
       accept = 0;

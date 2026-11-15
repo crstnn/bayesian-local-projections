@@ -17,11 +17,11 @@
 #include <string.h>
 
 /* Function Declarations */
-static void v_rtErrorWithMessageID(const char *r, const char *aFcnName,
+static void u_rtErrorWithMessageID(const char *r, const char *aFcnName,
                                    int aLineNum);
 
 /* Function Definitions */
-static void v_rtErrorWithMessageID(const char *r, const char *aFcnName,
+static void u_rtErrorWithMessageID(const char *r, const char *aFcnName,
                                    int aLineNum)
 {
   fprintf(stderr,
@@ -37,11 +37,11 @@ static void v_rtErrorWithMessageID(const char *r, const char *aFcnName,
 
 void eml_int_forloop_overflow_error(void)
 {
-  static rtRunTimeErrorInfo n_emlrtRTEI = {
+  static rtRunTimeErrorInfo m_emlrtRTEI = {
       11,                              /* lineNo */
       "eml_int_forloop_overflow_error" /* fName */
   };
-  v_rtErrorWithMessageID("int32", n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+  u_rtErrorWithMessageID("int32", m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
 }
 
 /* End of code generation (eml_int_forloop_overflow_error.c) */

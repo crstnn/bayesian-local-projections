@@ -85,7 +85,7 @@ void xzlarf(int m, int n, int iv0, double tau, emxArray_real_T *C, int ic0,
         overflow = (colbottom > MAX_int32_T - ldc);
       }
       if (ldc == 0) {
-        e_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);
+        d_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
       }
       if (overflow) {
         eml_int_forloop_overflow_error();
