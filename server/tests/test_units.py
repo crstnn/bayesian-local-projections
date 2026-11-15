@@ -180,3 +180,9 @@ def test_sample_warnings_only_when_series_differ():
         "The common sample starts in 2000Q2 because of Shock.",
         "The common sample ends in 2000Q4 because of Shock.",
     ]
+
+
+def test_transform_must_be_an_object():
+    from blp_api.transforms import Transform, TransformError
+    with pytest.raises(TransformError, match="object"):
+        Transform.parse("log_diff")

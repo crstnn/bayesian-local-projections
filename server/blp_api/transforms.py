@@ -24,6 +24,8 @@ class Transform:
     @classmethod
     def parse(cls, raw: dict | None) -> "Transform":
         raw = raw or {}
+        if not isinstance(raw, dict):
+            raise TransformError("transform must be an object with take_log, p_code and d_code.")
         t = cls(
             take_log=bool(raw.get("take_log", False)),
             p_code=str(raw.get("p_code", "np")),
