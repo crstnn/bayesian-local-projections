@@ -76,6 +76,6 @@ Done. Set these GitHub repository variables (Settings > Secrets and variables > 
   GCP_WIF_PROVIDER = projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github/providers/github
   GCP_DEPLOY_SA    = ${DEPLOY_SA}
   GCP_RUNTIME_SA   = ${RUNTIME_SA}
-  ALLOWED_ORIGINS  = https://<your-domain> https://<owner>.github.io   (space-separated)
+App settings (allowed site origins, limits) live in server/.env.production.
 Then add the spend cap in the console (docs/DEPLOYMENT.md, step 3).
 EOF

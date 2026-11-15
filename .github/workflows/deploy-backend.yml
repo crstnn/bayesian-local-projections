@@ -12,9 +12,10 @@ concurrency:
   group: deploy-backend
   cancel-in-progress: false
 
-# Repository variables (Settings > Secrets and variables > Actions > Variables):
-#   GCP_PROJECT_ID, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOY_SA, GCP_RUNTIME_SA, ALLOWED_ORIGINS
-# See docs/DEPLOYMENT.md. No long-lived Google keys are stored in GitHub.
+# Repository variables (Settings > Secrets and variables > Actions > Variables), infrastructure only:
+#   GCP_PROJECT_ID, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOY_SA, GCP_RUNTIME_SA
+# App settings live in server/.env.production (baked into the image); the
+# FRED key comes from Secret Manager. See docs/DEPLOYMENT.md.
 env:
   SERVICE: blp-api
 
@@ -57,15 +58,17 @@ jobs:
             --min-instances=0 --max-instances=2 --timeout=900
             --cpu-boost --execution-environment=gen2
             --allow-unauthenticated
+          # Only the version is set here: everything else comes from
+          # server/.env.production. "overwrite" removes variables left by
+          # older deploys, which would otherwise override the file.
           env_vars: |
-            RUN_SLOTS=2
-            RUNS_PER_HOUR=30
-            MAX_RUN_SECONDS=840
             APP_VERSION=${{ github.sha }}
-            ALLOWED_ORIGINS=${{ vars.ALLOWED_ORIGINS }}
+          env_vars_update_strategy: overwrite
           secrets: |
             FRED_API_KEY=fred-api-key:latest
       - name: Smoke test
         run: |
-          curl --fail --silent --show-error "${{ steps.deploy.outputs.url }}/api/health"
-          echo "Deployed ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
+          health="$(curl --fail --silent --show-error "${{ steps.deploy.outputs.url }}/api/health")"
+          echo "$health"
+          echo "$health" | grep -q '"env":"production"'
+          echo "Deployed ${{ steps.deploy.outputs.url }}: $health" >> "$GITHUB_STEP_SUMMARY"

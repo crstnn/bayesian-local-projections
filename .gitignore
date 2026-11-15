@@ -20,6 +20,8 @@ __pycache__/
 server/blp_c/build/
 server/test-report/
 .env
+# Secrets and personal overrides (see server/.env.example and blp-app/.env.example)
+.env*.local
 local_config.ini
 
 # Node

@@ -12,8 +12,7 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
-# Repository variables: API_BASE_URL (the Cloud Run service URL), optional GA_ID
-# and VITE_BASE ("/" for a custom domain, "/<repo>/" for github.io/<repo>/).
+# Settings (API URL, base path, analytics ID) live in blp-app/.env.production.
 jobs:
   test:
     uses: ./.github/workflows/ci.yml
@@ -33,12 +32,15 @@ jobs:
           node-version: 26
           cache: npm
           cache-dependency-path: blp-app/package-lock.json
+      - name: Check the production backend URL is set
+        run: |
+          if grep -Eq '^VITE_API_BASE_URL=https://.*REPLACE-WITH' .env.production \
+             || ! grep -Eq '^VITE_API_BASE_URL=https://' .env.production; then
+            echo "::error file=blp-app/.env.production::Set VITE_API_BASE_URL to the Cloud Run service URL before deploying the site."
+            exit 1
+          fi
       - run: npm ci
       - run: npm run build
-        env:
-          VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
-          VITE_GA_ID: ${{ vars.GA_ID }}
-          VITE_BASE: ${{ vars.VITE_BASE || '/' }}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
