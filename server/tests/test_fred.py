@@ -89,17 +89,19 @@ def test_responses_are_cached(fred):
     assert len(fred.session.calls) == 1
 
 
-def test_dataset_endpoint_mixes_fred_and_uploaded_series():
+def test_observations_endpoint_returns_the_series_for_the_browser():
     app = create_app(Config(runs_per_hour=0), fred=FredClient("k", session=FakeSession()))
-    resp = app.test_client().post("/api/dataset", json={
-        "frequency": "q",
-        "series": [
-            {"id": "s", "name": "Shock", "role": "shock", "source": "upload",
-             "dates": ["2000Q1", "2000Q2", "2000Q3"], "values": [0.1, -0.2, 0.3]},
-            {"id": "u", "name": "Unemployment", "role": "response", "source": "fred", "fred_id": "unrate"},
-        ],
-    })
+    resp = app.test_client().get("/api/fred/observations?id=unrate&freq=q")
     assert resp.status_code == 200, resp.get_json()
     body = resp.get_json()
-    assert body["periods"] == ["2000Q1", "2000Q2"]
-    assert next(s for s in body["series"] if s["id"] == "u")["values"] == [4.0, 3.9]
+    assert body["id"] == "UNRATE" and body["frequency"] == "q"
+    assert body["start"] == "2000Q1" and body["values"] == [4.0, 3.9]
+    assert body["info"]["title"]
+
+
+def test_observations_endpoint_rejects_bad_input():
+    app = create_app(Config(runs_per_hour=0), fred=FredClient("k", session=FakeSession()))
+    client = app.test_client()
+    assert client.get("/api/fred/observations?id=&freq=q").status_code == 400
+    assert client.get("/api/fred/observations?id=GDPC1&freq=w").status_code == 400
+    assert client.get("/api/fred/observations?id=GDPC1&freq=m").status_code == 400

@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import logging
+import math
 
 from flask import Flask, Response, jsonify, request, stream_with_context
 from flask_cors import CORS
 
 from .config import Config
-from .dataset import DatasetError, assemble
 from .env import load_env_files
 from .fred import FredClient, FredError
-from .periods import PeriodError
+from .periods import label
 from .ratelimit import RateLimiter
 from .run_request import RequestError, parse_run_request
 from .runner import ResultCache, RunSlots, stream_run
@@ -56,27 +56,23 @@ def create_app(config: Config | None = None, fred: FredClient | None = None) -> 
         return jsonify(status="ok", env=config.env, version=config.version, fred=bool(config.fred_api_key),
                        usage=usage.snapshot())
 
-    @app.get("/api/fred/series")
-    def fred_series():
+    @app.get("/api/fred/observations")
+    def fred_observations():
+        """One FRED series averaged to the requested frequency. The browser
+        keeps it and does transforms and alignment itself; the FRED key stays
+        on the server."""
         series_id = (request.args.get("id") or "").strip().upper()
+        frequency = request.args.get("freq", "q")
         if not series_id or len(series_id) > 40:
             return jsonify(error="Enter a FRED series ID."), 400
+        if frequency not in ("q", "m"):
+            return jsonify(error="Frequency must be 'q' or 'm'."), 400
         try:
-            return jsonify(fred.series_info(series_id))
+            start, values, info = fred.observations(series_id, frequency)
         except FredError as exc:
             return jsonify(error=str(exc)), exc.status
-
-    @app.post("/api/dataset")
-    def dataset():
-        payload = request.get_json(silent=True)
-        if not isinstance(payload, dict):
-            return jsonify(error="Request body must be JSON."), 400
-        try:
-            return jsonify(assemble(payload, fred.observations))
-        except (DatasetError, PeriodError) as exc:
-            return jsonify(error=str(exc)), 400
-        except FredError as exc:
-            return jsonify(error=str(exc)), exc.status
+        return jsonify(id=info["fred_id"], frequency=frequency, start=label(start, frequency),
+                       values=[v if math.isfinite(v) else None for v in values.tolist()], info=info)
 
     @app.post("/api/run")
     def run():

@@ -107,7 +107,7 @@ class FredClient:
         for t, v in pts:
             values[t - start] = v
         meta = {"fred_id": info["id"], "title": info["title"], "units": info["units_short"] or info["units"],
-                "seasonal_adjustment": info["seasonal_adjustment"]}
+                "seasonal_adjustment": info["seasonal_adjustment"], "native_frequency": info["frequency"]}
         return start, values, meta
 
 
