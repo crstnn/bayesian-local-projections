@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1 (2026-11-15)
+
+### Bug fixes
+
+- **data:** use the longest complete stretch when series have gaps (5bf42a6)
+
+### Documentation
+
+- describe the MATLAB implementation in neutral terms (f07bd05)
+
 ## 0.1.0 (2026-11-15)
 
 ### Features

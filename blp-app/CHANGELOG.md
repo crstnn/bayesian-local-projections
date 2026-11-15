@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 (2026-11-15)
+
+### Features
+
+- **ui:** enter data in a spreadsheet grid on one Data pane (1e7f7ab)
+
+### Documentation
+
+- describe the MATLAB implementation in neutral terms (f07bd05)
+
 ## 0.1.0 (2026-11-15)
 
 ### Features
