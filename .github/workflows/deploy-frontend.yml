@@ -1,24 +1,27 @@
 name: Deploy frontend (GitHub Pages)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - blp-app/**
-      - .github/workflows/deploy-frontend.yml
+  workflow_call:
+    inputs:
+      version:
+        description: Site version to deploy (tag web-v<version>)
+        type: string
+        required: true
   workflow_dispatch:
+    inputs:
+      version:
+        description: Site version to deploy or roll back to (tag web-v<version>)
+        type: string
+        required: true
 
+# Called by release.yml after a release; run by hand to redeploy a version.
 concurrency:
   group: pages
   cancel-in-progress: false
 
 # Settings (API URL, base path, analytics ID) live in blp-app/.env.production.
 jobs:
-  test:
-    uses: ./.github/workflows/ci.yml
-
   build:
-    needs: test
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -27,6 +30,8 @@ jobs:
         working-directory: blp-app
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: web-v${{ inputs.version }}
       - uses: actions/setup-node@v7
         with:
           node-version: 26

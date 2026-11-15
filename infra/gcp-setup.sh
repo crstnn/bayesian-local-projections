@@ -4,21 +4,31 @@
 #
 #   PROJECT_ID=my-blp-project GITHUB_REPO=crstnn/bayesian-local-projections bash infra/gcp-setup.sh
 #
-# Creates: an Artifact Registry repository (keeps the 5 newest images), a
+# Creates: an Artifact Registry repository (keeps the 2 newest images), a
 # deployer service account used by GitHub Actions through Workload Identity
-# Federation (no keys), a runtime service account for the service, and the
-# FRED API key secret. Prints the GitHub repository variables to set.
+# Federation (no keys), a runtime service account for the service, the FRED
+# API key secret, a bucket for the app's usage totals, and two budgets on the
+# project's billing account:
+#   * a Cloud Run SPEND CAP (default 6 in the billing currency): when reached,
+#     Cloud Run refuses new requests until the 1st of next month;
+#   * an alerts-only budget for the whole project (default 7): emails at
+#     50/90/100%.
+# Amounts are in the billing account's currency (AUD for an Australian
+# account); override with SPEND_CAP=... ALERT_BUDGET=... Prints the GitHub
+# repository variables to set.
 set -euo pipefail
 
 PROJECT_ID="${PROJECT_ID:?set PROJECT_ID}"
 GITHUB_REPO="${GITHUB_REPO:?set GITHUB_REPO (owner/name)}"
-REGION="${REGION:-us-central1}"   # a Tier 1 Cloud Run region (lowest prices)
+REGION="${REGION:-us-central1}"   # a Tier 1 Cloud Run region (lowest prices, free tier)
+SPEND_CAP="${SPEND_CAP:-6}"         # Cloud Run, hard stop; below the real limit because enforcement lags
+ALERT_BUDGET="${ALERT_BUDGET:-7}"   # whole project, email alerts only
 
 gcloud config set project "$PROJECT_ID"
 PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
 
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com \
-  iamcredentials.googleapis.com secretmanager.googleapis.com sts.googleapis.com
+  iamcredentials.googleapis.com secretmanager.googleapis.com sts.googleapis.com   storage.googleapis.com billingbudgets.googleapis.com
 
 # Container images
 gcloud artifacts repositories describe blp --location="$REGION" >/dev/null 2>&1 || \
@@ -26,7 +36,7 @@ gcloud artifacts repositories describe blp --location="$REGION" >/dev/null 2>&1 
     --description="BLP web tool backend images"
 cat > /tmp/blp-cleanup.json <<'EOF'
 [
-  {"name": "keep-newest-5", "action": {"type": "Keep"}, "mostRecentVersions": {"keepCount": 5}},
+  {"name": "keep-newest-2", "action": {"type": "Keep"}, "mostRecentVersions": {"keepCount": 2}},
   {"name": "delete-rest", "action": {"type": "Delete"}, "condition": {"tagState": "ANY"}}
 ]
 EOF
@@ -56,6 +66,42 @@ fi
 gcloud secrets add-iam-policy-binding fred-api-key --member="serviceAccount:${RUNTIME_SA}" \
   --role=roles/secretmanager.secretAccessor >/dev/null
 
+# Usage totals (USAGE_FILE): one small JSON object, mounted into the service at /state
+STATE_BUCKET="gs://${PROJECT_ID}-blp-state"
+gcloud storage buckets describe "$STATE_BUCKET" >/dev/null 2>&1 ||   gcloud storage buckets create "$STATE_BUCKET" --location="$REGION"     --uniform-bucket-level-access --public-access-prevention
+gcloud storage buckets add-iam-policy-binding "$STATE_BUCKET"   --member="serviceAccount:${RUNTIME_SA}" --role=roles/storage.objectUser >/dev/null
+
+# Budgets (need Billing Account Administrator, or Costs Manager + project Editor)
+BILLING_ACCOUNT="$(gcloud billing projects describe "$PROJECT_ID" --format='value(billingAccountName)')"
+BILLING_ACCOUNT="${BILLING_ACCOUNT#billingAccounts/}"
+[[ -n "$BILLING_ACCOUNT" ]] || { echo "Link a billing account to $PROJECT_ID first." >&2; exit 1; }
+CURRENCY="$(gcloud billing accounts describe "$BILLING_ACCOUNT" --format='value(currencyCode)')"
+echo "Budgets in ${CURRENCY}: Cloud Run spend cap ${SPEND_CAP}, project alerts at ${ALERT_BUDGET}."
+[[ "$CURRENCY" == AUD ]] || echo "NOTE: the billing account is not in AUD; set SPEND_CAP/ALERT_BUDGET in ${CURRENCY}." >&2
+
+existing_budgets="$(gcloud billing budgets list --billing-account="$BILLING_ACCOUNT" --format='value(displayName)')"
+if ! grep -qx "blp alerts" <<< "$existing_budgets"; then
+  gcloud billing budgets create --billing-account="$BILLING_ACCOUNT" --display-name="blp alerts"     --budget-amount="${ALERT_BUDGET}${CURRENCY}" --filter-projects="projects/${PROJECT_ID}"     --calendar-period=month --threshold-rule=percent=0.5 --threshold-rule=percent=0.9     --threshold-rule=percent=1.0 --threshold-rule=percent=1.0,basis=forecasted-spend >/dev/null
+fi
+if ! grep -qx "blp cloud run spend cap" <<< "$existing_budgets"; then
+  # Spend caps are set through the Budget API (spendCap); 152E-C115-5142 = Cloud Run
+  curl --fail --silent --show-error -X POST     -H "Authorization: Bearer $(gcloud auth print-access-token)"     -H "x-goog-user-project: ${PROJECT_ID}" -H "Content-Type: application/json"     "https://billingbudgets.googleapis.com/v1/billingAccounts/${BILLING_ACCOUNT}/budgets"     -d @- >/dev/null <<JSON
+{
+  "displayName": "blp cloud run spend cap",
+  "budgetFilter": {
+    "projects": ["projects/${PROJECT_NUMBER}"],
+    "services": ["services/152E-C115-5142"],
+    "creditTypesTreatment": "EXCLUDE_ALL_CREDITS",
+    "calendarPeriod": "MONTH"
+  },
+  "amount": {"specifiedAmount": {"currencyCode": "${CURRENCY}", "units": "${SPEND_CAP}"}},
+  "thresholdRules": [{"thresholdPercent": 0.5}, {"thresholdPercent": 0.8}, {"thresholdPercent": 1.0}],
+  "notificationsRule": {"enableProjectLevelRecipients": true},
+  "spendCap": {"inputState": "CONFIGURED"}
+}
+JSON
+fi
+
 # Workload Identity Federation: only this GitHub repository may deploy
 gcloud iam workload-identity-pools describe github --location=global >/dev/null 2>&1 || \
   gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
@@ -77,5 +123,5 @@ Done. Set these GitHub repository variables (Settings > Secrets and variables > 
   GCP_DEPLOY_SA    = ${DEPLOY_SA}
   GCP_RUNTIME_SA   = ${RUNTIME_SA}
 App settings (allowed site origins, limits) live in server/.env.production.
-Then add the spend cap in the console (docs/DEPLOYMENT.md, step 3).
+Check both budgets under Billing > Budgets & alerts (docs/DEPLOYMENT.md, step 3).
 EOF

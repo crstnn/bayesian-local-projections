@@ -19,7 +19,7 @@ No MATLAB is needed to build or run the site.
 | `server/blp_api/` | Flask API: FRED proxy, data alignment, validation, streamed estimation runs |
 | `server/tests/` | Unit tests and the MATLAB-vs-backend closeness tests, with MATLAB result fixtures |
 | `blp-app/` | React 19 + Vite + MUI + Plotly frontend |
-| `.github/workflows/` | CI, Cloud Run and GitHub Pages deploys, release-please |
+| `.github/workflows/` | CI, releases, Cloud Run and GitHub Pages deploys |
 | `infra/gcp-setup.sh`, `docs/DEPLOYMENT.md` | Google Cloud setup and operations |
 
 ## Local development
@@ -73,8 +73,18 @@ documenting every setting. Real environment variables always win. Details and a
 
 [Conventional Commits](https://www.conventionalcommits.org/), checked by commitlint
 locally (husky) and in CI. Scopes: `matlab`, `codegen`, `c`, `api`, `data`, `ui`,
-`tests`, `ci`, `deploy`, `docs`, `deps`, `release`. release-please maintains
-`CHANGELOG.md` and version tags.
+`tests`, `ci`, `deploy`, `docs`, `deps`, `release`.
+
+Breaking changes get a `!` (`feat(api)!: ...`) and a line starting
+`BREAKING CHANGE:` that says what breaks, both in the PR description and in each
+`!` commit; the Commitlint check enforces it on PRs. Merges are squash or rebase
+(no merge commits), so every commit on `main` is a conventional commit.
+
+The API and the site are versioned separately. On every merge to `main`, CI runs,
+then `scripts/release.sh` bumps the version of each part whose files changed,
+updates its `CHANGELOG.md`, commits once to `main`, tags `api-v<version>` /
+`web-v<version>` and deploys what was released. See
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#releases).
 
 ## Citation
 

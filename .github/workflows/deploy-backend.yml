@@ -1,13 +1,20 @@
 name: Deploy backend (Cloud Run)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - server/**
-      - .github/workflows/deploy-backend.yml
+  workflow_call:
+    inputs:
+      version:
+        description: API version to deploy (tag api-v<version>)
+        type: string
+        required: true
   workflow_dispatch:
+    inputs:
+      version:
+        description: API version to deploy or roll back to (tag api-v<version>)
+        type: string
+        required: true
 
+# Called by release.yml after a release; run by hand to redeploy a version.
 concurrency:
   group: deploy-backend
   cancel-in-progress: false
@@ -20,20 +27,18 @@ env:
   SERVICE: blp-api
 
 jobs:
-  test:
-    uses: ./.github/workflows/ci.yml
-
   deploy:
-    needs: test
     runs-on: ubuntu-24.04
     environment: production
     permissions:
       contents: read
       id-token: write
     env:
-      IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/blp/blp-api:${{ github.sha }}
+      IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/blp/blp-api:${{ inputs.version }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: api-v${{ inputs.version }}
       - uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
@@ -51,18 +56,21 @@ jobs:
           image: ${{ env.IMAGE }}
           region: ${{ vars.GCP_REGION }}
           project_id: ${{ vars.GCP_PROJECT_ID }}
-          # Cost ceiling = max-instances x cpu x timeout; see docs/DEPLOYMENT.md
+          # Cost controls: docs/DEPLOYMENT.md. One instance at most; the usage
+          # totals (USAGE_FILE) live in the blp-state bucket mounted at /state.
           flags: >-
             --service-account=${{ vars.GCP_RUNTIME_SA }}
             --cpu=2 --memory=2Gi --concurrency=8
-            --min-instances=0 --max-instances=2 --timeout=900
+            --min-instances=0 --max-instances=1 --timeout=900
+            --add-volume=name=state,type=cloud-storage,bucket=${{ vars.GCP_PROJECT_ID }}-blp-state
+            --add-volume-mount=volume=state,mount-path=/state
             --cpu-boost --execution-environment=gen2
             --allow-unauthenticated
           # Only the version is set here: everything else comes from
           # server/.env.production. "overwrite" removes variables left by
           # older deploys, which would otherwise override the file.
           env_vars: |
-            APP_VERSION=${{ github.sha }}
+            APP_VERSION=${{ inputs.version }}
           env_vars_update_strategy: overwrite
           secrets: |
             FRED_API_KEY=fred-api-key:latest
@@ -71,4 +79,5 @@ jobs:
           health="$(curl --fail --silent --show-error "${{ steps.deploy.outputs.url }}/api/health")"
           echo "$health"
           echo "$health" | grep -q '"env":"production"'
+          echo "$health" | grep -q '"version":"${{ inputs.version }}"'
           echo "Deployed ${{ steps.deploy.outputs.url }}: $health" >> "$GITHUB_STEP_SUMMARY"
