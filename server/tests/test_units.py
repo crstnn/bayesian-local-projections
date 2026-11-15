@@ -71,12 +71,22 @@ def test_assemble_aligns_on_common_dates():
     assert gdp["meta"]["fred_id"] == "GDPC1"
 
 
-def test_assemble_reports_gaps():
+def test_gaps_shrink_the_default_sample_to_the_longest_complete_stretch():
     payload = {"frequency": "q", "series": [
+        {"name": "Shock", "role": "shock", "start": "2000Q1", "values": [1, 2, 3, None, 5, 6]},
+        {"name": "Y", "role": "response", "start": "2000Q1", "values": [1, None, 3, 4, 5, 6]},
+    ]}
+    ds = assemble(payload, fake_fred)
+    assert ds["periods"] == ["2001Q1", "2001Q2"]
+    assert "2000Q2, 2000Q4" in ds["warnings"][0]
+
+
+def test_gaps_inside_a_chosen_sample_are_an_error():
+    payload = {"frequency": "q", "sample": {"start": "2000Q1", "end": "2000Q4"}, "series": [
         {"name": "Shock", "role": "shock", "start": "2000Q1", "values": [1, 2, None, 4]},
         {"name": "Y", "role": "response", "start": "2000Q1", "values": [1, 2, 3, 4]},
     ]}
-    with pytest.raises(DatasetError, match="missing values"):
+    with pytest.raises(DatasetError, match="missing values in the selected sample"):
         assemble(payload, fake_fred)
 
 

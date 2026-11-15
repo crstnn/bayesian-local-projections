@@ -56,6 +56,11 @@ def assemble(payload: dict[str, Any], fetch_fred: FredFetcher) -> dict[str, Any]
         raise DatasetError("The series have no dates in common.")
 
     sample = payload.get("sample") or {}
+    warnings: list[str] = []
+    if not (sample.get("start") or sample.get("end")):
+        start, end, gap_note = _longest_complete_window(series, start, end, frequency)
+        if gap_note:
+            warnings.append(gap_note)
     available = (start, end)
     try:
         if sample.get("start"):
@@ -67,7 +72,6 @@ def assemble(payload: dict[str, Any], fetch_fred: FredFetcher) -> dict[str, Any]
     if end < start:
         raise DatasetError("The selected sample window contains no observations.")
 
-    warnings: list[str] = []
     out_series = []
     for s in series:
         window = s.values[start - s.start:end - s.start + 1]
@@ -75,7 +79,8 @@ def assemble(payload: dict[str, Any], fetch_fred: FredFetcher) -> dict[str, Any]
         if missing.size:
             gaps = ", ".join(periods.label(start + int(i), frequency) for i in missing[:5])
             more = "" if missing.size <= 5 else f" and {missing.size - 5} more"
-            raise DatasetError(f"'{s.name}' has missing values in the common sample ({gaps}{more}).")
+            raise DatasetError(f"'{s.name}' has missing values in the selected sample ({gaps}{more}). "
+                               "Choose a start and end that avoid them.")
         out_series.append({
             "id": s.id, "name": s.name, "role": s.role, "units": s.units, "source": s.source,
             "values": window.tolist(), "meta": s.meta,
@@ -160,7 +165,8 @@ def _from_upload(raw: dict[str, Any], frequency: Frequency, name: str) -> tuple[
     order = np.argsort(idx)
     idx_sorted = np.asarray(idx)[order]
     if np.any(np.diff(idx_sorted) == 0):
-        raise DatasetError(f"'{name}': duplicate dates for the selected frequency.")
+        hint = " Is it monthly data? Set Frequency to Monthly." if frequency == "q" else ""
+        raise DatasetError(f"'{name}': several dates fall in the same period at the selected frequency.{hint}")
     start = int(idx_sorted[0])
     out = np.full(int(idx_sorted[-1]) - start + 1, np.nan)
     out[idx_sorted - start] = nums[order]
@@ -176,6 +182,34 @@ def _to_float(v: Any) -> float:
         return float(v)
     except (TypeError, ValueError):
         raise DatasetError(f"Value {v!r} is not a number.") from None
+
+
+def _longest_complete_window(series: list[Series], start: int, end: int,
+                             frequency: Frequency) -> tuple[int, int, str | None]:
+    """Without a chosen sample, a gap in any series (e.g. a month FRED never
+    published) would block loading altogether. Use the longest stretch where
+    every series has a value instead (the latest one on a tie) and say why."""
+    complete = np.ones(end - start + 1, dtype=bool)
+    for s in series:
+        complete &= np.isfinite(s.values[start - s.start:end - s.start + 1])
+    if complete.all():
+        return start, end, None
+    if not complete.any():
+        raise DatasetError("The series have no period in common where all of them have values.")
+    best, run_start = (0, 0, -1), None
+    for i, ok in enumerate(np.append(complete, False)):
+        if ok and run_start is None:
+            run_start = i
+        elif not ok and run_start is not None:
+            if i - run_start >= best[0]:
+                best = (i - run_start, run_start, i - 1)
+            run_start = None
+    _, lo, hi = best
+    gaps = [start + int(i) for i in np.flatnonzero(~complete)]
+    shown = ", ".join(periods.label(g, frequency) for g in gaps[:5]) + ("" if len(gaps) <= 5 else f" and {len(gaps) - 5} more")
+    note = (f"Some series have missing values ({shown}), so the sample is the longest stretch without gaps: "
+            f"{periods.label(start + lo, frequency)}–{periods.label(start + hi, frequency)}.")
+    return start + lo, start + hi, note
 
 
 def _first_valid(s: Series) -> int:

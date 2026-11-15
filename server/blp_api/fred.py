@@ -3,6 +3,8 @@ does not allow browser (CORS) requests, so the frontend goes through here."""
 
 from __future__ import annotations
 
+import re
+
 import time
 from threading import Lock
 from typing import Any
@@ -117,7 +119,11 @@ def _value(v: Any) -> float:
 
 
 def _error_message(resp: requests.Response) -> str | None:
+    """FRED's message without its HTTP status prefix ("Bad Request.  ...")."""
     try:
-        return resp.json().get("error_message")
+        message = resp.json().get("error_message")
     except ValueError:
         return None
+    if not message:
+        return None
+    return re.sub(r"^\s*Bad Request\.\s*", "", str(message)).strip() or None
