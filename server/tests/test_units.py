@@ -38,6 +38,12 @@ def test_defaults_follow_specification():
     assert (opts.p, opts.h_max, opts.trend, opts.leads, opts.prior, opts.identification) == (4, 60, True, True,
                                                                                            "shape", "raw")
     assert opts.impact_prior and opts.proxied and not opts.sign_asymmetry and not opts.piger_stockwell
+    assert opts.peak == 18 and parse_options({}).peak == 6
+
+
+def test_default_peak_stays_within_the_horizon():
+    assert parse_options({"h_max": 4}).peak == 4
+    assert parse_options({"h_max": 4, "peak": 2}).peak == 2
 
 
 @pytest.mark.parametrize("raw,match", [
@@ -45,6 +51,8 @@ def test_defaults_follow_specification():
     ({"proxied": False}, "impact prior"),
     ({"identification": "iv", "piger_stockwell": True}, "Piger-Stockwell"),
     ({"h_max": 41}, "between 1 and 40"),
+    ({"h_max": 10, "peak": 11}, "'peak' must be a whole number between 1 and 10"),
+    ({"peak": 0}, "'peak'"),
 ])
 def test_gating_rules(raw, match):
     with pytest.raises(OptionsError, match=match):
@@ -53,7 +61,7 @@ def test_gating_rules(raw, match):
 
 def test_settings_vector_layout():
     s = settings_vector(parse_options({"identification": "iv", "prior": "uninformative"}))
-    assert len(s) == 17 and s[9] == 1 and s[8] == 0 and s[10] == 0 and s[13] == 9999
+    assert len(s) == 18 and s[9] == 1 and s[8] == 0 and s[10] == 0 and s[13] == 9999 and s[17] == 6
 
 
 # --- run request validation ------------------------------------------------

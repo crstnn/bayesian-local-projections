@@ -21,7 +21,8 @@ def options_from_settings(s: list[float]) -> dict:
     return {"p": int(s[0]), "h_max": int(s[1]), "proxied": bool(s[3]), "trend": bool(s[4]),
             "piger_stockwell": bool(s[5]), "leads": bool(s[6]), "sign_asymmetry": bool(s[7]),
             "identification": ident, "prior": "shape" if s[10] else "uninformative",
-            "impact_prior": bool(s[11]), "prior_only": bool(s[12])}
+            "impact_prior": bool(s[11]), "prior_only": bool(s[12]),
+            **({"peak": int(s[17])} if s[17] > 0 else {})}
 
 
 def payload_from_fixture(fx: Fixture) -> dict:
