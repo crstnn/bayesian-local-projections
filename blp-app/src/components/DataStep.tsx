@@ -36,6 +36,22 @@ function newSpec(source: Source, name: string, column = '', role: Role = 'respon
     transform: { ...NO_TRANSFORM }, impactSign: 0 };
 }
 
+/** Pasted columns: the first is the shock, the next five responses, the rest controls. */
+function defaultRole(index: number): Role {
+  if (index === 0) return 'shock';
+  return index <= 5 ? 'response' : 'control';
+}
+
+/** The New Zealand application in the original run script: the Romer-Romer type
+ * shock proxies for the OCR; world variables are block exogenous controls. */
+const NZ_EXAMPLE = {
+  url: `${import.meta.env.BASE_URL}examples/nz_quarterly.csv`,
+  roles: { RR_shock: 'shock', OCR: 'response', GDP: 'response', Inflation: 'response', TWI: 'response',
+           World_IP: 'control', Oil: 'control', Commodities: 'control' } as Record<string, Role>,
+  units: { OCR: 'ppts', GDP: 'log', Inflation: 'ppts', TWI: 'log' } as Record<string, string>,
+  proxied: 'OCR',
+};
+
 export function roleProblems(specs: SeriesSpec[], proxiedKey: string | null): string[] {
   const count = (r: Role) => specs.filter((s) => s.role === r).length;
   const problems: string[] = [];
@@ -71,11 +87,28 @@ export default function DataStep({ state, setState }: {
   const setTable = (next: Table) => {
     // First data: one series per column, the first column as the shock.
     const fresh = specs.length === 0
-      ? Object.keys(next.columns).map((c, i) => newSpec('upload', c, c, i === 0 ? 'shock' : 'response'))
+      ? Object.keys(next.columns).map((c, i) => newSpec('upload', c, c, defaultRole(i)))
       : specs;
     const firstResponse = fresh.find((s) => s.role === 'response');
     setState({ table: next, specs: fresh, dataset: null, proxiedKey: proxiedKey ?? firstResponse?.key ?? null });
     setView('input');
+  };
+
+  const loadExample = async () => {
+    try {
+      const resp = await fetch(NZ_EXAMPLE.url);
+      if (!resp.ok) throw new Error('Could not load the example data.');
+      const example = parseTable(await resp.text());
+      const fresh = Object.keys(example.columns).map((c) => ({
+        ...newSpec('upload', c, c, NZ_EXAMPLE.roles[c] ?? 'response'), units: NZ_EXAMPLE.units[c] ?? '',
+      }));
+      setState({ frequency: 'q', table: example, specs: fresh, dataset: null,
+                 proxiedKey: fresh.find((s) => s.name === NZ_EXAMPLE.proxied)?.key ?? null });
+      setParseError(null);
+      setView('input');
+    } catch (e) {
+      setParseError((e as Error).message);
+    }
   };
 
   const onFile = async (file: File | undefined) => {
@@ -163,18 +196,22 @@ export default function DataStep({ state, setState }: {
                 {table
                   ? `${table.dates.length} rows, ${columns.length} series. Paste over cells to replace them, or `
                     + 'double-click a cell to edit it. To start again, paste with the header row at the top-left cell.'
-                  : 'Copy the cells in Excel or Google Sheets (with the header row) and paste them below, or upload a CSV.'}
+                  : 'Copy the cells in Excel or Google Sheets (with the header row) and paste them below, upload a CSV, '
+                    + 'or load the New Zealand example from the paper.'}
               </Typography>
               <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden
                      onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
-              <Button size="small" variant="outlined" startIcon={<UploadFileIcon />} onClick={() => fileRef.current?.click()}>
-                Upload CSV
-              </Button>
-              {table && (
-                <Button size="small" onClick={() => { setState({ table: null, dataset: null }); setParseError(null); }}>
-                  Clear
+              <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
+                <Button size="small" onClick={() => { void loadExample(); }}>Load NZ example</Button>
+                <Button size="small" variant="outlined" startIcon={<UploadFileIcon />} onClick={() => fileRef.current?.click()}>
+                  Upload CSV
                 </Button>
-              )}
+                {table && (
+                  <Button size="small" onClick={() => { setState({ table: null, dataset: null }); setParseError(null); }}>
+                    Clear
+                  </Button>
+                )}
+              </Stack>
             </Stack>
             {parseError && <Alert severity="error">{parseError}</Alert>}
             <Suspense fallback={<Skeleton variant="rounded" height={table ? 420 : 120} />}>
@@ -216,7 +253,7 @@ export default function DataStep({ state, setState }: {
           </Typography>
         ) : (
           <TableContainer>
-            <MuiTable size="small">
+            <MuiTable size="small" sx={{ '& td, & th': { px: 1 } }}>
               <TableHead>
                 <TableRow>
                   <TableCell>Role</TableCell>
@@ -302,7 +339,7 @@ function SeriesRow({ spec, columns, frequency, proxied, onProxied, onChange, onR
     <TableRow sx={{ verticalAlign: 'top' }}>
       <TableCell>
         <Select size="small" value={spec.role} onChange={(e) => onChange({ role: e.target.value as Role })}
-                sx={{ minWidth: 150 }}>
+                sx={{ minWidth: 140 }}>
           {(Object.keys(ROLE_LABEL) as Role[]).map((r) => <MenuItem key={r} value={r}>{ROLE_LABEL[r]}</MenuItem>)}
         </Select>
       </TableCell>
@@ -311,7 +348,7 @@ function SeriesRow({ spec, columns, frequency, proxied, onProxied, onChange, onR
                    sx={{ minWidth: 130 }} slotProps={{ htmlInput: { maxLength: 60 } }} />
       </TableCell>
       <TableCell>
-        <Stack spacing={1} sx={{ minWidth: 190 }}>
+        <Stack spacing={1} sx={{ minWidth: 170 }}>
           <Select size="small" value={spec.source}
                   onChange={(e) => onChange({ source: e.target.value as Source, column: e.target.value === 'upload' ? columns[0] ?? '' : '' })}>
             <MenuItem value="upload" disabled={!columns.length}>Uploaded column</MenuItem>
@@ -333,7 +370,7 @@ function SeriesRow({ spec, columns, frequency, proxied, onProxied, onChange, onR
                            onChange={(transform) => onChange({ transform })} />
       </TableCell>
       <TableCell>
-        <TextField size="small" value={spec.units} placeholder="e.g. ppts" sx={{ width: 110 }}
+        <TextField size="small" value={spec.units} placeholder="e.g. ppts" sx={{ width: 90 }}
                    onChange={(e) => onChange({ units: e.target.value })} slotProps={{ htmlInput: { maxLength: 40 } }} />
       </TableCell>
       <TableCell>
