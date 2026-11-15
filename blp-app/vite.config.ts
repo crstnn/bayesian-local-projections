@@ -11,7 +11,11 @@ export default defineConfig(({ mode }) => {
   return {
     base: env.VITE_BASE || '/',
     plugins: [react()],
-    build: { chunkSizeWarningLimit: 5000 },
+    build: {
+      chunkSizeWarningLimit: 5000,
+      // 404.html is GitHub Pages' "not found" page
+      rollupOptions: { input: { main: 'index.html', notFound: '404.html' } },
+    },
     test: { environment: 'node' },
   };
 });

@@ -3,10 +3,37 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Bayesian local projections: impulse responses with shape priors and serial correlation control (Javed and Morley)." />
     <title>Bayesian Local Projections</title>
+    <meta name="description" content="Estimate Bayesian local projections (Javed and Morley 2026) in the browser: impulse responses with shape priors and serial-correlation control, with your own data or FRED series." />
+    <link rel="canonical" href="%VITE_SITE_URL%" />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bayesian Local Projections" />
+    <meta property="og:title" content="Bayesian Local Projections" />
+    <meta property="og:description" content="Impulse responses with shape priors and serial-correlation control, alongside classical local projections (Javed and Morley 2026)." />
+    <meta property="og:url" content="%VITE_SITE_URL%" />
+    <meta property="og:image" content="%VITE_SITE_URL%og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Bayesian Local Projections: an impulse response with its credible band." />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Matches the theme background so there is no white flash before the app loads -->
+    <style>
+      html { background: #f4f4f1; }
+      @media (prefers-color-scheme: dark) { html { background: #121211; } }
+    </style>
   </head>
   <body>
+    <noscript>This tool needs JavaScript to run. Please enable it and reload the page.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

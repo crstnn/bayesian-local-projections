@@ -10,6 +10,7 @@ import { alpha } from '@mui/material/styles';
 import { useMemo, useReducer, useState } from 'react';
 import DataStep, { roleProblems, type DataState } from './components/DataStep';
 import { PriorsStep, SpecificationStep } from './components/OptionControls';
+import Logo from './components/Logo';
 import { FadeIn } from './components/Motion';
 import ResultsStep from './components/ResultsStep';
 import { applyGating, defaultOptions, DEFAULT_H_MAX } from './model/options';
@@ -67,17 +68,20 @@ export default function App() {
       })}>
         <Container maxWidth={width}>
           <Stack direction="row" spacing={2} sx={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>
-            <Box>
-              <Typography variant="overline" color="primary">Econometrics web tool</Typography>
-              <Typography variant="h4" component="h1" sx={{ mt: 0.5 }}>Bayesian Local Projections</Typography>
-              <Typography variant="body1" color="text.secondary" sx={{ mt: 1, maxWidth: 760 }}>
-                Impulse responses with smooth shape priors and a control for serial correlation in the projection
-                errors, with classical local projections for comparison.
-              </Typography>
-              <Chip component="a" clickable href={PAPER_URL} target="_blank" rel="noopener noreferrer"
-                    icon={<ArticleOutlinedIcon />} label="Javed & Morley (2026)" variant="outlined" color="primary"
-                    size="small" sx={{ mt: 2 }} />
-            </Box>
+            <Stack direction="row" spacing={2.5} sx={{ alignItems: 'flex-start' }}>
+              <Box sx={{ display: { xs: 'none', sm: 'block' }, mt: 0.5 }}><Logo size={56} /></Box>
+              <Box>
+                <Typography variant="overline" color="primary">Econometrics web tool</Typography>
+                <Typography variant="h4" component="h1" sx={{ mt: 0.5 }}>Bayesian Local Projections</Typography>
+                <Typography variant="body1" color="text.secondary" sx={{ mt: 1, maxWidth: 760 }}>
+                  Impulse responses with smooth shape priors and a control for serial correlation in the projection
+                  errors, with classical local projections for comparison.
+                </Typography>
+                <Chip component="a" clickable href={PAPER_URL} target="_blank" rel="noopener noreferrer"
+                      icon={<ArticleOutlinedIcon />} label="Javed & Morley (2026)" variant="outlined" color="primary"
+                      size="small" sx={{ mt: 2 }} />
+              </Box>
+            </Stack>
             <ThemeToggle />
           </Stack>
         </Container>
