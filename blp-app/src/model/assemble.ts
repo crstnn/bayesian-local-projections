@@ -45,6 +45,9 @@ export function seriesFromColumn(dates: string[], values: (number | null)[], fre
       throw new Error(`'${name}': several dates fall in the same period at the selected frequency.${hint}`);
     }
   }
+  if (frequency === 'm' && points.length > 2 && points.every((p, i) => i === 0 || (p[0] - points[i - 1][0]) % 3 === 0)) {
+    throw new Error(`'${name}': the dates are three months apart. Is it quarterly data? Set Frequency to Quarterly.`);
+  }
   const start = points[0][0];
   const out: (number | null)[] = Array(points[points.length - 1][0] - start + 1).fill(null);
   points.forEach(([t, v]) => { out[t - start] = v; });

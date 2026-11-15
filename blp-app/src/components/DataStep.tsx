@@ -361,6 +361,12 @@ export default function DataStep({ state, setState }: {
       </Paper>
 
       {problems.length > 0 && specs.length > 0 && <Alert severity="warning">{problems.join(' ')}</Alert>}
+      {fredSpecs.map((s) => {
+        const e = fredEntry(s.fredId);
+        return e?.status === 'error'
+          ? <Alert key={s.key} severity="error">FRED series {s.fredId.trim().toUpperCase()} ('{s.name}'): {e.error}</Alert>
+          : null;
+      })}
       {assembled.error && <Alert severity="error">{assembled.error}</Alert>}
 
     </Stack>

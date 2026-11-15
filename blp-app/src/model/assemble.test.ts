@@ -79,6 +79,12 @@ describe('assembleDataset', () => {
     expect(() => seriesFromColumn(['2000-01', '2000-02'], [1, 2], 'q', 's')).toThrow(/Set Frequency to Monthly/);
   });
 
+  it('explains quarterly dates loaded as monthly', () => {
+    expect(() => seriesFromColumn(['2000Q1', '2000Q2', '2000Q3'], [1, 2, 3], 'm', 's')).toThrow(/Set Frequency to Quarterly/);
+    expect(() => seriesFromColumn(['2000.25', '2000.5', '2000.75'], [1, 2, 3], 'm', 's')).toThrow(/quarterly data/);
+    expect(seriesFromColumn(['2000-01', '2000-02', '2000-04'], [1, 2, 3], 'm', 's').values).toEqual([1, 2, null, 3]);
+  });
+
   it('reports a FRED series that is still loading', () => {
     expect(() => assembleDataset('q', [spec('S', 'shock', { source: 'fred', fredId: 'X' }), spec('Y', 'response')], null,
                                  () => undefined)).toThrow(/not loaded yet/);
