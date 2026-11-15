@@ -99,18 +99,6 @@ def compare_exact(actual: np.ndarray, expected: np.ndarray) -> tuple[float, floa
     return max_diff, max_diff / scale, bool(max_diff <= EXACT_RTOL_OF_SCALE * scale + 1e-12)
 
 
-def statistically_close(actual_mean: np.ndarray, expected_mean: np.ndarray,
-                        expected_lower: np.ndarray, expected_upper: np.ndarray) -> np.ndarray:
-    """Elementwise: is the backend's posterior mean within Monte Carlo error of
-    MATLAB's, given MATLAB's equal-tailed credible band (68%, or 99% for
-    prior-only runs) at the same horizon and variable?
-
-    Returns a boolean array with the shape of expected_mean.
-    """
-    # TODO(human): decide how far apart two independent Gibbs runs' posterior
-    # means may be before we call it a bug. See the guidance in the session.
-    raise NotImplementedError
-
 
 def compare_fixture(fx: Fixture, R: np.ndarray, S: np.ndarray) -> list[BlockReport]:
     got, want = split_blocks(R, S), split_blocks(fx.R, fx.S)

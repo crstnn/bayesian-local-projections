@@ -3,7 +3,7 @@ import type { Frequency, Identification, ModelOptions } from '../types';
 export const DEFAULT_H_MAX: Record<Frequency, number> = { q: 20, m: 60 };
 export const H_MAX_LIMIT: Record<Frequency, number> = { q: 40, m: 120 };
 
-/** Defaults from the professor's specification (see server/blp_api/options.py). */
+/** Defaults from the original MATLAB run script (see server/blp_api/options.py). */
 export function defaultOptions(frequency: Frequency): ModelOptions {
   return {
     p: 4,

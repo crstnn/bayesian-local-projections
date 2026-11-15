@@ -5,7 +5,7 @@ function [R, S] = blp_webtool_entry(endog, shock, bx, sign_restr, settings) %#co
 %
 %   Reproduces BLP_Gibbs_linear_NZ_run.m (setup, classical LP, BLP core and
 %   post-processing) for the options exposed in the web tool, so that the
-%   professor's code in ../linear-blp-matlab-code stays the single source of
+%   original code in ../linear-blp-matlab-code stays the single source of
 %   truth for the econometrics. Fixed settings are hard-coded here exactly as
 %   in the run script; MATLAB Coder folds them as constants.
 %

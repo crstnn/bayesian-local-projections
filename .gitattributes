@@ -1,6 +1,6 @@
 * text=auto
 
-# MATLAB sources keep LF so diffs of the professor's updates stay clean
+# MATLAB sources keep LF so diffs of upstream updates stay clean
 *.m text eol=lf
 
 # Shell scripts must keep LF to run in Linux containers and CI

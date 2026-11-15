@@ -1,5 +1,5 @@
 """Model options exposed in the web tool, their defaults, the gating rules
-from the professor's specification, and the settings vector passed to the
+from the original specification, and the settings vector passed to the
 MATLAB Coder entry point (matlab-codegen/blp_webtool_entry.m)."""
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ _BOOL_FIELDS = ("trend", "piger_stockwell", "leads", "sign_asymmetry", "proxied"
 def parse_options(raw: dict[str, Any] | None) -> ModelOptions:
     """Validate user options and apply the gating rules.
 
-    Gating (professor's specification and the run script's checks):
+    Gating (the original specification and the run script's checks):
     * normalize, LP-IV and the impact prior need a proxied response variable;
     * LP-IV is not available with the Piger-Stockwell long-difference option.
     """

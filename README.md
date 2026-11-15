@@ -6,14 +6,14 @@ projection errors, with classical LP for comparison. Users enter their own data
 and/or FRED series, choose the specification and priors, and get impulse
 responses, prior simulations and serial-correlation diagnostics.
 
-The econometrics is the professor's MATLAB code, compiled to C with MATLAB Coder.
+Estimation runs the original MATLAB implementation, compiled to C with MATLAB Coder.
 No MATLAB is needed to build or run the site.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `linear-blp-matlab-code/` | The professor's MATLAB code (source of truth). Coder-related edits: `docs/MATLAB_CODER_CHANGES.md` |
+| `linear-blp-matlab-code/` | Original MATLAB implementation (source of truth). Coder-related edits: `docs/MATLAB_CODER_CHANGES.md` |
 | `matlab-codegen/` | Entry point for the web tool, code generation and test-fixture scripts (need MATLAB + MATLAB Coder) |
 | `server/blp_c/generated/` | Generated C (committed; regenerate, don't edit) |
 | `server/blp_api/` | Flask API: FRED proxy, data alignment, validation, streamed estimation runs |

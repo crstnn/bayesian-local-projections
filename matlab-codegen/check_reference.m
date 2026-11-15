@@ -1,5 +1,5 @@
 function report = check_reference()
-%CHECK_REFERENCE  Test layer L0: the professor's run script, unchanged, vs
+%CHECK_REFERENCE  Test layer L0: the original run script, unchanged, vs
 %   blp_webtool_entry running in MATLAB with the same settings.
 %
 %   Runs BLP_Gibbs_linear_NZ_run.m from a temporary copy of the code folder
@@ -47,7 +47,7 @@ end
 
 function ref = run_script(work)
 % Run the script in this function's workspace (its `clear all` only clears
-% this workspace) and return the variables we compare.
+% this workspace) and return the variables to compare.
 evalc('run(fullfile(work, ''BLP_Gibbs_linear_NZ_run.m''))');
 ref = struct('irfs', irfs, 'irfs_lower', irfs_lower, 'irfs_upper', irfs_upper, ...
     'Bayes_irfs', Bayes_irfs, 'Bayes_irfs_lower', Bayes_irfs_lower, 'Bayes_irfs_upper', Bayes_irfs_upper, ...
