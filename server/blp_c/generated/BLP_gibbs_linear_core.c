@@ -3151,8 +3151,6 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     for (i = 0; i < b_loop_ub; i++) {
       leads_lag_store_data[i] = 0.0;
     }
-
-    /* k*p columns (k leads per horizon); MATLAB grew this automatically when k>1, generated code cannot */
   }
 
   sum(opts->dummies1);
