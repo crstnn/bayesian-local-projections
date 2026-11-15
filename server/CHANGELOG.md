@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 (2026-11-15)
+
+### Features
+
+- **codegen:** shape-prior peak horizon as setting 18 (8fdc2c8)
+- **api:** let users set the shape-prior peak horizon (d691613)
+
+### Bug fixes
+
+- **matlab:** keep controls that contain an exact zero (138346d)
+
 ## 0.2.1 (2026-11-15)
 
 ### Bug fixes

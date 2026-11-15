@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 (2026-11-15)
+
+### Features
+
+- **ui:** peak horizon field for the shape prior (983fcca)
+
 ## 0.6.0 (2026-11-15)
 
 ### Features
