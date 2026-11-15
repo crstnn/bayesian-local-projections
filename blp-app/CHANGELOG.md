@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 (2026-11-15)
+
+### Features
+
+- **ui:** favicons, app manifest, link previews and a 404 page (0363393)
+
 ## 0.5.0 (2026-11-15)
 
 ### Features
