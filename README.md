@@ -34,8 +34,7 @@ python -m pytest tests             # includes the MATLAB closeness tests
 python wsgi.py                     # http://localhost:8080, settings from .env.development
 ```
 
-Put your FRED API key in `server/.env.development.local` (gitignored):
-`FRED_API_KEY=...`
+Put your FRED API key in `server/.env` (gitignored): `FRED_API_KEY=...`
 
 Frontend (Node 22.12+):
 
@@ -48,10 +47,10 @@ npm run dev                         # http://localhost:5173, settings from .env.
 ## Configuration
 
 Both apps read per-environment env files: committed `.env.development` and
-`.env.production` for non-secret settings, gitignored `*.local` files for
-secrets and personal overrides, and `.env.example` documenting every setting
-(`server/` and `blp-app/`). Real environment variables always win. Details and
-a "what to edit" table: `docs/DEPLOYMENT.md`, "Configuration files".
+`.env.production` for non-secret settings, a gitignored file for secrets and
+personal overrides (`server/.env`; `blp-app/.env.local`), and `.env.example`
+documenting every setting. Real environment variables always win. Details and a
+"what to edit" table: `docs/DEPLOYMENT.md`, "Configuration files".
 
 ## When the MATLAB code changes
 

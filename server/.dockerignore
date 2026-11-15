@@ -6,6 +6,7 @@ blp_c/build/
 test-report/
 tests/
 requirements-dev.txt
-.env*.local
+# Only .env.production goes into the image; local secrets (.env) never do
+.env
 .env.development
 .env.example

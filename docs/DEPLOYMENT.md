@@ -55,15 +55,15 @@ commit. Secrets never go in committed files.
 | | Backend (`server/`) | Frontend (`blp-app/`) |
 |---|---|---|
 | Committed, per environment | `.env.development`, `.env.production` | `.env.development`, `.env.production` |
-| Secrets / personal overrides (gitignored) | `.env.development.local`, `.env.production.local`, `.env.local` | `.env.development.local`, `.env.production.local`, `.env.local` |
+| Secrets / personal overrides (gitignored) | `.env` (any environment; never in the image) | `.env.local`, `.env.<mode>.local` (Vite's convention) |
 | Every setting documented | `.env.example` | `.env.example` |
 | Environment chosen by | `APP_ENV` (`development` default; the Docker image sets `production`) | Vite mode (`npm run dev` = development, `npm run build` = production) |
 
-Precedence, highest first: real environment variables, then `.env.<env>.local`,
-`.env.local`, `.env.<env>`. On Cloud Run the deploy sets only `APP_VERSION` and
-injects `FRED_API_KEY` from Secret Manager; everything else comes from
-`server/.env.production`, baked into the image. Frontend values are compiled into
-public JavaScript, so they must never contain secrets.
+Precedence, highest first: real environment variables, then the gitignored
+file(s), then the committed `.env.<env>`. On Cloud Run the deploy sets only
+`APP_VERSION` and injects `FRED_API_KEY` from Secret Manager; everything else
+comes from `server/.env.production`, baked into the image. Frontend values are
+compiled into public JavaScript, so they must never contain secrets.
 
 | To change | Edit |
 |---|---|
@@ -73,7 +73,7 @@ public JavaScript, so they must never contain secrets.
 | Custom domain vs github.io path | `blp-app/.env.production` `VITE_BASE` |
 | Google Analytics | `blp-app/.env.production` `VITE_GA_ID` |
 | Production FRED key | Secret Manager: `gcloud secrets versions add fred-api-key --data-file=-` |
-| Your local FRED key | `server/.env.development.local` (gitignored) |
+| Your local FRED key | `server/.env` (gitignored) |
 
 ## 3. Cost controls
 
