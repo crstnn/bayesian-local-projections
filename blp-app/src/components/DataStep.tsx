@@ -4,14 +4,16 @@ import UploadFileIcon from '@mui/icons-material/UploadFile';
 import {
   Alert, Box, Button, Checkbox, CircularProgress, FormControl, FormControlLabel, IconButton, InputLabel, MenuItem,
   Paper, Radio, Select, Stack, Tab, Table as MuiTable, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Tabs, TextField, Tooltip, Typography,
+  Skeleton, Tabs, TextField, Tooltip, Typography,
 } from '@mui/material';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { assembleDataset, fredSeries } from '../api';
 import { parseTable, type Table } from '../model/csv';
 import type { Dataset, FredInfo, Frequency, ImpactSign, Role, SeriesSpec, Source, Transform } from '../types';
-import DataTable from './DataTable';
 import PreviewPlots from './PreviewPlots';
+
+// The data grid is only needed once the Table tab is opened.
+const DataTable = lazy(() => import('./DataTable'));
 
 export interface DataState {
   frequency: Frequency;
@@ -238,7 +240,11 @@ export default function DataStep({ state, setState }: {
           </Tabs>
           {view === 'charts'
             ? <PreviewPlots dataset={dataset} start={state.sampleStart} end={state.sampleEnd} />
-            : <DataTable dataset={dataset} start={state.sampleStart} end={state.sampleEnd} />}
+            : (
+              <Suspense fallback={<Skeleton variant="rounded" height={480} />}>
+                <DataTable dataset={dataset} start={state.sampleStart} end={state.sampleEnd} />
+              </Suspense>
+            )}
         </Paper>
       )}
     </Stack>
