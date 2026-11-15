@@ -3,3 +3,4 @@ flask-cors==6.0.*
 gunicorn==27.0.*
 numpy==2.5.*
 requests==2.34.*
+python-dotenv==1.2.*

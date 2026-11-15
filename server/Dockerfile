@@ -13,13 +13,14 @@ RUN python blp_c/build_lib.py
 FROM python:3.14-slim
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
+    APP_ENV=production \
     BLP_LIB_PATH=/app/blp_c/build/libblp.so
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY --from=build /app/blp_c/build/libblp.so blp_c/build/libblp.so
 COPY blp_api/ blp_api/
-COPY wsgi.py .
+COPY wsgi.py .env.production ./
 RUN useradd --uid 10001 --no-create-home app
 USER app
 # One process (in-memory cache and run slots), threads for concurrent

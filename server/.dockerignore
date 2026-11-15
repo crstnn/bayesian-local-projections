@@ -6,3 +6,6 @@ blp_c/build/
 test-report/
 tests/
 requirements-dev.txt
+.env*.local
+.env.development
+.env.example

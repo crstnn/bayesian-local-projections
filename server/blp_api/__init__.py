@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import logging
+
 from flask import Flask, Response, jsonify, request, stream_with_context
 from flask_cors import CORS
 
 from .config import Config
 from .dataset import DatasetError, assemble
+from .env import load_env_files
 from .fred import FredClient, FredError
 from .periods import PeriodError
 from .ratelimit import RateLimiter
@@ -17,8 +20,18 @@ MAX_BODY_BYTES = 5 * 1024 * 1024
 
 
 def create_app(config: Config | None = None, fred: FredClient | None = None) -> Flask:
-    config = config or Config()
+    """Build the app. Without an explicit config, settings come from the
+    environment's .env files (see blp_api/env.py) and real env vars."""
+    loaded = []
+    if config is None:
+        loaded = load_env_files()
+        config = Config()
     app = Flask(__name__)
+    app.logger.setLevel(logging.INFO)
+    if loaded:
+        app.logger.info("Config for %s from %s", config.env, ", ".join(p.name for p in loaded))
+    if not config.fred_api_key:
+        app.logger.warning("FRED_API_KEY is not set: FRED lookups will be unavailable (see server/.env.example).")
     app.config["MAX_CONTENT_LENGTH"] = MAX_BODY_BYTES
     CORS(app, resources={r"/api/*": {"origins": list(config.allowed_origins)}})
 
@@ -38,7 +51,7 @@ def create_app(config: Config | None = None, fred: FredClient | None = None) -> 
 
     @app.get("/api/health")
     def health():
-        return jsonify(status="ok", version=config.version)
+        return jsonify(status="ok", env=config.env, version=config.version, fred=bool(config.fred_api_key))
 
     @app.get("/api/fred/series")
     def fred_series():

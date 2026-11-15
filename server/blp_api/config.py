@@ -1,5 +1,5 @@
-"""Configuration from environment variables (Cloud Run sets these; see
-docs/DEPLOYMENT.md). Local defaults are suitable for development."""
+"""Configuration from environment variables, which the per-environment files
+in server/ fill in (see blp_api/env.py and server/.env.example)."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ def _int(name: str, default: int) -> int:
 
 @dataclass(frozen=True)
 class Config:
+    env: str = field(default_factory=lambda: os.environ.get("APP_ENV", "development"))
     fred_api_key: str = field(default_factory=lambda: os.environ.get("FRED_API_KEY", ""))
     # Space-, comma- or semicolon-separated (spaces avoid comma escaping in deploy tooling)
     allowed_origins: tuple[str, ...] = field(default_factory=lambda: tuple(
