@@ -1,0 +1,23 @@
+# Changelog
+
+## 0.1.0 (2026-11-15)
+
+### Features
+
+- **ui:** add React frontend for data, specification, priors and results (c5bff9c)
+- **ui:** add read-only data table to the Data step (1d19d10)
+- **ui:** refresh visual design and credit the web tool under the authors (bd32f48)
+- **ui:** configure the frontend through per-environment env files (5f77d40)
+
+### Bug fixes
+
+- **ui:** make the proxied choice select-only with an explicit clear (b5eed67)
+- **deps:** use patched minimatch in typescript-eslint (679a5bc)
+
+### Performance
+
+- **ui:** load the data table only when its tab is opened (55b2455)
+
+### Refactoring
+
+- **ui:** share CSV export helpers and test the result exports (8a79c9e)

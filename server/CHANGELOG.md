@@ -1,0 +1,24 @@
+# Changelog
+
+## 0.1.0 (2026-11-15)
+
+### Features
+
+- add matlab code (54af420)
+- update MATLAB code (1bc7942)
+- **codegen:** add web tool entry point and code generation scripts (f677400)
+- **api:** add Flask backend with FRED proxy and streamed estimation runs (d828e9c)
+- **deploy:** add Cloud Run container and Google Cloud setup script (55d99fc)
+- **api:** load backend settings from per-environment env files (df36418)
+- **api:** cap total estimation time per day and month (67c4d6f)
+
+### Bug fixes
+
+- **matlab:** use same-origin serial correlation control under long differences (76e3211)
+- **data:** only explain the sample start or end when series differ (2a5995f)
+- **api:** reject a transform that is not an object with a 400 (2729646)
+
+### Refactoring
+
+- **matlab:** make linear BLP code compatible with MATLAB Coder (af8a4c1)
+- **api:** simplify backend env files to .env plus .env.<env> (17a8d46)
