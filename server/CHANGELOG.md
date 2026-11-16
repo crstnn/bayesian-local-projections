@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.2 (2026-11-16)
+
+### Bug fixes
+
+- **api:** turn off gunicorn's unused control socket, which logged an error at start (3fb1ad0)
+- **api:** a repeated estimation no longer fails while sending its stored result (cb9c2da)
+
 ## 0.4.1 (2026-11-16)
 
 ### Bug fixes
