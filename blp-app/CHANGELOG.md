@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 (2026-11-16)
+
+### Features
+
+- **ui:** load the Google tag for analytics at the top of the page (fcb4035)
+
 ## 0.9.2 (2026-11-16)
 
 ### Bug fixes
