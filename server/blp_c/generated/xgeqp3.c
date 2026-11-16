@@ -18,15 +18,12 @@
 #include "xnrm2.h"
 #include "xzlarf.h"
 #include "rt_nonfinite.h"
-#include <emmintrin.h>
 #include <math.h>
 #include <string.h>
 
 /* Function Definitions */
 void xgeqp3(emxArray_real_T *A, emxArray_real_T *tau, emxArray_int32_T *jpvt)
 {
-  static const int b_offsets[4] = {0, 1, 2, 3};
-  static const int offsets[4] = {0, 1, 2, 3};
   emxArray_real_T *vn1;
   emxArray_real_T *vn2;
   double *A_data;
@@ -102,25 +99,7 @@ void xgeqp3(emxArray_real_T *A, emxArray_real_T *tau, emxArray_int32_T *jpvt)
       vn2->size[0] = n;
       emxEnsureCapacity_real_T(vn2, knt);
       vn2_data = vn2->data;
-      knt = (n / 4) << 2;
-      minmana = knt - 4;
-      for (j = 0; j <= minmana; j += 4) {
-        __m128d r;
-        _mm_storeu_si128(
-            (__m128i *)&jpvt_data[j],
-            _mm_add_epi32(
-                _mm_add_epi32(_mm_set1_epi32(j),
-                              _mm_loadu_si128((const __m128i *)&b_offsets[0])),
-                _mm_set1_epi32(1)));
-        r = _mm_set1_pd(0.0);
-        _mm_storeu_pd(&work_data[j], r);
-        _mm_storeu_pd(&work_data[j + 2], r);
-        _mm_storeu_pd(&vn1_data[j], r);
-        _mm_storeu_pd(&vn1_data[j + 2], r);
-        _mm_storeu_pd(&vn2_data[j], r);
-        _mm_storeu_pd(&vn2_data[j + 2], r);
-      }
-      for (j = knt; j < n; j++) {
+      for (j = 0; j < n; j++) {
         jpvt_data[j] = j + 1;
         work_data[j] = 0.0;
         vn1_data[j] = 0.0;
@@ -318,17 +297,7 @@ void xgeqp3(emxArray_real_T *A, emxArray_real_T *tau, emxArray_int32_T *jpvt)
     if (A->size[1] > 2147483646) {
       eml_int_forloop_overflow_error();
     }
-    knt = (n / 4) << 2;
-    minmana = knt - 4;
-    for (j = 0; j <= minmana; j += 4) {
-      _mm_storeu_si128(
-          (__m128i *)&jpvt_data[j],
-          _mm_add_epi32(
-              _mm_add_epi32(_mm_set1_epi32(j),
-                            _mm_loadu_si128((const __m128i *)&offsets[0])),
-              _mm_set1_epi32(1)));
-    }
-    for (j = knt; j < n; j++) {
+    for (j = 0; j < n; j++) {
       jpvt_data[j] = j + 1;
     }
   }

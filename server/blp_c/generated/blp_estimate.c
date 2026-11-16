@@ -24,7 +24,6 @@
 #include "rng.h"
 #include "rt_nonfinite.h"
 #include "rt_nonfinite.h"
-#include <emmintrin.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -219,12 +218,11 @@ static void by_horizon(const emxArray_real_T *moments, double w, double h_max,
   emxArray_int32_T *r1;
   emxArray_real_T *r;
   emxArray_real_T *rows;
-  double dv[2];
   const double *moments_data;
   double *lower_data;
   double *med_data;
   double *pe_data;
-  double *r3;
+  double *r2;
   double *rows_data;
   double *sd_data;
   double *upper_data;
@@ -234,9 +232,9 @@ static void by_horizon(const emxArray_real_T *moments, double w, double h_max,
   int h;
   int i;
   int i1;
+  int i2;
   int loop_ub;
-  int scalarLB;
-  int *r4;
+  int *r3;
   moments_data = moments->data;
   /* BY_HORIZON  Rearrange moments_fcn rows (w per horizon) into (h_max+1) x w
    */
@@ -249,47 +247,47 @@ static void by_horizon(const emxArray_real_T *moments, double w, double h_max,
     rtIntegerError(h_max + 1.0, &c_emlrtDCI);
   }
   i = (int)(h_max + 1.0);
-  scalarLB = pe->size[0] * pe->size[1];
+  i1 = pe->size[0] * pe->size[1];
   pe->size[0] = (int)(h_max + 1.0);
   loop_ub = (int)w;
   pe->size[1] = (int)w;
-  emxEnsureCapacity_real_T(pe, scalarLB);
+  emxEnsureCapacity_real_T(pe, i1);
   pe_data = pe->data;
   b_loop_ub = (int)(h_max + 1.0) * (int)w;
-  for (i1 = 0; i1 < b_loop_ub; i1++) {
-    pe_data[i1] = 0.0;
+  for (i2 = 0; i2 < b_loop_ub; i2++) {
+    pe_data[i2] = 0.0;
   }
-  scalarLB = sd->size[0] * sd->size[1];
+  i1 = sd->size[0] * sd->size[1];
   sd->size[0] = (int)(h_max + 1.0);
   sd->size[1] = (int)w;
-  emxEnsureCapacity_real_T(sd, scalarLB);
+  emxEnsureCapacity_real_T(sd, i1);
   sd_data = sd->data;
-  for (i1 = 0; i1 < b_loop_ub; i1++) {
-    sd_data[i1] = 0.0;
+  for (i2 = 0; i2 < b_loop_ub; i2++) {
+    sd_data[i2] = 0.0;
   }
-  scalarLB = med->size[0] * med->size[1];
+  i1 = med->size[0] * med->size[1];
   med->size[0] = (int)(h_max + 1.0);
   med->size[1] = (int)w;
-  emxEnsureCapacity_real_T(med, scalarLB);
+  emxEnsureCapacity_real_T(med, i1);
   med_data = med->data;
-  for (i1 = 0; i1 < b_loop_ub; i1++) {
-    med_data[i1] = 0.0;
+  for (i2 = 0; i2 < b_loop_ub; i2++) {
+    med_data[i2] = 0.0;
   }
-  scalarLB = lower->size[0] * lower->size[1];
+  i1 = lower->size[0] * lower->size[1];
   lower->size[0] = (int)(h_max + 1.0);
   lower->size[1] = (int)w;
-  emxEnsureCapacity_real_T(lower, scalarLB);
+  emxEnsureCapacity_real_T(lower, i1);
   lower_data = lower->data;
-  for (i1 = 0; i1 < b_loop_ub; i1++) {
-    lower_data[i1] = 0.0;
+  for (i2 = 0; i2 < b_loop_ub; i2++) {
+    lower_data[i2] = 0.0;
   }
-  scalarLB = upper->size[0] * upper->size[1];
+  i1 = upper->size[0] * upper->size[1];
   upper->size[0] = (int)(h_max + 1.0);
   upper->size[1] = (int)w;
-  emxEnsureCapacity_real_T(upper, scalarLB);
+  emxEnsureCapacity_real_T(upper, i1);
   upper_data = upper->data;
-  for (i1 = 0; i1 < b_loop_ub; i1++) {
-    upper_data[i1] = 0.0;
+  for (i2 = 0; i2 < b_loop_ub; i2++) {
+    upper_data[i2] = 0.0;
   }
   if (h_max != h_max) {
     rtIntegerError(h_max, &d_emlrtDCI);
@@ -301,30 +299,20 @@ static void by_horizon(const emxArray_real_T *moments, double w, double h_max,
   for (h = 0; h < i; h++) {
     double a_tmp;
     double b;
-    int c_loop_ub;
     a_tmp = w * (double)h;
     b = a_tmp + w;
     if (b < a_tmp + 1.0) {
       rows->size[0] = 1;
       rows->size[1] = 0;
     } else {
-      scalarLB = rows->size[0] * rows->size[1];
+      i1 = rows->size[0] * rows->size[1];
       rows->size[0] = 1;
       b_loop_ub = (int)(b - (a_tmp + 1.0));
       rows->size[1] = b_loop_ub + 1;
-      emxEnsureCapacity_real_T(rows, scalarLB);
+      emxEnsureCapacity_real_T(rows, i1);
       rows_data = rows->data;
-      scalarLB = ((b_loop_ub + 1) / 2) << 1;
-      c_loop_ub = scalarLB - 2;
-      for (i1 = 0; i1 <= c_loop_ub; i1 += 2) {
-        __m128d r2;
-        dv[0] = i1;
-        dv[1] = i1 + 1;
-        r2 = _mm_loadu_pd(&dv[0]);
-        _mm_storeu_pd(&rows_data[i1], _mm_add_pd(_mm_set1_pd(a_tmp + 1.0), r2));
-      }
-      for (i1 = scalarLB; i1 <= b_loop_ub; i1++) {
-        rows_data[i1] = (a_tmp + 1.0) + (double)i1;
+      for (i2 = 0; i2 <= b_loop_ub; i2++) {
+        rows_data[i2] = (a_tmp + 1.0) + (double)i2;
       }
     }
     if ((h + 1 < 1) || (h + 1 > (int)(h_max + 1.0))) {
@@ -333,52 +321,52 @@ static void by_horizon(const emxArray_real_T *moments, double w, double h_max,
     if (moments->size[1] < 1) {
       rtDynamicBoundsError(1, 1, moments->size[1], &n_emlrtBCI);
     }
-    scalarLB = r->size[0] * r->size[1];
+    i1 = r->size[0] * r->size[1];
     r->size[0] = 1;
-    c_loop_ub = rows->size[1];
+    b_loop_ub = rows->size[1];
     r->size[1] = rows->size[1];
-    emxEnsureCapacity_real_T(r, scalarLB);
-    r3 = r->data;
-    for (i1 = 0; i1 < c_loop_ub; i1++) {
-      if (rows_data[i1] != (int)floor(rows_data[i1])) {
-        rtIntegerError(rows_data[i1], &e_emlrtDCI);
+    emxEnsureCapacity_real_T(r, i1);
+    r2 = r->data;
+    for (i2 = 0; i2 < b_loop_ub; i2++) {
+      if (rows_data[i2] != (int)floor(rows_data[i2])) {
+        rtIntegerError(rows_data[i2], &e_emlrtDCI);
       }
-      scalarLB = (int)rows_data[i1];
-      if ((scalarLB < 1) || (scalarLB > moments->size[0])) {
-        rtDynamicBoundsError(scalarLB, 1, moments->size[0], &o_emlrtBCI);
+      i1 = (int)rows_data[i2];
+      if ((i1 < 1) || (i1 > moments->size[0])) {
+        rtDynamicBoundsError(i1, 1, moments->size[0], &o_emlrtBCI);
       }
-      r3[i1] = moments_data[scalarLB - 1];
+      r2[i2] = moments_data[i1 - 1];
     }
     iv[0] = 1;
     iv[1] = loop_ub;
     iv1[0] = 1;
     iv1[1] = rows->size[1];
     rtSubAssignSizeCheck(&iv[0], 2, &iv1[0], 2, &b_emlrtECI);
-    for (i1 = 0; i1 < loop_ub; i1++) {
-      pe_data[h + pe->size[0] * i1] = r3[i1];
+    for (i2 = 0; i2 < loop_ub; i2++) {
+      pe_data[h + pe->size[0] * i2] = r2[i2];
     }
     if (moments->size[1] < 2) {
       rtDynamicBoundsError(2, 1, moments->size[1], &p_emlrtBCI);
     }
-    scalarLB = r1->size[0];
+    i1 = r1->size[0];
     r1->size[0] = rows->size[1];
-    emxEnsureCapacity_int32_T(r1, scalarLB);
-    r4 = r1->data;
-    for (i1 = 0; i1 < c_loop_ub; i1++) {
-      scalarLB = (int)rows_data[i1];
-      if ((scalarLB < 1) || (scalarLB > moments->size[0])) {
-        rtDynamicBoundsError(scalarLB, 1, moments->size[0], &q_emlrtBCI);
+    emxEnsureCapacity_int32_T(r1, i1);
+    r3 = r1->data;
+    for (i2 = 0; i2 < b_loop_ub; i2++) {
+      i1 = (int)rows_data[i2];
+      if ((i1 < 1) || (i1 > moments->size[0])) {
+        rtDynamicBoundsError(i1, 1, moments->size[0], &q_emlrtBCI);
       }
-      r4[i1] = scalarLB;
+      r3[i2] = i1;
     }
     iv[0] = 1;
     iv[1] = loop_ub;
     iv1[0] = 1;
     iv1[1] = rows->size[1];
     rtSubAssignSizeCheck(&iv[0], 2, &iv1[0], 2, &c_emlrtECI);
-    for (i1 = 0; i1 < loop_ub; i1++) {
-      sd_data[h + sd->size[0] * i1] =
-          moments_data[(r4[i1] + moments->size[0]) - 1];
+    for (i2 = 0; i2 < loop_ub; i2++) {
+      sd_data[h + sd->size[0] * i2] =
+          moments_data[(r3[i2] + moments->size[0]) - 1];
     }
     if (moments->size[1] < 3) {
       rtDynamicBoundsError(3, 1, moments->size[1], &r_emlrtBCI);
@@ -388,9 +376,9 @@ static void by_horizon(const emxArray_real_T *moments, double w, double h_max,
     iv1[0] = 1;
     iv1[1] = rows->size[1];
     rtSubAssignSizeCheck(&iv[0], 2, &iv1[0], 2, &d_emlrtECI);
-    for (i1 = 0; i1 < loop_ub; i1++) {
-      med_data[h + med->size[0] * i1] =
-          moments_data[(r4[i1] + moments->size[0] * 2) - 1];
+    for (i2 = 0; i2 < loop_ub; i2++) {
+      med_data[h + med->size[0] * i2] =
+          moments_data[(r3[i2] + moments->size[0] * 2) - 1];
     }
     if (moments->size[1] < 4) {
       rtDynamicBoundsError(4, 1, moments->size[1], &s_emlrtBCI);
@@ -400,9 +388,9 @@ static void by_horizon(const emxArray_real_T *moments, double w, double h_max,
     iv1[0] = 1;
     iv1[1] = rows->size[1];
     rtSubAssignSizeCheck(&iv[0], 2, &iv1[0], 2, &e_emlrtECI);
-    for (i1 = 0; i1 < loop_ub; i1++) {
-      lower_data[h + lower->size[0] * i1] =
-          moments_data[(r4[i1] + moments->size[0] * 3) - 1];
+    for (i2 = 0; i2 < loop_ub; i2++) {
+      lower_data[h + lower->size[0] * i2] =
+          moments_data[(r3[i2] + moments->size[0] * 3) - 1];
     }
     if (moments->size[1] < 5) {
       rtDynamicBoundsError(5, 1, moments->size[1], &t_emlrtBCI);
@@ -412,9 +400,9 @@ static void by_horizon(const emxArray_real_T *moments, double w, double h_max,
     iv1[0] = 1;
     iv1[1] = rows->size[1];
     rtSubAssignSizeCheck(&iv[0], 2, &iv1[0], 2, &f_emlrtECI);
-    for (i1 = 0; i1 < loop_ub; i1++) {
-      upper_data[h + upper->size[0] * i1] =
-          moments_data[(r4[i1] + moments->size[0] * 4) - 1];
+    for (i2 = 0; i2 < loop_ub; i2++) {
+      upper_data[h + upper->size[0] * i2] =
+          moments_data[(r3[i2] + moments->size[0] * 4) - 1];
     }
   }
   emxFree_int32_T(&r1);
@@ -706,16 +694,10 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
       335,           /* lineNo */
       "blp_estimate" /* fName */
   };
-  static rtEqualityCheckInfo p_emlrtECI = {
-      -1,            /* nDims */
-      335,           /* lineNo */
-      "blp_estimate" /* fName */
-  };
   static rtRunTimeErrorInfo n_emlrtRTEI = {
       13,              /* lineNo */
       "toLogicalCheck" /* fName */
   };
-  __m128d r4;
   d_struct_T expl_temp;
   emxArray_boolean_T *r;
   emxArray_boolean_T *r2;
@@ -725,23 +707,21 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   emxArray_real_T *b_b;
   emxArray_real_T *irfmm_compare;
   emxArray_real_T *posterior_moments_compare;
-  emxArray_real_T *r5;
+  emxArray_real_T *r4;
   emxArray_real_T *sc_lower;
   emxArray_real_T *sc_pe;
   emxArray_real_T *sc_sd;
   emxArray_real_T *sc_upper;
   emxArray_real_T *shock_series;
   struct_T b_expl_temp;
-  double dv[2];
   double normalize_factor_b_data[2];
   double normalize_factor_data[2];
   const double *shock_data;
-  double c_expl_temp;
   double c_level;
   double copts_gamma_lr;
   double copts_peak;
-  double normalize_factor;
   double smoothing;
+  double y;
   double *irfmm_compare_data;
   double *sc_pe_data;
   double *sc_sd_data;
@@ -753,10 +733,8 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   int b_loop_ub;
   int b_sizes_idx_1;
   int c_i;
-  int copts_base;
   int d_i;
   int i;
-  int j;
   int k;
   int l;
   int loop_ub;
@@ -955,12 +933,8 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
     signed char input_sizes_idx_1;
     signed char sizes_idx_1;
     expl_temp.norm_sign.size[0] = 2;
-    dv[0] = 0.0;
-    dv[1] = 1.0;
-    r4 = _mm_loadu_pd(&dv[0]);
-    _mm_storeu_pd(
-        &expl_temp.norm_sign.data[0],
-        _mm_add_pd(_mm_mul_pd(_mm_set1_pd(-2.0), r4), _mm_set1_pd(1.0)));
+    expl_temp.norm_sign.data[0] = 1.0;
+    expl_temp.norm_sign.data[1] = -1.0;
     /* multiplies second shock by -1 to normalize as an expansionary shock */
     b_loop_ub = b_expl_temp.irfmm->size[0] * b_expl_temp.irfmm->size[1];
     b_expl_temp.irfmm->size[0] = shock->size[0];
@@ -1234,7 +1208,7 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
     /* local function in multiple files, so there is exactly one copy to */
     /* maintain. */
     copts_peak = opts->peak;
-    copts_base = 20;
+    b_sizes_idx_1 = 20;
   } else {
     copts_gamma_lr = 0.99;
     /* GETOPT  Return opts.(field) if present, else default. */
@@ -1250,7 +1224,7 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
     /* local function in multiple files, so there is exactly one copy to */
     /* maintain. */
     copts_peak = opts->peak;
-    copts_base = 12;
+    b_sizes_idx_1 = 12;
   }
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
@@ -1320,16 +1294,17 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
     }
     for (i = 0; i < N; i++) {
       for (c_i = 0; c_i < l; c_i++) {
-        j = (i * l + c_i) + 1;
-        if (j > est->irfs->size[1]) {
-          rtDynamicBoundsError(j, 1, est->irfs->size[1], &p_emlrtBCI);
+        b_input_sizes_idx_1 = (i * l + c_i) + 1;
+        if (b_input_sizes_idx_1 > est->irfs->size[1]) {
+          rtDynamicBoundsError(b_input_sizes_idx_1, 1, est->irfs->size[1],
+                               &p_emlrtBCI);
         }
         if (c_i + 1 > expl_temp.norm_sign.size[0]) {
-          rtDynamicBoundsError(c_i + 1, 1, expl_temp.norm_sign.size[0],
-                               &q_emlrtBCI);
+          rtDynamicBoundsError(2, 1, expl_temp.norm_sign.size[0], &q_emlrtBCI);
         }
-        if (j > est->irfs->size[1]) {
-          rtDynamicBoundsError(j, 1, est->irfs->size[1], &r_emlrtBCI);
+        if (b_input_sizes_idx_1 > est->irfs->size[1]) {
+          rtDynamicBoundsError(b_input_sizes_idx_1, 1, est->irfs->size[1],
+                               &r_emlrtBCI);
         }
         loop_ub = est->irfs->size[0];
         b_loop_ub = b->size[0];
@@ -1338,62 +1313,51 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
         shock_series_data = b->data;
         for (b_i = 0; b_i < loop_ub; b_i++) {
           shock_series_data[b_i] =
-              est->irfs->data[b_i + est->irfs->size[0] * (j - 1)];
+              est->irfs
+                  ->data[b_i + est->irfs->size[0] * (b_input_sizes_idx_1 - 1)];
         }
-        c_expl_temp = expl_temp.norm_sign.data[c_i];
         if (c_i + 1 > l) {
           rtDynamicBoundsError(c_i + 1, 1, l, &s_emlrtBCI);
         }
-        normalize_factor = normalize_factor_data[c_i];
-        b_loop_ub = (b->size[0] / 2) << 1;
-        b_sizes_idx_1 = b_loop_ub - 2;
-        for (b_i = 0; b_i <= b_sizes_idx_1; b_i += 2) {
-          _mm_storeu_pd(
-              &shock_series_data[b_i],
-              _mm_div_pd(_mm_mul_pd(_mm_set1_pd(c_expl_temp),
-                                    _mm_loadu_pd(&shock_series_data[b_i])),
-                         _mm_set1_pd(normalize_factor)));
-        }
-        for (b_i = b_loop_ub; b_i < loop_ub; b_i++) {
-          shock_series_data[b_i] =
-              c_expl_temp * shock_series_data[b_i] / normalize_factor;
+        for (b_i = 0; b_i < loop_ub; b_i++) {
+          shock_series_data[b_i] = expl_temp.norm_sign.data[c_i] *
+                                   shock_series_data[b_i] /
+                                   normalize_factor_data[c_i];
         }
         rtSubAssignSizeCheck(&est->irfs->size[0], 1, &b->size[0], 1,
                              &e_emlrtECI);
         for (b_i = 0; b_i < loop_ub; b_i++) {
-          est->irfs->data[b_i + est->irfs->size[0] * (j - 1)] =
+          est->irfs
+              ->data[b_i + est->irfs->size[0] * (b_input_sizes_idx_1 - 1)] =
               shock_series_data[b_i];
         }
-        if (j > est->ses->size[1]) {
-          rtDynamicBoundsError(j, 1, est->ses->size[1], &t_emlrtBCI);
+        if (b_input_sizes_idx_1 > est->ses->size[1]) {
+          rtDynamicBoundsError(b_input_sizes_idx_1, 1, est->ses->size[1],
+                               &t_emlrtBCI);
         }
         if (c_i + 1 > l) {
           rtDynamicBoundsError(c_i + 1, 1, l, &u_emlrtBCI);
         }
-        c_expl_temp = fabs(normalize_factor_data[c_i]);
-        if (j > est->ses->size[1]) {
-          rtDynamicBoundsError(j, 1, est->ses->size[1], &v_emlrtBCI);
+        y = fabs(normalize_factor_data[c_i]);
+        if (b_input_sizes_idx_1 > est->ses->size[1]) {
+          rtDynamicBoundsError(b_input_sizes_idx_1, 1, est->ses->size[1],
+                               &v_emlrtBCI);
         }
-        b_input_sizes_idx_1 = est->ses->size[0];
+        loop_ub = est->ses->size[0];
         b_loop_ub = b->size[0];
         b->size[0] = est->ses->size[0];
         emxEnsureCapacity_real_T(b, b_loop_ub);
         shock_series_data = b->data;
-        b_loop_ub = (est->ses->size[0] / 2) << 1;
-        loop_ub = b_loop_ub - 2;
-        for (b_i = 0; b_i <= loop_ub; b_i += 2) {
-          r4 = _mm_loadu_pd(&est->ses->data[b_i + est->ses->size[0] * (j - 1)]);
-          _mm_storeu_pd(&shock_series_data[b_i],
-                        _mm_div_pd(r4, _mm_set1_pd(c_expl_temp)));
-        }
-        for (b_i = b_loop_ub; b_i < b_input_sizes_idx_1; b_i++) {
+        for (b_i = 0; b_i < loop_ub; b_i++) {
           shock_series_data[b_i] =
-              est->ses->data[b_i + est->ses->size[0] * (j - 1)] / c_expl_temp;
+              est->ses
+                  ->data[b_i + est->ses->size[0] * (b_input_sizes_idx_1 - 1)] /
+              y;
         }
         rtSubAssignSizeCheck(&est->ses->size[0], 1, &b->size[0], 1,
                              &f_emlrtECI);
-        for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
-          est->ses->data[b_i + est->ses->size[0] * (j - 1)] =
+        for (b_i = 0; b_i < loop_ub; b_i++) {
+          est->ses->data[b_i + est->ses->size[0] * (b_input_sizes_idx_1 - 1)] =
               shock_series_data[b_i];
         }
         if (est->ses->size[0] < 1) {
@@ -1407,30 +1371,23 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
     }
   }
   /* Construct confidence bands */
-  c_expl_temp = norminv(1.0 - (1.0 - c_level) / 2.0);
+  y = norminv(1.0 - (1.0 - c_level) / 2.0);
   b_loop_ub = b_expl_temp.irfmm->size[0] * b_expl_temp.irfmm->size[1];
   b_expl_temp.irfmm->size[0] = est->ses->size[0];
   b_expl_temp.irfmm->size[1] = est->ses->size[1];
   emxEnsureCapacity_real_T(b_expl_temp.irfmm, b_loop_ub);
   b_loop_ub = est->ses->size[0] * est->ses->size[1];
-  loop_ub = (b_loop_ub / 2) << 1;
-  b_sizes_idx_1 = loop_ub - 2;
-  for (b_i = 0; b_i <= b_sizes_idx_1; b_i += 2) {
-    r4 = _mm_loadu_pd(&est->ses->data[b_i]);
-    _mm_storeu_pd(&b_expl_temp.irfmm->data[b_i],
-                  _mm_mul_pd(_mm_set1_pd(c_expl_temp), r4));
+  for (b_i = 0; b_i < b_loop_ub; b_i++) {
+    b_expl_temp.irfmm->data[b_i] = y * est->ses->data[b_i];
   }
-  for (b_i = loop_ub; b_i < b_loop_ub; b_i++) {
-    b_expl_temp.irfmm->data[b_i] = c_expl_temp * est->ses->data[b_i];
-  }
-  if ((est->irfs->size[0] != b_expl_temp.irfmm->size[0]) &&
-      ((est->irfs->size[0] != 1) && (b_expl_temp.irfmm->size[0] != 1))) {
-    emlrtDimSizeImpxCheckR2021b(est->irfs->size[0], b_expl_temp.irfmm->size[0],
+  if ((est->irfs->size[0] != est->ses->size[0]) &&
+      ((est->irfs->size[0] != 1) && (est->ses->size[0] != 1))) {
+    emlrtDimSizeImpxCheckR2021b(est->irfs->size[0], est->ses->size[0],
                                 &g_emlrtECI);
   }
-  if ((est->irfs->size[1] != b_expl_temp.irfmm->size[1]) &&
-      ((est->irfs->size[1] != 1) && (b_expl_temp.irfmm->size[1] != 1))) {
-    emlrtDimSizeImpxCheckR2021b(est->irfs->size[1], b_expl_temp.irfmm->size[1],
+  if ((est->irfs->size[1] != est->ses->size[1]) &&
+      ((est->irfs->size[1] != 1) && (est->ses->size[1] != 1))) {
+    emlrtDimSizeImpxCheckR2021b(est->irfs->size[1], est->ses->size[1],
                                 &h_emlrtECI);
   }
   if ((est->irfs->size[0] == b_expl_temp.irfmm->size[0]) &&
@@ -1520,7 +1477,7 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   expl_temp.impact_prior = opts->impact_prior;
   expl_temp.proxy_first = opts->proxy_first;
   expl_temp.prior_iv = opts->prior_iv;
-  expl_temp.base = copts_base;
+  expl_temp.base = b_sizes_idx_1;
   expl_temp.peak = copts_peak;
   expl_temp.gamma_lr = copts_gamma_lr;
   expl_temp.smoothing = opts->smoothing;
@@ -1590,101 +1547,85 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
       /* normalize with posterior mean to get identical results to OLS given
        * diffuse/improper priors */
     }
-    b_sizes_idx_1 = (int)(opts->h_max + 1.0);
+    b_input_sizes_idx_1 = (int)(opts->h_max + 1.0);
     if (opts->h_max != opts->h_max) {
       rtIntegerError(opts->h_max, &b_emlrtDCI);
     }
-    for (i = 0; i < b_sizes_idx_1; i++) {
+    for (i = 0; i < b_input_sizes_idx_1; i++) {
       for (c_i = 0; c_i < N; c_i++) {
         for (d_i = 0; d_i < l; d_i++) {
-          j = ((i * N + c_i) * l + d_i) + 1;
-          empty_non_axis_sizes = ((j < 1) || (j > b_expl_temp.irfmm->size[1]));
+          b_sizes_idx_1 = ((i * N + c_i) * l + d_i) + 1;
+          empty_non_axis_sizes = ((b_sizes_idx_1 < 1) ||
+                                  (b_sizes_idx_1 > b_expl_temp.irfmm->size[1]));
           if (empty_non_axis_sizes) {
-            rtDynamicBoundsError(j, 1, b_expl_temp.irfmm->size[1],
+            rtDynamicBoundsError(b_sizes_idx_1, 1, b_expl_temp.irfmm->size[1],
                                  &bb_emlrtBCI);
           }
           if (d_i + 1 > expl_temp.norm_sign.size[0]) {
-            rtDynamicBoundsError(d_i + 1, 1, expl_temp.norm_sign.size[0],
+            rtDynamicBoundsError(2, 1, expl_temp.norm_sign.size[0],
                                  &cb_emlrtBCI);
           }
-          b_input_sizes_idx_1 = b_expl_temp.irfmm->size[0];
+          loop_ub = b_expl_temp.irfmm->size[0];
           b_loop_ub = b->size[0];
           b->size[0] = b_expl_temp.irfmm->size[0];
           emxEnsureCapacity_real_T(b, b_loop_ub);
           shock_series_data = b->data;
-          for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
+          for (b_i = 0; b_i < loop_ub; b_i++) {
             shock_series_data[b_i] =
-                b_expl_temp.irfmm
-                    ->data[b_i + b_expl_temp.irfmm->size[0] * (j - 1)];
+                b_expl_temp.irfmm->data[b_i + b_expl_temp.irfmm->size[0] *
+                                                  (b_sizes_idx_1 - 1)];
           }
-          c_expl_temp = expl_temp.norm_sign.data[d_i];
           if (d_i + 1 > l) {
             rtDynamicBoundsError(d_i + 1, 1, l, &db_emlrtBCI);
           }
-          normalize_factor = normalize_factor_b_data[d_i];
-          b_loop_ub = (b->size[0] / 2) << 1;
-          loop_ub = b_loop_ub - 2;
-          for (b_i = 0; b_i <= loop_ub; b_i += 2) {
-            _mm_storeu_pd(
-                &shock_series_data[b_i],
-                _mm_div_pd(_mm_mul_pd(_mm_set1_pd(c_expl_temp),
-                                      _mm_loadu_pd(&shock_series_data[b_i])),
-                           _mm_set1_pd(normalize_factor)));
-          }
-          for (b_i = b_loop_ub; b_i < b_input_sizes_idx_1; b_i++) {
+          y = normalize_factor_b_data[d_i];
+          for (b_i = 0; b_i < loop_ub; b_i++) {
             shock_series_data[b_i] =
-                c_expl_temp * shock_series_data[b_i] / normalize_factor;
+                expl_temp.norm_sign.data[d_i] * shock_series_data[b_i] / y;
           }
           rtSubAssignSizeCheck(&b_expl_temp.irfmm->size[0], 1, &b->size[0], 1,
                                &k_emlrtECI);
-          for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
+          for (b_i = 0; b_i < loop_ub; b_i++) {
             b_expl_temp.irfmm
-                ->data[b_i + b_expl_temp.irfmm->size[0] * (j - 1)] =
+                ->data[b_i + b_expl_temp.irfmm->size[0] * (b_sizes_idx_1 - 1)] =
                 shock_series_data[b_i];
           }
           if (smoothing == 1.0) {
             empty_non_axis_sizes =
-                ((j < 1) || (j > b_expl_temp.irfdiffmm->size[1]));
+                ((b_sizes_idx_1 < 1) ||
+                 (b_sizes_idx_1 > b_expl_temp.irfdiffmm->size[1]));
             if (empty_non_axis_sizes) {
-              rtDynamicBoundsError(j, 1, b_expl_temp.irfdiffmm->size[1],
+              rtDynamicBoundsError(b_sizes_idx_1, 1,
+                                   b_expl_temp.irfdiffmm->size[1],
                                    &eb_emlrtBCI);
             }
             if (d_i + 1 > expl_temp.norm_sign.size[0]) {
-              rtDynamicBoundsError(d_i + 1, 1, expl_temp.norm_sign.size[0],
+              rtDynamicBoundsError(2, 1, expl_temp.norm_sign.size[0],
                                    &fb_emlrtBCI);
             }
-            b_input_sizes_idx_1 = b_expl_temp.irfdiffmm->size[0];
+            loop_ub = b_expl_temp.irfdiffmm->size[0];
             b_loop_ub = b->size[0];
             b->size[0] = b_expl_temp.irfdiffmm->size[0];
             emxEnsureCapacity_real_T(b, b_loop_ub);
             shock_series_data = b->data;
-            for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
+            for (b_i = 0; b_i < loop_ub; b_i++) {
               shock_series_data[b_i] =
                   b_expl_temp.irfdiffmm
-                      ->data[b_i + b_expl_temp.irfdiffmm->size[0] * (j - 1)];
+                      ->data[b_i + b_expl_temp.irfdiffmm->size[0] *
+                                       (b_sizes_idx_1 - 1)];
             }
-            c_expl_temp = expl_temp.norm_sign.data[d_i];
             if (d_i + 1 > l) {
               rtDynamicBoundsError(d_i + 1, 1, l, &gb_emlrtBCI);
             }
-            b_loop_ub = (b->size[0] / 2) << 1;
-            loop_ub = b_loop_ub - 2;
-            for (b_i = 0; b_i <= loop_ub; b_i += 2) {
-              _mm_storeu_pd(
-                  &shock_series_data[b_i],
-                  _mm_div_pd(_mm_mul_pd(_mm_set1_pd(c_expl_temp),
-                                        _mm_loadu_pd(&shock_series_data[b_i])),
-                             _mm_set1_pd(normalize_factor)));
-            }
-            for (b_i = b_loop_ub; b_i < b_input_sizes_idx_1; b_i++) {
+            for (b_i = 0; b_i < loop_ub; b_i++) {
               shock_series_data[b_i] =
-                  c_expl_temp * shock_series_data[b_i] / normalize_factor;
+                  expl_temp.norm_sign.data[d_i] * shock_series_data[b_i] / y;
             }
             rtSubAssignSizeCheck(&b_expl_temp.irfdiffmm->size[0], 1,
                                  &b->size[0], 1, &l_emlrtECI);
-            for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
-              b_expl_temp.irfdiffmm
-                  ->data[b_i + b_expl_temp.irfdiffmm->size[0] * (j - 1)] =
+            for (b_i = 0; b_i < loop_ub; b_i++) {
+              b_expl_temp.irfdiffmm->data[b_i + b_expl_temp.irfdiffmm->size[0] *
+                                                    (b_sizes_idx_1 - 1)] =
                   shock_series_data[b_i];
             }
           }
@@ -1697,8 +1638,7 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
                              &hb_emlrtBCI);
       }
       if (i + 1 > expl_temp.norm_sign.size[0]) {
-        rtDynamicBoundsError(i + 1, 1, expl_temp.norm_sign.size[0],
-                             &ib_emlrtBCI);
+        rtDynamicBoundsError(2, 1, expl_temp.norm_sign.size[0], &ib_emlrtBCI);
       }
       b_loop_ub = b_expl_temp.irfmm->size[0];
       rtSubAssignSizeCheck(&b_expl_temp.irfmm->size[0], 1,
@@ -1788,47 +1728,47 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
              opts->h_max, est->Bayes_irfs, est->Bayes_ses,
              est->Bayes_irfs_median, est->Bayes_irfs_lower,
              est->Bayes_irfs_upper);
-  emxInit_real_T(&r5, 2);
-  b_mean(b_expl_temp.corrhmm, r5);
-  est->avg_corrhmm = c_mean(r5);
+  emxInit_real_T(&r4, 2);
+  b_mean(b_expl_temp.corrhmm, r4);
+  est->avg_corrhmm = c_mean(r4);
   /* average absolute value of sample correlations of errors across variables
    * for each horizon */
-  b_mean(b_expl_temp.corrmm, r5);
-  est->avg_corrmm = c_mean(r5);
+  b_mean(b_expl_temp.corrmm, r4);
+  est->avg_corrmm = c_mean(r4);
   /* average first-order serial correlation across all variables and horizon */
   b_loop_ub = (endogenous_variables->size[1] << 1) + 1;
   if (b_loop_ub > b_expl_temp.corr2mm->size[1]) {
-    b_sizes_idx_1 = 0;
+    b_input_sizes_idx_1 = 0;
     b_loop_ub = 0;
   } else {
     if (b_loop_ub > b_expl_temp.corr2mm->size[1]) {
       rtDynamicBoundsError(b_loop_ub, 1, b_expl_temp.corr2mm->size[1],
                            &ob_emlrtBCI);
     }
-    b_sizes_idx_1 = b_loop_ub - 1;
+    b_input_sizes_idx_1 = b_loop_ub - 1;
     if (b_expl_temp.corr2mm->size[1] < 1) {
       rtDynamicBoundsError(b_expl_temp.corr2mm->size[1], 1,
                            b_expl_temp.corr2mm->size[1], &pb_emlrtBCI);
     }
     b_loop_ub = b_expl_temp.corr2mm->size[1];
   }
-  b_input_sizes_idx_1 = b_expl_temp.corr2mm->size[0];
+  b_sizes_idx_1 = b_expl_temp.corr2mm->size[0];
   loop_ub = irfmm_compare->size[0] * irfmm_compare->size[1];
   irfmm_compare->size[0] = b_expl_temp.corr2mm->size[0];
-  b_loop_ub -= b_sizes_idx_1;
+  b_loop_ub -= b_input_sizes_idx_1;
   irfmm_compare->size[1] = b_loop_ub;
   emxEnsureCapacity_real_T(irfmm_compare, loop_ub);
   irfmm_compare_data = irfmm_compare->data;
   for (b_i = 0; b_i < b_loop_ub; b_i++) {
-    for (i = 0; i < b_input_sizes_idx_1; i++) {
+    for (i = 0; i < b_sizes_idx_1; i++) {
       irfmm_compare_data[i + irfmm_compare->size[0] * b_i] =
-          b_expl_temp.corr2mm
-              ->data[i + b_expl_temp.corr2mm->size[0] * (b_sizes_idx_1 + b_i)];
+          b_expl_temp.corr2mm->data[i + b_expl_temp.corr2mm->size[0] *
+                                            (b_input_sizes_idx_1 + b_i)];
     }
   }
-  b_mean(irfmm_compare, r5);
-  est->avg_corr2mm = c_mean(r5);
-  emxFree_real_T(&r5);
+  b_mean(irfmm_compare, r4);
+  est->avg_corr2mm = c_mean(r4);
+  emxFree_real_T(&r4);
   /* second-order serial correlation averaged over all variables and horizons
    * h>=2 */
   /* Serial correlation of residuals (95% bands) */
@@ -1954,7 +1894,7 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   if (opts->h_max + 1.0 != (int)floor(opts->h_max + 1.0)) {
     rtIntegerError(opts->h_max + 1.0, &d_emlrtDCI);
   }
-  copts_base = (int)(opts->h_max + 1.0);
+  b_sizes_idx_1 = (int)(opts->h_max + 1.0);
   est->Bayes_irfs_compare->size[0] = (int)(opts->h_max + 1.0);
   est->Bayes_irfs_compare->size[1] = 0;
   est->Bayes_ses_compare->size[0] = (int)(opts->h_max + 1.0);
@@ -1965,20 +1905,20 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   est->Bayes_irfs_upper_compare->size[1] = 0;
   if (l > 1) {
     unsigned int col;
-    c_expl_temp = (double)endogenous_variables->size[1] * (opts->h_max + 1.0);
-    if (!(c_expl_temp >= 0.0)) {
-      rtNonNegativeError(c_expl_temp, &e_emlrtDCI);
+    y = (double)endogenous_variables->size[1] * (opts->h_max + 1.0);
+    if (!(y >= 0.0)) {
+      rtNonNegativeError(y, &e_emlrtDCI);
     }
-    if (c_expl_temp != (int)floor(c_expl_temp)) {
-      rtIntegerError(c_expl_temp, &f_emlrtDCI);
+    if (y != (int)floor(y)) {
+      rtIntegerError(y, &f_emlrtDCI);
     }
-    j = b_expl_temp.irfmm->size[0];
+    b_input_sizes_idx_1 = b_expl_temp.irfmm->size[0];
     b_loop_ub = irfmm_compare->size[0] * irfmm_compare->size[1];
     irfmm_compare->size[0] = b_expl_temp.irfmm->size[0];
-    irfmm_compare->size[1] = (int)c_expl_temp;
+    irfmm_compare->size[1] = (int)y;
     emxEnsureCapacity_real_T(irfmm_compare, b_loop_ub);
     irfmm_compare_data = irfmm_compare->data;
-    b_loop_ub = b_expl_temp.irfmm->size[0] * (int)c_expl_temp;
+    b_loop_ub = b_expl_temp.irfmm->size[0] * (int)y;
     for (b_i = 0; b_i < b_loop_ub; b_i++) {
       irfmm_compare_data[b_i] = 0.0;
     }
@@ -1987,7 +1927,7 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
       rtIntegerError(opts->h_max, &g_emlrtDCI);
     }
     emxInit_real_T(&b_b, 1);
-    for (i = 0; i < copts_base; i++) {
+    for (i = 0; i < b_sizes_idx_1; i++) {
       for (c_i = 0; c_i < N; c_i++) {
         col++;
         loop_ub = (i * N + c_i) << 1;
@@ -1996,70 +1936,39 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
                                &kb_emlrtBCI);
         }
         b_loop_ub = b->size[0];
-        b->size[0] = j;
+        b->size[0] = b_input_sizes_idx_1;
         emxEnsureCapacity_real_T(b, b_loop_ub);
         shock_series_data = b->data;
-        for (b_i = 0; b_i < j; b_i++) {
+        for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
           shock_series_data[b_i] =
               b_expl_temp.irfmm
                   ->data[b_i + b_expl_temp.irfmm->size[0] * loop_ub];
         }
-        c_expl_temp = expl_temp.norm_sign.data[0];
-        b_input_sizes_idx_1 = (b->size[0] / 2) << 1;
-        b_loop_ub = b_input_sizes_idx_1 - 2;
-        for (b_i = 0; b_i <= b_loop_ub; b_i += 2) {
-          _mm_storeu_pd(&shock_series_data[b_i],
-                        _mm_mul_pd(_mm_set1_pd(c_expl_temp),
-                                   _mm_loadu_pd(&shock_series_data[b_i])));
-        }
-        for (b_i = b_input_sizes_idx_1; b_i < j; b_i++) {
-          shock_series_data[b_i] *= c_expl_temp;
-        }
         if (expl_temp.norm_sign.size[0] < 2) {
-          rtDynamicBoundsError(2, 1, expl_temp.norm_sign.size[0], &lb_emlrtBCI);
+          rtDynamicBoundsError(2, 1, 1, &lb_emlrtBCI);
         }
         if ((loop_ub + 2 < 1) || (loop_ub + 2 > b_expl_temp.irfmm->size[1])) {
           rtDynamicBoundsError(loop_ub + 2, 1, b_expl_temp.irfmm->size[1],
                                &mb_emlrtBCI);
         }
         b_loop_ub = b_b->size[0];
-        b_b->size[0] = j;
+        b_b->size[0] = b_input_sizes_idx_1;
         emxEnsureCapacity_real_T(b_b, b_loop_ub);
         sc_sd_data = b_b->data;
-        for (b_i = 0; b_i < j; b_i++) {
+        for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
           sc_sd_data[b_i] =
               b_expl_temp.irfmm
                   ->data[b_i + b_expl_temp.irfmm->size[0] * (loop_ub + 1)];
         }
-        c_expl_temp = expl_temp.norm_sign.data[1];
-        b_loop_ub = b_input_sizes_idx_1 - 2;
-        for (b_i = 0; b_i <= b_loop_ub; b_i += 2) {
-          _mm_storeu_pd(&sc_sd_data[b_i],
-                        _mm_mul_pd(_mm_set1_pd(c_expl_temp),
-                                   _mm_loadu_pd(&sc_sd_data[b_i])));
+        for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
+          sc_sd_data[b_i] *= expl_temp.norm_sign.data[1];
         }
-        for (b_i = b_input_sizes_idx_1; b_i < j; b_i++) {
-          sc_sd_data[b_i] *= c_expl_temp;
+        if (((int)col < 1) || ((int)col > (int)y)) {
+          rtDynamicBoundsError((int)col, 1, (int)y, &nb_emlrtBCI);
         }
-        if (b->size[0] != b_b->size[0]) {
-          rtSizeEq1DError(b->size[0], b_b->size[0], &o_emlrtECI);
-        }
-        if (((int)col < 1) || ((int)col > irfmm_compare->size[1])) {
-          rtDynamicBoundsError((int)col, 1, irfmm_compare->size[1],
-                               &nb_emlrtBCI);
-        }
-        b_loop_ub = irfmm_compare->size[0];
-        rtSubAssignSizeCheck(&irfmm_compare->size[0], 1, &b->size[0], 1,
-                             &p_emlrtECI);
-        b_sizes_idx_1 = (irfmm_compare->size[0] / 2) << 1;
-        loop_ub = b_sizes_idx_1 - 2;
-        for (b_i = 0; b_i <= loop_ub; b_i += 2) {
-          _mm_storeu_pd(&irfmm_compare_data[b_i + irfmm_compare->size[0] *
-                                                      ((int)col - 1)],
-                        _mm_sub_pd(_mm_loadu_pd(&shock_series_data[b_i]),
-                                   _mm_loadu_pd(&sc_sd_data[b_i])));
-        }
-        for (b_i = b_sizes_idx_1; b_i < b_loop_ub; b_i++) {
+        rtSubAssignSizeCheck(&b_input_sizes_idx_1, 1, &b->size[0], 1,
+                             &o_emlrtECI);
+        for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
           irfmm_compare_data[b_i + irfmm_compare->size[0] * ((int)col - 1)] =
               shock_series_data[b_i] - sc_sd_data[b_i];
         }
@@ -2139,10 +2048,8 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   est->l = copts_gamma_lr;
   b_loop_ub = expl_temp.norm_sign.size[0];
   est->norm_sign.size[0] = expl_temp.norm_sign.size[0];
-  if (b_loop_ub - 1 >= 0) {
-    memcpy(&est->norm_sign.data[0], &expl_temp.norm_sign.data[0],
-           (unsigned int)b_loop_ub * sizeof(double));
-  }
+  memcpy(&est->norm_sign.data[0], &expl_temp.norm_sign.data[0],
+         (unsigned int)b_loop_ub * sizeof(double));
   emxFreeStruct_struct_T2(&expl_temp);
 }
 

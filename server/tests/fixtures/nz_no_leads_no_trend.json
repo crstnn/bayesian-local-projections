@@ -3,10 +3,10 @@
   "restricted": false,
   "meta": {
     "matlab_version": "26.1.0.3346908 (R2026a) Update 5",
-    "source_hash": "7d828f454ca92d88cb93def6ecce84514270684f9b5344fe5fd36c21dcee6d2c",
-    "generated": "2026-11-16T05:19:22Z",
-    "matlab_seconds": 12.5283382,
-    "mex_seconds": 10.2404207,
+    "source_hash": "6408e25d55f64f064630dc891c8e2022aa6e24c1f837ba270b838ec8be7e37d9",
+    "generated": "2026-11-16T06:22:48Z",
+    "matlab_seconds": 9.3413685,
+    "mex_seconds": 7.0747522,
     "mex_max_abs_diff": 2.1901813695990313E-9
   },
   "inputs": {

@@ -16,7 +16,6 @@
 #include "blp_webtool_entry_types.h"
 #include "eml_int_forloop_overflow_error.h"
 #include "rt_nonfinite.h"
-#include <emmintrin.h>
 #include <math.h>
 #include <string.h>
 
@@ -34,8 +33,6 @@ void c_sqrt(emxArray_real_T *x)
   double *x_data;
   int i;
   int k;
-  int scalarLB;
-  int vectorUB;
   bool p;
   x_data = x->data;
   p = false;
@@ -51,12 +48,7 @@ void c_sqrt(emxArray_real_T *x)
   if (x->size[0] > 2147483646) {
     eml_int_forloop_overflow_error();
   }
-  scalarLB = (i / 2) << 1;
-  vectorUB = scalarLB - 2;
-  for (k = 0; k <= vectorUB; k += 2) {
-    _mm_storeu_pd(&x_data[k], _mm_sqrt_pd(_mm_loadu_pd(&x_data[k])));
-  }
-  for (k = scalarLB; k < i; k++) {
+  for (k = 0; k < i; k++) {
     x_data[k] = sqrt(x_data[k]);
   }
 }

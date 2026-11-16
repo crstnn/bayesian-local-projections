@@ -20,7 +20,6 @@
 #include "mldivide.h"
 #include "rt_nonfinite.h"
 #include "sqrt.h"
-#include <emmintrin.h>
 #include <string.h>
 
 /* Function Definitions */
@@ -76,13 +75,12 @@ double ols_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
   double sigu2;
   double *b_data;
   double *u_data;
+  int b_loop_ub;
   int i;
   int i1;
   int i2;
   int i3;
   int loop_ub;
-  int scalarLB;
-  int vectorUB;
   x_data = x->data;
   y_data = y->data;
   /*  James Morley */
@@ -103,10 +101,10 @@ double ols_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
   dynamic_size_checks(x, x, x->size[0], x->size[0]);
   loop_ub = x->size[1];
   i = x->size[0];
-  scalarLB = b_y->size[0] * b_y->size[1];
+  b_loop_ub = b_y->size[0] * b_y->size[1];
   b_y->size[0] = x->size[1];
   b_y->size[1] = x->size[1];
-  emxEnsureCapacity_real_T(b_y, scalarLB);
+  emxEnsureCapacity_real_T(b_y, b_loop_ub);
   b_data = b_y->data;
   for (i1 = 0; i1 < loop_ub; i1++) {
     for (i2 = 0; i2 < loop_ub; i2++) {
@@ -118,9 +116,9 @@ double ols_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
     }
   }
   b_dynamic_size_checks(x, y, x->size[0], y->size[0]);
-  scalarLB = b->size[0];
+  b_loop_ub = b->size[0];
   b->size[0] = x->size[1];
-  emxEnsureCapacity_real_T(b, scalarLB);
+  emxEnsureCapacity_real_T(b, b_loop_ub);
   b_data = b->data;
   for (i1 = 0; i1 < loop_ub; i1++) {
     b_u = 0.0;
@@ -132,44 +130,28 @@ double ols_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
   b_mldivide(b_y, b);
   b_data = b->data;
   b_dynamic_size_checks(x, b, x->size[1], b->size[0]);
-  scalarLB = u->size[0];
+  b_loop_ub = u->size[0];
   u->size[0] = x->size[0];
-  emxEnsureCapacity_real_T(u, scalarLB);
+  emxEnsureCapacity_real_T(u, b_loop_ub);
   u_data = u->data;
   for (i1 = 0; i1 < i; i1++) {
     u_data[i1] = 0.0;
   }
   for (i1 = 0; i1 < loop_ub; i1++) {
-    b_u = b_data[i1];
-    scalarLB = (i / 2) << 1;
-    vectorUB = scalarLB - 2;
-    for (i2 = 0; i2 <= vectorUB; i2 += 2) {
-      _mm_storeu_pd(
-          &u_data[i2],
-          _mm_add_pd(_mm_loadu_pd(&u_data[i2]),
-                     _mm_mul_pd(_mm_loadu_pd(&x_data[i2 + x->size[0] * i1]),
-                                _mm_set1_pd(b_u))));
-    }
-    for (i2 = scalarLB; i2 < i; i2++) {
-      u_data[i2] += x_data[i2 + x->size[0] * i1] * b_u;
+    for (i2 = 0; i2 < i; i2++) {
+      u_data[i2] += x_data[i2 + x->size[0] * i1] * b_data[i1];
     }
   }
   loop_ub = y->size[0];
-  if ((y->size[0] != u->size[0]) && ((y->size[0] != 1) && (u->size[0] != 1))) {
-    emlrtDimSizeImpxCheckR2021b(y->size[0], u->size[0], &b_emlrtECI);
+  if ((y->size[0] != x->size[0]) && ((y->size[0] != 1) && (x->size[0] != 1))) {
+    emlrtDimSizeImpxCheckR2021b(y->size[0], x->size[0], &b_emlrtECI);
   }
   if (y->size[0] == u->size[0]) {
-    scalarLB = u->size[0];
+    b_loop_ub = u->size[0];
     u->size[0] = y->size[0];
-    emxEnsureCapacity_real_T(u, scalarLB);
+    emxEnsureCapacity_real_T(u, b_loop_ub);
     u_data = u->data;
-    scalarLB = (y->size[0] / 2) << 1;
-    vectorUB = scalarLB - 2;
-    for (i1 = 0; i1 <= vectorUB; i1 += 2) {
-      _mm_storeu_pd(&u_data[i1], _mm_sub_pd(_mm_loadu_pd(&y_data[i1]),
-                                            _mm_loadu_pd(&u_data[i1])));
-    }
-    for (i1 = scalarLB; i1 < loop_ub; i1++) {
+    for (i1 = 0; i1 < loop_ub; i1++) {
       u_data[i1] = y_data[i1] - u_data[i1];
     }
   } else {
@@ -177,9 +159,9 @@ double ols_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
     u_data = u->data;
   }
   c_dynamic_size_checks(u, u, u->size[0], u->size[0]);
-  scalarLB = u->size[0];
+  b_loop_ub = u->size[0];
   b_u = 0.0;
-  for (i1 = 0; i1 < scalarLB; i1++) {
+  for (i1 = 0; i1 < b_loop_ub; i1++) {
     b_u += u_data[i1] * u_data[i1];
   }
   sigu2 = b_u / (double)(u->size[0] - b->size[0]);
@@ -193,14 +175,8 @@ double ols_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
   b_data = se->data;
   b_u = sigu2;
   b_sqrt(&b_u);
-  scalarLB = se->size[0];
-  vectorUB = (se->size[0] / 2) << 1;
-  loop_ub = vectorUB - 2;
-  for (i1 = 0; i1 <= loop_ub; i1 += 2) {
-    _mm_storeu_pd(&b_data[i1],
-                  _mm_mul_pd(_mm_set1_pd(b_u), _mm_loadu_pd(&b_data[i1])));
-  }
-  for (i1 = vectorUB; i1 < scalarLB; i1++) {
+  b_loop_ub = se->size[0];
+  for (i1 = 0; i1 < b_loop_ub; i1++) {
     b_data[i1] *= b_u;
   }
   return sigu2;

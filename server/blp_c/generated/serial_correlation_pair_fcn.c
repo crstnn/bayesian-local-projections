@@ -17,8 +17,6 @@
 #include "indexShapeCheck.h"
 #include "rt_nonfinite.h"
 #include "sum.h"
-#include <emmintrin.h>
-#include <math.h>
 #include <string.h>
 
 /* Function Definitions */
@@ -95,46 +93,38 @@ void serial_correlation_pair_fcn(const emxArray_real_T *tmpm1,
   emxInit_real_T(&b_tmpm1, 1);
   for (oi = 0; oi < 3; oi++) {
     double cov_out;
+    int b_loop_ub;
     int i1;
     int loop_ub;
-    int scalarLB;
-    int vectorUB;
     signed char i;
     i = iv[oi];
     if (nnn < i + 1) {
       idx_now->size[0] = 1;
       idx_now->size[1] = 0;
     } else {
-      vectorUB = idx_now->size[0] * idx_now->size[1];
+      loop_ub = idx_now->size[0] * idx_now->size[1];
       idx_now->size[0] = 1;
       i1 = nnn - i;
       idx_now->size[1] = i1;
-      emxEnsureCapacity_real_T(idx_now, vectorUB);
+      emxEnsureCapacity_real_T(idx_now, loop_ub);
       idx_now_data = idx_now->data;
-      vectorUB = i1 - 1;
-      for (i2 = 0; i2 <= vectorUB; i2++) {
+      loop_ub = i1 - 1;
+      for (i2 = 0; i2 <= loop_ub; i2++) {
         idx_now_data[i2] = ((unsigned int)i + (unsigned int)i2) + 1U;
       }
     }
-    vectorUB = idx_lag->size[0] * idx_lag->size[1];
+    loop_ub = idx_lag->size[0] * idx_lag->size[1];
     idx_lag->size[0] = 1;
-    loop_ub = idx_now->size[1];
+    b_loop_ub = idx_now->size[1];
     idx_lag->size[1] = idx_now->size[1];
-    emxEnsureCapacity_real_T(idx_lag, vectorUB);
+    emxEnsureCapacity_real_T(idx_lag, loop_ub);
     idx_lag_data = idx_lag->data;
-    scalarLB = (idx_now->size[1] / 2) << 1;
-    vectorUB = scalarLB - 2;
-    for (i2 = 0; i2 <= vectorUB; i2 += 2) {
-      _mm_storeu_pd(
-          &idx_lag_data[i2],
-          _mm_sub_pd(_mm_loadu_pd(&idx_now_data[i2]), _mm_set1_pd(iv[oi])));
-    }
-    for (i2 = scalarLB; i2 < loop_ub; i2++) {
+    for (i2 = 0; i2 < b_loop_ub; i2++) {
       idx_lag_data[i2] = idx_now_data[i2] - ((double)(i + 1) - 1.0);
     }
     indexShapeCheck(nnn, idx_now->size);
     indexShapeCheck(nnn, idx_lag->size);
-    for (i2 = 0; i2 < loop_ub; i2++) {
+    for (i2 = 0; i2 < b_loop_ub; i2++) {
       i1 = (int)idx_now_data[i2];
       if (idx_now_data[i2] != i1) {
         rtIntegerError(idx_now_data[i2], &b_emlrtDCI);
@@ -143,45 +133,38 @@ void serial_correlation_pair_fcn(const emxArray_real_T *tmpm1,
         rtDynamicBoundsError(i1, 1, nnn, &m_emlrtBCI);
       }
     }
-    vectorUB = idx_lag->size[1];
-    for (i2 = 0; i2 < vectorUB; i2++) {
-      if (idx_lag_data[i2] != (int)floor(idx_lag_data[i2])) {
+    for (i2 = 0; i2 < b_loop_ub; i2++) {
+      loop_ub = (int)idx_lag_data[i2];
+      if (idx_lag_data[i2] != loop_ub) {
         rtIntegerError(idx_lag_data[i2], &c_emlrtDCI);
       }
-      i1 = (int)idx_lag_data[i2];
-      if ((i1 < 1) || (i1 > nnn)) {
-        rtDynamicBoundsError(i1, 1, nnn, &n_emlrtBCI);
+      if ((loop_ub < 1) || (loop_ub > nnn)) {
+        rtDynamicBoundsError(loop_ub, 1, nnn, &n_emlrtBCI);
       }
     }
-    i1 = b_tmpm1->size[0];
+    loop_ub = b_tmpm1->size[0];
     b_tmpm1->size[0] = idx_now->size[1];
-    emxEnsureCapacity_real_T(b_tmpm1, i1);
+    emxEnsureCapacity_real_T(b_tmpm1, loop_ub);
     b_tmpm1_data = b_tmpm1->data;
-    for (i2 = 0; i2 < loop_ub; i2++) {
+    for (i2 = 0; i2 < b_loop_ub; i2++) {
       b_tmpm1_data[i2] = tmpm1_data[(int)idx_now_data[i2] - 1] *
                          tmpm1_data[(int)idx_lag_data[i2] - 1];
     }
     cov_out = sum(b_tmpm1);
     indexShapeCheck(nnn, idx_now->size);
     indexShapeCheck(nnn, idx_now->size);
-    vectorUB = b_tmpm1->size[0];
+    loop_ub = b_tmpm1->size[0];
     b_tmpm1->size[0] = idx_now->size[1];
-    emxEnsureCapacity_real_T(b_tmpm1, vectorUB);
+    emxEnsureCapacity_real_T(b_tmpm1, loop_ub);
     b_tmpm1_data = b_tmpm1->data;
-    for (i2 = 0; i2 < loop_ub; i2++) {
-      vectorUB = (int)idx_now_data[i2];
-      if ((vectorUB < 1) || (vectorUB > nnn)) {
-        rtDynamicBoundsError(vectorUB, 1, nnn, &o_emlrtBCI);
+    for (i2 = 0; i2 < b_loop_ub; i2++) {
+      loop_ub = (int)idx_now_data[i2];
+      if ((loop_ub < 1) || (loop_ub > nnn)) {
+        rtDynamicBoundsError(loop_ub, 1, nnn, &o_emlrtBCI);
       }
-      b_tmpm1_data[i2] = tmpm1_data[vectorUB - 1];
+      b_tmpm1_data[i2] = tmpm1_data[loop_ub - 1];
     }
-    vectorUB = scalarLB - 2;
-    for (i2 = 0; i2 <= vectorUB; i2 += 2) {
-      __m128d r;
-      r = _mm_loadu_pd(&b_tmpm1_data[i2]);
-      _mm_storeu_pd(&b_tmpm1_data[i2], _mm_mul_pd(r, r));
-    }
-    for (i2 = scalarLB; i2 < loop_ub; i2++) {
+    for (i2 = 0; i2 < b_loop_ub; i2++) {
       b_tmpm1_data[i2] *= b_tmpm1_data[i2];
     }
     double var_out;

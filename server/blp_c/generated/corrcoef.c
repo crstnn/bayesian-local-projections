@@ -18,7 +18,6 @@
 #include "eml_int_forloop_overflow_error.h"
 #include "rt_nonfinite.h"
 #include "rt_nonfinite.h"
-#include <emmintrin.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -44,7 +43,6 @@ void corrcoef(const emxArray_real_T *x, double r_data[], int r_size[2])
       50,        /* lineNo */
       "corrcoef" /* fName */
   };
-  __m128d r;
   emxArray_real_T *b_x;
   double d_data[5];
   const double *x_data;
@@ -96,14 +94,7 @@ void corrcoef(const emxArray_real_T *x, double r_data[], int r_size[2])
         s += b_x_data[k + b_x->size[0] * j];
       }
       s /= (double)x->size[0];
-      loop_ub = (n / 2) << 1;
-      fm = loop_ub - 2;
-      for (k = 0; k <= fm; k += 2) {
-        r = _mm_loadu_pd(&b_x_data[k + b_x->size[0] * j]);
-        _mm_storeu_pd(&b_x_data[k + b_x->size[0] * j],
-                      _mm_sub_pd(r, _mm_set1_pd(s)));
-      }
-      for (k = loop_ub; k < n; k++) {
+      for (k = 0; k < n; k++) {
         b_x_data[k + b_x->size[0] * j] -= s;
       }
     }
@@ -138,23 +129,12 @@ void corrcoef(const emxArray_real_T *x, double r_data[], int r_size[2])
     d_data[k] = sqrt(s);
   }
   for (j = 0; j < i; j++) {
-    int i1;
-    i1 = j + 2;
-    n = (((((i - j) - 1) / 2) << 1) + j) + 2;
-    loop_ub = n - 2;
-    for (k = i1; k <= loop_ub; k += 2) {
-      __m128d r1;
-      fm = (k + r_size[0] * j) - 1;
-      r = _mm_loadu_pd(&r_data[fm]);
-      r1 = _mm_loadu_pd(&d_data[k - 1]);
-      _mm_storeu_pd(&r_data[fm],
-                    _mm_div_pd(_mm_div_pd(r, r1), _mm_set1_pd(d_data[j])));
-    }
-    for (k = n; k <= i; k++) {
+    fm = j + 2;
+    for (k = fm; k <= i; k++) {
       loop_ub = (k + r_size[0] * j) - 1;
       r_data[loop_ub] = r_data[loop_ub] / d_data[k - 1] / d_data[j];
     }
-    for (k = i1; k <= i; k++) {
+    for (k = fm; k <= i; k++) {
       loop_ub = (k + r_size[0] * j) - 1;
       s = r_data[loop_ub];
       absrij = fabs(s);

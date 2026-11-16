@@ -17,7 +17,6 @@
 #include "blp_webtool_entry_types.h"
 #include "combineVectorElements.h"
 #include "rt_nonfinite.h"
-#include <emmintrin.h>
 #include <string.h>
 
 /* Function Definitions */
@@ -32,11 +31,9 @@ void b_mean(const emxArray_real_T *x, emxArray_real_T *y)
       "mean" /* fName */
   };
   double *y_data;
-  int b_x;
   int i;
+  int i1;
   int loop_ub;
-  int scalarLB;
-  int vectorUB;
   if (((x->size[0] != 1) || (x->size[1] != 1)) && (x->size[0] == 1)) {
     b_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
@@ -45,19 +42,12 @@ void b_mean(const emxArray_real_T *x, emxArray_real_T *y)
   }
   combineVectorElements(x, y);
   loop_ub = y->size[1];
-  b_x = y->size[0] * y->size[1];
+  i = y->size[0] * y->size[1];
   y->size[0] = 1;
-  emxEnsureCapacity_real_T(y, b_x);
+  emxEnsureCapacity_real_T(y, i);
   y_data = y->data;
-  b_x = x->size[0];
-  scalarLB = (y->size[1] / 2) << 1;
-  vectorUB = scalarLB - 2;
-  for (i = 0; i <= vectorUB; i += 2) {
-    _mm_storeu_pd(&y_data[i],
-                  _mm_div_pd(_mm_loadu_pd(&y_data[i]), _mm_set1_pd(b_x)));
-  }
-  for (i = scalarLB; i < loop_ub; i++) {
-    y_data[i] /= (double)b_x;
+  for (i1 = 0; i1 < loop_ub; i1++) {
+    y_data[i1] /= (double)x->size[0];
   }
 }
 

@@ -20,7 +20,6 @@
 #include "inv.h"
 #include "rt_nonfinite.h"
 #include "sqrt.h"
-#include <emmintrin.h>
 #include <string.h>
 
 /* Function Declarations */
@@ -270,32 +269,25 @@ void neweywest_fcn(const emxArray_real_T *x, const emxArray_real_T *b,
       "neweywest_fcn" /* fName */
   };
   static rtEqualityCheckInfo e_emlrtECI = {
-      2,              /* nDims */
-      35,             /* lineNo */
+      1,              /* nDims */
+      39,             /* lineNo */
       "neweywest_fcn" /* fName */
   };
   static rtEqualityCheckInfo f_emlrtECI = {
-      1,              /* nDims */
+      2,              /* nDims */
       39,             /* lineNo */
       "neweywest_fcn" /* fName */
   };
   static rtEqualityCheckInfo g_emlrtECI = {
-      2,              /* nDims */
-      39,             /* lineNo */
-      "neweywest_fcn" /* fName */
-  };
-  static rtEqualityCheckInfo h_emlrtECI = {
       1,              /* nDims */
       37,             /* lineNo */
       "neweywest_fcn" /* fName */
   };
-  static rtEqualityCheckInfo i_emlrtECI = {
+  static rtEqualityCheckInfo h_emlrtECI = {
       2,              /* nDims */
       37,             /* lineNo */
       "neweywest_fcn" /* fName */
   };
-  __m128d r;
-  __m128d r1;
   emxArray_real_T *G;
   emxArray_real_T *b_ga;
   emxArray_real_T *b_u;
@@ -319,13 +311,12 @@ void neweywest_fcn(const emxArray_real_T *x, const emxArray_real_T *b,
   int b_loop_ub;
   int c_loop_ub;
   int d_loop_ub;
-  int e_loop_ub;
   int i;
   int i1;
   int i2;
   int i3;
   int i4;
-  int i6;
+  int i7;
   int input_sizes_idx_0;
   unsigned int k;
   int loop_ub;
@@ -484,19 +475,20 @@ void neweywest_fcn(const emxArray_real_T *x, const emxArray_real_T *b,
   emxInit_real_T(&y, 2);
   while (a <= h + 1.0) {
     int i5;
+    int i6;
     i5 = (int)(((h + 1.0) + 1.0) + a);
     if ((i5 < 1) || (i5 > (int)d)) {
       rtDynamicBoundsError(i5, 1, (int)d, &m_emlrtBCI);
     }
     w_data[i5 - 1] = (((h + 1.0) + 1.0) - a) / ((h + 1.0) + 1.0);
     if (a + 1.0 > u->size[0]) {
-      input_sizes_idx_0 = -1;
+      i6 = -1;
       loop_ub = -1;
     } else {
       if (((int)(a + 1.0) < 1) || ((int)(a + 1.0) > hhat->size[1])) {
         rtDynamicBoundsError((int)(a + 1.0), 1, hhat->size[1], &p_emlrtBCI);
       }
-      input_sizes_idx_0 = (int)(a + 1.0) - 2;
+      i6 = (int)(a + 1.0) - 2;
       if (u->size[0] > hhat->size[1]) {
         rtDynamicBoundsError(u->size[0], 1, hhat->size[1], &q_emlrtBCI);
       }
@@ -504,72 +496,59 @@ void neweywest_fcn(const emxArray_real_T *x, const emxArray_real_T *b,
     }
     b_a = (double)u->size[0] - a;
     if (b_a < 1.0) {
-      e_loop_ub = 0;
+      result = 0;
     } else {
       if (hhat->size[1] < 1) {
         rtDynamicBoundsError(1, 1, hhat->size[1], &n_emlrtBCI);
       }
-      e_loop_ub = (int)b_a;
-      if (e_loop_ub > hhat->size[1]) {
-        rtDynamicBoundsError(e_loop_ub, 1, hhat->size[1], &o_emlrtBCI);
+      result = (int)b_a;
+      if (result > hhat->size[1]) {
+        rtDynamicBoundsError(result, 1, hhat->size[1], &o_emlrtBCI);
       }
     }
     b_loop_ub = ga->size[0] * ga->size[1];
     ga->size[0] = d_loop_ub;
-    result = loop_ub - input_sizes_idx_0;
-    ga->size[1] = result;
+    input_sizes_idx_0 = loop_ub - i6;
+    ga->size[1] = input_sizes_idx_0;
     emxEnsureCapacity_real_T(ga, b_loop_ub);
     ga_data = ga->data;
-    for (i3 = 0; i3 < result; i3++) {
+    for (i3 = 0; i3 < input_sizes_idx_0; i3++) {
       for (i4 = 0; i4 < d_loop_ub; i4++) {
         ga_data[i4 + ga->size[0] * i3] =
-            hhat_data[i4 + hhat->size[0] * ((input_sizes_idx_0 + i3) + 1)];
+            hhat_data[i4 + hhat->size[0] * ((i6 + i3) + 1)];
       }
     }
     loop_ub = emat->size[0] * emat->size[1];
     emat->size[0] = d_loop_ub;
-    emat->size[1] = e_loop_ub;
+    emat->size[1] = result;
     emxEnsureCapacity_real_T(emat, loop_ub);
     emat_data = emat->data;
-    for (i3 = 0; i3 < e_loop_ub; i3++) {
+    for (i3 = 0; i3 < result; i3++) {
       for (i4 = 0; i4 < d_loop_ub; i4++) {
         emat_data[i4 + emat->size[0] * i3] = hhat_data[i4 + hhat->size[0] * i3];
       }
     }
-    dynamic_size_checks(ga, emat, result, e_loop_ub);
+    dynamic_size_checks(ga, emat, input_sizes_idx_0, result);
     loop_ub = emat->size[0] * emat->size[1];
     emat->size[0] = d_loop_ub;
     emat->size[1] = d_loop_ub;
     emxEnsureCapacity_real_T(emat, loop_ub);
     emat_data = emat->data;
-    for (i6 = 0; i6 < d_loop_ub; i6++) {
+    for (i7 = 0; i7 < d_loop_ub; i7++) {
       for (i3 = 0; i3 < d_loop_ub; i3++) {
-        emat_data[i3 + emat->size[0] * i6] = 0.0;
+        emat_data[i3 + emat->size[0] * i7] = 0.0;
       }
-      for (i3 = 0; i3 < result; i3++) {
-        b_a = hhat_data[i6 + hhat->size[0] * i3];
-        loop_ub = (d_loop_ub / 2) << 1;
-        b_loop_ub = loop_ub - 2;
-        for (i4 = 0; i4 <= b_loop_ub; i4 += 2) {
-          r = _mm_loadu_pd(
-              &hhat_data[i4 + hhat->size[0] * ((input_sizes_idx_0 + i3) + 1)]);
-          r1 = _mm_loadu_pd(&emat_data[i4 + emat->size[0] * i6]);
-          _mm_storeu_pd(&emat_data[i4 + emat->size[0] * i6],
-                        _mm_add_pd(r1, _mm_mul_pd(r, _mm_set1_pd(b_a))));
-        }
-        for (i4 = loop_ub; i4 < d_loop_ub; i4++) {
-          emat_data[i4 + emat->size[0] * i6] +=
-              hhat_data[i4 + hhat->size[0] * ((input_sizes_idx_0 + i3) + 1)] *
-              b_a;
+      for (i3 = 0; i3 < input_sizes_idx_0; i3++) {
+        b_a = hhat_data[i7 + hhat->size[0] * i3];
+        for (i4 = 0; i4 < d_loop_ub; i4++) {
+          emat_data[i4 + emat->size[0] * i7] +=
+              hhat_data[i4 + hhat->size[0] * ((i6 + i3) + 1)] * b_a;
         }
       }
     }
     if (a == 0.0) {
-      if ((i2 != emat->size[0]) && ((i2 != 1) && (emat->size[0] != 1))) {
-        emlrtDimSizeImpxCheckR2021b(i2, emat->size[0], &d_emlrtECI);
-      }
-      if ((i2 != emat->size[1]) && ((i2 != 1) && (emat->size[1] != 1))) {
-        emlrtDimSizeImpxCheckR2021b(i2, emat->size[1], &e_emlrtECI);
+      if ((i2 != d_loop_ub) && ((i2 != 1) && (d_loop_ub != 1))) {
+        emlrtDimSizeImpxCheckR2021b(i2, d_loop_ub, &d_emlrtECI);
       }
       if ((b->size[0] == emat->size[0]) && (b->size[0] == emat->size[1])) {
         loop_ub = b_ga->size[0] * b_ga->size[1];
@@ -585,11 +564,8 @@ void neweywest_fcn(const emxArray_real_T *x, const emxArray_real_T *b,
         b_ga_data = b_ga->data;
       }
     } else {
-      if ((i2 != emat->size[0]) && ((i2 != 1) && (emat->size[0] != 1))) {
-        emlrtDimSizeImpxCheckR2021b(i2, emat->size[0], &h_emlrtECI);
-      }
-      if ((i2 != emat->size[1]) && ((i2 != 1) && (emat->size[1] != 1))) {
-        emlrtDimSizeImpxCheckR2021b(i2, emat->size[1], &i_emlrtECI);
+      if ((i2 != d_loop_ub) && ((i2 != 1) && (d_loop_ub != 1))) {
+        emlrtDimSizeImpxCheckR2021b(i2, d_loop_ub, &g_emlrtECI);
       }
       if ((b->size[0] == emat->size[0]) && (b->size[0] == emat->size[1])) {
         loop_ub = y->size[0] * y->size[1];
@@ -607,12 +583,12 @@ void neweywest_fcn(const emxArray_real_T *x, const emxArray_real_T *b,
       b_loop_ub = y->size[0];
       if ((y->size[0] != emat->size[1]) &&
           ((y->size[0] != 1) && (emat->size[1] != 1))) {
-        emlrtDimSizeImpxCheckR2021b(y->size[0], emat->size[1], &h_emlrtECI);
+        emlrtDimSizeImpxCheckR2021b(y->size[0], emat->size[1], &g_emlrtECI);
       }
       result = y->size[1];
       if ((emat->size[0] != y->size[1]) &&
           ((y->size[1] != 1) && (emat->size[0] != 1))) {
-        emlrtDimSizeImpxCheckR2021b(y->size[1], emat->size[0], &i_emlrtECI);
+        emlrtDimSizeImpxCheckR2021b(y->size[1], emat->size[0], &h_emlrtECI);
       }
       if ((y->size[0] == emat->size[1]) && (emat->size[0] == y->size[1])) {
         loop_ub = b_ga->size[0] * b_ga->size[1];
@@ -634,32 +610,20 @@ void neweywest_fcn(const emxArray_real_T *x, const emxArray_real_T *b,
     }
     b_a = w_data[i5 - 1];
     loop_ub = b_ga->size[0] * b_ga->size[1];
-    b_loop_ub = (loop_ub / 2) << 1;
-    result = b_loop_ub - 2;
-    for (i3 = 0; i3 <= result; i3 += 2) {
-      _mm_storeu_pd(&b_ga_data[i3],
-                    _mm_mul_pd(_mm_set1_pd(b_a), _mm_loadu_pd(&b_ga_data[i3])));
-    }
-    for (i3 = b_loop_ub; i3 < loop_ub; i3++) {
+    for (i3 = 0; i3 < loop_ub; i3++) {
       b_ga_data[i3] *= b_a;
     }
     if ((G->size[0] != b_ga->size[0]) &&
         ((G->size[0] != 1) && (b_ga->size[0] != 1))) {
-      emlrtDimSizeImpxCheckR2021b(G->size[0], b_ga->size[0], &f_emlrtECI);
+      emlrtDimSizeImpxCheckR2021b(G->size[0], b_ga->size[0], &e_emlrtECI);
     }
     if ((G->size[1] != b_ga->size[1]) &&
         ((G->size[1] != 1) && (b_ga->size[1] != 1))) {
-      emlrtDimSizeImpxCheckR2021b(G->size[1], b_ga->size[1], &g_emlrtECI);
+      emlrtDimSizeImpxCheckR2021b(G->size[1], b_ga->size[1], &f_emlrtECI);
     }
     if ((G->size[0] == b_ga->size[0]) && (G->size[1] == b_ga->size[1])) {
       loop_ub = G->size[0] * G->size[1];
-      b_loop_ub = (loop_ub / 2) << 1;
-      result = b_loop_ub - 2;
-      for (i3 = 0; i3 <= result; i3 += 2) {
-        _mm_storeu_pd(&G_data[i3], _mm_add_pd(_mm_loadu_pd(&G_data[i3]),
-                                              _mm_loadu_pd(&b_ga_data[i3])));
-      }
-      for (i3 = b_loop_ub; i3 < loop_ub; i3++) {
+      for (i3 = 0; i3 < loop_ub; i3++) {
         G_data[i3] += b_ga_data[i3];
       }
     } else {
@@ -679,8 +643,8 @@ void neweywest_fcn(const emxArray_real_T *x, const emxArray_real_T *b,
   for (i3 = 0; i3 < i; i3++) {
     for (i4 = 0; i4 < i; i4++) {
       b_a = 0.0;
-      for (i6 = 0; i6 < i1; i6++) {
-        b_a += x_data[i6 + x->size[0] * i4] * x_data[i6 + x->size[0] * i3];
+      for (i7 = 0; i7 < i1; i7++) {
+        b_a += x_data[i7 + x->size[0] * i4] * x_data[i7 + x->size[0] * i3];
       }
       b_u_data[i4 + y->size[0] * i3] = b_a;
     }
@@ -690,28 +654,20 @@ void neweywest_fcn(const emxArray_real_T *x, const emxArray_real_T *b,
   dynamic_size_checks(emat, G, emat->size[1], G->size[0]);
   result = G->size[1];
   input_sizes_idx_0 = emat->size[0];
-  e_loop_ub = emat->size[1];
+  loop_ub = emat->size[1];
   b_loop_ub = b_ga->size[0] * b_ga->size[1];
   b_ga->size[0] = emat->size[0];
   b_ga->size[1] = G->size[1];
   emxEnsureCapacity_real_T(b_ga, b_loop_ub);
   b_ga_data = b_ga->data;
-  for (i6 = 0; i6 < result; i6++) {
+  for (i7 = 0; i7 < result; i7++) {
     for (i3 = 0; i3 < input_sizes_idx_0; i3++) {
-      b_ga_data[i3 + b_ga->size[0] * i6] = 0.0;
+      b_ga_data[i3 + b_ga->size[0] * i7] = 0.0;
     }
-    for (i3 = 0; i3 < e_loop_ub; i3++) {
-      b_a = G_data[i3 + G->size[0] * i6];
-      loop_ub = (input_sizes_idx_0 / 2) << 1;
-      b_loop_ub = loop_ub - 2;
-      for (i4 = 0; i4 <= b_loop_ub; i4 += 2) {
-        r = _mm_loadu_pd(&emat_data[i4 + emat->size[0] * i3]);
-        r1 = _mm_loadu_pd(&b_ga_data[i4 + b_ga->size[0] * i6]);
-        _mm_storeu_pd(&b_ga_data[i4 + b_ga->size[0] * i6],
-                      _mm_add_pd(r1, _mm_mul_pd(r, _mm_set1_pd(b_a))));
-      }
-      for (i4 = loop_ub; i4 < input_sizes_idx_0; i4++) {
-        b_ga_data[i4 + b_ga->size[0] * i6] +=
+    for (i3 = 0; i3 < loop_ub; i3++) {
+      b_a = G_data[i3 + G->size[0] * i7];
+      for (i4 = 0; i4 < input_sizes_idx_0; i4++) {
+        b_ga_data[i4 + b_ga->size[0] * i7] +=
             emat_data[i4 + emat->size[0] * i3] * b_a;
       }
     }
@@ -722,30 +678,20 @@ void neweywest_fcn(const emxArray_real_T *x, const emxArray_real_T *b,
   emat_data = emat->data;
   emxFree_real_T(&y);
   dynamic_size_checks(b_ga, emat, b_ga->size[1], emat->size[0]);
-  result = emat->size[1];
-  input_sizes_idx_0 = b_ga->size[0];
-  e_loop_ub = b_ga->size[1];
+  loop_ub = emat->size[1];
   b_loop_ub = ga->size[0] * ga->size[1];
-  ga->size[0] = b_ga->size[0];
+  ga->size[0] = input_sizes_idx_0;
   ga->size[1] = emat->size[1];
   emxEnsureCapacity_real_T(ga, b_loop_ub);
   ga_data = ga->data;
-  for (i6 = 0; i6 < result; i6++) {
+  for (i7 = 0; i7 < loop_ub; i7++) {
     for (i3 = 0; i3 < input_sizes_idx_0; i3++) {
-      ga_data[i3 + ga->size[0] * i6] = 0.0;
+      ga_data[i3 + ga->size[0] * i7] = 0.0;
     }
-    for (i3 = 0; i3 < e_loop_ub; i3++) {
-      b_a = emat_data[i3 + emat->size[0] * i6];
-      loop_ub = (input_sizes_idx_0 / 2) << 1;
-      b_loop_ub = loop_ub - 2;
-      for (i4 = 0; i4 <= b_loop_ub; i4 += 2) {
-        r = _mm_loadu_pd(&b_ga_data[i4 + b_ga->size[0] * i3]);
-        r1 = _mm_loadu_pd(&ga_data[i4 + ga->size[0] * i6]);
-        _mm_storeu_pd(&ga_data[i4 + ga->size[0] * i6],
-                      _mm_add_pd(r1, _mm_mul_pd(r, _mm_set1_pd(b_a))));
-      }
-      for (i4 = loop_ub; i4 < input_sizes_idx_0; i4++) {
-        ga_data[i4 + ga->size[0] * i6] +=
+    for (i3 = 0; i3 < result; i3++) {
+      b_a = emat_data[i3 + emat->size[0] * i7];
+      for (i4 = 0; i4 < input_sizes_idx_0; i4++) {
+        ga_data[i4 + ga->size[0] * i7] +=
             b_ga_data[i4 + b_ga->size[0] * i3] * b_a;
       }
     }

@@ -20,7 +20,6 @@
 #include "xgeqp3.h"
 #include "xtrsm.h"
 #include "xzgetrf.h"
-#include <emmintrin.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -148,10 +147,9 @@ void b_mldivide(const emxArray_real_T *A, emxArray_real_T *B)
       }
     }
   } else {
+    int LDA;
     int b_kAcol;
     int kAcol;
-    int n;
-    int rankA;
     b_kAcol = b_A->size[0] * b_A->size[1];
     b_A->size[0] = A->size[0];
     b_A->size[1] = A->size[1];
@@ -165,7 +163,7 @@ void b_mldivide(const emxArray_real_T *A, emxArray_real_T *B)
     jpvt_data = jpvt->data;
     tau_data = tau->data;
     b_A_data = b_A->data;
-    rankA = rankFromQR(b_A);
+    LDA = rankFromQR(b_A);
     kAcol = B->size[0];
     b_kAcol = b_B->size[0];
     b_B->size[0] = kAcol;
@@ -183,50 +181,40 @@ void b_mldivide(const emxArray_real_T *A, emxArray_real_T *B)
       B_data[i] = 0.0;
     }
     b_kAcol = b_A->size[0];
-    n = b_A->size[1];
-    if (b_kAcol <= n) {
-      n = b_kAcol;
+    kAcol = b_A->size[1];
+    if (b_kAcol <= kAcol) {
+      kAcol = b_kAcol;
     }
-    if (n > 2147483646) {
+    if (kAcol > 2147483646) {
       eml_int_forloop_overflow_error();
     }
-    for (b_i = 0; b_i < n; b_i++) {
-      int LDA;
-      LDA = b_A->size[0];
+    for (b_i = 0; b_i < kAcol; b_i++) {
+      b_kAcol = b_A->size[0];
       if (tau_data[b_i] != 0.0) {
         double temp;
         temp = b_B_data[b_i];
         if ((b_i + 2 <= b_A->size[0]) && (b_A->size[0] > 2147483646)) {
           eml_int_forloop_overflow_error();
         }
-        for (i = b_i + 2; i <= LDA; i++) {
+        for (i = b_i + 2; i <= b_kAcol; i++) {
           temp += b_A_data[(i + b_A->size[0] * b_i) - 1] * b_B_data[i - 1];
         }
         temp *= tau_data[b_i];
         if (temp != 0.0) {
           b_B_data[b_i] -= temp;
-          b_kAcol = (((((b_A->size[0] - b_i) - 1) / 2) << 1) + b_i) + 2;
-          kAcol = b_kAcol - 2;
-          for (i = b_i + 2; i <= kAcol; i += 2) {
-            __m128d r;
-            r = _mm_loadu_pd(&b_A_data[(i + b_A->size[0] * b_i) - 1]);
-            _mm_storeu_pd(&b_B_data[i - 1],
-                          _mm_sub_pd(_mm_loadu_pd(&b_B_data[i - 1]),
-                                     _mm_mul_pd(r, _mm_set1_pd(temp))));
-          }
-          for (i = b_kAcol; i <= LDA; i++) {
+          for (i = b_i + 2; i <= b_kAcol; i++) {
             b_B_data[i - 1] -= b_A_data[(i + b_A->size[0] * b_i) - 1] * temp;
           }
         }
       }
     }
-    if (rankA > 2147483646) {
+    if (LDA > 2147483646) {
       eml_int_forloop_overflow_error();
     }
-    for (i = 0; i < rankA; i++) {
+    for (i = 0; i < LDA; i++) {
       B_data[jpvt_data[i] - 1] = b_B_data[i];
     }
-    for (i = rankA; i >= 1; i--) {
+    for (i = LDA; i >= 1; i--) {
       b_kAcol = jpvt_data[i - 1];
       B_data[b_kAcol - 1] /= b_A_data[(i + b_A->size[0] * (i - 1)) - 1];
       for (b_i = 0; b_i <= i - 2; b_i++) {
@@ -342,18 +330,18 @@ void mldivide(const emxArray_real_T *A, const emxArray_real_T *B,
         eml_int_forloop_overflow_error();
       }
       for (j = 0; j < n; j++) {
-        int i1;
         int kAcol;
+        int rankA;
         kAcol = b_A->size[0] * j;
-        i1 = j + jBcol;
-        if (Y_data[i1] != 0.0) {
+        rankA = j + jBcol;
+        if (Y_data[rankA] != 0.0) {
           if ((j + 2 <= n) && (n > 2147483646)) {
             eml_int_forloop_overflow_error();
           }
           for (c_i = j + 2; c_i <= n; c_i++) {
-            int m;
-            m = (c_i + jBcol) - 1;
-            Y_data[m] -= Y_data[i1] * b_A_data[(c_i + kAcol) - 1];
+            int b_i;
+            b_i = (c_i + jBcol) - 1;
+            Y_data[b_i] -= Y_data[rankA] * b_A_data[(c_i + kAcol) - 1];
           }
         }
       }
@@ -362,8 +350,8 @@ void mldivide(const emxArray_real_T *A, const emxArray_real_T *B,
   } else {
     int b_i;
     int jBcol;
-    int n;
-    int nrhs;
+    int kAcol;
+    int rankA;
     bool overflow;
     jBcol = b_A->size[0] * b_A->size[1];
     b_A->size[0] = A->size[0];
@@ -378,7 +366,7 @@ void mldivide(const emxArray_real_T *A, const emxArray_real_T *B,
     jpvt_data = jpvt->data;
     tau_data = tau->data;
     b_A_data = b_A->data;
-    nrhs = rankFromQR(b_A);
+    rankA = rankFromQR(b_A);
     jBcol = b_B->size[0] * b_B->size[1];
     b_B->size[0] = B->size[0];
     b_i = B->size[1];
@@ -399,48 +387,34 @@ void mldivide(const emxArray_real_T *A, const emxArray_real_T *B,
       Y_data[i] = 0.0;
     }
     jBcol = b_A->size[0];
-    n = b_A->size[1];
-    if (jBcol <= n) {
-      n = jBcol;
+    kAcol = b_A->size[1];
+    if (jBcol <= kAcol) {
+      kAcol = jBcol;
     }
-    if (n > 2147483646) {
+    if (kAcol > 2147483646) {
       eml_int_forloop_overflow_error();
     }
-    for (j = 0; j < n; j++) {
-      int i1;
-      int m;
-      i1 = b_B->size[1];
-      m = b_A->size[0];
+    for (j = 0; j < kAcol; j++) {
+      jBcol = b_A->size[0];
       if (tau_data[j] != 0.0) {
         if (b_B->size[1] > 2147483646) {
           eml_int_forloop_overflow_error();
         }
         overflow = ((j + 2 <= b_A->size[0]) && (b_A->size[0] > 2147483646));
-        for (c_i = 0; c_i < i1; c_i++) {
+        for (c_i = 0; c_i < b_i; c_i++) {
           double temp;
           temp = b_B_data[j + b_B->size[0] * c_i];
           if (overflow) {
             eml_int_forloop_overflow_error();
           }
-          for (i = j + 2; i <= m; i++) {
+          for (i = j + 2; i <= jBcol; i++) {
             temp += b_A_data[(i + b_A->size[0] * j) - 1] *
                     b_B_data[(i + b_B->size[0] * c_i) - 1];
           }
           temp *= tau_data[j];
           if (temp != 0.0) {
-            int kAcol;
             b_B_data[j + b_B->size[0] * c_i] -= temp;
-            jBcol = (((((m - j) - 1) / 2) << 1) + j) + 2;
-            kAcol = jBcol - 2;
-            for (i = j + 2; i <= kAcol; i += 2) {
-              __m128d r;
-              __m128d r1;
-              r = _mm_loadu_pd(&b_A_data[(i + b_A->size[0] * j) - 1]);
-              r1 = _mm_loadu_pd(&b_B_data[(i + b_B->size[0] * c_i) - 1]);
-              _mm_storeu_pd(&b_B_data[(i + b_B->size[0] * c_i) - 1],
-                            _mm_sub_pd(r1, _mm_mul_pd(r, _mm_set1_pd(temp))));
-            }
-            for (i = jBcol; i <= m; i++) {
+            for (i = j + 2; i <= jBcol; i++) {
               b_B_data[(i + b_B->size[0] * c_i) - 1] -=
                   b_A_data[(i + b_A->size[0] * j) - 1] * temp;
             }
@@ -451,16 +425,16 @@ void mldivide(const emxArray_real_T *A, const emxArray_real_T *B,
     if (B->size[1] > 2147483646) {
       eml_int_forloop_overflow_error();
     }
-    overflow = (nrhs > 2147483646);
+    overflow = (rankA > 2147483646);
     for (c_i = 0; c_i < b_i; c_i++) {
       if (overflow) {
         eml_int_forloop_overflow_error();
       }
-      for (i = 0; i < nrhs; i++) {
+      for (i = 0; i < rankA; i++) {
         Y_data[(jpvt_data[i] + Y->size[0] * c_i) - 1] =
             b_B_data[i + b_B->size[0] * c_i];
       }
-      for (i = nrhs; i >= 1; i--) {
+      for (i = rankA; i >= 1; i--) {
         jBcol = jpvt_data[i - 1];
         Y_data[(jBcol + Y->size[0] * c_i) - 1] /=
             b_A_data[(i + b_A->size[0] * (i - 1)) - 1];

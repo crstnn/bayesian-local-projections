@@ -24,7 +24,6 @@
 #include "ols_fcn.h"
 #include "rt_nonfinite.h"
 #include "sqrt.h"
-#include <emmintrin.h>
 #include <math.h>
 #include <string.h>
 
@@ -213,15 +212,9 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
   };
   static rtEqualityCheckInfo h_emlrtECI = {
       1,           /* nDims */
-      61,          /* lineNo */
-      "tslscf_fcn" /* fName */
-  };
-  static rtEqualityCheckInfo i_emlrtECI = {
-      1,           /* nDims */
       65,          /* lineNo */
       "tslscf_fcn" /* fName */
   };
-  __m128d r2;
   emxArray_boolean_T *r1;
   emxArray_int32_T *r;
   emxArray_real_T *b_b;
@@ -232,7 +225,6 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
   emxArray_real_T *c_z;
   emxArray_real_T *varargin_1;
   emxArray_real_T *zj;
-  double dv[2];
   const double *x_data;
   const double *y_data;
   const double *z_data;
@@ -260,10 +252,10 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
   int loop_ub;
   int partialTrueCount;
   int sizes_idx_1;
-  int *r4;
-  bool d_b;
+  int *r3;
+  bool c_b;
   bool empty_non_axis_sizes;
-  bool *r3;
+  bool *r2;
   z11_data = z11->data;
   b1_data = b1->data;
   z_data = z->data;
@@ -367,35 +359,25 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
       d_loop_ub = partialTrueCount - i2;
       c_loop_ub = x->size[0];
       for (j = 0; j < 2; j++) {
-        double c_b;
+        double d_b;
         int tmp_data[2];
         sigu2 = (((double)j + 1.0) - 1.0) * group_size + 1.0;
-        c_b = ((double)j + 1.0) * group_size;
-        if (c_b < sigu2) {
+        d_b = ((double)j + 1.0) * group_size;
+        if (d_b < sigu2) {
           b_y->size[0] = 1;
           b_y->size[1] = 0;
         } else if (floor(sigu2) == sigu2) {
           partialTrueCount = b_y->size[0] * b_y->size[1];
           b_y->size[0] = 1;
-          b_sizes_idx_1 = (int)(c_b - sigu2);
-          b_y->size[1] = b_sizes_idx_1 + 1;
+          sizes_idx_1 = (int)(d_b - sigu2);
+          b_y->size[1] = sizes_idx_1 + 1;
           emxEnsureCapacity_real_T(b_y, partialTrueCount);
           b_data = b_y->data;
-          sizes_idx_1 = ((b_sizes_idx_1 + 1) / 2) << 1;
-          input_sizes_idx_1 = sizes_idx_1 - 2;
-          if (input_sizes_idx_1 >= 0) {
-            dv[0] = 0.0;
-            dv[1] = 1.0;
-            r2 = _mm_loadu_pd(&dv[0]);
-          }
-          for (i1 = 0; i1 <= input_sizes_idx_1; i1 += 2) {
-            _mm_storeu_pd(&b_data[0], _mm_add_pd(_mm_set1_pd(sigu2), r2));
-          }
-          for (i1 = sizes_idx_1; i1 <= b_sizes_idx_1; i1++) {
-            b_data[i1] = sigu2 + (double)i1;
+          for (c_i = 0; c_i <= sizes_idx_1; c_i++) {
+            b_data[c_i] = sigu2 + (double)c_i;
           }
         } else {
-          eml_float_colon(sigu2, c_b, b_y);
+          eml_float_colon(sigu2, d_b, b_y);
           b_data = b_y->data;
         }
         /* side j's own group of instrument columns */
@@ -410,7 +392,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
         b_z_data = c_z->data;
         for (c_i = 0; c_i < e_loop_ub; c_i++) {
           for (d_i = 0; d_i < b_loop_ub; d_i++) {
-            if (b_data[c_i] != (int)floor(b_data[c_i])) {
+            if (b_data[c_i] != floor(b_data[c_i])) {
               rtIntegerError(b_data[c_i], &b_emlrtDCI);
             }
             partialTrueCount = (int)b_data[c_i];
@@ -421,9 +403,9 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
                 z_data[d_i + z->size[0] * (partialTrueCount - 1)];
           }
         }
-        d_b = ((b_loop_ub != 0) && (b_y->size[1] != 0));
+        c_b = ((b_loop_ub != 0) && (b_y->size[1] != 0));
         empty_non_axis_sizes = (b_loop_ub == 0);
-        if (empty_non_axis_sizes || d_b) {
+        if (empty_non_axis_sizes || c_b) {
           b_sizes_idx_1 = b_y->size[1];
         } else {
           b_sizes_idx_1 = 0;
@@ -466,115 +448,115 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
         partialTrueCount = r1->size[0];
         r1->size[0] = c_loop_ub;
         emxEnsureCapacity_boolean_T(r1, partialTrueCount);
-        r3 = r1->data;
+        r2 = r1->data;
         for (c_i = 0; c_i < c_loop_ub; c_i++) {
-          r3[c_i] = (x_data[c_i + x->size[0] * j] != 0.0);
+          r2[c_i] = (x_data[c_i + x->size[0] * j] != 0.0);
         }
         input_sizes_idx_1 = 0;
         for (c_i = 0; c_i < c_loop_ub; c_i++) {
-          if (r3[c_i]) {
+          if (r2[c_i]) {
             input_sizes_idx_1++;
           }
         }
         partialTrueCount = r->size[0];
         r->size[0] = input_sizes_idx_1;
         emxEnsureCapacity_int32_T(r, partialTrueCount);
-        r4 = r->data;
+        r3 = r->data;
         partialTrueCount = 0;
         for (d_i = 0; d_i < c_loop_ub; d_i++) {
-          if (r3[d_i]) {
-            r4[partialTrueCount] = d_i;
+          if (r2[d_i]) {
+            r3[partialTrueCount] = d_i;
             partialTrueCount++;
           }
         }
-        input_sizes_idx_1 = r->size[0];
-        for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
-          if (r4[i1] > zj->size[0] - 1) {
-            rtDynamicBoundsError(r4[i1], 0, zj->size[0] - 1, &n_emlrtBCI);
+        b_sizes_idx_1 = r->size[0];
+        for (i1 = 0; i1 < b_sizes_idx_1; i1++) {
+          if (r3[i1] > zj->size[0] - 1) {
+            rtDynamicBoundsError(r3[i1], 0, zj->size[0] - 1, &n_emlrtBCI);
           }
         }
-        for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
-          if (r4[i1] > zj->size[0] - 1) {
-            rtDynamicBoundsError(r4[i1], 0, zj->size[0] - 1, &p_emlrtBCI);
+        for (i1 = 0; i1 < b_sizes_idx_1; i1++) {
+          if (r3[i1] > zj->size[0] - 1) {
+            rtDynamicBoundsError(r3[i1], 0, zj->size[0] - 1, &p_emlrtBCI);
           }
         }
-        for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
-          if (r4[i1] > zj->size[0] - 1) {
-            rtDynamicBoundsError(r4[i1], 0, zj->size[0] - 1, &q_emlrtBCI);
+        for (i1 = 0; i1 < b_sizes_idx_1; i1++) {
+          if (r3[i1] > zj->size[0] - 1) {
+            rtDynamicBoundsError(r3[i1], 0, zj->size[0] - 1, &q_emlrtBCI);
           }
         }
-        sizes_idx_1 = b_z->size[0] * b_z->size[1];
+        input_sizes_idx_1 = b_z->size[0] * b_z->size[1];
         b_z->size[0] = r->size[0];
         b_z->size[1] = f_loop_ub;
-        emxEnsureCapacity_real_T(b_z, sizes_idx_1);
+        emxEnsureCapacity_real_T(b_z, input_sizes_idx_1);
         bs1j_data = b_z->data;
-        sizes_idx_1 = c_z->size[0] * c_z->size[1];
+        input_sizes_idx_1 = c_z->size[0] * c_z->size[1];
         c_z->size[0] = r->size[0];
         c_z->size[1] = f_loop_ub;
-        emxEnsureCapacity_real_T(c_z, sizes_idx_1);
+        emxEnsureCapacity_real_T(c_z, input_sizes_idx_1);
         b_z_data = c_z->data;
         for (c_i = 0; c_i < f_loop_ub; c_i++) {
-          for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
+          for (i1 = 0; i1 < b_sizes_idx_1; i1++) {
             bs1j_data[i1 + b_z->size[0] * c_i] =
-                zj_data[r4[i1] + zj->size[0] * c_i];
+                zj_data[r3[i1] + zj->size[0] * c_i];
           }
-          for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
+          for (i1 = 0; i1 < b_sizes_idx_1; i1++) {
             b_z_data[i1 + c_z->size[0] * c_i] =
-                zj_data[r4[i1] + zj->size[0] * c_i];
+                zj_data[r3[i1] + zj->size[0] * c_i];
           }
         }
         dynamic_size_checks(b_z, c_z, r->size[0], r->size[0]);
-        for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
-          if (r4[i1] > x->size[0] - 1) {
-            rtDynamicBoundsError(r4[i1], 0, x->size[0] - 1, &r_emlrtBCI);
+        for (i1 = 0; i1 < b_sizes_idx_1; i1++) {
+          if (r3[i1] > x->size[0] - 1) {
+            rtDynamicBoundsError(r3[i1], 0, x->size[0] - 1, &r_emlrtBCI);
           }
         }
-        sizes_idx_1 = b_z->size[0] * b_z->size[1];
+        input_sizes_idx_1 = b_z->size[0] * b_z->size[1];
         b_z->size[0] = r->size[0];
         b_z->size[1] = f_loop_ub;
-        emxEnsureCapacity_real_T(b_z, sizes_idx_1);
+        emxEnsureCapacity_real_T(b_z, input_sizes_idx_1);
         bs1j_data = b_z->data;
         for (i1 = 0; i1 < f_loop_ub; i1++) {
-          for (c_i = 0; c_i < input_sizes_idx_1; c_i++) {
+          for (c_i = 0; c_i < b_sizes_idx_1; c_i++) {
             bs1j_data[c_i + b_z->size[0] * i1] =
-                zj_data[r4[c_i] + zj->size[0] * i1];
+                zj_data[r3[c_i] + zj->size[0] * i1];
           }
         }
-        sizes_idx_1 = bsj->size[0];
+        input_sizes_idx_1 = bsj->size[0];
         bsj->size[0] = r->size[0];
-        emxEnsureCapacity_real_T(bsj, sizes_idx_1);
+        emxEnsureCapacity_real_T(bsj, input_sizes_idx_1);
         bsj_data = bsj->data;
-        for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
-          bsj_data[i1] = x_data[r4[i1] + x->size[0] * j];
+        for (i1 = 0; i1 < b_sizes_idx_1; i1++) {
+          bsj_data[i1] = x_data[r3[i1] + x->size[0] * j];
         }
         b_dynamic_size_checks(b_z, bsj, r->size[0], r->size[0]);
-        sizes_idx_1 = bsj->size[0];
+        input_sizes_idx_1 = bsj->size[0];
         bsj->size[0] = f_loop_ub;
-        emxEnsureCapacity_real_T(bsj, sizes_idx_1);
+        emxEnsureCapacity_real_T(bsj, input_sizes_idx_1);
         bsj_data = bsj->data;
         for (i1 = 0; i1 < f_loop_ub; i1++) {
           bsj_data[i1] = 0.0;
         }
-        for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
-          sigu2 = x_data[r4[i1] + x->size[0] * j];
+        for (i1 = 0; i1 < b_sizes_idx_1; i1++) {
+          sigu2 = x_data[r3[i1] + x->size[0] * j];
           for (c_i = 0; c_i < f_loop_ub; c_i++) {
-            bsj_data[c_i] += zj_data[r4[i1] + zj->size[0] * c_i] * sigu2;
+            bsj_data[c_i] += zj_data[r3[i1] + zj->size[0] * c_i] * sigu2;
           }
         }
-        sizes_idx_1 = b_z->size[0] * b_z->size[1];
+        input_sizes_idx_1 = b_z->size[0] * b_z->size[1];
         b_z->size[0] = f_loop_ub;
         b_z->size[1] = f_loop_ub;
-        emxEnsureCapacity_real_T(b_z, sizes_idx_1);
+        emxEnsureCapacity_real_T(b_z, input_sizes_idx_1);
         bs1j_data = b_z->data;
         for (d_i = 0; d_i < f_loop_ub; d_i++) {
           for (i1 = 0; i1 < f_loop_ub; i1++) {
             bs1j_data[i1 + b_z->size[0] * d_i] = 0.0;
           }
-          for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
-            sigu2 = zj_data[r4[i1] + zj->size[0] * d_i];
+          for (i1 = 0; i1 < b_sizes_idx_1; i1++) {
+            sigu2 = zj_data[r3[i1] + zj->size[0] * d_i];
             for (c_i = 0; c_i < f_loop_ub; c_i++) {
               bs1j_data[c_i + b_z->size[0] * d_i] +=
-                  zj_data[r4[i1] + zj->size[0] * c_i] * sigu2;
+                  zj_data[r3[i1] + zj->size[0] * c_i] * sigu2;
             }
           }
         }
@@ -588,29 +570,29 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
           bs1j_data[c_i] = 0.0;
         }
         if (group_size < 1.0) {
-          input_sizes_idx_1 = 0;
+          b_sizes_idx_1 = 0;
         } else {
           if (bsj->size[0] < 1) {
             rtDynamicBoundsError(1, 1, bsj->size[0], &v_emlrtBCI);
           }
-          input_sizes_idx_1 = 1;
+          b_sizes_idx_1 = 1;
         }
         for (i1 = 0; i1 < e_loop_ub; i1++) {
-          sizes_idx_1 = (int)b_data[i1];
-          if ((sizes_idx_1 < 1) || (sizes_idx_1 > loop_ub)) {
-            rtDynamicBoundsError(sizes_idx_1, 1, loop_ub, &s_emlrtBCI);
+          input_sizes_idx_1 = (int)b_data[i1];
+          if ((input_sizes_idx_1 < 1) || (input_sizes_idx_1 > loop_ub)) {
+            rtDynamicBoundsError(input_sizes_idx_1, 1, loop_ub, &s_emlrtBCI);
           }
-          tmp_data[i1] = sizes_idx_1;
+          tmp_data[i1] = input_sizes_idx_1;
         }
-        if (b_y->size[1] != input_sizes_idx_1) {
-          rtSizeEq1DError(b_y->size[1], input_sizes_idx_1, &b_emlrtECI);
+        if (b_y->size[1] != b_sizes_idx_1) {
+          rtSizeEq1DError(b_y->size[1], b_sizes_idx_1, &b_emlrtECI);
         }
-        for (c_i = 0; c_i < input_sizes_idx_1; c_i++) {
+        for (c_i = 0; c_i < b_sizes_idx_1; c_i++) {
           bs1j_data[tmp_data[0] - 1] = bsj_data[0];
         }
         if (group_size + 1.0 > bsj->size[0]) {
-          partialTrueCount = 1;
-          input_sizes_idx_1 = 0;
+          sizes_idx_1 = 1;
+          b_sizes_idx_1 = 0;
         } else {
           if (group_size + 1.0 != floor(group_size + 1.0)) {
             rtIntegerError(group_size + 1.0, &c_emlrtDCI);
@@ -618,26 +600,26 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
           if ((int)(group_size + 1.0) > bsj->size[0]) {
             rtDynamicBoundsError(2, 1, bsj->size[0], &u_emlrtBCI);
           }
-          partialTrueCount = (int)(group_size + 1.0);
-          input_sizes_idx_1 = bsj->size[0];
+          sizes_idx_1 = (int)(group_size + 1.0);
+          b_sizes_idx_1 = bsj->size[0];
         }
         if (k + 1.0 > bs1j->size[0]) {
-          f_loop_ub = 0;
-          sizes_idx_1 = 0;
+          partialTrueCount = 0;
+          input_sizes_idx_1 = 0;
         } else {
           if ((int)(k + 1.0) > loop_ub) {
             rtDynamicBoundsError((int)(k + 1.0), 1, loop_ub, &t_emlrtBCI);
           }
-          f_loop_ub = (int)(k + 1.0) - 1;
-          sizes_idx_1 = loop_ub;
+          partialTrueCount = (int)(k + 1.0) - 1;
+          input_sizes_idx_1 = loop_ub;
         }
-        b_sizes_idx_1 = sizes_idx_1 - f_loop_ub;
         input_sizes_idx_1 -= partialTrueCount;
-        if (b_sizes_idx_1 != input_sizes_idx_1 + 1) {
-          rtSizeEq1DError(b_sizes_idx_1, input_sizes_idx_1 + 1, &c_emlrtECI);
+        b_sizes_idx_1 -= sizes_idx_1;
+        if (input_sizes_idx_1 != b_sizes_idx_1 + 1) {
+          rtSizeEq1DError(input_sizes_idx_1, b_sizes_idx_1 + 1, &c_emlrtECI);
         }
-        for (i1 = 0; i1 <= input_sizes_idx_1; i1++) {
-          bs1j_data[f_loop_ub + i1] = bsj_data[(partialTrueCount + i1) - 1];
+        for (i1 = 0; i1 <= b_sizes_idx_1; i1++) {
+          bs1j_data[partialTrueCount + i1] = bsj_data[(sizes_idx_1 + i1) - 1];
         }
         rtSubAssignSizeCheck(&loop_ub, 1, &bs1j->size[0], 1, &d_emlrtECI);
         for (c_i = 0; c_i < loop_ub; c_i++) {
@@ -677,46 +659,32 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
       bsj_data[c_i] = b1_data[c_i];
     }
     b_dynamic_size_checks(z11, bsj, z11->size[1], b1->size[0]);
-    input_sizes_idx_1 = z11->size[0];
-    b_sizes_idx_1 = z11->size[1];
+    sizes_idx_1 = z11->size[0];
+    input_sizes_idx_1 = z11->size[1];
     partialTrueCount = bsj->size[0];
     bsj->size[0] = z11->size[0];
     emxEnsureCapacity_real_T(bsj, partialTrueCount);
     bsj_data = bsj->data;
-    for (c_i = 0; c_i < input_sizes_idx_1; c_i++) {
+    for (c_i = 0; c_i < sizes_idx_1; c_i++) {
       bsj_data[c_i] = 0.0;
     }
-    for (c_i = 0; c_i < b_sizes_idx_1; c_i++) {
+    for (c_i = 0; c_i < input_sizes_idx_1; c_i++) {
       sigu2 = b1_data[c_i];
-      partialTrueCount = (input_sizes_idx_1 / 2) << 1;
-      sizes_idx_1 = partialTrueCount - 2;
-      for (d_i = 0; d_i <= sizes_idx_1; d_i += 2) {
-        r2 = _mm_loadu_pd(&z11_data[d_i + z11->size[0] * c_i]);
-        _mm_storeu_pd(&bsj_data[d_i],
-                      _mm_add_pd(_mm_loadu_pd(&bsj_data[d_i]),
-                                 _mm_mul_pd(r2, _mm_set1_pd(sigu2))));
-      }
-      for (d_i = partialTrueCount; d_i < input_sizes_idx_1; d_i++) {
+      for (d_i = 0; d_i < sizes_idx_1; d_i++) {
         bsj_data[d_i] += z11_data[d_i + z11->size[0] * c_i] * sigu2;
       }
     }
-    input_sizes_idx_1 = x->size[0];
-    if ((x->size[0] != bsj->size[0]) &&
-        ((x->size[0] != 1) && (bsj->size[0] != 1))) {
-      emlrtDimSizeImpxCheckR2021b(x->size[0], bsj->size[0], &e_emlrtECI);
+    sizes_idx_1 = x->size[0];
+    if ((x->size[0] != z11->size[0]) &&
+        ((x->size[0] != 1) && (z11->size[0] != 1))) {
+      emlrtDimSizeImpxCheckR2021b(x->size[0], z11->size[0], &e_emlrtECI);
     }
     if (x->size[0] == bsj->size[0]) {
       partialTrueCount = bsj->size[0];
       bsj->size[0] = x->size[0];
       emxEnsureCapacity_real_T(bsj, partialTrueCount);
       bsj_data = bsj->data;
-      partialTrueCount = (x->size[0] / 2) << 1;
-      sizes_idx_1 = partialTrueCount - 2;
-      for (c_i = 0; c_i <= sizes_idx_1; c_i += 2) {
-        _mm_storeu_pd(&bsj_data[c_i], _mm_sub_pd(_mm_loadu_pd(&x_data[c_i]),
-                                                 _mm_loadu_pd(&bsj_data[c_i])));
-      }
-      for (c_i = partialTrueCount; c_i < input_sizes_idx_1; c_i++) {
+      for (c_i = 0; c_i < sizes_idx_1; c_i++) {
         bsj_data[c_i] = x_data[c_i] - bsj_data[c_i];
       }
     } else {
@@ -761,35 +729,22 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
     }
     for (c_i = 0; c_i < i2; c_i++) {
       sigu2 = b1_data[c_i];
-      partialTrueCount = (c_loop_ub / 2) << 1;
-      sizes_idx_1 = partialTrueCount - 2;
-      for (d_i = 0; d_i <= sizes_idx_1; d_i += 2) {
-        r2 = _mm_loadu_pd(&z11_data[d_i + z11->size[0] * c_i]);
-        _mm_storeu_pd(&bsj_data[d_i],
-                      _mm_add_pd(_mm_loadu_pd(&bsj_data[d_i]),
-                                 _mm_mul_pd(r2, _mm_set1_pd(sigu2))));
-      }
-      for (d_i = partialTrueCount; d_i < c_loop_ub; d_i++) {
+      for (d_i = 0; d_i < c_loop_ub; d_i++) {
         bsj_data[d_i] += z11_data[d_i + z11->size[0] * c_i] * sigu2;
       }
     }
     d_loop_ub = x->size[0];
-    if ((x->size[0] != bsj->size[0]) &&
-        ((x->size[0] != 1) && (bsj->size[0] != 1))) {
-      emlrtDimSizeImpxCheckR2021b(x->size[0], bsj->size[0], &g_emlrtECI);
+    c_b = ((x->size[0] != z11->size[0]) &&
+           ((x->size[0] != 1) && (z11->size[0] != 1)));
+    if (c_b) {
+      emlrtDimSizeImpxCheckR2021b(x->size[0], z11->size[0], &g_emlrtECI);
     }
     if (x->size[0] == bsj->size[0]) {
       partialTrueCount = bsj->size[0];
       bsj->size[0] = x->size[0];
       emxEnsureCapacity_real_T(bsj, partialTrueCount);
       bsj_data = bsj->data;
-      partialTrueCount = (x->size[0] / 2) << 1;
-      sizes_idx_1 = partialTrueCount - 2;
-      for (c_i = 0; c_i <= sizes_idx_1; c_i += 2) {
-        _mm_storeu_pd(&bsj_data[c_i], _mm_sub_pd(_mm_loadu_pd(&x_data[c_i]),
-                                                 _mm_loadu_pd(&bsj_data[c_i])));
-      }
-      for (c_i = partialTrueCount; c_i < d_loop_ub; c_i++) {
+      for (c_i = 0; c_i < d_loop_ub; c_i++) {
         bsj_data[c_i] = x_data[c_i] - bsj_data[c_i];
       }
     } else {
@@ -807,7 +762,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
     }
     e_loop_ub = (int)(l - 1.0);
     emxInit_real_T(&varargin_1, 1);
-    for (d_i = 0; d_i < e_loop_ub; d_i++) {
+    for (j = 0; j < e_loop_ub; j++) {
       if (b_i < 2) {
         rtDynamicBoundsError(2, 1, b_i, &bb_emlrtBCI);
       }
@@ -829,38 +784,19 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
       for (c_i = 0; c_i < c_loop_ub; c_i++) {
         bsj_data[c_i] = 0.0;
       }
-      for (i1 = 0; i1 < i2; i1++) {
-        sigu2 = b1_data[i1 + b1->size[0]];
-        input_sizes_idx_1 = (c_loop_ub / 2) << 1;
-        b_sizes_idx_1 = input_sizes_idx_1 - 2;
-        for (c_i = 0; c_i <= b_sizes_idx_1; c_i += 2) {
-          r2 = _mm_loadu_pd(&z11_data[c_i + z11->size[0] * i1]);
-          _mm_storeu_pd(&bsj_data[c_i],
-                        _mm_add_pd(_mm_loadu_pd(&bsj_data[c_i]),
-                                   _mm_mul_pd(r2, _mm_set1_pd(sigu2))));
+      for (c_i = 0; c_i < i2; c_i++) {
+        sigu2 = b1_data[c_i + b1->size[0]];
+        for (d_i = 0; d_i < c_loop_ub; d_i++) {
+          bsj_data[d_i] += z11_data[d_i + z11->size[0] * c_i] * sigu2;
         }
-        for (c_i = input_sizes_idx_1; c_i < c_loop_ub; c_i++) {
-          bsj_data[c_i] += z11_data[c_i + z11->size[0] * i1] * sigu2;
-        }
-      }
-      if ((d_loop_ub != bsj->size[0]) &&
-          ((d_loop_ub != 1) && (bsj->size[0] != 1))) {
-        emlrtDimSizeImpxCheckR2021b(d_loop_ub, bsj->size[0], &h_emlrtECI);
       }
       if (x->size[0] == bsj->size[0]) {
         partialTrueCount = bsj->size[0];
         bsj->size[0] = d_loop_ub;
         emxEnsureCapacity_real_T(bsj, partialTrueCount);
         bsj_data = bsj->data;
-        input_sizes_idx_1 = (x->size[0] / 2) << 1;
-        b_sizes_idx_1 = input_sizes_idx_1 - 2;
-        for (i1 = 0; i1 <= b_sizes_idx_1; i1 += 2) {
-          _mm_storeu_pd(&bsj_data[i1],
-                        _mm_sub_pd(_mm_loadu_pd(&x_data[i1 + x->size[0]]),
-                                   _mm_loadu_pd(&bsj_data[i1])));
-        }
-        for (i1 = input_sizes_idx_1; i1 < d_loop_ub; i1++) {
-          bsj_data[i1] = x_data[i1 + x->size[0]] - bsj_data[i1];
+        for (c_i = 0; c_i < d_loop_ub; c_i++) {
+          bsj_data[c_i] = x_data[c_i + x->size[0]] - bsj_data[c_i];
         }
       } else {
         binary_expand_op_56(bsj, x);
@@ -869,7 +805,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
       if (zj->size[1] < 1) {
         rtDynamicBoundsError(1, 1, zj->size[1], &db_emlrtBCI);
       }
-      f_loop_ub = zj->size[0];
+      input_sizes_idx_1 = zj->size[0];
       partialTrueCount = b_b->size[0] * b_b->size[1];
       b_b->size[0] = zj->size[0];
       b_b->size[1] = 1;
@@ -880,7 +816,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
       b_z->size[1] = 1;
       emxEnsureCapacity_real_T(b_z, partialTrueCount);
       bs1j_data = b_z->data;
-      for (c_i = 0; c_i < f_loop_ub; c_i++) {
+      for (c_i = 0; c_i < input_sizes_idx_1; c_i++) {
         b_data[c_i] = zj_data[c_i];
         bs1j_data[c_i] = zj_data[c_i];
       }
@@ -890,7 +826,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
       b_z->size[1] = 1;
       emxEnsureCapacity_real_T(b_z, partialTrueCount);
       bs1j_data = b_z->data;
-      for (c_i = 0; c_i < f_loop_ub; c_i++) {
+      for (c_i = 0; c_i < input_sizes_idx_1; c_i++) {
         bs1j_data[c_i] = zj_data[c_i];
       }
       b_dynamic_size_checks(b_z, bsj, zj->size[0], bsj->size[0]);
@@ -899,7 +835,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
       emxEnsureCapacity_real_T(bs1j, partialTrueCount);
       bs1j_data = bs1j->data;
       sigu2 = 0.0;
-      for (c_i = 0; c_i < f_loop_ub; c_i++) {
+      for (c_i = 0; c_i < input_sizes_idx_1; c_i++) {
         sigu2 += zj_data[c_i] * bsj_data[c_i];
       }
       bs1j_data[0] = sigu2;
@@ -909,7 +845,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
       emxEnsureCapacity_real_T(b_z, partialTrueCount);
       bs1j_data = b_z->data;
       sigu2 = 0.0;
-      for (c_i = 0; c_i < f_loop_ub; c_i++) {
+      for (c_i = 0; c_i < input_sizes_idx_1; c_i++) {
         sigu2 += zj_data[c_i] * b_data[c_i];
       }
       bs1j_data[0] = sigu2;
@@ -923,7 +859,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
       c_z->size[1] = 1;
       emxEnsureCapacity_real_T(c_z, partialTrueCount);
       b_z_data = c_z->data;
-      for (c_i = 0; c_i < f_loop_ub; c_i++) {
+      for (c_i = 0; c_i < input_sizes_idx_1; c_i++) {
         b_z_data[c_i] = zj_data[c_i];
       }
       b_dynamic_size_checks(c_z, bs1j, 1, 1);
@@ -931,52 +867,34 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
       varargin_1->size[0] = zj->size[0];
       emxEnsureCapacity_real_T(varargin_1, partialTrueCount);
       b_data = varargin_1->data;
-      for (c_i = 0; c_i < f_loop_ub; c_i++) {
+      for (c_i = 0; c_i < input_sizes_idx_1; c_i++) {
         b_data[c_i] = 0.0;
       }
-      sigu2 = bs1j_data[0];
-      input_sizes_idx_1 = (f_loop_ub / 2) << 1;
-      b_sizes_idx_1 = input_sizes_idx_1 - 2;
-      for (i1 = 0; i1 <= b_sizes_idx_1; i1 += 2) {
-        _mm_storeu_pd(&b_data[i1],
-                      _mm_add_pd(_mm_loadu_pd(&b_data[i1]),
-                                 _mm_mul_pd(_mm_loadu_pd(&b_z_data[i1]),
-                                            _mm_set1_pd(sigu2))));
+      for (c_i = 0; c_i < input_sizes_idx_1; c_i++) {
+        b_data[c_i] += b_z_data[c_i] * bs1j_data[0];
       }
-      for (i1 = input_sizes_idx_1; i1 < f_loop_ub; i1++) {
-        b_data[i1] += b_z_data[i1] * sigu2;
-      }
-      input_sizes_idx_1 = varargin_1->size[0];
       partialTrueCount = bs1j->size[0];
-      bs1j->size[0] = varargin_1->size[0];
+      bs1j->size[0] = zj->size[0];
       emxEnsureCapacity_real_T(bs1j, partialTrueCount);
       bs1j_data = bs1j->data;
       for (c_i = 0; c_i < input_sizes_idx_1; c_i++) {
         bs1j_data[c_i] = b_data[c_i];
       }
-      input_sizes_idx_1 = bsj->size[0];
-      if ((bsj->size[0] != varargin_1->size[0]) &&
-          ((bsj->size[0] != 1) && (varargin_1->size[0] != 1))) {
-        emlrtDimSizeImpxCheckR2021b(bsj->size[0], varargin_1->size[0],
-                                    &i_emlrtECI);
+      partialTrueCount = bsj->size[0];
+      if ((bsj->size[0] != zj->size[0]) &&
+          ((bsj->size[0] != 1) && (zj->size[0] != 1))) {
+        emlrtDimSizeImpxCheckR2021b(bsj->size[0], zj->size[0], &h_emlrtECI);
       }
       if (bsj->size[0] == bs1j->size[0]) {
-        b_sizes_idx_1 = (bsj->size[0] / 2) << 1;
-        partialTrueCount = b_sizes_idx_1 - 2;
-        for (i1 = 0; i1 <= partialTrueCount; i1 += 2) {
-          _mm_storeu_pd(&bsj_data[i1],
-                        _mm_sub_pd(_mm_loadu_pd(&bsj_data[i1]),
-                                   _mm_loadu_pd(&bs1j_data[i1])));
-        }
-        for (i1 = b_sizes_idx_1; i1 < input_sizes_idx_1; i1++) {
-          bsj_data[i1] -= bs1j_data[i1];
+        for (c_i = 0; c_i < partialTrueCount; c_i++) {
+          bsj_data[c_i] -= bs1j_data[c_i];
         }
       } else {
         c_minus(bsj, bs1j);
         bsj_data = bsj->data;
       }
-      d_b = ((zj->size[0] != 0) && (zj->size[1] != 0));
-      if (d_b) {
+      c_b = ((zj->size[0] != 0) && (zj->size[1] != 0));
+      if (c_b) {
         b_sizes_idx_1 = zj->size[0];
       } else if (bsj->size[0] != 0) {
         b_sizes_idx_1 = bsj->size[0];
@@ -991,31 +909,31 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
         rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
       }
       empty_non_axis_sizes = (b_sizes_idx_1 == 0);
-      if (empty_non_axis_sizes || d_b) {
-        partialTrueCount = zj->size[1];
-      } else {
-        partialTrueCount = 0;
-      }
-      if (empty_non_axis_sizes || (bsj->size[0] != 0)) {
-        sizes_idx_1 = 1;
+      if (empty_non_axis_sizes || c_b) {
+        sizes_idx_1 = zj->size[1];
       } else {
         sizes_idx_1 = 0;
       }
+      if (empty_non_axis_sizes || (bsj->size[0] != 0)) {
+        partialTrueCount = 1;
+      } else {
+        partialTrueCount = 0;
+      }
       input_sizes_idx_1 = b_z->size[0] * b_z->size[1];
       b_z->size[0] = b_sizes_idx_1;
-      f_loop_ub = partialTrueCount + sizes_idx_1;
+      f_loop_ub = sizes_idx_1 + partialTrueCount;
       b_z->size[1] = f_loop_ub;
       emxEnsureCapacity_real_T(b_z, input_sizes_idx_1);
       bs1j_data = b_z->data;
-      for (i1 = 0; i1 < partialTrueCount; i1++) {
+      for (i1 = 0; i1 < sizes_idx_1; i1++) {
         for (c_i = 0; c_i < b_sizes_idx_1; c_i++) {
           bs1j_data[c_i + b_z->size[0] * i1] =
               zj_data[c_i + b_sizes_idx_1 * i1];
         }
       }
-      for (i1 = 0; i1 < sizes_idx_1; i1++) {
+      for (i1 = 0; i1 < partialTrueCount; i1++) {
         for (c_i = 0; c_i < b_sizes_idx_1; c_i++) {
-          bs1j_data[c_i + b_z->size[0] * partialTrueCount] = bsj_data[c_i];
+          bs1j_data[c_i + b_z->size[0] * sizes_idx_1] = bsj_data[c_i];
         }
       }
       partialTrueCount = zj->size[0] * zj->size[1];
@@ -1033,8 +951,8 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
   emxFree_real_T(&b_z);
   emxFree_real_T(&bs1j);
   emxFree_real_T(&bsj);
-  d_b = ((x->size[0] != 0) && (x->size[1] != 0));
-  if (d_b) {
+  c_b = ((x->size[0] != 0) && (x->size[1] != 0));
+  if (c_b) {
     sizes_idx_1 = x->size[0];
   } else if ((zj->size[0] != 0) && (zj->size[1] != 0)) {
     sizes_idx_1 = zj->size[0];
@@ -1052,7 +970,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
     rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
   }
   empty_non_axis_sizes = (sizes_idx_1 == 0);
-  if (empty_non_axis_sizes || d_b) {
+  if (empty_non_axis_sizes || c_b) {
     input_sizes_idx_1 = x->size[1];
   } else {
     input_sizes_idx_1 = 0;
@@ -1120,35 +1038,21 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
     bs1j_data[c_i] = 0.0;
   }
   for (c_i = 0; c_i < f_loop_ub; c_i++) {
-    sigu2 = b_data[c_i];
-    partialTrueCount = (input_sizes_idx_1 / 2) << 1;
-    sizes_idx_1 = partialTrueCount - 2;
-    for (d_i = 0; d_i <= sizes_idx_1; d_i += 2) {
-      r2 = _mm_loadu_pd(&z11_data[d_i + x_hat->size[0] * c_i]);
-      _mm_storeu_pd(&bs1j_data[d_i],
-                    _mm_add_pd(_mm_loadu_pd(&bs1j_data[d_i]),
-                               _mm_mul_pd(r2, _mm_set1_pd(sigu2))));
-    }
-    for (d_i = partialTrueCount; d_i < input_sizes_idx_1; d_i++) {
-      bs1j_data[d_i] += z11_data[d_i + x_hat->size[0] * c_i] * sigu2;
+    for (d_i = 0; d_i < input_sizes_idx_1; d_i++) {
+      bs1j_data[d_i] += z11_data[d_i + x_hat->size[0] * c_i] * b_data[c_i];
     }
   }
-  input_sizes_idx_1 = y->size[0];
-  if ((y->size[0] != u->size[0]) && ((y->size[0] != 1) && (u->size[0] != 1))) {
-    emlrtDimSizeImpxCheckR2021b(y->size[0], u->size[0], &f_emlrtECI);
+  sizes_idx_1 = y->size[0];
+  if ((y->size[0] != x_hat->size[0]) &&
+      ((y->size[0] != 1) && (x_hat->size[0] != 1))) {
+    emlrtDimSizeImpxCheckR2021b(y->size[0], x_hat->size[0], &f_emlrtECI);
   }
   if (y->size[0] == u->size[0]) {
     partialTrueCount = u->size[0];
     u->size[0] = y->size[0];
     emxEnsureCapacity_real_T(u, partialTrueCount);
     bs1j_data = u->data;
-    partialTrueCount = (y->size[0] / 2) << 1;
-    sizes_idx_1 = partialTrueCount - 2;
-    for (c_i = 0; c_i <= sizes_idx_1; c_i += 2) {
-      _mm_storeu_pd(&bs1j_data[c_i], _mm_sub_pd(_mm_loadu_pd(&y_data[c_i]),
-                                                _mm_loadu_pd(&bs1j_data[c_i])));
-    }
-    for (c_i = partialTrueCount; c_i < input_sizes_idx_1; c_i++) {
+    for (c_i = 0; c_i < sizes_idx_1; c_i++) {
       bs1j_data[c_i] = y_data[c_i] - bs1j_data[c_i];
     }
   } else {
@@ -1171,13 +1075,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
   emxEnsureCapacity_real_T(c_z, partialTrueCount);
   b_z_data = c_z->data;
   partialTrueCount = b_b->size[0] * b_b->size[1];
-  sizes_idx_1 = (partialTrueCount / 2) << 1;
-  input_sizes_idx_1 = sizes_idx_1 - 2;
-  for (c_i = 0; c_i <= input_sizes_idx_1; c_i += 2) {
-    _mm_storeu_pd(&b_z_data[c_i],
-                  _mm_mul_pd(_mm_set1_pd(sigu2), _mm_loadu_pd(&b_data[c_i])));
-  }
-  for (c_i = sizes_idx_1; c_i < partialTrueCount; c_i++) {
+  for (c_i = 0; c_i < partialTrueCount; c_i++) {
     b_z_data[c_i] = sigu2 * b_data[c_i];
   }
   emxFree_real_T(&b_b);

@@ -20,7 +20,6 @@
 #include "ols_fcn.h"
 #include "rg2.h"
 #include "rt_nonfinite.h"
-#include <emmintrin.h>
 #include <string.h>
 
 /* Variable Definitions */
@@ -127,68 +126,48 @@ double GEN_SIG(const emxArray_real_T *y, const emxArray_real_T *x,
     d1_size[1] = 1;
     d1_data[0] = d0;
   } else {
-    __m128d r;
+    int b_loop_ub;
+    int c_loop_ub;
     int i;
     int loop_ub;
-    int scalarLB;
-    int vectorUB;
-    int y_idx_0;
     emxInit_real_T(&b_y, 2);
     dynamic_size_checks(x, betagl, x->size[1], betagl->size[0]);
-    y_idx_0 = betagl->size[1];
-    loop_ub = x->size[0];
+    loop_ub = betagl->size[1];
+    b_loop_ub = x->size[0];
     i = x->size[1];
-    scalarLB = b_y->size[0] * b_y->size[1];
+    c_loop_ub = b_y->size[0] * b_y->size[1];
     b_y->size[0] = x->size[0];
     b_y->size[1] = betagl->size[1];
-    emxEnsureCapacity_real_T(b_y, scalarLB);
+    emxEnsureCapacity_real_T(b_y, c_loop_ub);
     b_y_data = b_y->data;
-    for (i1 = 0; i1 < y_idx_0; i1++) {
-      for (i2 = 0; i2 < loop_ub; i2++) {
+    for (i1 = 0; i1 < loop_ub; i1++) {
+      for (i2 = 0; i2 < b_loop_ub; i2++) {
         b_y_data[i2 + b_y->size[0] * i1] = 0.0;
       }
-      for (i2 = 0; i2 < i; i2++) {
-        var_draw = betagl_data[i2 + betagl->size[0] * i1];
-        scalarLB = (loop_ub / 2) << 1;
-        vectorUB = scalarLB - 2;
-        for (i3 = 0; i3 <= vectorUB; i3 += 2) {
-          r = _mm_loadu_pd(&b_y_data[i3 + b_y->size[0] * i1]);
-          _mm_storeu_pd(
-              &b_y_data[i3 + b_y->size[0] * i1],
-              _mm_add_pd(r,
-                         _mm_mul_pd(_mm_loadu_pd(&x_data[i3 + x->size[0] * i2]),
-                                    _mm_set1_pd(var_draw))));
-        }
-        for (i3 = scalarLB; i3 < loop_ub; i3++) {
-          b_y_data[i3 + b_y->size[0] * i1] +=
-              x_data[i3 + x->size[0] * i2] * var_draw;
+      for (i3 = 0; i3 < i; i3++) {
+        var_draw = betagl_data[i3 + betagl->size[0] * i1];
+        for (i2 = 0; i2 < b_loop_ub; i2++) {
+          b_y_data[i2 + b_y->size[0] * i1] +=
+              x_data[i2 + x->size[0] * i3] * var_draw;
         }
       }
     }
-    y_idx_0 = y->size[0];
-    if ((y->size[0] != b_y->size[0]) &&
-        ((y->size[0] != 1) && (b_y->size[0] != 1))) {
-      emlrtDimSizeImpxCheckR2021b(y->size[0], b_y->size[0], &emlrtECI);
+    b_loop_ub = y->size[0];
+    if ((y->size[0] != x->size[0]) &&
+        ((y->size[0] != 1) && (x->size[0] != 1))) {
+      emlrtDimSizeImpxCheckR2021b(y->size[0], x->size[0], &emlrtECI);
     }
     emxInit_real_T(&e_mat, 2);
     if (y->size[0] == b_y->size[0]) {
-      scalarLB = e_mat->size[0] * e_mat->size[1];
+      c_loop_ub = e_mat->size[0] * e_mat->size[1];
       e_mat->size[0] = y->size[0];
-      loop_ub = b_y->size[1];
-      e_mat->size[1] = b_y->size[1];
-      emxEnsureCapacity_real_T(e_mat, scalarLB);
+      e_mat->size[1] = betagl->size[1];
+      emxEnsureCapacity_real_T(e_mat, c_loop_ub);
       e_mat_data = e_mat->data;
       for (i2 = 0; i2 < loop_ub; i2++) {
-        scalarLB = (y_idx_0 / 2) << 1;
-        vectorUB = scalarLB - 2;
-        for (i1 = 0; i1 <= vectorUB; i1 += 2) {
-          r = _mm_loadu_pd(&b_y_data[i1 + b_y->size[0] * i2]);
-          _mm_storeu_pd(&e_mat_data[i1 + e_mat->size[0] * i2],
-                        _mm_sub_pd(_mm_loadu_pd(&y_data[i1]), r));
-        }
-        for (i1 = scalarLB; i1 < y_idx_0; i1++) {
-          e_mat_data[i1 + e_mat->size[0] * i2] =
-              y_data[i1] - b_y_data[i1 + b_y->size[0] * i2];
+        for (i3 = 0; i3 < b_loop_ub; i3++) {
+          e_mat_data[i3 + e_mat->size[0] * i2] =
+              y_data[i3] - b_y_data[i3 + b_y->size[0] * i2];
         }
       }
     } else {
@@ -198,19 +177,19 @@ double GEN_SIG(const emxArray_real_T *y, const emxArray_real_T *x,
     emxFree_real_T(&b_y);
     var_draw = (double)intlength(e_mat->size[0], e_mat->size[1]) + 50.0;
     dynamic_size_checks(e_mat, e_mat, e_mat->size[0], e_mat->size[0]);
-    scalarLB = e_mat->size[1];
+    c_loop_ub = e_mat->size[1];
     d1_size[0] = e_mat->size[1];
     d1_size[1] = e_mat->size[1];
-    for (i2 = 0; i2 < scalarLB; i2++) {
-      for (i1 = 0; i1 < scalarLB; i1++) {
+    for (i3 = 0; i3 < c_loop_ub; i3++) {
+      for (i2 = 0; i2 < c_loop_ub; i2++) {
         double d;
         d = 0.0;
-        vectorUB = e_mat->size[0];
-        for (i3 = 0; i3 < vectorUB; i3++) {
-          d += e_mat_data[i3 + e_mat->size[0] * i2] *
-               e_mat_data[i3 + e_mat->size[0] * i1];
+        b_loop_ub = e_mat->size[0];
+        for (i1 = 0; i1 < b_loop_ub; i1++) {
+          d += e_mat_data[i1 + e_mat->size[0] * i3] *
+               e_mat_data[i1 + e_mat->size[0] * i2];
         }
-        d1_data[i2 + d1_size[0] * i1] = d0 + d;
+        d1_data[i3 + d1_size[0] * i2] = d0 + d;
       }
     }
     emxFree_real_T(&e_mat);
@@ -249,8 +228,8 @@ double b_GEN_SIG(const emxArray_real_T *y, const emxArray_real_T *x,
   double d1;
   double var_draw;
   double *e_mat_data;
-  int i1;
   int i2;
+  int i3;
   betagl_data = betagl->data;
   x_data = x->data;
   y_data = y->data;
@@ -279,54 +258,36 @@ double b_GEN_SIG(const emxArray_real_T *y, const emxArray_real_T *x,
     d1 = d0;
   } else {
     int i;
+    int i1;
     int loop_ub;
-    int scalarLB;
-    int vectorUB;
     b_dynamic_size_checks(x, betagl, x->size[1], betagl->size[0]);
     loop_ub = x->size[0];
     i = x->size[1];
     emxInit_real_T(&e_mat, 1);
-    scalarLB = e_mat->size[0];
+    i1 = e_mat->size[0];
     e_mat->size[0] = x->size[0];
-    emxEnsureCapacity_real_T(e_mat, scalarLB);
+    emxEnsureCapacity_real_T(e_mat, i1);
     e_mat_data = e_mat->data;
-    for (i1 = 0; i1 < loop_ub; i1++) {
-      e_mat_data[i1] = 0.0;
+    for (i2 = 0; i2 < loop_ub; i2++) {
+      e_mat_data[i2] = 0.0;
     }
-    for (i1 = 0; i1 < i; i1++) {
-      var_draw = betagl_data[i1];
-      scalarLB = (loop_ub / 2) << 1;
-      vectorUB = scalarLB - 2;
-      for (i2 = 0; i2 <= vectorUB; i2 += 2) {
-        _mm_storeu_pd(
-            &e_mat_data[i2],
-            _mm_add_pd(_mm_loadu_pd(&e_mat_data[i2]),
-                       _mm_mul_pd(_mm_loadu_pd(&x_data[i2 + x->size[0] * i1]),
-                                  _mm_set1_pd(var_draw))));
-      }
-      for (i2 = scalarLB; i2 < loop_ub; i2++) {
-        e_mat_data[i2] += x_data[i2 + x->size[0] * i1] * var_draw;
+    for (i2 = 0; i2 < i; i2++) {
+      for (i3 = 0; i3 < loop_ub; i3++) {
+        e_mat_data[i3] += x_data[i3 + x->size[0] * i2] * betagl_data[i2];
       }
     }
     loop_ub = y->size[0];
-    if ((y->size[0] != e_mat->size[0]) &&
-        ((y->size[0] != 1) && (e_mat->size[0] != 1))) {
-      emlrtDimSizeImpxCheckR2021b(y->size[0], e_mat->size[0], &emlrtECI);
+    if ((y->size[0] != x->size[0]) &&
+        ((y->size[0] != 1) && (x->size[0] != 1))) {
+      emlrtDimSizeImpxCheckR2021b(y->size[0], x->size[0], &emlrtECI);
     }
     if (y->size[0] == e_mat->size[0]) {
-      scalarLB = e_mat->size[0];
+      i1 = e_mat->size[0];
       e_mat->size[0] = y->size[0];
-      emxEnsureCapacity_real_T(e_mat, scalarLB);
+      emxEnsureCapacity_real_T(e_mat, i1);
       e_mat_data = e_mat->data;
-      scalarLB = (y->size[0] / 2) << 1;
-      vectorUB = scalarLB - 2;
-      for (i1 = 0; i1 <= vectorUB; i1 += 2) {
-        _mm_storeu_pd(&e_mat_data[i1],
-                      _mm_sub_pd(_mm_loadu_pd(&y_data[i1]),
-                                 _mm_loadu_pd(&e_mat_data[i1])));
-      }
-      for (i1 = scalarLB; i1 < loop_ub; i1++) {
-        e_mat_data[i1] = y_data[i1] - e_mat_data[i1];
+      for (i2 = 0; i2 < loop_ub; i2++) {
+        e_mat_data[i2] = y_data[i2] - e_mat_data[i2];
       }
     } else {
       minus(e_mat, y);
@@ -334,10 +295,10 @@ double b_GEN_SIG(const emxArray_real_T *y, const emxArray_real_T *x,
     }
     a = (double)e_mat->size[0] + 50.0;
     c_dynamic_size_checks(e_mat, e_mat, e_mat->size[0], e_mat->size[0]);
-    scalarLB = e_mat->size[0];
+    i1 = e_mat->size[0];
     var_draw = 0.0;
-    for (i1 = 0; i1 < scalarLB; i1++) {
-      var_draw += e_mat_data[i1] * e_mat_data[i1];
+    for (i2 = 0; i2 < i1; i2++) {
+      var_draw += e_mat_data[i2] * e_mat_data[i2];
     }
     emxFree_real_T(&e_mat);
     d1 = d0 + var_draw;
