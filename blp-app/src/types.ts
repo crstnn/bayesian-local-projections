@@ -93,8 +93,9 @@ export interface BlpResult {
 }
 
 export type RunEvent =
-  | { type: 'queued' }
-  | { type: 'started' }
+  | { type: 'queued'; position?: number; wait_seconds?: number }
+  | { type: 'started'; shared?: boolean }
+  | { type: 'retrying'; attempt: number; of: number; in_seconds: number }
   | { type: 'heartbeat' }
   | { type: 'progress'; draw: number; total: number; fraction: number }
   | { type: 'result'; cached: boolean; result: BlpResult }

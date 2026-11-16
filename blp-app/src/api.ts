@@ -6,6 +6,12 @@ export const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined
 
 export class ApiError extends Error {}
 
+/** Cloud Run itself refused the request (every instance busy): worth retrying.
+ * The API's own 429 (per-address limit) carries a JSON error and is not. Cloud
+ * Run's refusal usually has no CORS headers, so the browser reports it as a
+ * failed fetch (TypeError), which is retried the same way. */
+class CapacityError extends Error {}
+
 async function json<T>(resp: Response): Promise<T> {
   const body = await resp.json().catch(() => ({}));
   if (!resp.ok) throw new ApiError((body as { error?: string }).error ?? `Request failed (${resp.status}).`);
@@ -27,34 +33,66 @@ export interface RunPayload {
   controls: { name: string; values: number[] }[];
 }
 
-/** Run an estimation, streaming progress events. If the connection drops
+/** Waits between retries when every server instance is busy (seconds). */
+const CAPACITY_BACKOFF = [5, 15, 30, 60];
+
+/** Run an estimation, streaming progress events. If the stream breaks off
  * (e.g. a server restart during a deploy) the same request is submitted again:
- * results are deterministic, so the answer is unchanged. */
+ * results are deterministic, so the answer is unchanged. If the server is busy
+ * or unreachable, it waits and tries again a few times. */
 export async function runEstimation(payload: RunPayload, onEvent: (e: RunEvent) => void,
-                                    signal: AbortSignal, maxResubmits = 2): Promise<BlpResult> {
-  for (let attempt = 0; ; attempt++) {
+                                    signal: AbortSignal, maxResubmits = 2,
+                                    runId: string = crypto.randomUUID()): Promise<BlpResult> {
+  let dropped = 0;
+  let refused = 0;
+  for (;;) {
     try {
-      return await runOnce(payload, onEvent, signal);
+      return await runOnce(payload, onEvent, signal, runId);
     } catch (err) {
-      const retriable = err instanceof TypeError || (err instanceof ApiError && err.message === 'stream-ended');
-      if (signal.aborted || !retriable || attempt >= maxResubmits) {
+      if (signal.aborted) throw err;
+      if (err instanceof CapacityError || err instanceof TypeError) {
+        if (refused >= CAPACITY_BACKOFF.length) {
+          throw new ApiError('The server is busy or could not be reached. Please try again in a few minutes.');
+        }
+        const wait = CAPACITY_BACKOFF[refused++];
+        onEvent({ type: 'retrying', attempt: refused, of: CAPACITY_BACKOFF.length, in_seconds: wait });
+        await sleep(wait * 1000, signal);
+        continue;
+      }
+      const lost = err instanceof ApiError && err.message === 'stream-ended';
+      if (!lost || dropped >= maxResubmits) {
         throw err instanceof ApiError && err.message === 'stream-ended'
           ? new ApiError('The connection to the server was lost. Please run the estimation again.')
           : err;
       }
+      dropped++;
       onEvent({ type: 'queued' });
-      await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
+      await sleep(2000 * dropped, signal);
     }
   }
 }
 
-async function runOnce(payload: RunPayload, onEvent: (e: RunEvent) => void, signal: AbortSignal): Promise<BlpResult> {
+function sleep(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(resolve, ms);
+    signal.addEventListener('abort', () => { clearTimeout(t); reject(new DOMException('Aborted', 'AbortError')); },
+                            { once: true });
+  });
+}
+
+/** `runId` stays the same across resubmits of one run, so the server can tell
+ * a resubmission joining its own earlier request from someone else's run. */
+async function runOnce(payload: RunPayload, onEvent: (e: RunEvent) => void, signal: AbortSignal,
+                       runId: string): Promise<BlpResult> {
   const resp = await fetch(`${API_BASE}/api/run`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-Run-Id': runId },
     body: JSON.stringify(payload),
     signal,
   });
+  if (resp.status === 429 && !(resp.headers.get('content-type') ?? '').includes('json')) {
+    throw new CapacityError();
+  }
   if (!resp.ok || !resp.body) {
     await json(resp);
     throw new ApiError(`Request failed (${resp.status}).`);

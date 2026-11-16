@@ -1,0 +1,62 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { runEstimation, type RunPayload } from './api';
+import type { RunEvent } from './types';
+
+const payload = {} as RunPayload;
+
+function streamResponse(lines: object[]): Response {
+  const body = lines.map((l) => JSON.stringify(l)).join('\n') + '\n';
+  return new Response(body, { status: 200, headers: { 'content-type': 'application/x-ndjson' } });
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+describe('runEstimation', () => {
+  it('waits and retries when the server is busy or unreachable', async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))           // Cloud Run 429 without CORS
+      .mockResolvedValueOnce(new Response('Rate exceeded.', { status: 429 }))  // readable Cloud Run 429
+      .mockResolvedValueOnce(streamResponse([{ type: 'result', cached: true, result: { ok: 1 } }]));
+    vi.stubGlobal('fetch', fetchMock);
+    const events: RunEvent[] = [];
+    const run = runEstimation(payload, (e) => events.push(e), new AbortController().signal);
+    await vi.runAllTimersAsync();
+    await expect(run).resolves.toEqual({ ok: 1 });
+    expect(events).toEqual([
+      { type: 'retrying', attempt: 1, of: 4, in_seconds: 5 },
+      { type: 'retrying', attempt: 2, of: 4, in_seconds: 15 },
+    ]);
+  });
+
+  it('does not retry the per-address limit, which says why', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(
+      JSON.stringify({ error: 'Too many estimations from this address.' }),
+      { status: 429, headers: { 'content-type': 'application/json' } })));
+    await expect(runEstimation(payload, () => {}, new AbortController().signal))
+      .rejects.toThrow('Too many estimations');
+  });
+
+  it('gives up after the last retry with a clear message', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    const run = runEstimation(payload, () => {}, new AbortController().signal);
+    const outcome = expect(run).rejects.toThrow('busy or could not be reached');
+    await vi.runAllTimersAsync();
+    await outcome;
+  });
+
+  it('passes queue position and sharing through', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(streamResponse([
+      { type: 'queued', position: 2, wait_seconds: 150 },
+      { type: 'started', shared: true },
+      { type: 'result', cached: false, result: { ok: 2 } },
+    ])));
+    const events: RunEvent[] = [];
+    await expect(runEstimation(payload, (e) => events.push(e), new AbortController().signal)).resolves.toEqual({ ok: 2 });
+    expect(events).toEqual([{ type: 'queued', position: 2, wait_seconds: 150 }, { type: 'started', shared: true }]);
+  });
+});

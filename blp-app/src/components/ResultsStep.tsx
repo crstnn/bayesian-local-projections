@@ -12,37 +12,56 @@ import { bandTraces, PLOT_CONFIG, panelLayout, type BandSeries } from './charts'
 import { FadeIn } from './Motion';
 import Plot from './Plot';
 
+interface Running {
+  kind: 'running';
+  fraction: number;
+  draw: number;
+  total: number;
+  queued: boolean;
+  position?: number;
+  waitSeconds?: number;
+  shared?: boolean;
+  retry?: { attempt: number; of: number; inSeconds: number };
+}
+
 type Status =
-  | { kind: 'running'; fraction: number; draw: number; total: number; queued: boolean }
+  | Running
   | { kind: 'done'; result: BlpResult }
   | { kind: 'error'; message: string };
 
 /** Runs one estimation on mount; the parent remounts it (via `key`) to run again. */
 export default function ResultsStep({ payload }: { payload: RunPayload }) {
   const [status, setStatus] = useState<Status>({ kind: 'running', fraction: 0, draw: 0, total: 0, queued: false });
+  const update = (patch: Partial<Running>) => setStatus((s) => (s.kind === 'running' ? { ...s, ...patch } : s));
+  // One id per run (this component remounts for each run), kept when React
+  // re-runs the effect in development or the request is resubmitted
+  const [runId] = useState(() => crypto.randomUUID());
   const ctrl = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const c = new AbortController();
     ctrl.current = c;
     runEstimation(payload, (e) => {
-      if (e.type === 'progress') setStatus({ kind: 'running', fraction: e.fraction, draw: e.draw, total: e.total, queued: false });
-      if (e.type === 'queued') setStatus((s) => (s.kind === 'running' ? { ...s, queued: true } : s));
-    }, c.signal)
+      if (e.type === 'progress') update({ fraction: e.fraction, draw: e.draw, total: e.total, queued: false, retry: undefined });
+      if (e.type === 'queued') update({ queued: true, position: e.position, waitSeconds: e.wait_seconds, retry: undefined });
+      if (e.type === 'started') update({ queued: false, shared: e.shared, retry: undefined });
+      if (e.type === 'retrying') update({ retry: { attempt: e.attempt, of: e.of, inSeconds: e.in_seconds } });
+    }, c.signal, undefined, runId)
       .then((result) => setStatus({ kind: 'done', result }))
       .catch((err: Error) => { if (!c.signal.aborted) setStatus({ kind: 'error', message: err.message }); });
     return () => c.abort();
-  }, [payload]);
+  }, [payload, runId]);
 
   if (status.kind === 'running') {
     return (
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
-        <Typography sx={{ mb: 1.5 }}>
-          {status.queued ? 'Waiting for the server…' : status.total ? `Gibbs sampling: draw ${status.draw} of ${status.total}` : 'Starting the estimation…'}
-        </Typography>
-        <LinearProgress variant={status.total ? 'determinate' : 'indeterminate'} value={status.fraction * 100} />
+        <Typography sx={{ mb: 1.5 }}>{runningTitle(status)}</Typography>
+        <LinearProgress variant={status.total && !status.queued ? 'determinate' : 'indeterminate'}
+                        value={status.fraction * 100} />
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
-          Typical runs take from under a minute to a few minutes depending on the horizon and number of variables.
+          {status.shared
+            ? 'Someone else is running the same estimation, so you are sharing their run.'
+            : 'Typical runs take from under a minute to a few minutes depending on the horizon and number of variables.'}
         </Typography>
         <Button sx={{ mt: 2 }} onClick={() => { ctrl.current?.abort(); setStatus({ kind: 'error', message: 'Estimation cancelled.' }); }}>
           Cancel
@@ -52,6 +71,26 @@ export default function ResultsStep({ payload }: { payload: RunPayload }) {
   }
   if (status.kind === 'error') return <Alert severity="error">{status.message}</Alert>;
   return <FadeIn id="results"><Results result={status.result} /></FadeIn>;
+}
+
+const ORDINAL = ['', 'next', '2nd', '3rd'];
+
+function minutes(seconds: number): string {
+  const m = Math.max(1, Math.round(seconds / 60));
+  return m === 1 ? 'about a minute' : `about ${m} minutes`;
+}
+
+function runningTitle(s: Running): string {
+  if (s.retry) {
+    return `The server is busy or could not be reached. Trying again in ${s.retry.inSeconds} s `
+      + `(attempt ${s.retry.attempt} of ${s.retry.of})…`;
+  }
+  if (s.queued) {
+    if (!s.position) return 'Waiting for the server…';
+    const place = s.position === 1 ? 'You are next in line' : `You are ${ORDINAL[s.position] ?? `${s.position}th`} in line`;
+    return s.waitSeconds ? `${place}: ${minutes(s.waitSeconds)} until your run starts.` : `${place}.`;
+  }
+  return s.total ? `Gibbs sampling: draw ${s.draw} of ${s.total}` : 'Starting the estimation…';
 }
 
 function Results({ result }: { result: BlpResult }) {
