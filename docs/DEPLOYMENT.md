@@ -39,6 +39,10 @@ cd bayesian-local-projections
 PROJECT_ID=<project-id> GITHUB_REPO=crstnn/bayesian-local-projections bash infra/gcp-setup.sh
 ```
 
+While the repository is private, cloning asks for GitHub credentials. The
+script needs no other file, so it is simpler to upload `infra/gcp-setup.sh`
+(Cloud Shell's **⋮ > Upload**) and run `PROJECT_ID=... GITHUB_REPO=... bash gcp-setup.sh`.
+
 It prompts for the FRED key (stored only in Secret Manager) and creates:
 
 * the APIs it needs, and an Artifact Registry repository `blp` that keeps the 2
@@ -70,8 +74,9 @@ It prints five values for the next step. Running it again is safe.
 
 ### 4. First deploy
 
-1. **Actions > Deploy > Run workflow**, with the latest api version (and the
-   latest web version) shown under Releases. The run summary shows the service URL,
+1. **Actions > Deploy > Run workflow**, with the latest api version shown under
+   Releases (for example `0.4.1`) and web left empty: the site deploys in the
+   next step. The run summary shows the service URL,
    `https://blp-api-<hash>.<region>.run.app`, and its health check.
 2. Put that URL in `blp-app/.env.production` as `VITE_API_BASE_URL` and push it
    to `main` as `fix(deploy): point the site at the Cloud Run API`. That
