@@ -116,6 +116,9 @@ Breaking changes get a `!` (`feat(api)!: ...`) and a line starting
 `!` commit; the Commitlint check enforces it on PRs. Merges are squash or rebase
 (no merge commits), so every commit on `main` is a conventional commit.
 
+`main` only accepts pull requests, merged once CI and Commitlint pass: work on a
+branch, open a PR, and merge it when the checks are green.
+
 The API and the site are versioned separately. On every merge to `main`, CI runs,
 then `scripts/release.sh` bumps the version of each part whose files changed,
 updates its `CHANGELOG.md`, commits once to `main`, tags `api-v<version>` /
