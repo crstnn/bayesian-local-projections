@@ -24,7 +24,7 @@ function out = BLP_gibbs_linear_core(endogenous_variables, shock_series, opts)
 %     shock_series          : T x k matrix of observed shock(s)
 %     opts                  : struct of settings; see DEFAULTS below.
 %                             Any field you omit takes the value used in
-%                             BLP_Gibbs_linear_NZ.m's global settings.
+%                             the NZ benchmark settings.
 %
 %   Output (struct)
 %     out.irfmm            : MM x (l*N*(h_max+1)) matrix of post-burn-in
@@ -54,7 +54,7 @@ function out = BLP_gibbs_linear_core(endogenous_variables, shock_series, opts)
 
 coder.varsize('betag1','vjb','instrumented_variables','instrumented_variables_iv_fixed','irfdiffmm','sr_i','sr_first','v','x_other_lags','x_other_lags_ps','xt','zt','Bayes_irfs','Bayes_irfs_median','Bayes_irfs_lower','Bayes_irfs_upper',[Inf Inf]); %MATLAB Coder: arrays grown in loops (no effect in MATLAB)
 
-%% Defaults -- same values as the global settings in BLP_Gibbs_linear_NZ.m
+%% Defaults -- the NZ benchmark settings
 controls                  = getopt(opts,'controls',0);
 block_exogenous_controls  = getopt(opts,'block_exogenous_controls',0);
 dummies1                  = getopt(opts,'dummies1',zeros(size(endogenous_variables,1),1));
