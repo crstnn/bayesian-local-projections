@@ -165,7 +165,7 @@ compiled into public JavaScript, so they must never contain secrets.
 | Concurrent runs, rate limit, run timeout | `server/.env.production` (`RUN_SLOTS`, `RUNS_PER_HOUR`, `MAX_RUN_SECONDS`) |
 | Backend URL used by the site | `blp-app/.env.production` `VITE_API_BASE_URL` |
 | Custom domain vs github.io path | `blp-app/.env.production` `VITE_BASE` |
-| Google Analytics | `blp-app/.env.production` `VITE_GA_ID` |
+| Google Analytics (Google tag) | `blp-app/.env.production` `VITE_GOOGLE_TAG_ID` |
 | Production FRED key | Secret Manager: `gcloud secrets versions add fred-api-key --data-file=-` |
 | Your local FRED key | `server/.env` (gitignored) |
 
@@ -297,7 +297,7 @@ What a visitor can send, and why it cannot run anything on the server:
   variables, and deploy versions must match `1.2.3`.
 * **Browser.** Data stays in the visitor's tab until they run an estimation;
   React escapes all text, and the site sets no cookies unless Google Analytics
-  (`VITE_GA_ID`) is turned on.
+  (`VITE_GOOGLE_TAG_ID`) is turned on.
 
 ## Operations
 
