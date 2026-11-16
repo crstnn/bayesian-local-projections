@@ -63,6 +63,15 @@ def create_app(config: Config | None = None, fred: FredClient | None = None) -> 
     def too_large(_):
         return jsonify(error="The request is too large."), 413
 
+    # Every error from the API is JSON, like the rest of its answers
+    @app.errorhandler(404)
+    def not_found(_):
+        return jsonify(error="There is nothing at this address."), 404
+
+    @app.errorhandler(405)
+    def method_not_allowed(exc):
+        return jsonify(error="This address doesn't accept that method."), 405, {"Allow": ", ".join(exc.valid_methods)}
+
     @app.get("/api/health")
     def health():
         return jsonify(status="ok", env=config.env, version=config.version, fred=bool(config.fred_api_key),

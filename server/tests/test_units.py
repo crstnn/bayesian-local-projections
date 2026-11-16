@@ -208,3 +208,12 @@ def test_a_run_that_dies_suggests_the_usual_causes(monkeypatch):
     sched = Scheduler(1, ResultCache(), ProcessExecutor(None), max_run_seconds=10, queue_wait=300)
     last = list(sched.stream(parse_run_request(run_payload())))[-1]
     assert '"code":"failed"' in last and "move together exactly" in last
+
+
+def test_unknown_addresses_and_methods_get_json_errors():
+    client = create_app(Config(runs_per_hour=0)).test_client()
+    missing = client.get("/nope")
+    assert missing.status_code == 404 and "error" in missing.get_json()
+    wrong = client.get("/api/run")
+    assert wrong.status_code == 405 and "error" in wrong.get_json()
+    assert "POST" in wrong.headers["Allow"]
