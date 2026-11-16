@@ -133,12 +133,50 @@ void emxEnsureCapacity_real_T(emxArray_real_T *emxArray, int oldNumel)
 
 void emxFreeStruct_struct_T(b_struct_T *pStruct)
 {
+  emxFree_real_T(&pStruct->dummies1);
+  emxFree_real_T(&pStruct->dummies2);
+  emxFree_real_T(&pStruct->block_exogenous_controls);
+}
+
+void emxFreeStruct_struct_T1(c_struct_T *pStruct)
+{
+  emxFree_real_T(&pStruct->irfs);
+  emxFree_real_T(&pStruct->ses);
+  emxFree_real_T(&pStruct->irfs_lower);
+  emxFree_real_T(&pStruct->irfs_upper);
+  emxFree_real_T(&pStruct->Bayes_irfs);
+  emxFree_real_T(&pStruct->Bayes_ses);
+  emxFree_real_T(&pStruct->Bayes_irfs_median);
+  emxFree_real_T(&pStruct->Bayes_irfs_lower);
+  emxFree_real_T(&pStruct->Bayes_irfs_upper);
+  emxFree_real_T(&pStruct->posterior_moments);
+  emxFree_real_T(&pStruct->sc_pe);
+  emxFree_real_T(&pStruct->sc_sd);
+  emxFree_real_T(&pStruct->sc_lower);
+  emxFree_real_T(&pStruct->sc_upper);
+  emxFree_real_T(&pStruct->sc2_pe);
+  emxFree_real_T(&pStruct->sc2_lower);
+  emxFree_real_T(&pStruct->sc2_upper);
+  emxFree_real_T(&pStruct->sc5_pe);
+  emxFree_real_T(&pStruct->sc5_sd);
+  emxFree_real_T(&pStruct->sc5_lower);
+  emxFree_real_T(&pStruct->sc5_upper);
+  emxFree_real_T(&pStruct->Bayes_irfs_compare);
+  emxFree_real_T(&pStruct->Bayes_ses_compare);
+  emxFree_real_T(&pStruct->Bayes_irfs_lower_compare);
+  emxFree_real_T(&pStruct->Bayes_irfs_upper_compare);
+  emxFree_real_T(&pStruct->irfmm);
+  emxFree_real_T(&pStruct->irfdiffmm);
+}
+
+void emxFreeStruct_struct_T2(d_struct_T *pStruct)
+{
   emxFree_real_T(&pStruct->block_exogenous_controls);
   emxFree_real_T(&pStruct->dummies1);
   emxFree_real_T(&pStruct->dummies2);
 }
 
-void emxFreeStruct_struct_T1(struct_T *pStruct)
+void emxFreeStruct_struct_T3(struct_T *pStruct)
 {
   emxFree_real_T(&pStruct->irfmm);
   emxFree_real_T(&pStruct->irfdiffmm);
@@ -191,6 +229,46 @@ void emxFree_real_T(emxArray_real_T **pEmxArray)
 
 void emxInitStruct_struct_T(b_struct_T *pStruct)
 {
+  emxInit_real_T(&pStruct->dummies1, 1);
+  emxInit_real_T(&pStruct->dummies2, 1);
+  emxInit_real_T(&pStruct->block_exogenous_controls, 2);
+  pStruct->sign_restrictions.size[0] = 0;
+}
+
+void emxInitStruct_struct_T1(c_struct_T *pStruct)
+{
+  emxInit_real_T(&pStruct->irfs, 2);
+  emxInit_real_T(&pStruct->ses, 2);
+  emxInit_real_T(&pStruct->irfs_lower, 2);
+  emxInit_real_T(&pStruct->irfs_upper, 2);
+  emxInit_real_T(&pStruct->Bayes_irfs, 2);
+  emxInit_real_T(&pStruct->Bayes_ses, 2);
+  emxInit_real_T(&pStruct->Bayes_irfs_median, 2);
+  emxInit_real_T(&pStruct->Bayes_irfs_lower, 2);
+  emxInit_real_T(&pStruct->Bayes_irfs_upper, 2);
+  emxInit_real_T(&pStruct->posterior_moments, 2);
+  emxInit_real_T(&pStruct->sc_pe, 2);
+  emxInit_real_T(&pStruct->sc_sd, 2);
+  emxInit_real_T(&pStruct->sc_lower, 2);
+  emxInit_real_T(&pStruct->sc_upper, 2);
+  emxInit_real_T(&pStruct->sc2_pe, 2);
+  emxInit_real_T(&pStruct->sc2_lower, 2);
+  emxInit_real_T(&pStruct->sc2_upper, 2);
+  emxInit_real_T(&pStruct->sc5_pe, 2);
+  emxInit_real_T(&pStruct->sc5_sd, 2);
+  emxInit_real_T(&pStruct->sc5_lower, 2);
+  emxInit_real_T(&pStruct->sc5_upper, 2);
+  emxInit_real_T(&pStruct->Bayes_irfs_compare, 2);
+  emxInit_real_T(&pStruct->Bayes_ses_compare, 2);
+  emxInit_real_T(&pStruct->Bayes_irfs_lower_compare, 2);
+  emxInit_real_T(&pStruct->Bayes_irfs_upper_compare, 2);
+  emxInit_real_T(&pStruct->irfmm, 2);
+  emxInit_real_T(&pStruct->irfdiffmm, 2);
+  pStruct->norm_sign.size[0] = 0;
+}
+
+void emxInitStruct_struct_T2(d_struct_T *pStruct)
+{
   pStruct->norm_sign.size[0] = 0;
   emxInit_real_T(&pStruct->block_exogenous_controls, 2);
   emxInit_real_T(&pStruct->dummies1, 1);
@@ -198,7 +276,7 @@ void emxInitStruct_struct_T(b_struct_T *pStruct)
   pStruct->sign_restrictions.size[0] = 0;
 }
 
-void emxInitStruct_struct_T1(struct_T *pStruct)
+void emxInitStruct_struct_T3(struct_T *pStruct)
 {
   emxInit_real_T(&pStruct->irfmm, 2);
   emxInit_real_T(&pStruct->irfdiffmm, 2);

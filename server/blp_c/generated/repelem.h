@@ -13,6 +13,7 @@
 #define REPELEM_H
 
 /* Include files */
+#include "blp_webtool_entry_types.h"
 #include "rtwtypes.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -25,7 +26,7 @@ extern "C" {
 #endif
 
 /* Function Declarations */
-int repelem(const double x_data[], double varargin_1, double y_data[]);
+void repelem(const double x_data[], double varargin_1, emxArray_real_T *y);
 
 #ifdef __cplusplus
 }

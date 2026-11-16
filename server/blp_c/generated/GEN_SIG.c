@@ -31,12 +31,12 @@ static rtEqualityCheckInfo emlrtECI = {
 };
 
 /* Function Declarations */
-static void binary_expand_op_44(emxArray_real_T *in1,
+static void binary_expand_op_53(emxArray_real_T *in1,
                                 const emxArray_real_T *in2,
                                 const emxArray_real_T *in3);
 
 /* Function Definitions */
-static void binary_expand_op_44(emxArray_real_T *in1,
+static void binary_expand_op_53(emxArray_real_T *in1,
                                 const emxArray_real_T *in2,
                                 const emxArray_real_T *in3)
 {
@@ -79,14 +79,14 @@ static void binary_expand_op_44(emxArray_real_T *in1,
 double GEN_SIG(const emxArray_real_T *y, const emxArray_real_T *x,
                const emxArray_real_T *betagl, double d0, bool prior_only)
 {
-  static rtRunTimeErrorInfo m_emlrtRTEI = {
+  static rtRunTimeErrorInfo n_emlrtRTEI = {
       16,               /* lineNo */
       "mrdivide_helper" /* fName */
   };
   emxArray_real_T *b_y;
   emxArray_real_T *e_mat;
-  double t2_data[11];
   double d1_data[4];
+  double t2_data[2];
   const double *betagl_data;
   const double *x_data;
   const double *y_data;
@@ -192,7 +192,7 @@ double GEN_SIG(const emxArray_real_T *y, const emxArray_real_T *x,
         }
       }
     } else {
-      binary_expand_op_44(e_mat, y, b_y);
+      binary_expand_op_53(e_mat, y, b_y);
       e_mat_data = e_mat->data;
     }
     emxFree_real_T(&b_y);
@@ -229,11 +229,11 @@ double GEN_SIG(const emxArray_real_T *y, const emxArray_real_T *x,
   /* MATLAB Coder: define w on every path (only stays NaN if a is NaN) */
   var_draw = rg2(var_draw);
   if (d1_size[1] != 1) {
-    j_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    m_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   mrdiv(var_draw * 2.0, d1_data, d1_size, t2_data, t2_size);
   if (t2_size[1] != 1) {
-    j_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    m_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   return 1.0 / t2_data[0];
 }
@@ -329,7 +329,7 @@ double b_GEN_SIG(const emxArray_real_T *y, const emxArray_real_T *x,
         e_mat_data[i1] = y_data[i1] - e_mat_data[i1];
       }
     } else {
-      b_minus(e_mat, y);
+      minus(e_mat, y);
       e_mat_data = e_mat->data;
     }
     a = (double)e_mat->size[0] + 50.0;

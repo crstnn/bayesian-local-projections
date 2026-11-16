@@ -20,7 +20,7 @@
 #include <string.h>
 
 /* Variable Definitions */
-static rtRunTimeErrorInfo l_emlrtRTEI = {
+static rtRunTimeErrorInfo m_emlrtRTEI = {
     56,    /* lineNo */
     "chol" /* fName */
 };
@@ -41,7 +41,7 @@ static void x_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 
 void b_chol(emxArray_real_T *A)
 {
-  static rtRunTimeErrorInfo m_emlrtRTEI = {
+  static rtRunTimeErrorInfo n_emlrtRTEI = {
       109,   /* lineNo */
       "chol" /* fName */
   };
@@ -51,7 +51,7 @@ void b_chol(emxArray_real_T *A)
   int n;
   int u0;
   if (A->size[0] != A->size[1]) {
-    k_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
+    g_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
   }
   u0 = A->size[0];
   n = A->size[1];
@@ -73,7 +73,7 @@ void b_chol(emxArray_real_T *A)
       }
     }
     if (u0 != 0) {
-      x_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+      x_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
   }
 }
@@ -86,7 +86,7 @@ int chol(emxArray_real_T *A, int *jmax)
   int j;
   int n;
   if (A->size[0] != A->size[1]) {
-    k_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
+    g_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
   }
   flag = A->size[0];
   n = A->size[1];

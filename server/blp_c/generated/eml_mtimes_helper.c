@@ -28,12 +28,12 @@ static rtRunTimeErrorInfo e_emlrtRTEI = {
 };
 
 /* Function Declarations */
-static void g_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void e_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
-static void h_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void f_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
-static void g_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void e_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr,
           "Incorrect dimensions for matrix multiplication. Check that the "
@@ -47,7 +47,7 @@ static void g_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
   abort();
 }
 
-static void h_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void f_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr,
           "Unable to multiply scalar by non-scalar because inner dimensions "
@@ -65,9 +65,9 @@ void b_dynamic_size_checks(const emxArray_real_T *a, const emxArray_real_T *b,
 {
   if (innerDimA != innerDimB) {
     if (((a->size[0] == 1) && (a->size[1] == 1)) || (b->size[0] == 1)) {
-      h_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
+      f_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
     } else {
-      g_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);
+      e_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);
     }
   }
 }
@@ -77,9 +77,9 @@ void c_dynamic_size_checks(const emxArray_real_T *a, const emxArray_real_T *b,
 {
   if (innerDimA != innerDimB) {
     if ((a->size[0] == 1) || (b->size[0] == 1)) {
-      h_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
+      f_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
     } else {
-      g_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);
+      e_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);
     }
   }
 }
@@ -89,9 +89,9 @@ void d_dynamic_size_checks(const emxArray_real_T *a, const int b_size[2],
 {
   if (innerDimA != innerDimB) {
     if (((a->size[0] == 1) && (a->size[1] == 1)) || (b_size[1] == 1)) {
-      h_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
+      f_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
     } else {
-      g_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);
+      e_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);
     }
   }
 }
@@ -102,9 +102,9 @@ void dynamic_size_checks(const emxArray_real_T *a, const emxArray_real_T *b,
   if (innerDimA != innerDimB) {
     if (((a->size[0] == 1) && (a->size[1] == 1)) ||
         ((b->size[0] == 1) && (b->size[1] == 1))) {
-      h_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
+      f_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
     } else {
-      g_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);
+      e_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);
     }
   }
 }

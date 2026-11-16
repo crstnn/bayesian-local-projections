@@ -33,13 +33,13 @@ static bool warned_fallback;
 static bool warned_fallback_not_empty;
 
 /* Function Declarations */
-static void binary_expand_op_45(emxArray_real_T *in1,
+static void b_plus(emxArray_real_T *in1, const emxArray_real_T *in2);
+
+static void binary_expand_op_54(emxArray_real_T *in1,
                                 const emxArray_real_T *in2, int in3, int in4,
                                 const emxArray_real_T *in5);
 
 static void c_plus(emxArray_real_T *in1, const emxArray_real_T *in2);
-
-static void d_plus(emxArray_real_T *in1, const emxArray_real_T *in2);
 
 static int div_s32(int numerator, int denominator);
 
@@ -50,41 +50,7 @@ static void times(emxArray_real_T *in1, const emxArray_real_T *in2);
 static void v_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
-static void binary_expand_op_45(emxArray_real_T *in1,
-                                const emxArray_real_T *in2, int in3, int in4,
-                                const emxArray_real_T *in5)
-{
-  const double *in2_data;
-  const double *in5_data;
-  double *in1_data;
-  int i;
-  int loop_ub;
-  int stride_0_1;
-  int stride_1_1;
-  in5_data = in5->data;
-  in2_data = in2->data;
-  stride_0_1 = in1->size[0] * in1->size[1];
-  in1->size[0] = 1;
-  if (in5->size[0] == 1) {
-    in1->size[1] = div_s32(in4, in3) + 1;
-  } else {
-    in1->size[1] = in5->size[0];
-  }
-  emxEnsureCapacity_real_T(in1, stride_0_1);
-  in1_data = in1->data;
-  stride_0_1 = (div_s32(in4, in3) + 1 != 1);
-  stride_1_1 = (in5->size[0] != 1);
-  if (in5->size[0] == 1) {
-    loop_ub = div_s32(in4, in3) + 1;
-  } else {
-    loop_ub = in5->size[0];
-  }
-  for (i = 0; i < loop_ub; i++) {
-    in1_data[i] = in2_data[in3 * (i * stride_0_1)] + in5_data[i * stride_1_1];
-  }
-}
-
-static void c_plus(emxArray_real_T *in1, const emxArray_real_T *in2)
+static void b_plus(emxArray_real_T *in1, const emxArray_real_T *in2)
 {
   emxArray_real_T *b_in2;
   const double *in2_data;
@@ -121,7 +87,41 @@ static void c_plus(emxArray_real_T *in1, const emxArray_real_T *in2)
   emxFree_real_T(&b_in2);
 }
 
-static void d_plus(emxArray_real_T *in1, const emxArray_real_T *in2)
+static void binary_expand_op_54(emxArray_real_T *in1,
+                                const emxArray_real_T *in2, int in3, int in4,
+                                const emxArray_real_T *in5)
+{
+  const double *in2_data;
+  const double *in5_data;
+  double *in1_data;
+  int i;
+  int loop_ub;
+  int stride_0_1;
+  int stride_1_1;
+  in5_data = in5->data;
+  in2_data = in2->data;
+  stride_0_1 = in1->size[0] * in1->size[1];
+  in1->size[0] = 1;
+  if (in5->size[0] == 1) {
+    in1->size[1] = div_s32(in4, in3) + 1;
+  } else {
+    in1->size[1] = in5->size[0];
+  }
+  emxEnsureCapacity_real_T(in1, stride_0_1);
+  in1_data = in1->data;
+  stride_0_1 = (div_s32(in4, in3) + 1 != 1);
+  stride_1_1 = (in5->size[0] != 1);
+  if (in5->size[0] == 1) {
+    loop_ub = div_s32(in4, in3) + 1;
+  } else {
+    loop_ub = in5->size[0];
+  }
+  for (i = 0; i < loop_ub; i++) {
+    in1_data[i] = in2_data[in3 * (i * stride_0_1)] + in5_data[i * stride_1_1];
+  }
+}
+
+static void c_plus(emxArray_real_T *in1, const emxArray_real_T *in2)
 {
   emxArray_real_T *b_in1;
   const double *in2_data;
@@ -250,32 +250,32 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
               const double sign_restr_data[], const int sign_restr_size[2],
               emxArray_real_T *beta_draw)
 {
-  static rtBoundsCheckInfo g_emlrtBCI = {
+  static rtBoundsCheckInfo m_emlrtBCI = {
       135,         /* lineNo */
       "norm_sign", /* aName */
       "GEN_BETA"   /* fName */
   };
-  static rtBoundsCheckInfo h_emlrtBCI = {
+  static rtBoundsCheckInfo n_emlrtBCI = {
       135,         /* lineNo */
       "beta_draw", /* aName */
       "GEN_BETA"   /* fName */
   };
-  static rtBoundsCheckInfo i_emlrtBCI = {
+  static rtBoundsCheckInfo o_emlrtBCI = {
       158,         /* lineNo */
       "norm_sign", /* aName */
       "GEN_BETA"   /* fName */
   };
-  static rtBoundsCheckInfo j_emlrtBCI = {
+  static rtBoundsCheckInfo p_emlrtBCI = {
       158,         /* lineNo */
       "beta_draw", /* aName */
       "GEN_BETA"   /* fName */
   };
-  static rtBoundsCheckInfo k_emlrtBCI = {
+  static rtBoundsCheckInfo q_emlrtBCI = {
       162,         /* lineNo */
       "norm_sign", /* aName */
       "GEN_BETA"   /* fName */
   };
-  static rtBoundsCheckInfo l_emlrtBCI = {
+  static rtBoundsCheckInfo r_emlrtBCI = {
       162,         /* lineNo */
       "beta_draw", /* aName */
       "GEN_BETA"   /* fName */
@@ -284,7 +284,7 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
       95,        /* lineNo */
       "GEN_BETA" /* fName */
   };
-  static rtDoubleCheckInfo emlrtDCI = {
+  static rtDoubleCheckInfo c_emlrtDCI = {
       95,        /* lineNo */
       "GEN_BETA" /* fName */
   };
@@ -313,7 +313,7 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
       96,        /* lineNo */
       "GEN_BETA" /* fName */
   };
-  static rtRunTimeErrorInfo m_emlrtRTEI = {
+  static rtRunTimeErrorInfo n_emlrtRTEI = {
       16,    /* lineNo */
       "chol" /* fName */
   };
@@ -535,7 +535,7 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
       accept = 0;
     } else {
       if ((double)x->size[1] + 1.0 != x->size[1] + 1) {
-        rtIntegerError((double)x->size[1] + 1.0, &emlrtDCI);
+        rtIntegerError((double)x->size[1] + 1.0, &c_emlrtDCI);
       }
       i5 = x->size[1] + 1;
     }
@@ -551,7 +551,7 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
         beta_draw_data[j] = A_data[i3 * j] + b0_v_diag_inv_data[j];
       }
     } else {
-      binary_expand_op_45(r, A, i3, vectorUB, b0_v_diag_inv);
+      binary_expand_op_54(r, A, i3, vectorUB, b0_v_diag_inv);
       beta_draw_data = r->data;
     }
     loop_ub = div_s32(accept - 1, i5) + 1;
@@ -615,7 +615,7 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
         b0_v_diag_inv_data[j] += b1_m_data[j];
       }
     } else {
-      d_plus(b0_v_diag_inv, b1_m);
+      c_plus(b0_v_diag_inv, b1_m);
       b0_v_diag_inv_data = b0_v_diag_inv->data;
     }
     loop_ub = xstar->size[0] * xstar->size[1];
@@ -630,7 +630,7 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
     vectorUB = chol(xstar, &accept);
     xstar_data = xstar->data;
     if ((accept > xstar->size[0]) || (accept > xstar->size[1])) {
-      v_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+      v_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     if (accept < 1) {
       accept = 0;
@@ -742,7 +742,7 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
           beta_draw_data[j] += b1_m_data[j];
         }
       } else {
-        c_plus(beta_draw, b1_m);
+        b_plus(beta_draw, b1_m);
         beta_draw_data = beta_draw->data;
       }
     } else {
@@ -783,7 +783,7 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
           beta_draw_data[j] += b1_m_data[j];
         }
       } else {
-        c_plus(beta_draw, b1_m);
+        b_plus(beta_draw, b1_m);
         beta_draw_data = beta_draw->data;
       }
     }
@@ -796,11 +796,11 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
         for (j = 0; j < loop_ub; j++) {
           if ((int)((unsigned int)j + 1U) > norm_sign_size) {
             rtDynamicBoundsError((int)((unsigned int)j + 1U), 1, norm_sign_size,
-                                 &g_emlrtBCI);
+                                 &m_emlrtBCI);
           }
           if ((int)((unsigned int)j + 1U) > beta_draw->size[0]) {
             rtDynamicBoundsError((int)((unsigned int)j + 1U), 1,
-                                 beta_draw->size[0], &h_emlrtBCI);
+                                 beta_draw->size[0], &n_emlrtBCI);
           }
           if (sign_restr_data[0] * norm_sign_data[j] * beta_draw_data[j] <
               0.0) {
@@ -816,11 +816,11 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
         if ((i == 2.0) || (i == 3.0)) {
           if ((int)((unsigned int)j + 1U) > norm_sign_size) {
             rtDynamicBoundsError((int)((unsigned int)j + 1U), 1, norm_sign_size,
-                                 &i_emlrtBCI);
+                                 &o_emlrtBCI);
           }
           if ((int)((unsigned int)j + 1U) > beta_draw->size[0]) {
             rtDynamicBoundsError((int)((unsigned int)j + 1U), 1,
-                                 beta_draw->size[0], &j_emlrtBCI);
+                                 beta_draw->size[0], &p_emlrtBCI);
           }
           if (norm_sign_data[j] * beta_draw_data[j] > 0.0) {
             /* sign restriction that GDP and inflation falls */
@@ -830,11 +830,11 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
         if (i == 4.0) {
           if ((int)((unsigned int)j + 1U) > norm_sign_size) {
             rtDynamicBoundsError((int)((unsigned int)j + 1U), 1, norm_sign_size,
-                                 &k_emlrtBCI);
+                                 &q_emlrtBCI);
           }
           if ((int)((unsigned int)j + 1U) > beta_draw->size[0]) {
             rtDynamicBoundsError((int)((unsigned int)j + 1U), 1,
-                                 beta_draw->size[0], &l_emlrtBCI);
+                                 beta_draw->size[0], &r_emlrtBCI);
           }
           if (norm_sign_data[j] * beta_draw_data[j] < 0.0) {
             /* sign restriction to remove exchange rate puzzle */

@@ -76,7 +76,7 @@ int xpotrf(int n, emxArray_real_T *A, int lda)
               overflow = (b > MAX_int32_T - lda);
             }
             if (lda == 0) {
-              d_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
+              j_rtErrorWithMessageID(f_emlrtRTEI.fName, f_emlrtRTEI.lineNo);
             }
             if (overflow) {
               eml_int_forloop_overflow_error();

@@ -17,18 +17,18 @@
 #include <string.h>
 
 /* Variable Definitions */
-static rtRunTimeErrorInfo h_emlrtRTEI = {
+static rtRunTimeErrorInfo i_emlrtRTEI = {
     122,          /* lineNo */
     "errOrWarnIf" /* fName */
 };
 
 /* Function Declarations */
-static void m_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void n_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 static void p_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
-static void m_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void n_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr,
           "The sizes of the inputs supplied at run time are incompatible with "
@@ -77,7 +77,7 @@ void b_indexShapeCheck(const int matrixSize[2], const int indexSize[2])
       nonSingletonDimFound = true;
     }
     if (nonSingletonDimFound) {
-      p_rtErrorWithMessageID(h_emlrtRTEI.fName, h_emlrtRTEI.lineNo);
+      p_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
     }
   }
 }
@@ -85,7 +85,7 @@ void b_indexShapeCheck(const int matrixSize[2], const int indexSize[2])
 void indexShapeCheck(int matrixSize, const int indexSize[2])
 {
   if ((matrixSize == 1) && (indexSize[1] != 1)) {
-    m_rtErrorWithMessageID(h_emlrtRTEI.fName, h_emlrtRTEI.lineNo);
+    n_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
   }
 }
 

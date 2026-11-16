@@ -26,7 +26,7 @@ extern "C" {
 #endif
 
 /* Function Declarations */
-void b_minus(emxArray_real_T *in1, const emxArray_real_T *in2);
+void minus(emxArray_real_T *in1, const emxArray_real_T *in2);
 
 double ols_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
                emxArray_real_T *b, emxArray_real_T *u, emxArray_real_T *se);

@@ -30,14 +30,16 @@ extern void b_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 extern void c_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
-extern void d_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
-
 extern void emlrtDimSizeImpxCheckR2021b(const int aDim1, const int aDim2,
                                         const rtEqualityCheckInfo *aInfo);
 
+extern void g_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+
+extern void i_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+
 extern void j_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
-extern void k_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+extern void m_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 extern void r_rtErrorWithMessageID(const char *r, const char *aFcnName,
                                    int aLineNum);
@@ -46,6 +48,8 @@ extern void rtAddSizeString(char *aBuf, const int aDim);
 
 extern void rtDynamicBoundsError(int aIndexValue, int aLoBound, int aHiBound,
                                  const rtBoundsCheckInfo *aInfo);
+
+extern void rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 extern void rtGenSizeString(const int aNDims, const int *aDims, char *aBuf);
 

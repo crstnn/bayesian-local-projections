@@ -25,21 +25,21 @@
 #include <string.h>
 
 /* Variable Definitions */
-static rtRunTimeErrorInfo f_emlrtRTEI = {
+static rtRunTimeErrorInfo g_emlrtRTEI = {
     12,       /* lineNo */
     "xzgetrs" /* fName */
 };
 
-static rtRunTimeErrorInfo g_emlrtRTEI = {
+static rtRunTimeErrorInfo h_emlrtRTEI = {
     16,        /* lineNo */
     "mldivide" /* fName */
 };
 
 /* Function Declarations */
-static void i_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void l_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
-static void i_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void l_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr,
           "The call site of the LAPACK routine xGETRS requires unimplemented "
@@ -69,7 +69,7 @@ void b_mldivide(const emxArray_real_T *A, emxArray_real_T *B)
   B_data = B->data;
   A_data = A->data;
   if (B->size[0] != A->size[0]) {
-    j_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
+    m_rtErrorWithMessageID(h_emlrtRTEI.fName, h_emlrtRTEI.lineNo);
   }
   emxInit_real_T(&b_A, 2);
   emxInit_real_T(&tau, 1);
@@ -113,7 +113,7 @@ void b_mldivide(const emxArray_real_T *A, emxArray_real_T *B)
     jpvt_data = jpvt->data;
     b_A_data = b_A->data;
     if (A->size[0] != b_A->size[0]) {
-      i_rtErrorWithMessageID(f_emlrtRTEI.fName, f_emlrtRTEI.lineNo);
+      l_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
     }
     LDA = b_A->size[0];
     for (i = 0; i <= n - 2; i++) {
@@ -261,7 +261,7 @@ void mldivide(const emxArray_real_T *A, const emxArray_real_T *B,
   B_data = B->data;
   A_data = A->data;
   if (B->size[0] != A->size[0]) {
-    j_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
+    m_rtErrorWithMessageID(h_emlrtRTEI.fName, h_emlrtRTEI.lineNo);
   }
   emxInit_real_T(&b_A, 2);
   emxInit_real_T(&tau, 1);
@@ -316,7 +316,7 @@ void mldivide(const emxArray_real_T *A, const emxArray_real_T *B,
     jpvt_data = jpvt->data;
     b_A_data = b_A->data;
     if (A->size[0] != b_A->size[0]) {
-      i_rtErrorWithMessageID(f_emlrtRTEI.fName, f_emlrtRTEI.lineNo);
+      l_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
     }
     for (i = 0; i <= n - 2; i++) {
       jBcol = jpvt_data[i];

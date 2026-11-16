@@ -76,7 +76,7 @@ void b_any(const emxArray_boolean_T *x, emxArray_boolean_T *y)
       overflow = (i2 > MAX_int32_T - vstride);
     }
     if (vstride == 0) {
-      d_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
+      j_rtErrorWithMessageID(f_emlrtRTEI.fName, f_emlrtRTEI.lineNo);
     }
     if (overflow) {
       eml_int_forloop_overflow_error();

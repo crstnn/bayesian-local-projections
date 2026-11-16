@@ -24,7 +24,7 @@
 #include <string.h>
 
 /* Function Definitions */
-void b_minus(emxArray_real_T *in1, const emxArray_real_T *in2)
+void minus(emxArray_real_T *in1, const emxArray_real_T *in2)
 {
   emxArray_real_T *b_in2;
   const double *in2_data;
@@ -173,7 +173,7 @@ double ols_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
       u_data[i1] = y_data[i1] - u_data[i1];
     }
   } else {
-    b_minus(u, y);
+    minus(u, y);
     u_data = u->data;
   }
   c_dynamic_size_checks(u, u, u->size[0], u->size[0]);

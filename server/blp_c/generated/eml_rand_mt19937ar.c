@@ -78,7 +78,7 @@ void genrand_uint32_vector(unsigned int mt[625], unsigned int u[2])
 
 double genrandu(unsigned int mt[625])
 {
-  static rtRunTimeErrorInfo m_emlrtRTEI = {
+  static rtRunTimeErrorInfo n_emlrtRTEI = {
       125,       /* lineNo */
       "genrandu" /* fName */
   };
@@ -150,7 +150,7 @@ double genrandu(unsigned int mt[625])
         }
       }
       if (!isvalid) {
-        w_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+        w_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
       }
     } else {
       exitg1 = 1;

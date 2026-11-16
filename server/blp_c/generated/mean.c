@@ -23,11 +23,11 @@
 /* Function Definitions */
 void b_mean(const emxArray_real_T *x, emxArray_real_T *y)
 {
-  static rtRunTimeErrorInfo m_emlrtRTEI = {
+  static rtRunTimeErrorInfo n_emlrtRTEI = {
       48,    /* lineNo */
       "mean" /* fName */
   };
-  static rtRunTimeErrorInfo n_emlrtRTEI = {
+  static rtRunTimeErrorInfo o_emlrtRTEI = {
       52,    /* lineNo */
       "mean" /* fName */
   };
@@ -38,10 +38,10 @@ void b_mean(const emxArray_real_T *x, emxArray_real_T *y)
   int scalarLB;
   int vectorUB;
   if (((x->size[0] != 1) || (x->size[1] != 1)) && (x->size[0] == 1)) {
-    c_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    b_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if ((x->size[0] == 0) && (x->size[1] == 0)) {
-    s_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    s_rtErrorWithMessageID(o_emlrtRTEI.fName, o_emlrtRTEI.lineNo);
   }
   combineVectorElements(x, y);
   loop_ub = y->size[1];

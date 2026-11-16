@@ -24,13 +24,8 @@
 extern unsigned int state[625];
 extern rtRunTimeErrorInfo emlrtRTEI;
 extern rtRunTimeErrorInfo c_emlrtRTEI;
-extern rtRunTimeErrorInfo i_emlrtRTEI;
-extern rtBoundsCheckInfo emlrtBCI;
-extern rtBoundsCheckInfo b_emlrtBCI;
-extern rtBoundsCheckInfo c_emlrtBCI;
-extern rtBoundsCheckInfo d_emlrtBCI;
-extern rtBoundsCheckInfo e_emlrtBCI;
-extern rtBoundsCheckInfo f_emlrtBCI;
+extern rtRunTimeErrorInfo f_emlrtRTEI;
+extern rtRunTimeErrorInfo j_emlrtRTEI;
 extern bool isInitialized_blp_webtool_entry;
 
 #endif

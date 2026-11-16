@@ -25,7 +25,7 @@ void mrdiv(double A, const double B_data[], const int B_size[2],
   emxArray_int32_T *jpvt;
   emxArray_real_T *b_A;
   emxArray_real_T *tau;
-  double b_Y_data[11];
+  double b_Y_data[2];
   double *A_data;
   int j;
   int *jpvt_data;

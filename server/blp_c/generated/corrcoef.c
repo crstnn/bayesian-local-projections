@@ -40,7 +40,7 @@ static void q_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 
 void corrcoef(const emxArray_real_T *x, double r_data[], int r_size[2])
 {
-  static rtRunTimeErrorInfo m_emlrtRTEI = {
+  static rtRunTimeErrorInfo n_emlrtRTEI = {
       50,        /* lineNo */
       "corrcoef" /* fName */
   };
@@ -60,7 +60,7 @@ void corrcoef(const emxArray_real_T *x, double r_data[], int r_size[2])
   int n;
   x_data = x->data;
   if ((x->size[0] == 1) && (x->size[1] != 1)) {
-    q_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    q_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   emxInit_real_T(&b_x, 2);
   n = x->size[0];
@@ -133,7 +133,7 @@ void corrcoef(const emxArray_real_T *x, double r_data[], int r_size[2])
   for (k = 0; k < i; k++) {
     s = r_data[k + r_size[0] * k];
     if (s < 0.0) {
-      r_rtErrorWithMessageID("sqrt", i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
+      r_rtErrorWithMessageID("sqrt", j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
     }
     d_data[k] = sqrt(s);
   }

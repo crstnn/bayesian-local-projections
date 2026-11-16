@@ -24,49 +24,18 @@ rtRunTimeErrorInfo emlrtRTEI = {
 };
 
 rtRunTimeErrorInfo c_emlrtRTEI = {
+    24,     /* lineNo */
+    "error" /* fName */
+};
+
+rtRunTimeErrorInfo f_emlrtRTEI = {
     19,                              /* lineNo */
     "eml_int_forloop_overflow_check" /* fName */
 };
 
-rtRunTimeErrorInfo i_emlrtRTEI = {
+rtRunTimeErrorInfo j_emlrtRTEI = {
     13,    /* lineNo */
     "sqrt" /* fName */
-};
-
-rtBoundsCheckInfo emlrtBCI = {
-    22,           /* lineNo */
-    "fnl_mat",    /* aName */
-    "moments_fcn" /* fName */
-};
-
-rtBoundsCheckInfo b_emlrtBCI = {
-    33,           /* lineNo */
-    "tmpm2",      /* aName */
-    "moments_fcn" /* fName */
-};
-
-rtBoundsCheckInfo c_emlrtBCI = {
-    34,           /* lineNo */
-    "tmpm2",      /* aName */
-    "moments_fcn" /* fName */
-};
-
-rtBoundsCheckInfo d_emlrtBCI = {
-    22,                      /* lineNo */
-    "tmpm1",                 /* aName */
-    "serial_correlation_fcn" /* fName */
-};
-
-rtBoundsCheckInfo e_emlrtBCI = {
-    22,                      /* lineNo */
-    "tmpm1",                 /* aName */
-    "serial_correlation_fcn" /* fName */
-};
-
-rtBoundsCheckInfo f_emlrtBCI = {
-    23,                      /* lineNo */
-    "tmpm1",                 /* aName */
-    "serial_correlation_fcn" /* fName */
 };
 
 bool isInitialized_blp_webtool_entry = false;

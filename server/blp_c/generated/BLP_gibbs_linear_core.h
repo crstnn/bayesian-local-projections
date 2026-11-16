@@ -28,9 +28,17 @@ extern "C" {
 /* Function Declarations */
 void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables,
                            const emxArray_real_T *shock_series,
-                           const b_struct_T *opts, struct_T *out);
+                           const d_struct_T *opts, struct_T *out);
 
-void d_minus(emxArray_real_T *in1, const emxArray_real_T *in2);
+void binary_expand_op_10(emxArray_real_T *in1, const emxArray_real_T *in2,
+                         int in3, int in4, int in5, int in6);
+
+void binary_expand_op_6(emxArray_real_T *in1, const emxArray_boolean_T *in2);
+
+void binary_expand_op_9(emxArray_real_T *in1, const emxArray_real_T *in2,
+                        int in3, int in4, int in5, int in6, int in7);
+
+void c_minus(emxArray_real_T *in1, const emxArray_real_T *in2);
 
 #ifdef __cplusplus
 }

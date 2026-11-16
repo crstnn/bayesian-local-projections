@@ -23,12 +23,12 @@
 void b_sum(const double x_data[], const int x_size[2], double y_data[],
            int y_size[2])
 {
-  static rtRunTimeErrorInfo m_emlrtRTEI = {
-      46,       /* lineNo */
-      "sumprod" /* fName */
-  };
   static rtRunTimeErrorInfo n_emlrtRTEI = {
       76,       /* lineNo */
+      "sumprod" /* fName */
+  };
+  static rtRunTimeErrorInfo o_emlrtRTEI = {
+      46,       /* lineNo */
       "sumprod" /* fName */
   };
   emxArray_real_T b_x_data;
@@ -37,7 +37,7 @@ void b_sum(const double x_data[], const int x_size[2], double y_data[],
   int i;
   int loop_ub;
   if (((x_size[0] != 1) || (x_size[1] != 1)) && (x_size[0] == 1)) {
-    c_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    b_rtErrorWithMessageID(o_emlrtRTEI.fName, o_emlrtRTEI.lineNo);
   }
   if ((x_size[0] == 0) && (x_size[1] == 0)) {
     s_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);

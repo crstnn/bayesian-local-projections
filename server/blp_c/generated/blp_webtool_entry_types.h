@@ -107,6 +107,92 @@ typedef struct emxArray_int32_T emxArray_int32_T;
 #ifndef typedef_b_struct_T
 #define typedef_b_struct_T
 typedef struct {
+  double p;
+  double h_max;
+  bool monthly;
+  double proxy_first;
+  double trend;
+  double ld;
+  double ps;
+  double leads;
+  bool sign_asymmetry;
+  double normalize;
+  double iv;
+  double smoothing;
+  double impact_prior;
+  double prior_iv;
+  bool prior_only;
+  double seed;
+  double N0;
+  double MM;
+  double print_every;
+  double peak;
+  emxArray_real_T *dummies1;
+  emxArray_real_T *dummies2;
+  emxArray_real_T *block_exogenous_controls;
+  emxArray_real_T_5 sign_restrictions;
+  double sign_lag;
+} b_struct_T;
+#endif /* typedef_b_struct_T */
+
+#ifndef typedef_c_struct_T
+#define typedef_c_struct_T
+typedef struct {
+  emxArray_real_T *irfs;
+  emxArray_real_T *ses;
+  emxArray_real_T *irfs_lower;
+  emxArray_real_T *irfs_upper;
+  emxArray_real_T *Bayes_irfs;
+  emxArray_real_T *Bayes_ses;
+  emxArray_real_T *Bayes_irfs_median;
+  emxArray_real_T *Bayes_irfs_lower;
+  emxArray_real_T *Bayes_irfs_upper;
+  emxArray_real_T *posterior_moments;
+  double avg_corrhmm;
+  double avg_corrmm;
+  double avg_corr2mm;
+  emxArray_real_T *sc_pe;
+  emxArray_real_T *sc_sd;
+  emxArray_real_T *sc_lower;
+  emxArray_real_T *sc_upper;
+  emxArray_real_T *sc2_pe;
+  emxArray_real_T *sc2_lower;
+  emxArray_real_T *sc2_upper;
+  emxArray_real_T *sc5_pe;
+  emxArray_real_T *sc5_sd;
+  emxArray_real_T *sc5_lower;
+  emxArray_real_T *sc5_upper;
+  emxArray_real_T *Bayes_irfs_compare;
+  emxArray_real_T *Bayes_ses_compare;
+  emxArray_real_T *Bayes_irfs_lower_compare;
+  emxArray_real_T *Bayes_irfs_upper_compare;
+  emxArray_real_T *irfmm;
+  emxArray_real_T *irfdiffmm;
+  double k;
+  double l;
+  emxArray_real_T_2 norm_sign;
+} c_struct_T;
+#endif /* typedef_c_struct_T */
+
+#ifndef typedef_rtDoubleCheckInfo
+#define typedef_rtDoubleCheckInfo
+typedef struct {
+  int lineNo;
+  const char *fName;
+} rtDoubleCheckInfo;
+#endif /* typedef_rtDoubleCheckInfo */
+
+#ifndef typedef_rtRunTimeErrorInfo
+#define typedef_rtRunTimeErrorInfo
+typedef struct {
+  int lineNo;
+  const char *fName;
+} rtRunTimeErrorInfo;
+#endif /* typedef_rtRunTimeErrorInfo */
+
+#ifndef typedef_d_struct_T
+#define typedef_d_struct_T
+typedef struct {
   emxArray_real_T_2 norm_sign;
   double l;
   emxArray_real_T *block_exogenous_controls;
@@ -134,25 +220,8 @@ typedef struct {
   double N0;
   double MM;
   double print_every;
-} b_struct_T;
-#endif /* typedef_b_struct_T */
-
-#ifndef typedef_rtRunTimeErrorInfo
-#define typedef_rtRunTimeErrorInfo
-typedef struct {
-  int lineNo;
-  const char *fName;
-} rtRunTimeErrorInfo;
-#endif /* typedef_rtRunTimeErrorInfo */
-
-#ifndef typedef_rtBoundsCheckInfo
-#define typedef_rtBoundsCheckInfo
-typedef struct {
-  int lineNo;
-  const char *aName;
-  const char *fName;
-} rtBoundsCheckInfo;
-#endif /* typedef_rtBoundsCheckInfo */
+} d_struct_T;
+#endif /* typedef_d_struct_T */
 
 #ifndef typedef_rtEqualityCheckInfo
 #define typedef_rtEqualityCheckInfo
@@ -163,13 +232,14 @@ typedef struct {
 } rtEqualityCheckInfo;
 #endif /* typedef_rtEqualityCheckInfo */
 
-#ifndef typedef_rtDoubleCheckInfo
-#define typedef_rtDoubleCheckInfo
+#ifndef typedef_rtBoundsCheckInfo
+#define typedef_rtBoundsCheckInfo
 typedef struct {
   int lineNo;
+  const char *aName;
   const char *fName;
-} rtDoubleCheckInfo;
-#endif /* typedef_rtDoubleCheckInfo */
+} rtBoundsCheckInfo;
+#endif /* typedef_rtBoundsCheckInfo */
 
 #endif
 /* End of code generation (blp_webtool_entry_types.h) */

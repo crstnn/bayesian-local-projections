@@ -22,17 +22,6 @@
 void b_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr,
-          "Dimensions of arrays being concatenated are not consistent.");
-  fprintf(stderr, "\n");
-  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
-  fprintf(stderr, "\n");
-  fflush(stderr);
-  abort();
-}
-
-void c_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
-{
-  fprintf(stderr,
           "Generated code expects a variable-size matrix but receives a "
           "variable-length vector. Specify the operating dimension explicitly "
           "or specify a variable-length vector at code generation time.");
@@ -43,9 +32,12 @@ void c_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
   abort();
 }
 
-void d_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+void c_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
-  fprintf(stderr, "Vector expression with zero stride is not supported.");
+  fprintf(stderr,
+          "Detected a run-time error from a call to the function ASSERT or "
+          "ERROR, but unable to report the details in standalone code. To s"
+          "ee the error message, generate and execute a MEX function.");
   fprintf(stderr, "\n");
   fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
   fprintf(stderr, "\n");
@@ -66,9 +58,9 @@ void emlrtDimSizeImpxCheckR2021b(const int aDim1, const int aDim2,
   abort();
 }
 
-void j_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+void g_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
-  fprintf(stderr, "Matrix dimensions must agree.");
+  fprintf(stderr, "Matrix must be square.");
   fprintf(stderr, "\n");
   fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
   fprintf(stderr, "\n");
@@ -76,9 +68,29 @@ void j_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
   abort();
 }
 
-void k_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+void i_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
-  fprintf(stderr, "Matrix must be square.");
+  fprintf(stderr, "Maximum variable size allowed by the program is exceeded.");
+  fprintf(stderr, "\n");
+  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
+  fprintf(stderr, "\n");
+  fflush(stderr);
+  abort();
+}
+
+void j_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+{
+  fprintf(stderr, "Vector expression with zero stride is not supported.");
+  fprintf(stderr, "\n");
+  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
+  fprintf(stderr, "\n");
+  fflush(stderr);
+  abort();
+}
+
+void m_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+{
+  fprintf(stderr, "Matrix dimensions must agree.");
   fprintf(stderr, "\n");
   fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
   fprintf(stderr, "\n");
@@ -134,6 +146,17 @@ void rtDynamicBoundsError(int aIndexValue, int aLoBound, int aHiBound,
     fflush(stderr);
     abort();
   }
+}
+
+void rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+{
+  fprintf(stderr,
+          "Dimensions of arrays being concatenated are not consistent.");
+  fprintf(stderr, "\n");
+  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
+  fprintf(stderr, "\n");
+  fflush(stderr);
+  abort();
 }
 
 void rtGenSizeString(const int aNDims, const int *aDims, char *aBuf)

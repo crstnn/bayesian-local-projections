@@ -35,7 +35,11 @@ extern void emxEnsureCapacity_real_T(emxArray_real_T *emxArray, int oldNumel);
 
 extern void emxFreeStruct_struct_T(b_struct_T *pStruct);
 
-extern void emxFreeStruct_struct_T1(struct_T *pStruct);
+extern void emxFreeStruct_struct_T1(c_struct_T *pStruct);
+
+extern void emxFreeStruct_struct_T2(d_struct_T *pStruct);
+
+extern void emxFreeStruct_struct_T3(struct_T *pStruct);
 
 extern void emxFree_boolean_T(emxArray_boolean_T **pEmxArray);
 
@@ -45,7 +49,11 @@ extern void emxFree_real_T(emxArray_real_T **pEmxArray);
 
 extern void emxInitStruct_struct_T(b_struct_T *pStruct);
 
-extern void emxInitStruct_struct_T1(struct_T *pStruct);
+extern void emxInitStruct_struct_T1(c_struct_T *pStruct);
+
+extern void emxInitStruct_struct_T2(d_struct_T *pStruct);
+
+extern void emxInitStruct_struct_T3(struct_T *pStruct);
 
 extern void emxInit_boolean_T(emxArray_boolean_T **pEmxArray,
                               int numDimensions);

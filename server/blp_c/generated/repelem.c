@@ -11,7 +11,9 @@
 
 /* Include files */
 #include "repelem.h"
+#include "blp_webtool_entry_emxutil.h"
 #include "blp_webtool_entry_types.h"
+#include "eml_int_forloop_overflow_error.h"
 #include "rt_nonfinite.h"
 #include <math.h>
 #include <stdio.h>
@@ -32,34 +34,45 @@ static void o_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
   abort();
 }
 
-int repelem(const double x_data[], double varargin_1, double y_data[])
+void repelem(const double x_data[], double varargin_1, emxArray_real_T *y)
 {
-  static rtRunTimeErrorInfo m_emlrtRTEI = {
+  static rtRunTimeErrorInfo n_emlrtRTEI = {
       19,       /* lineNo */
       "repelem" /* fName */
   };
-  int b_i;
+  double *y_data;
+  int i;
   int k;
-  int y_size;
+  int rowreps;
+  int sz_idx_0;
   if (!(floor(varargin_1) == varargin_1)) {
-    o_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    o_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
-  y_size = (int)varargin_1 << 1;
-  if (y_size != 0) {
-    int i;
-    int rowIdx;
-    rowIdx = -1;
-    i = (int)varargin_1;
-    for (b_i = 0; b_i < 2; b_i++) {
-      for (k = 0; k < i; k++) {
-        y_data[(rowIdx + k) + 1] = x_data[b_i];
+  sz_idx_0 = (int)varargin_1 << 1;
+  rowreps = y->size[0];
+  y->size[0] = sz_idx_0;
+  emxEnsureCapacity_real_T(y, rowreps);
+  y_data = y->data;
+  if (sz_idx_0 != 0) {
+    bool overflow;
+    sz_idx_0 = -1;
+    rowreps = (int)varargin_1;
+    overflow = ((int)varargin_1 > 2147483646);
+    for (i = 0; i < 2; i++) {
+      if (overflow) {
+        eml_int_forloop_overflow_error();
+      }
+      if ((int)varargin_1 <= MIN_int32_T) {
+        eml_int_forloop_overflow_error();
+      }
+      for (k = 0; k < rowreps; k++) {
+        y_data[(sz_idx_0 + k) + 1] = x_data[i];
       }
       if ((int)varargin_1 - 1 >= 0) {
-        rowIdx += (int)varargin_1;
+        sz_idx_0 += (int)varargin_1;
       }
     }
   }
-  return y_size;
 }
 
 /* End of code generation (repelem.c) */
