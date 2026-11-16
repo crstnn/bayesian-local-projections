@@ -131,7 +131,9 @@ if [[ ${#tags[@]} -eq 0 ]]; then
 fi
 
 subject="chore(release): $(IFS=,; echo "${summary[*]}" | sed 's/,/, /g')"
-git commit --quiet -m "$subject"
+# [skip ci]: the push of this commit must not start the Release workflow again
+# (CI already passed on the commit before it; the workflow starts Deploy itself)
+git commit --quiet -m "$subject" -m "[skip ci]"
 for tag in "${tags[@]}"; do git tag "$tag"; done
 # Atomic: the commit and every tag land together, or nothing does.
 git push --atomic origin HEAD:main "${tags[@]}"
