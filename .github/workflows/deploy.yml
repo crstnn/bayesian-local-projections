@@ -1,8 +1,9 @@
 name: Deploy
 
-# Started by release.yml right after it pushes a release commit, so this run
-# (and its result) belongs to that "chore(release): ..." commit. Can also be
-# run by hand: Actions > Deploy > Run workflow, with the versions to deploy.
+# Started by release.yml once CI has passed on a "chore(release): ..." commit,
+# with the versions tagged on it, so this run (and its result) belongs to that
+# release commit. Can also be run by hand: Actions > Deploy > Run workflow,
+# with the versions to deploy.
 run-name: Deploy ${{ inputs.api && format('api {0}', inputs.api) || '' }}${{ inputs.api && inputs.web && ', ' || '' }}${{ inputs.web && format('web {0}', inputs.web) || '' }}
 
 on:

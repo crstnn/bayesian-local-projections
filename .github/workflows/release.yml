@@ -1,8 +1,13 @@
 name: Release
 
-# Every push to main: run CI, then release each component whose files changed
-# (scripts/release.sh: one version commit on main, a tag and GitHub release per
-# component), then start deploy.yml, which runs on that release commit.
+# Every push to main, of which there are two kinds:
+# * A merged pull request (its checks already passed; main takes nothing else):
+#   scripts/release.sh works out which components changed and pushes ONE
+#   "chore(release): ..." commit plus a tag per component, with the deploy key.
+#   Nothing is deployed from here.
+# * That release commit: CI runs on it, and only then deploy.yml deploys the
+#   versions tagged on it. So what is deployed is always the release commit,
+#   tested as it is. A release commit never makes another one, so this can't loop.
 # No release pull requests.
 on:
   push:
@@ -16,49 +21,55 @@ permissions:
   contents: read
 
 jobs:
-  ci:
-    uses: ./.github/workflows/ci.yml
-
   release:
-    needs: ci
+    if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}
     runs-on: ubuntu-24.04
     permissions:
-      contents: write
-      actions: write  # to start the Deploy workflow on the release commit
-    outputs:
-      api: ${{ steps.release.outputs.api }}
-      web: ${{ steps.release.outputs.web }}
+      contents: write  # the release commit, tags and GitHub releases
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # full history and tags: versions come from the last tag
-          # main only takes pull requests; this deploy key is the one allowed
-          # to push the release commit and tags to it (repository ruleset)
+          # main only takes pull requests; this deploy key is the one allowed to
+          # push the release commit and tags to it (repository ruleset). Unlike
+          # the workflow token, its push starts this workflow for the release commit.
           ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
       - uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm
       - run: npm ci
-      - id: release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          # The release commit is made by the GitHub Actions bot and pushed with
-          # the deploy key. Its message carries [skip ci], so pushing it doesn't
-          # start this workflow again.
+      - env:
+          GH_TOKEN: ${{ github.token }}  # gh release create
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: bash scripts/release.sh
-      # Deploy is started here, on the release commit (now the tip of main; the
-      # deploy jobs check out the exact tags either way).
-      - name: Deploy the release
-        if: steps.release.outputs.api != '' || steps.release.outputs.web != ''
+
+  ci:
+    if: ${{ startsWith(github.event.head_commit.message, 'chore(release):') }}
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: write  # to start the Deploy workflow
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # the tags on this commit say which versions it released
+      - name: Deploy the versions released by this commit
         env:
           GH_TOKEN: ${{ github.token }}
-          API: ${{ steps.release.outputs.api }}
-          WEB: ${{ steps.release.outputs.web }}
         run: |
-          gh workflow run deploy.yml --ref main -f api="$API" -f web="$WEB"
-          echo "Started Deploy (api: ${API:-none}, web: ${WEB:-none}) on the release commit." >> "$GITHUB_STEP_SUMMARY"
+          api="$(git tag --points-at HEAD 'api-v*' | sed 's/^api-v//')"
+          web="$(git tag --points-at HEAD 'web-v*' | sed 's/^web-v//')"
+          if [[ -z "$api$web" ]]; then
+            echo "::error::This release commit has no api-v or web-v tag."
+            exit 1
+          fi
+          gh workflow run deploy.yml --ref main -f api="$api" -f web="$web"
+          echo "CI passed on the release commit; started Deploy (api: ${api:-none}, web: ${web:-none})." >> "$GITHUB_STEP_SUMMARY"

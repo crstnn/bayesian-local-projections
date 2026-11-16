@@ -107,11 +107,11 @@ It prints five values for the next step. Running it again is safe.
 ## Releases
 
 There are no release pull requests. `.github/workflows/release.yml` runs on every
-push to `main`:
+push to `main`, which is either a merged pull request (whose checks have passed)
+or the release commit that follows it:
 
-1. **CI** (the same jobs as on pull requests).
-2. **Release** (`scripts/release.sh`). Each component looks only at the commits
-   that touched its paths since its last tag:
+1. **Release**, on a merged pull request (`scripts/release.sh`). Each component
+   looks only at the commits that touched its paths since its last tag:
 
    | Component | Paths | Version file | Changelog | Tag |
    |---|---|---|---|---|
@@ -127,13 +127,17 @@ push to `main`:
    `main`, `chore(release): api 0.2.0, web 0.1.1`, made by the GitHub Actions
    bot; then each gets a tag and a GitHub release. The push is atomic (commit
    and tags together) and uses the deploy key `RELEASE_DEPLOY_KEY`, the only
-   thing allowed to push to `main` directly; the commit carries `[skip ci]` so
-   the push doesn't start Release again.
-3. **Deploy** (`.github/workflows/deploy.yml`). The release job starts it on the
-   release commit, so the deploy's result shows on the `chore(release)` commit,
-   not on the change that triggered it. It deploys each released component from
-   its tag, the API first. The API image is tagged with its version and
-   `/api/health` reports it.
+   thing allowed to push to `main` directly. A merge that releases nothing
+   (docs, CI, tests) stops here.
+2. **CI on the release commit.** Pushing the release commit runs the workflow
+   again; this time it skips the release step and runs CI on the release commit
+   itself, exactly as it will be deployed.
+3. **Deploy** (`.github/workflows/deploy.yml`), once CI has passed, with the
+   versions tagged on the release commit, so the deploy's result shows on the
+   `chore(release)` commit. It deploys each released component from its tag, the
+   API first. The API image is tagged with its version and `/api/health`
+   reports it. If CI fails on a release commit, nothing is deployed; the fix is a
+   new pull request, which makes the next version.
 
 To preview the next release locally: `bash scripts/release.sh --dry-run`.
 To redeploy or roll back: Actions > Deploy > Run workflow, with the released
