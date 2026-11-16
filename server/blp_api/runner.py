@@ -159,8 +159,11 @@ class ProcessExecutor:
                         raise RunFailure("timeout", "The estimation took too long and was stopped. Try a shorter "
                                                     "horizon or fewer variables.")
                     if not proc.is_alive():
-                        raise RunFailure("failed", "The estimation stopped unexpectedly. Check the data and options "
-                                                   "(e.g. sign restrictions that are too tight) and try again.")
+                        # The compiled code stops the process on a numerical failure, e.g.
+                        # a square root of a negative variance when regressors are collinear.
+                        raise RunFailure("failed", "The estimation stopped part-way. This usually means some series "
+                                                   "move together exactly (for example a shock built from lags of a "
+                                                   "response) or the sign restrictions are too tight.")
                     continue
                 if msg[0] == "progress":
                     progress(msg[1], msg[2])

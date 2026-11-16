@@ -182,3 +182,29 @@ def test_failed_runs_do_not_reveal_internal_errors(monkeypatch):
     lines = list(sched.stream(parse_run_request(run_payload())))
     assert "secret detail" not in "".join(lines) and "internal" not in "".join(lines)
     assert '"code":"failed"' in lines[-1]
+
+
+def test_a_run_that_dies_suggests_the_usual_causes(monkeypatch):
+    """The compiled code stops its process on a numerical failure (e.g. collinear series)."""
+    import queue
+
+    import blp_api.runner as runner
+    from blp_api.runner import ProcessExecutor, ResultCache, Scheduler
+
+    class SilentQueue:
+        def get(self, timeout):
+            raise queue.Empty
+
+    class DeadProc:
+        def start(self): pass
+        def is_alive(self): return False
+        def join(self, timeout=None): pass
+
+    class FakeCtx:
+        def Queue(self): return SilentQueue()
+        def Process(self, **kw): return DeadProc()
+
+    monkeypatch.setattr(runner.mp, "get_context", lambda _: FakeCtx())
+    sched = Scheduler(1, ResultCache(), ProcessExecutor(None), max_run_seconds=10, queue_wait=300)
+    last = list(sched.stream(parse_run_request(run_payload())))[-1]
+    assert '"code":"failed"' in last and "move together exactly" in last
