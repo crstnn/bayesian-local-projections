@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.2 (2026-11-16)
+
+### Bug fixes
+
+- **deploy:** point the site at the Cloud Run API (d3457f9)
+
 ## 0.9.1 (2026-11-16)
 
 ### Bug fixes
