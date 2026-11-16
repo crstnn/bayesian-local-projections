@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4 (2026-11-16)
+
+### Bug fixes
+
+- **api:** answer unknown addresses and methods with JSON errors (633318b)
+
 ## 0.4.3 (2026-11-16)
 
 ### Bug fixes
