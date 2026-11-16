@@ -25,6 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      pages: read  # configure-pages reads the Pages settings, which are not public on a private repo
     defaults:
       run:
         working-directory: blp-app
