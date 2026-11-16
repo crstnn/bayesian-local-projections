@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.1 (2026-11-16)
+
+### Bug fixes
+
+- **ui:** remove the chart button that uploads data to Plotly Cloud (92793c2)
+
 ## 0.10.0 (2026-11-16)
 
 ### Features
