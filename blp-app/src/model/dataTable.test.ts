@@ -20,7 +20,7 @@ describe('data table model', () => {
     const model = buildTableModel(dataset, '2000Q2', '2000Q3');
     expect(model.columns.map((c) => c.key)).toEqual(['mp', 'gdp', 'oil']);
     expect(model.columns[1].source).toBe('FRED GDPC1 · log × 100 · 4-period difference');
-    expect(model.columns[0].source).toBe('Uploaded');
+    expect(model.columns[0].source).toBe('Your data');
   });
 
   it('flags rows outside the chosen sample window', () => {
@@ -37,7 +37,7 @@ describe('data table model', () => {
   it('exports the sample with a provenance row and quotes names with commas', () => {
     const csv = tableCsv(buildTableModel(dataset, '2000Q2', '2000Q3'), true).trim().split('\n');
     expect(csv[0]).toBe('date,MP shock,GDP,"Oil, Brent"');
-    expect(csv[1]).toBe(',Shock: Uploaded,Response: FRED GDPC1 · log × 100 · 4-period difference (log pts),Control: Uploaded');
+    expect(csv[1]).toBe(',Shock: Your data,Response: FRED GDPC1 · log × 100 · 4-period difference (log pts),Control: Your data');
     expect(csv.slice(2)).toEqual(['2000Q2,-0.2,2,6', '2000Q3,0.3,3,7']);
   });
 });

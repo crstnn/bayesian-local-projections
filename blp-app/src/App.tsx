@@ -25,7 +25,7 @@ const STEPS = [
 ];
 
 const initialData: DataState = {
-  frequency: 'q', table: null, specs: [], proxiedKey: null, dataset: null, sampleStart: '', sampleEnd: '',
+  frequency: 'q', table: null, specs: [], proxiedKey: null, dataset: null, sampleStart: '', sampleEnd: '', sampleChosen: false,
 };
 
 export default function App() {

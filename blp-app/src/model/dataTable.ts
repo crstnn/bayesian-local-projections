@@ -6,7 +6,7 @@ export interface TableColumn {
   name: string;
   role: Role;
   units: string;
-  /** e.g. "FRED GDPC1 · log × 100 · 4-period difference" or "Uploaded" */
+  /** e.g. "FRED GDPC1 · log × 100 · 4-period difference" or "Your data" */
   source: string;
 }
 
@@ -43,7 +43,7 @@ export function describeTransform(t: Partial<Transform> | undefined): string {
 
 export function describeSource(s: AssembledSeries): string {
   const meta = s.meta as { fred_id?: string; transform?: Transform };
-  const origin = s.source === 'fred' ? `FRED ${meta.fred_id ?? ''}`.trim() : 'Uploaded';
+  const origin = s.source === 'fred' ? `FRED ${meta.fred_id ?? ''}`.trim() : 'Your data';
   return [origin, describeTransform(meta.transform)].filter(Boolean).join(' · ');
 }
 

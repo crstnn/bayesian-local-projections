@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import type { Table } from './csv';
+import { fredValue, gridRows, tableRowOf, type FredColumn } from './gridRows';
+import { parsePeriod } from './periods';
+
+const q = (label: string) => parsePeriod(label, 'q');
+const table = (dates: string[]): Table => ({ dateColumn: 'date', dates, columns: { a: dates.map((_, i) => i) } });
+
+describe('data table rows', () => {
+  it('keeps the pasted rows and adds FRED-only dates before and after them', () => {
+    const fred: FredColumn = { key: 'g', start: q('2000Q1'), values: [1, 2, 3, 4, 5, 6] };  // 2000Q1–2001Q2
+    const rows = gridRows(table(['2000Q3', '2000Q4']), [fred], 'q');
+    expect(rows.map((r) => [r.date, r.tableRow])).toEqual([
+      ['2000Q1', null], ['2000Q2', null], ['2000Q3', 0], ['2000Q4', 1], ['2001Q1', null], ['2001Q2', null],
+    ]);
+    expect(rows.map((r) => fredValue(fred, r.period))).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  it('shows the FRED dates alone when nothing is pasted', () => {
+    const rows = gridRows(null, [{ key: 'g', start: q('2010Q1'), values: [1, null, 3] }], 'q');
+    expect(rows.map((r) => r.date)).toEqual(['2010Q1', '2010Q2', '2010Q3']);
+  });
+
+  it('ignores missing FRED values at the ends when extending the table', () => {
+    const fred: FredColumn = { key: 'g', start: q('1999Q4'), values: [null, 7, 8] };  // data from 2000Q1
+    expect(gridRows(table(['2000Q2']), [fred], 'q').map((r) => r.date)).toEqual(['2000Q1', '2000Q2']);
+  });
+
+  it('keeps the pasted rows as they are when their dates are unreadable', () => {
+    const rows = gridRows(table(['soon', 'later']), [{ key: 'g', start: q('2000Q1'), values: [1] }], 'q');
+    expect(rows.map((r) => r.date)).toEqual(['soon', 'later']);
+  });
+
+  it('maps grid rows back to pasted rows', () => {
+    expect([tableRowOf('t3'), tableRowOf('p80'), tableRowOf(5)]).toEqual([3, null, null]);
+  });
+});

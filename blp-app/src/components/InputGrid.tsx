@@ -1,23 +1,142 @@
-import { Box, Typography } from '@mui/material';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutlineOutlined';
+import PublicIcon from '@mui/icons-material/Public';
+import {
+  Box, CircularProgress, IconButton, InputBase, Tooltip, Typography,
+} from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { DataGrid, gridFocusCellSelector, useGridApiRef, type GridColDef, type GridValidRowModel } from '@mui/x-data-grid';
-import { useEffect, useMemo, useState, type ClipboardEvent } from 'react';
+import {
+  DataGrid, gridFocusCellSelector, useGridApiRef, type GridColDef, type GridValidRowModel,
+} from '@mui/x-data-grid';
+import { memo, useEffect, useMemo, useState, type ClipboardEvent, type ReactNode } from 'react';
 import type { Table } from '../model/csv';
 import { changedRows, DATE_FIELD, pasteIntoTable, setCell } from '../model/gridPaste';
+import { fredValue, gridRows, tableRowOf, type FredColumn } from '../model/gridRows';
+import type { ColumnRole } from '../model/sources';
+import type { Frequency, Role } from '../types';
 import { FadeIn } from './Motion';
+import { ROLE_COLOR, RolePicker } from './RolePicker';
 
 const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 10, useGrouping: false });
 const FLASH_MS = 1600;
+const PAGE = 100;  // rows per page (the MIT data grid's maximum)
+
+/** A FRED series as a column of the data table. */
+export interface FredGridColumn {
+  key: string;
+  name: string;
+  fredId: string;
+  role: Role;
+  status: 'loading' | 'ok' | 'error';
+  error?: string;
+  title?: string;            // e.g. "Real Gross Domestic Product (Bil. of Chn. 2017 $), from 1947Q1"
+  data?: FredColumn;
+}
+
+/** What the table can ask the Data step to do. Every action on a series lives
+ * in its column header: rename, role and delete. */
+export interface GridActions {
+  onTableChange: (t: Table) => void;
+  onError: (message: string | null) => void;
+  onRole: (column: string, role: ColumnRole) => void;
+  onRename: (column: string, to: string) => string | null;
+  onDelete: (column: string) => void;
+  onFredRole: (key: string, role: Role) => void;
+  onFredRename: (key: string, to: string) => string | null;
+  onFredDelete: (key: string) => void;
+}
 
 /** Pasted rows briefly light up. Two identical animations alternate so a
  * second paste over the same rows restarts the highlight. */
 const flashKeyframes = (color: string) => ({ from: { backgroundColor: color }, to: { backgroundColor: 'transparent' } });
+const FRED_FIELD = (key: string) => `fred:${key}`;
 
-/** Editable spreadsheet for the user's own data: paste with Ctrl+V (from Excel,
- * Google Sheets or CSV text), or double-click / type in a cell to edit it. */
-export default function InputGrid({ table, onChange, onError }: {
-  table: Table | null; onChange: (t: Table) => void; onError: (message: string | null) => void;
+/** A series' name in its header (its name everywhere else). Click it, or the
+ * pencil, to rename; Enter or leaving the field saves, Escape cancels. */
+function HeaderName({ name, label, icon, onRename }: {
+  name: string; label: string; icon?: ReactNode; onRename: (to: string) => string | null;
 }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const save = () => {
+    if (draft === null) return;
+    const problem = onRename(draft);
+    if (problem) { setError(problem); return; }
+    setDraft(null);
+    setError(null);
+  };
+  if (draft !== null) {
+    return (
+      <Tooltip open={!!error} title={error ?? ''} arrow placement="top">
+        <InputBase autoFocus value={draft} error={!!error} inputProps={{ 'aria-label': `Name of ${label}`, maxLength: 60 }}
+                   onChange={(e) => { setDraft(e.target.value); setError(null); }}
+                   onBlur={() => { if (error) { setDraft(null); setError(null); } else save(); }}
+                   onKeyDown={(e) => {
+                     e.stopPropagation();
+                     if (e.key === 'Enter') save();
+                     if (e.key === 'Escape') { setDraft(null); setError(null); }
+                   }}
+                   onFocus={(e) => e.target.select()}
+                   sx={{ fontSize: 14, fontWeight: 600, width: '100%', px: 0.75, borderRadius: 1, border: 1,
+                         borderColor: error ? 'error.main' : 'primary.main', bgcolor: 'background.paper',
+                         '& input': { textAlign: 'right', py: 0.25 } }} />
+      </Tooltip>
+    );
+  }
+  return (
+    <Tooltip title="Rename" placement="top" enterDelay={500}>
+      <Box component="button" type="button" onClick={() => setDraft(name)} aria-label={`Rename ${label}`}
+           sx={{ all: 'unset', boxSizing: 'border-box', cursor: 'text', display: 'flex', alignItems: 'center',
+                 justifyContent: 'flex-end', gap: 0.5, minWidth: 0, flex: 1, px: 0.75, py: 0.25, borderRadius: 1,
+                 border: 1, borderColor: 'transparent', fontSize: 14, fontWeight: 600, color: 'text.primary',
+                 '&:hover, &:focus-visible': { borderColor: 'divider', bgcolor: 'action.hover' },
+                 '&:hover .rename-icon, &:focus-visible .rename-icon': { opacity: 1 } }}>
+        {icon}
+        <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</Box>
+        <EditOutlinedIcon className="rename-icon" sx={{ fontSize: 15, opacity: 0.45, flexShrink: 0 }} />
+      </Box>
+    </Tooltip>
+  );
+}
+
+/** Delete a column (a FRED series: delete it and add another to change it). */
+function DeleteButton({ label, onDelete }: { label: string; onDelete: () => void }) {
+  return (
+    <Tooltip title={`Delete ${label}`} placement="top" enterDelay={300}>
+      <IconButton size="small" aria-label={`Delete ${label}`} onClick={onDelete} sx={{ p: 0.25 }}>
+        <DeleteOutlineIcon sx={{ fontSize: 18 }} />
+      </IconButton>
+    </Tooltip>
+  );
+}
+
+/** Header layout shared by pasted and FRED columns: name and delete on top, role below. */
+function Header({ children, role }: { children: ReactNode; role: ReactNode }) {
+  return (
+    // Keep clicks and keys in the header's controls instead of the grid's navigation
+    <Box sx={{ lineHeight: 1.2, py: 0.75, overflow: 'hidden', width: '100%', display: 'flex', flexDirection: 'column',
+               alignItems: 'stretch', gap: 0.5 }}
+         onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, minWidth: 0 }}>{children}</Box>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', pr: 3.75 }}>{role}</Box>
+    </Box>
+  );
+}
+
+/** The data table: your pasted or uploaded columns (editable: paste with
+ * Ctrl+V / ⌘V, or double-click a cell) and FRED series (read-only, grey), one
+ * column per series. Rows only FRED reaches are added before and after your
+ * dates. Memoised: it only re-renders when its own inputs change. */
+export default memo(InputGrid);
+
+function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
+  table: Table | null; fred: FredGridColumn[]; frequency: Frequency;
+  roles: Record<string, ColumnRole>; actions: GridActions;
+  /** Ways to start, shown while the table is empty (upload, example, FRED). */
+  start: ReactNode; onFile: (file: File) => void;
+}) {
+  const [dragging, setDragging] = useState(false);
   const apiRef = useGridApiRef();
   const [flash, setFlash] = useState<{ rows: Set<number>; generation: number }>({ rows: new Set(), generation: 0 });
   useEffect(() => {
@@ -26,18 +145,72 @@ export default function InputGrid({ table, onChange, onError }: {
     return () => clearTimeout(timer);
   }, [flash]);
   const names = useMemo(() => (table ? Object.keys(table.columns) : []), [table]);
+  const fredData = useMemo(() => fred.flatMap((f) => (f.data ? [{ ...f.data, key: f.key }] : [])), [fred]);
+  const layout = useMemo(() => gridRows(table, fredData, frequency), [table, fredData, frequency]);
 
-  const rows = useMemo<GridValidRowModel[]>(() => (table
-    ? table.dates.map((d, i) => ({ id: i, [DATE_FIELD]: d, ...Object.fromEntries(names.map((c) => [c, table.columns[c][i]])) }))
-    : []), [table, names]);
+  // FRED series can add many rows before your own dates; open the page where
+  // your rows start, on first showing and whenever that changes (paging by
+  // hand is kept otherwise).
+  const firstOwnRow = layout.findIndex((r) => r.tableRow !== null);
+  const [page, setPage] = useState(() => (firstOwnRow > 0 ? Math.floor(firstOwnRow / PAGE) : 0));
+  const [shownFirstOwnRow, setShownFirstOwnRow] = useState(firstOwnRow);
+  if (firstOwnRow !== shownFirstOwnRow) {
+    setShownFirstOwnRow(firstOwnRow);
+    setPage(firstOwnRow > 0 ? Math.floor(firstOwnRow / PAGE) : 0);
+  }
+  useEffect(() => {
+    if (firstOwnRow <= 0) return;
+    // After the page's rows are laid out: scroll by whole rows to your first one.
+    const timer = setTimeout(() => {
+      const row = apiRef.current?.rootElementRef?.current?.querySelector('.MuiDataGrid-row');
+      if (row) apiRef.current?.scroll({ top: (firstOwnRow % PAGE) * row.getBoundingClientRect().height });
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [firstOwnRow, apiRef]);
+
+  const rows = useMemo<GridValidRowModel[]>(() => layout.map((r) => ({
+    id: r.id, [DATE_FIELD]: r.date, tableRow: r.tableRow, period: r.period,
+    ...(table && r.tableRow !== null ? Object.fromEntries(names.map((c) => [c, table.columns[c][r.tableRow!]])) : {}),
+  })), [layout, table, names]);
+
+  const numberCell = (value: number | null) => (value === null || value === undefined ? '' : number.format(value));
 
   const columns = useMemo<GridColDef[]>(() => [
     { field: DATE_FIELD, headerName: table?.dateColumn || 'date', width: 120, editable: true, sortable: false },
     ...names.map((c): GridColDef => ({
-      field: c, headerName: c, type: 'number', editable: true, sortable: false, minWidth: 140, flex: 1,
-      valueFormatter: (value: number | null) => (value === null || value === undefined ? '' : number.format(value)),
+      field: c, headerName: c, type: 'number', editable: true, sortable: false, minWidth: 190, flex: 1,
+      valueFormatter: numberCell,
+      cellClassName: roles[c] === 'unused' ? 'col-unused' : undefined,
+      headerClassName: `col-role-${roles[c] ?? 'unused'}`,
+      renderHeader: () => (
+        <Header role={<RolePicker value={roles[c] ?? 'unused'} allowUnused label={`Role of column ${c}`}
+                                  onChange={(r) => actions.onRole(c, r)} />}>
+          <HeaderName name={c} label={`column ${c}`} onRename={(to) => actions.onRename(c, to)} />
+          <DeleteButton label={`column ${c}`} onDelete={() => actions.onDelete(c)} />
+        </Header>
+      ),
     })),
-  ], [names, table?.dateColumn]);
+    ...fred.map((f): GridColDef => ({
+      field: FRED_FIELD(f.key), headerName: f.name, type: 'number', editable: false, sortable: false, minWidth: 190,
+      flex: 1, cellClassName: 'col-fred', headerClassName: `col-role-${f.role}`,
+      description: f.title,
+      valueGetter: (_v, row) => (f.data ? fredValue(f.data, row.period as number | null) : null),
+      valueFormatter: numberCell,
+      renderHeader: () => (
+        <Header role={<RolePicker value={f.role} label={`Role of FRED series ${f.fredId}`}
+                                  onChange={(r) => actions.onFredRole(f.key, r as Role)} />}>
+          <HeaderName name={f.name || f.fredId} label={`FRED series ${f.fredId}`}
+                      icon={f.status === 'loading'
+                        ? <CircularProgress size={13} aria-label="Fetching from FRED" />
+                        : f.status === 'error'
+                          ? <Tooltip title={f.error ?? ''}><ErrorOutlineIcon color="error" sx={{ fontSize: 16 }} /></Tooltip>
+                          : <Tooltip title={f.title ?? 'FRED'}><PublicIcon color="action" sx={{ fontSize: 16 }} /></Tooltip>}
+                      onRename={(to) => actions.onFredRename(f.key, to)} />
+          <DeleteButton label={`FRED series ${f.fredId}`} onDelete={() => actions.onFredDelete(f.key)} />
+        </Header>
+      ),
+    })),
+  ], [names, fred, table?.dateColumn, roles, actions]);
 
   const onPaste = (e: ClipboardEvent) => {
     const text = e.clipboardData.getData('text/plain');
@@ -46,27 +219,43 @@ export default function InputGrid({ table, onChange, onError }: {
     // Let a cell that is being edited receive the text like any input.
     if (focus && apiRef.current?.getCellMode(focus.id, focus.field) === 'edit') return;
     e.preventDefault();
+    const row = focus ? tableRowOf(focus.id) : null;
+    if (focus && (row === null || focus.field.startsWith('fred:'))) {
+      actions.onError('Paste into your own rows and columns: the grey cells come from FRED.');
+      return;
+    }
     try {
-      const next = pasteIntoTable(table, text, focus ? { row: Number(focus.id), field: focus.field } : null);
-      onChange(next);
-      onError(null);
+      const next = pasteIntoTable(table, text, focus && row !== null ? { row, field: focus.field } : null);
+      actions.onTableChange(next);
+      actions.onError(null);
       // A first paste fades the whole grid in, so only later pastes highlight rows.
       if (table) setFlash((f) => ({ rows: new Set(changedRows(table, next)), generation: f.generation + 1 }));
     } catch (err) {
-      onError((err as Error).message);
+      actions.onError((err as Error).message);
     }
   };
 
-  if (!table) {
+  if (!table && !fred.length) {
     return (
       <FadeIn id="empty">
-      <Box tabIndex={0} onPaste={onPaste} aria-label="Paste your data here"
-           sx={{ border: 2, borderStyle: 'dashed', borderColor: 'divider', borderRadius: 1, p: 4, textAlign: 'center',
-                 outline: 'none', '&:focus': { borderColor: 'primary.main' } }}>
-        <Typography variant="body1">Click here and paste (Ctrl+V / ⌘V) cells copied from a spreadsheet</Typography>
-        <Typography variant="body2" color="text.secondary">
-          Include the header row. First column: dates (2000Q2, 2000-04-01 or 2000.25); one column per series.
+      <Box tabIndex={0} onPaste={onPaste} aria-label="Paste or drop your data here"
+           onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+           onDragLeave={() => setDragging(false)}
+           onDrop={(e) => {
+             e.preventDefault();
+             setDragging(false);
+             const file = e.dataTransfer.files[0];
+             if (file) onFile(file);
+           }}
+           sx={{ border: 2, borderStyle: 'dashed', borderColor: dragging ? 'primary.main' : 'divider', borderRadius: 1,
+                 px: 3, py: 4, textAlign: 'center', outline: 'none', bgcolor: dragging ? 'action.hover' : undefined,
+                 '&:focus': { borderColor: 'primary.main' } }}>
+        <Typography variant="body1" sx={{ fontWeight: 600 }}>Start with your data</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
+          Upload or drop a CSV file, or click here and paste (Ctrl+V / ⌘V) cells copied from a spreadsheet. Include
+          the header row; dates in the first column (2000Q2, 2000-04-01 or 2000.25), one column per series.
         </Typography>
+        {start}
       </Box>
       </FadeIn>
     );
@@ -75,33 +264,51 @@ export default function InputGrid({ table, onChange, onError }: {
   return (
     <FadeIn id="grid">
     <Box onPasteCapture={onPaste} sx={(t) => ({
-      height: 420, width: '100%',
+      height: 440, width: '100%',
       '@keyframes blpRowFlash0': flashKeyframes(alpha(t.palette.primary.main, 0.22)),
       '@keyframes blpRowFlash1': flashKeyframes(alpha(t.palette.primary.main, 0.22)),
       '& .row-flash-0': { animation: `blpRowFlash0 ${FLASH_MS}ms ease-out` },
       '& .row-flash-1': { animation: `blpRowFlash1 ${FLASH_MS}ms ease-out` },
+      // Unused columns stay editable but recede; FRED cells and FRED-only rows are read-only and grey
+      '& .col-unused': { color: 'text.disabled' },
+      '& .col-fred': { color: 'text.secondary', bgcolor: 'action.hover' },
+      '& .row-fred-only': { color: 'text.secondary', bgcolor: alpha(t.palette.text.primary, 0.025) },
+      '& .MuiDataGrid-columnHeader': { px: 1.25 },
+      '& .MuiDataGrid-columnHeaderTitleContainerContent': { width: '100%' },
+      ...Object.fromEntries((['shock', 'response', 'control'] as const).map((r) => [
+        `& .col-role-${r}`, { boxShadow: `inset 0 3px 0 ${(t.vars ?? t).palette[ROLE_COLOR[r].split('.')[0] as 'primary'].main}` },
+      ])),
     })}>
       <DataGrid
-        getRowClassName={(params) => (flash.rows.has(Number(params.id)) ? `row-flash-${flash.generation % 2}` : '')}
+        getRowClassName={(params) => {
+          const row = tableRowOf(params.id);
+          if (row === null) return 'row-fred-only';
+          return flash.rows.has(row) ? `row-flash-${flash.generation % 2}` : '';
+        }}
+        isCellEditable={(params) => tableRowOf(params.id) !== null && !params.field.startsWith('fred:')}
         apiRef={apiRef}
         rows={rows}
         columns={columns}
         density="compact"
+        columnHeaderHeight={78}
         disableRowSelectionOnClick
         disableColumnMenu
         hideFooterSelectedRowCount
-        initialState={{ pagination: { paginationModel: { pageSize: 100 } } }}
-        pageSizeOptions={[100]}
+        paginationModel={{ page, pageSize: PAGE }}
+        onPaginationModelChange={(m) => setPage(m.page)}
+        pageSizeOptions={[PAGE]}
         processRowUpdate={(next, prev) => {
+          const row = tableRowOf(next.id);
+          if (row === null || !table) return prev;
           let t = table;
           for (const field of [DATE_FIELD, ...names]) {
-            if (next[field] !== prev[field]) t = setCell(t, Number(next.id), field, next[field] as string | number | null);
+            if (next[field] !== prev[field]) t = setCell(t, row, field, next[field] as string | number | null);
           }
-          onChange(t);
-          onError(null);
+          actions.onTableChange(t);
+          actions.onError(null);
           return next;
         }}
-        onProcessRowUpdateError={(err: Error) => onError(err.message)}
+        onProcessRowUpdateError={(err: Error) => actions.onError(err.message)}
       />
     </Box>
     </FadeIn>

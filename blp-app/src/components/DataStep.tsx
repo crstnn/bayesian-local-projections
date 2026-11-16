@@ -1,17 +1,29 @@
 import AddIcon from '@mui/icons-material/Add';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+import PublicIcon from '@mui/icons-material/Public';
+import TableChartOutlinedIcon from '@mui/icons-material/TableChartOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
+import ViewColumnOutlinedIcon from '@mui/icons-material/ViewColumnOutlined';
 import {
-  Alert, Box, Button, Checkbox, CircularProgress, Collapse, FormControl, FormControlLabel, IconButton, InputLabel,
-  MenuItem, Paper, Radio, Select, Skeleton, Stack, Tab, Tabs, TextField, Tooltip, Typography,
+  Alert, Box, Button, Checkbox, Collapse, FormControl, FormControlLabel, InputLabel, ListItemIcon, ListItemText, Menu,
+  MenuItem, Paper, Radio, Select, Skeleton, Stack, Tab, Tabs, TextField, ToggleButton, ToggleButtonGroup, Tooltip,
+  Typography,
 } from '@mui/material';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { fredObservations } from '../api';
-import { assembleDataset, type FredSeries } from '../model/assemble';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { assembleDataset, GAP_NOTE, seriesFromColumn } from '../model/assemble';
 import { AnimatedList, FadeIn } from './Motion';
 import { parseTable, type Table } from '../model/csv';
-import type { Dataset, Frequency, ImpactSign, Role, SeriesSpec, Source, Transform } from '../types';
+import { gridRows } from '../model/gridRows';
+import { parsePeriod } from '../model/periods';
+import {
+  columnRoles, newSpec, orderedSpecs, renameColumn, setColumnRole, sourceLabel, syncSpecsToTable, type ColumnRole,
+} from '../model/sources';
+import type { Dataset, Frequency, ImpactSign, Role, SeriesSpec, Transform } from '../types';
+import FredDialog, { type FredChoice } from './FredDialog';
+import type { FredGridColumn, GridActions } from './InputGrid';
 import PreviewPlots from './PreviewPlots';
+import { ROLE_COLOR, ROLE_TEXT, RoleDot } from './RolePicker';
+import { useFredSeries } from './useFred';
 
 // The data grids load on demand (they share one chunk with MUI X).
 const DataTable = lazy(() => import('./DataTable'));
@@ -25,23 +37,11 @@ export interface DataState {
   dataset: Dataset | null;
   sampleStart: string;
   sampleEnd: string;
+  /** True once the user picks a Start or End; until then the sample follows
+   * the data's full range as series come and go. */
+  sampleChosen: boolean;
 }
 
-const NO_TRANSFORM: Transform = { take_log: false, p_code: 'np', d_code: 'nd' };
-const ROLE_LABEL: Record<Role, string> = { shock: 'Shock / proxy', response: 'Response', control: 'Block exogenous control' };
-
-let keyCounter = 0;
-function newSpec(source: Source, name: string, column = '', role: Role = 'response'): SeriesSpec {
-  keyCounter += 1;
-  return { key: `s${Date.now().toString(36)}${keyCounter}`, name, role, source, fredId: '', column, units: '',
-    transform: { ...NO_TRANSFORM }, impactSign: 0 };
-}
-
-/** Pasted columns: the first is the shock, the next five responses, the rest controls. */
-function defaultRole(index: number): Role {
-  if (index === 0) return 'shock';
-  return index <= 5 ? 'response' : 'control';
-}
 
 /** The New Zealand application in the original run script: the Romer-Romer type
  * shock proxies for the OCR; world variables are block exogenous controls. */
@@ -52,39 +52,6 @@ const NZ_EXAMPLE = {
   units: { OCR: 'ppts', GDP: 'log', Inflation: 'ppts', TWI: 'log' } as Record<string, string>,
   proxied: 'OCR',
 };
-
-/** FRED series fetched in this visit, by "ID|frequency" (kept across steps). */
-type FredEntry = { status: 'loading' } | { status: 'ok'; data: FredSeries } | { status: 'error'; error: string };
-const fredCache = new Map<string, FredEntry>();
-const fredKey = (id: string, frequency: Frequency) => `${id.trim().toUpperCase()}|${frequency}`;
-const FRED_DEBOUNCE_MS = 700;
-
-/** Fetch each FRED series once, shortly after its ID stops changing. */
-function useFredSeries(ids: string[], frequency: Frequency) {
-  const [, setVersion] = useState(0);
-  const wanted = [...new Set(ids.map((id) => id.trim().toUpperCase()).filter(Boolean))].sort().join(',');
-  useEffect(() => {
-    const missing = wanted.split(',').filter((id) => id && !fredCache.has(fredKey(id, frequency)));
-    if (!missing.length) return;
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => {
-      missing.forEach(async (id) => {
-        const key = fredKey(id, frequency);
-        fredCache.set(key, { status: 'loading' });
-        setVersion((v) => v + 1);
-        try {
-          fredCache.set(key, { status: 'ok', data: await fredObservations(id, frequency, ctrl.signal) });
-        } catch (e) {
-          if (ctrl.signal.aborted) fredCache.delete(key);
-          else fredCache.set(key, { status: 'error', error: (e as Error).message });
-        }
-        setVersion((v) => v + 1);
-      });
-    }, FRED_DEBOUNCE_MS);
-    return () => { clearTimeout(timer); ctrl.abort(); };
-  }, [wanted, frequency]);
-  return (id: string) => fredCache.get(fredKey(id, frequency));
-}
 
 export function roleProblems(specs: SeriesSpec[], proxiedKey: string | null): string[] {
   const count = (r: Role) => specs.filter((s) => s.role === r).length;
@@ -103,26 +70,136 @@ export function roleProblems(specs: SeriesSpec[], proxiedKey: string | null): st
   return problems;
 }
 
+/** Why a name can't be used (or null): every column and series has its own name. */
+function nameProblem(name: string, table: Table | null, specs: SeriesSpec[], exceptKey: string | null): string | null {
+  const n = name.trim();
+  if (!n) return 'A series needs a name.';
+  const taken = (table ? Object.keys(table.columns) : []).includes(n)
+    || specs.some((s) => s.key !== exceptKey && s.name.trim() === n);
+  return taken ? `There is already a series called '${n}'.` : null;
+}
+
 export default function DataStep({ state, setState }: {
   state: DataState; setState: (patch: Partial<DataState>) => void;
 }) {
   const [parseError, setParseError] = useState<string | null>(null);
-  const [view, setView] = useState<'input' | 'table' | 'charts'>('input');
-  const paneRef = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState<'input' | 'model'>('input');
+  const [modelView, setModelView] = useState<'table' | 'charts'>('table');
+  const [addMenu, setAddMenu] = useState<HTMLElement | null>(null);
+  const [fredOpen, setFredOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const { frequency, table, specs, proxiedKey, dataset } = state;
-  const columns = table ? Object.keys(table.columns) : [];
 
-  const update = (key: string, patch: Partial<SeriesSpec>) =>
-    setState({ specs: specs.map((s) => (s.key === key ? { ...s, ...patch } : s)) });
+  /** New series list. The proxied variable stays while it is still a response;
+   * if it goes, the first response takes over. Choosing "no proxied variable"
+   * is kept as long as some series remain. */
+  const setSpecs = (next: SeriesSpec[], extra: Partial<DataState> = {}) => {
+    const stillProxied = next.some((s) => s.key === proxiedKey && s.role === 'response');
+    const keepNone = proxiedKey === null && specs.length > 0 && next.length > 0;
+    const proxied = stillProxied ? proxiedKey : keepNone ? null : next.find((s) => s.role === 'response')?.key ?? null;
+    setState({ ...extra, specs: next, proxiedKey: proxied });
+    setParseError(null);  // an earlier paste or upload error no longer applies
+  };
+  const update = (key: string, patch: Partial<SeriesSpec>) => {
+    const next = specs.map((s) => (s.key === key ? { ...s, ...patch } : s));
+    if ('role' in patch) setSpecs(next);
+    else setState({ specs: next });
+  };
 
   const setTable = (next: Table) => {
-    // First data: one series per column, the first column as the shock.
-    const fresh = specs.length === 0
-      ? Object.keys(next.columns).map((c, i) => newSpec('upload', c, c, defaultRole(i)))
-      : specs;
-    const firstResponse = fresh.find((s) => s.role === 'response');
-    setState({ table: next, specs: fresh, proxiedKey: proxiedKey ?? firstResponse?.key ?? null });
+    // A first paste gives every column a default role (the first column is the
+    // shock); later pastes keep the roles of the columns that are still there.
+    setSpecs(syncSpecsToTable(specs, next), { table: next });
+    setView('input');
+  };
+
+  // FRED series are fetched once (shared with the Add FRED series dialog).
+  const fredSpecs = specs.filter((s) => s.source === 'fred');
+  const fredEntry = useFredSeries(fredSpecs.map((s) => s.fredId), frequency);
+  const fredState = fredSpecs.map((s) => fredEntry(s.fredId)?.status ?? 'loading').join(',');
+  const fredPending = fredState.split(',').includes('loading');
+
+  // The grid's FRED columns. They only change when a FRED series, its role or
+  // its data does, so typing in a card doesn't re-render the grid.
+  const fredColumnsKey = JSON.stringify([frequency, fredState, fredSpecs.map((s) => [s.key, s.name, s.fredId, s.role])]);
+  const fredColumns = useMemo<FredGridColumn[]>(() => fredSpecs.map((s) => {
+    const e = fredEntry(s.fredId);
+    const base = { key: s.key, name: s.name, fredId: s.fredId.trim().toUpperCase(), role: s.role };
+    if (e?.status === 'error') return { ...base, status: 'error', error: e.error };
+    if (e?.status !== 'ok') return { ...base, status: 'loading' };
+    const { data } = e;
+    let start: number | null = null;
+    try { start = parsePeriod(data.start, frequency); } catch { /* shown as an error below */ }
+    return { ...base, status: start === null ? 'error' : 'ok', error: start === null ? `Unexpected start date ${data.start}` : undefined,
+             title: `${data.info.title} (${data.info.units}), ${data.start} onwards`,
+             data: start === null ? undefined : { key: s.key, start, values: data.values } };
+    // fredColumnsKey captures every input that matters
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [fredColumnsKey]);
+
+  // The grid gets actions that never change and a roles object that only
+  // changes when a role does. The actions read the latest state through this
+  // ref, refreshed after every render (they only run on user actions).
+  const latest = useRef({ specs, table, setSpecs, setState, setTable });
+  useLayoutEffect(() => {
+    latest.current = { specs, table, setSpecs, setState, setTable };
+  });
+  const rolesKey = JSON.stringify(columnRoles(specs, table));
+  const roles = useMemo(() => JSON.parse(rolesKey) as Record<string, ColumnRole>, [rolesKey]);
+  const actions = useMemo<GridActions>(() => ({
+    onTableChange: (next) => latest.current.setTable(next),
+    onError: (message) => setParseError(message),
+    onRole: (column, role) => latest.current.setSpecs(setColumnRole(latest.current.specs, column, role)),
+    onRename: (column, to) => {
+      const { specs: cur, table: t, setState: set } = latest.current;
+      if (!t) return null;
+      const out = renameColumn(t, cur, column, to);
+      if ('error' in out) return out.error;
+      set({ table: out.table, specs: out.specs });
+      return null;
+    },
+    onDelete: (column) => {
+      const { specs: cur, table: t, setSpecs: set } = latest.current;
+      if (!t) return;
+      const rest = Object.fromEntries(Object.entries(t.columns).filter(([c]) => c !== column));
+      const next = Object.keys(rest).length ? { ...t, columns: rest } : null;
+      // Only this column's series goes; the other columns keep their roles.
+      set(cur.filter((s) => !(s.source === 'upload' && s.column === column)), { table: next });
+    },
+    onFredRole: (key, role) => {
+      const { specs: cur, setSpecs: set } = latest.current;
+      set(cur.map((s) => (s.key === key ? { ...s, role } : s)));
+    },
+    onFredRename: (key, to) => {
+      const { specs: cur, table: t, setState: set } = latest.current;
+      const problem = nameProblem(to, t, cur, key);
+      if (problem) return problem;
+      set({ specs: cur.map((s) => (s.key === key ? { ...s, name: to.trim() } : s)) });
+      return null;
+    },
+    onFredDelete: (key) => {
+      const { specs: cur, setSpecs: set } = latest.current;
+      set(cur.filter((s) => s.key !== key));
+    },
+  }), []);
+  const ordered = useMemo(() => orderedSpecs(specs, table), [specs, table]);
+
+  /** A new, empty column at the right: paste or type its values, then give it a
+   * role. With only FRED series so far, the new column gets their dates. */
+  const fredDates = useMemo(() => gridRows(null, fredColumns.flatMap((f) => (f.data ? [f.data] : [])), frequency)
+    .map((r) => r.date), [fredColumns, frequency]);
+  const canAddColumn = !!table || fredDates.length > 0;
+  const addColumn = () => {
+    const base: Table = table ?? { dateColumn: 'date', dates: fredDates, columns: {} };
+    let name = 'New series';
+    for (let i = 2; nameProblem(name, base, specs, null); i += 1) name = `New series ${i}`;
+    setState({ table: { ...base, columns: { ...base.columns, [name]: base.dates.map(() => null) } } });
+    setView('input');
+  };
+
+  const saveFred = (choice: FredChoice) => {
+    setSpecs([...specs, { ...newSpec('fred', choice.name, '', choice.role), fredId: choice.fredId }]);
+    setFredOpen(false);
     setView('input');
   };
 
@@ -157,19 +234,37 @@ export default function DataStep({ state, setState }: {
     }
   };
 
-  const removeSpec = (key: string) => setState({
-    specs: specs.filter((s) => s.key !== key), proxiedKey: proxiedKey === key ? null : proxiedKey,
-  });
+  // The empty table's buttons and file drop, stable like the grid actions.
+  const starters = useRef({ loadExample, onFile });
+  useLayoutEffect(() => { starters.current = { loadExample, onFile }; });
+  const onDroppedFile = useCallback((f: File) => { void starters.current.onFile(f); }, []);
+  const startButtons = useMemo(() => (
+    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ justifyContent: 'center' }}>
+      <Button variant="contained" disableElevation startIcon={<UploadFileIcon />} onClick={() => fileRef.current?.click()}>
+        Upload CSV
+      </Button>
+      <Button variant="outlined" onClick={() => { void starters.current.loadExample(); }}>Load the NZ example</Button>
+      <Button startIcon={<PublicIcon />} onClick={() => setFredOpen(true)}>Start from FRED</Button>
+    </Stack>
+  ), []);
+
+  // Check the dates as soon as data arrives (not only once the roles are
+  // complete), with the same rules the model uses.
+  const dateError = useMemo(() => {
+    if (!table) return null;
+    try {
+      seriesFromColumn(table.dates, table.dates.map((d) => (d.trim() ? 0 : null)), frequency, 'Your dates');
+      return null;
+    } catch (e) {
+      return (e as Error).message;
+    }
+  }, [table, frequency]);
 
   const problems = roleProblems(specs, proxiedKey);
   const blocked = problems.length > 0;
 
-  // FRED series are fetched once; everything else (transforms, alignment,
-  // sample) is recomputed here on every change, so there is no load step.
-  const fredSpecs = specs.filter((s) => s.source === 'fred' && s.fredId.trim());
-  const fredEntry = useFredSeries(fredSpecs.map((s) => s.fredId), frequency);
-  const fredState = fredSpecs.map((s) => fredEntry(s.fredId)?.status ?? 'loading').join(',');
-  const fredPending = fredState.split(',').includes('loading');
+  // Everything else (transforms, alignment, sample) is recomputed here on
+  // every change, so there is no load step.
   const assembled = useMemo<{ dataset: Dataset | null; error: string | null }>(() => {
     if (!specs.length || blocked || fredPending || fredState.includes('error')) return { dataset: null, error: null };
     try {
@@ -188,7 +283,7 @@ export default function DataStep({ state, setState }: {
     const ds = assembled.dataset;
     if (ds === dataset) return;
     if (!ds) { setState({ dataset: null }); return; }
-    const keep = (p: string) => ds.periods.includes(p);
+    const keep = (p: string) => state.sampleChosen && ds.periods.includes(p);
     setState({
       dataset: ds,
       sampleStart: keep(state.sampleStart) ? state.sampleStart : ds.periods[0],
@@ -197,6 +292,22 @@ export default function DataStep({ state, setState }: {
     // Only react to a newly assembled dataset
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assembled.dataset]);
+
+  const hasData = !!table || fredSpecs.length > 0;
+  // Rows the model leaves out (FRED dates beyond your data, unused or partly empty columns)
+  const tableRows = useMemo(() => gridRows(table, fredColumns.flatMap((f) => (f.data ? [f.data] : [])), frequency).length,
+                            [table, fredColumns, frequency]);
+  const status = dataset
+    ? `The model uses ${dataset.periods.length} periods, ${dataset.available.start}–${dataset.available.end}: `
+      + 'the dates where every series in it has values.'
+      + (tableRows > dataset.periods.length ? ' The other rows are shown for reference.' : '')
+    : fredPending && fredSpecs.length
+      ? 'Fetching FRED series…'
+      : dateError ?? assembled.error
+        ? 'These series can\'t be combined yet: see the message below.'
+        : hasData
+        ? 'Choose a role for each series in the table: one shock, one to five responses, up to five controls.'
+        : 'Your own series, FRED series, or both, in one table.';
 
   return (
     <Stack spacing={3}>
@@ -217,109 +328,122 @@ export default function DataStep({ state, setState }: {
         </Stack>
       </Paper>
 
-      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, scrollMarginTop: 16 }} ref={paneRef}>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, scrollMarginTop: 16 }}>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 1.5, alignItems: { sm: 'center' } }}>
           <Box sx={{ flexGrow: 1 }}>
             <Typography variant="subtitle1">Data</Typography>
-            <Typography variant="body2" color="text.secondary">
-              {dataset
-                ? `Ready: ${dataset.periods.length} periods, ${dataset.available.start}–${dataset.available.end}. `
-                  + 'Charts and the aligned data update as you edit.'
-                : fredPending && fredSpecs.length
-                  ? 'Fetching FRED series…'
-                  : 'Your own series (optional if every series comes from FRED). The shock series usually comes from here.'}
-            </Typography>
+            <Typography variant="body2" color="text.secondary">{status}</Typography>
           </Box>
           {dataset && (
             <Stack direction="row" spacing={1}>
               <PeriodSelect label="Start" value={state.sampleStart} periods={dataset.periods}
-                            onChange={(v) => setState({ sampleStart: v })} />
+                            onChange={(v) => setState({ sampleStart: v, sampleChosen: true })} />
               <PeriodSelect label="End" value={state.sampleEnd} periods={dataset.periods}
-                            onChange={(v) => setState({ sampleEnd: v })} />
+                            onChange={(v) => setState({ sampleEnd: v, sampleChosen: true })} />
             </Stack>
           )}
         </Stack>
         <Tabs value={view} onChange={(_, v) => setView(v)} variant="scrollable"
               sx={{ mb: 2.5, borderBottom: 1, borderColor: 'divider' }}>
           <Tab value="input" label="Your data" />
-          <Tab value="table" label="Aligned data" disabled={!dataset} />
-          <Tab value="charts" label="Charts" disabled={!dataset} />
+          <Tab value="model" label="Post-transform data" />
         </Tabs>
-        <FadeIn id={view === 'input' || !dataset ? 'input' : view}>
-        {view === 'input' || !dataset ? (
+        <FadeIn id={view === 'model' ? `model-${dataset ? modelView : 'waiting'}` : 'input'}>
+        {view === 'model' && !dataset ? (
+          <Alert severity="info">
+            Nothing to show yet: {!hasData ? 'add some data first.' : assembled.error ?? problems[0] ?? 'fetching FRED series…'}
+            {' '}This tab shows each series as the estimation receives it: after the transforms chosen below (log,
+            differencing, scaling), on the dates they all share.
+          </Alert>
+        ) : view === 'input' ? (
           <Stack spacing={1.5}>
-            <Stack direction="row" useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', columnGap: 2, rowGap: 1.5 }}>
-              <Typography variant="body2" color="text.secondary" sx={{ flexGrow: 1 }}>
-                {table
-                  ? `${table.dates.length} rows, ${columns.length} series. Paste over cells to replace them, or `
-                    + 'double-click a cell to edit it. To start again, paste with the header row at the top-left cell.'
-                  : 'Copy the cells in Excel or Google Sheets (with the header row) and paste them below, upload a CSV, '
-                    + 'or load the New Zealand example from the paper.'}
-              </Typography>
-              <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden
-                     onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
-              <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
-                <Button size="small" onClick={() => { void loadExample(); }}>Load NZ example</Button>
-                <Button size="small" variant="outlined" startIcon={<UploadFileIcon />} onClick={() => fileRef.current?.click()}>
-                  Upload CSV
-                </Button>
-                {table && (
-                  <Button size="small" onClick={() => { setState({ table: null }); setParseError(null); }}>
-                    Clear
+            <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden
+                   onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
+            {hasData && (
+              <Stack direction="row" useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', columnGap: 2, rowGap: 1.5 }}>
+                <Typography variant="body2" color="text.secondary" sx={{ flexGrow: 1 }}>
+                  One column per series. Click a name to rename it, choose its role underneath, and use the bin to delete
+                  it. Paste (Ctrl+V / ⌘V) or type into your own columns; grey columns come from FRED.
+                </Typography>
+                <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
+                  {!table && (
+                    <Button size="small" startIcon={<UploadFileIcon />} onClick={() => fileRef.current?.click()}>
+                      Upload CSV
+                    </Button>
+                  )}
+                  <Button size="small" onClick={() => {
+                    setState({ table: null, specs: [], proxiedKey: null, sampleChosen: false });
+                    setParseError(null);
+                  }}>
+                    Clear all data
                   </Button>
-                )}
+                  <Button size="small" variant="contained" disableElevation startIcon={<AddIcon />} endIcon={<ArrowDropDownIcon />}
+                          aria-haspopup="menu" onClick={(e) => setAddMenu(e.currentTarget)}>
+                    Add series
+                  </Button>
+                </Stack>
+                <Menu anchorEl={addMenu} open={!!addMenu} onClose={() => setAddMenu(null)}
+                      anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
+                  <MenuItem disabled={!canAddColumn} onClick={() => { setAddMenu(null); addColumn(); }}>
+                    <ListItemIcon><ViewColumnOutlinedIcon fontSize="small" /></ListItemIcon>
+                    <ListItemText primary="Empty column" secondary="Paste or type its values" />
+                  </MenuItem>
+                  <MenuItem onClick={() => { setAddMenu(null); setFredOpen(true); }}>
+                    <ListItemIcon><PublicIcon fontSize="small" /></ListItemIcon>
+                    <ListItemText primary="From FRED…" secondary="By series ID, e.g. GDPC1" />
+                  </MenuItem>
+                </Menu>
               </Stack>
-            </Stack>
-            {parseError && <Alert severity="error">{parseError}</Alert>}
-            <Suspense fallback={<Skeleton variant="rounded" height={table ? 420 : 120} />}>
-              <InputGrid table={table} onChange={setTable} onError={setParseError} />
+            )}
+            {fredColumns.map((f) => (f.status === 'error'
+              ? <Alert key={`fred-${f.key}`} severity="error">FRED series {f.fredId} ('{f.name}'): {f.error}</Alert>
+              : null))}
+            {(dateError ?? assembled.error) && <Alert severity="error">{dateError ?? assembled.error}</Alert>}
+            {/* A gap shortens the sample, so say so next to the data (the other notes are on the next tab) */}
+            {dataset?.warnings.filter((w) => w.startsWith(GAP_NOTE)).map((w) => <Alert key={w} severity="warning">{w}</Alert>)}
+            {parseError && <Alert severity="error" onClose={() => setParseError(null)}>{parseError}</Alert>}
+            <Suspense fallback={<Skeleton variant="rounded" height={hasData ? 440 : 120} />}>
+              <InputGrid table={table} fred={fredColumns} frequency={frequency} roles={roles} actions={actions}
+                         onFile={onDroppedFile} start={startButtons} />
             </Suspense>
           </Stack>
-        ) : (
-          <>
-            {dataset.warnings.map((w) => <Alert key={w} severity="info" sx={{ mb: 1.5 }}>{w}</Alert>)}
-            {view === 'charts'
+        ) : dataset && (
+          <Stack spacing={1.5}>
+            <ToggleButtonGroup size="small" exclusive value={modelView} aria-label="Show the post-transform data as"
+                               onChange={(_, v) => { if (v) setModelView(v); }}>
+              <ToggleButton value="table">Table</ToggleButton>
+              <ToggleButton value="charts">Charts</ToggleButton>
+            </ToggleButtonGroup>
+            {dataset.warnings.map((w) => <Alert key={w} severity="info">{w}</Alert>)}
+            {modelView === 'charts'
               ? <PreviewPlots dataset={dataset} start={state.sampleStart} end={state.sampleEnd} />
               : (
                 <Suspense fallback={<Skeleton variant="rounded" height={480} />}>
                   <DataTable dataset={dataset} start={state.sampleStart} end={state.sampleEnd} />
                 </Suspense>
               )}
-          </>
+          </Stack>
         )}
         </FadeIn>
       </Paper>
 
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
-        <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
-          <Box>
-            <Typography variant="subtitle1">Series</Typography>
-            <Typography variant="body2" color="text.secondary">{roleSummary(specs)}</Typography>
-          </Box>
-          <Stack direction="row" spacing={1}>
-            <Button size="small" startIcon={<AddIcon />} disabled={!table}
-                    onClick={() => setState({ specs: [...specs, newSpec('upload', columns[0] ?? 'series', columns[0] ?? '')] })}>
-              Uploaded series
-            </Button>
-            <Button size="small" startIcon={<AddIcon />}
-                    onClick={() => setState({ specs: [...specs, newSpec('fred', '')] })}>
-              FRED series
-            </Button>
-          </Stack>
-        </Stack>
+        <Box sx={{ mb: 2 }}>
+          <Typography variant="subtitle1">Series</Typography>
+          <Typography variant="body2" color="text.secondary">{roleSummary(specs)}</Typography>
+        </Box>
         <Collapse in={specs.length === 0}>
           <Typography variant="body2" color="text.secondary" sx={{ pb: 1 }}>
-            Paste or upload data above, or add FRED series. You need one shock series, one to five responses and up
-            to five block exogenous controls.
+            Choose roles for your columns or add FRED series in the Data panel above. You need one shock series, one
+            to five responses and up to five block exogenous controls.
           </Typography>
         </Collapse>
         <AnimatedList>
-          {specs.map((s) => (
-            <SeriesCard key={s.key} spec={s} columns={columns} frequency={frequency}
-                        fredEntry={s.source === 'fred' ? fredEntry(s.fredId) : undefined}
+          {ordered.map((s) => (
+            <SeriesCard key={s.key} spec={s} frequency={frequency}
                         proxied={proxiedKey === s.key}
-                        onProxied={() => proxiedKey !== s.key && setState({ proxiedKey: s.key })}
-                        onChange={(patch) => update(s.key, patch)} onRemove={() => removeSpec(s.key)} />
+                        onProxied={() => setState({ proxiedKey: proxiedKey === s.key ? null : s.key })}
+                        onChange={(patch) => update(s.key, patch)} />
           ))}
         </AnimatedList>
         <Collapse in={specs.length > 0}>
@@ -343,17 +467,11 @@ export default function DataStep({ state, setState }: {
           {problems.length > 0 && specs.length > 0 && (
             <Alert key="problems" severity="warning">{problems.join(' ')}</Alert>
           )}
-          {fredSpecs.map((s) => {
-            const e = fredEntry(s.fredId);
-            return e?.status === 'error'
-              ? <Alert key={`fred-${s.key}`} severity="error">
-                  FRED series {s.fredId.trim().toUpperCase()} ('{s.name}'): {e.error}
-                </Alert>
-              : null;
-          })}
-          {assembled.error && <Alert key="assemble" severity="error">{assembled.error}</Alert>}
         </AnimatedList>
       </Paper>
+
+      <FredDialog open={fredOpen} frequency={frequency} onClose={() => setFredOpen(false)} onSave={saveFred}
+                  validateName={(n) => nameProblem(n, table, specs, null)} />
     </Stack>
   );
 }
@@ -372,9 +490,6 @@ function PeriodSelect({ label, value, periods, onChange }: {
   );
 }
 
-const ROLE_ACCENT: Record<Role, string> = { shock: 'primary.main', response: 'text.disabled', control: 'divider' };
-const FIELD = { size: 'small', fullWidth: true } as const;
-
 function roleSummary(specs: SeriesSpec[]): string {
   if (!specs.length) return 'One shock, one to five responses, up to five controls.';
   const n = (r: Role) => specs.filter((s) => s.role === r).length;
@@ -382,49 +497,39 @@ function roleSummary(specs: SeriesSpec[]): string {
   return [plural(n('shock'), 'shock'), plural(n('response'), 'response'), plural(n('control'), 'control')].join(' · ');
 }
 
-/** One series: what it is (role, name, source) on the first line, how it
- * enters the model (transform, units, impact sign, proxied) on the second. */
-function SeriesCard({ spec, columns, frequency, fredEntry, proxied, onProxied, onChange, onRemove }: {
-  spec: SeriesSpec; columns: string[]; frequency: Frequency; fredEntry: FredEntry | undefined; proxied: boolean;
-  onProxied: () => void; onChange: (patch: Partial<SeriesSpec>) => void; onRemove: () => void;
+/** One series in the model: what it is (name, role and source, all set in the
+ * data table) on the first line, how it enters the model (transform, units,
+ * impact sign, proxied) on the second. */
+function SeriesCard({ spec, frequency, proxied, onProxied, onChange }: {
+  spec: SeriesSpec; frequency: Frequency; proxied: boolean;
+  onProxied: () => void; onChange: (patch: Partial<SeriesSpec>) => void;
 }) {
   const isResponse = spec.role === 'response';
   const { transform } = spec;
   const setTransform = (patch: Partial<Transform>) => onChange({ transform: { ...transform, ...patch } });
   return (
     <Box sx={{
-      border: 1, borderColor: 'divider', borderLeft: 4, borderLeftColor: ROLE_ACCENT[spec.role], borderRadius: 2,
+      border: 1, borderColor: 'divider', borderLeft: 4, borderLeftColor: ROLE_COLOR[spec.role], borderRadius: 2,
       p: 2, transition: 'border-color 200ms',
     }}>
-      <Box sx={{ display: 'grid', gap: 2, alignItems: 'start',
-                 gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '210px 1fr 150px 1.2fr auto' } }}>
-        <TextField {...FIELD} select label="Role" value={spec.role}
-                   onChange={(e) => onChange({ role: e.target.value as Role })}>
-          {(Object.keys(ROLE_LABEL) as Role[]).map((r) => <MenuItem key={r} value={r}>{ROLE_LABEL[r]}</MenuItem>)}
-        </TextField>
-        <TextField {...FIELD} label="Name" value={spec.name} onChange={(e) => onChange({ name: e.target.value })}
-                   slotProps={{ htmlInput: { maxLength: 60 } }} />
-        <TextField {...FIELD} select label="Source" value={spec.source}
-                   onChange={(e) => onChange({ source: e.target.value as Source,
-                                               column: e.target.value === 'upload' ? columns[0] ?? '' : '' })}>
-          <MenuItem value="upload" disabled={!columns.length}>Your data</MenuItem>
-          <MenuItem value="fred">FRED</MenuItem>
-        </TextField>
-        {spec.source === 'upload' ? (
-          <TextField {...FIELD} select label="Column" value={columns.includes(spec.column) ? spec.column : ''}
-                     onChange={(e) => onChange({ column: e.target.value })}>
-            {columns.map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
-          </TextField>
-        ) : (
-          <FredLookup spec={spec} entry={fredEntry} onChange={onChange} />
-        )}
-        <Tooltip title={`Remove ${spec.name || 'this series'}`}>
-          <IconButton aria-label={`Remove ${spec.name}`} onClick={onRemove}
-                      sx={{ justifySelf: { xs: 'start', md: 'end' } }}>
-            <DeleteOutlineIcon />
-          </IconButton>
-        </Tooltip>
-      </Box>
+      <Tooltip title="Rename it, change its role or delete it in the data table above" placement="top-start">
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', minWidth: 0 }}>
+          <Typography variant="subtitle1" component="div" sx={{ fontWeight: 600, overflow: 'hidden',
+                                                                textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {spec.name || spec.fredId || spec.column}
+          </Typography>
+          <Typography variant="body2" component="div" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+            <RoleDot role={spec.role} />{ROLE_TEXT[spec.role]}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" component="div"
+                      sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
+            {spec.source === 'fred' ? <PublicIcon fontSize="small" /> : <TableChartOutlinedIcon fontSize="small" />}
+            <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {sourceLabel(spec)}
+            </Box>
+          </Typography>
+        </Box>
+      </Tooltip>
 
       <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2, rowGap: 2, mt: 2, alignItems: 'center' }}>
         <FormControlLabel label="Log" sx={{ mr: 0 }} control={
@@ -456,7 +561,7 @@ function SeriesCard({ spec, columns, frequency, fredEntry, proxied, onProxied, o
                 <MenuItem value={-1}>Negative</MenuItem>
               </TextField>
             </Tooltip>
-            <Tooltip placement="top" title="The variable the shock series proxies for (e.g. the policy rate for a monetary policy shock). Needed for unit normalization, LP-IV and the impact prior.">
+            <Tooltip placement="top" title="The variable the shock series proxies for (e.g. the policy rate for a monetary policy shock). Needed for unit normalization, LP-IV and the impact prior. Click again to deselect.">
               <FormControlLabel label="Proxied" sx={{ mr: 0 }}
                                 control={<Radio checked={proxied} onClick={onProxied}
                                                 slotProps={{ input: { 'aria-label': `${spec.name} is the proxied variable` } }} />} />
@@ -465,26 +570,5 @@ function SeriesCard({ spec, columns, frequency, fredEntry, proxied, onProxied, o
         )}
       </Box>
     </Box>
-  );
-}
-
-/** FRED ID field: shows the series once it has been fetched. */
-function FredLookup({ spec, entry, onChange }: {
-  spec: SeriesSpec; entry: FredEntry | undefined; onChange: (patch: Partial<SeriesSpec>) => void;
-}) {
-  const busy = !!spec.fredId.trim() && (!entry || entry.status === 'loading');
-  const error = entry?.status === 'error' ? entry.error : null;
-  const data = entry?.status === 'ok' ? entry.data : null;
-  const helper = error ?? (data
-    ? `${data.info.title} (${data.info.units}), from ${data.start}`
-    : busy ? 'Fetching…' : 'e.g. GDPC1, CPIAUCSL, FEDFUNDS');
-
-  return (
-    <TextField {...FIELD} label="FRED ID" value={spec.fredId} error={!!error} helperText={helper}
-               onChange={(e) => {
-                 const v = e.target.value.toUpperCase();
-                 onChange({ fredId: v, name: spec.name && spec.name !== spec.fredId ? spec.name : v });
-               }}
-               slotProps={{ input: { endAdornment: busy ? <CircularProgress size={16} /> : null } }} />
   );
 }
