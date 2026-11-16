@@ -126,7 +126,7 @@ export default function DataStep({ state, setState }: {
   const fredColumns = useMemo<FredGridColumn[]>(() => fredSpecs.map((s) => {
     const e = fredEntry(s.fredId);
     const base = { key: s.key, name: s.name, fredId: s.fredId.trim().toUpperCase(), role: s.role };
-    if (e?.status === 'error') return { ...base, status: 'error', error: e.error };
+    if (e?.status === 'error') return { ...base, status: 'error', error: e.error, retryable: e.retryable };
     if (e?.status !== 'ok') return { ...base, status: 'loading' };
     const { data } = e;
     let start: number | null = null;
@@ -397,7 +397,10 @@ export default function DataStep({ state, setState }: {
               </Stack>
             )}
             {fredColumns.map((f) => (f.status === 'error'
-              ? <Alert key={`fred-${f.key}`} severity="error">FRED series {f.fredId} ('{f.name}'): {f.error}</Alert>
+              ? <Alert key={`fred-${f.key}`} severity="error"
+                       action={f.retryable ? <Button color="inherit" size="small" onClick={fredEntry.retry}>Try again</Button> : undefined}>
+                  FRED series {f.fredId} ('{f.name}'): {f.error}
+                </Alert>
               : null))}
             {(dateError ?? assembled.error) && <Alert severity="error">{dateError ?? assembled.error}</Alert>}
             {/* A gap shortens the sample, so say so next to the data (the other notes are on the next tab) */}

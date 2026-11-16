@@ -31,7 +31,8 @@ function FredForm({ frequency, onClose, onSave, validateName }: {
   // The name follows the ID until the user types their own.
   const [nameTouched, setNameTouched] = useState(false);
   const id = fredId.trim().toUpperCase();
-  const entry = useFredSeries([id], frequency, 400)(id);
+  const lookup = useFredSeries([id], frequency, 400);
+  const entry = lookup(id);
   const data = entry?.status === 'ok' ? entry.data : null;
   const shownName = nameTouched ? name : id;
   const nameError = shownName.trim() ? validateName(shownName.trim()) : null;
@@ -48,7 +49,12 @@ function FredForm({ frequency, onClose, onSave, validateName }: {
                      onKeyDown={(e) => { if (e.key === 'Enter') save(); }}
                      helperText="The code in the FRED address: fred.stlouisfed.org/series/GDPC1"
                      slotProps={{ input: { endAdornment: entry?.status === 'loading' ? <CircularProgress size={16} /> : null } }} />
-          {entry?.status === 'error' && <Alert severity="error">{entry.error}</Alert>}
+          {entry?.status === 'error' && (
+            <Alert severity="error"
+                   action={entry.retryable ? <Button color="inherit" size="small" onClick={lookup.retry}>Try again</Button> : undefined}>
+              {entry.error}
+            </Alert>
+          )}
           {data && (
             <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 1, p: 1.5 }}>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>{data.info.title}</Typography>

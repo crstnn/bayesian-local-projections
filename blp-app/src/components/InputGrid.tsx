@@ -30,6 +30,7 @@ export interface FredGridColumn {
   role: Role;
   status: 'loading' | 'ok' | 'error';
   error?: string;
+  retryable?: boolean;       // the server couldn't be reached, so trying again may work
   title?: string;            // e.g. "Real Gross Domestic Product (Bil. of Chn. 2017 $), from 1947Q1"
   data?: FredColumn;
 }

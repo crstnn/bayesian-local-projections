@@ -18,9 +18,19 @@ async function json<T>(resp: Response): Promise<T> {
   return body as T;
 }
 
+/** The server couldn't be reached (offline, or the service not answering): worth trying again. */
+export class NetworkError extends ApiError {}
+
 /** One FRED series averaged to the frequency (the browser transforms and aligns it). */
 export async function fredObservations(id: string, frequency: Frequency, signal?: AbortSignal): Promise<FredSeries> {
-  return json(await fetch(`${API_BASE}/api/fred/observations?id=${encodeURIComponent(id)}&freq=${frequency}`, { signal }));
+  let resp: Response;
+  try {
+    resp = await fetch(`${API_BASE}/api/fred/observations?id=${encodeURIComponent(id)}&freq=${frequency}`, { signal });
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    throw new NetworkError("Couldn't reach the server to look up this series. Check the connection and try again.");
+  }
+  return json(resp);
 }
 
 export interface RunPayload {

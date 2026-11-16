@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { runEstimation, type RunPayload } from './api';
+import { ApiError, fredObservations, NetworkError, runEstimation, type RunPayload } from './api';
 import type { RunEvent } from './types';
 
 const payload = {} as RunPayload;
@@ -12,6 +12,24 @@ function streamResponse(lines: object[]): Response {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
+});
+
+describe('fredObservations', () => {
+  it('says the server could not be reached, in words, so the lookup can be tried again', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    const err = await fredObservations('GDPC1', 'q').catch((e: Error) => e);
+    expect(err).toBeInstanceOf(NetworkError);
+    expect((err as Error).message).toMatch(/Couldn't reach the server/);
+  });
+
+  it('passes on the server\'s own message, which is not worth retrying', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: 'The series does not exist.' }), { status: 400 })));
+    const err = await fredObservations('NOPE', 'q').catch((e: Error) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err).not.toBeInstanceOf(NetworkError);
+    expect((err as Error).message).toBe('The series does not exist.');
+  });
 });
 
 describe('runEstimation', () => {
