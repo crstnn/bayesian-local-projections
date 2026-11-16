@@ -1,19 +1,25 @@
-import Papa from 'papaparse';
-import { parseNumber, parseTable, type Table } from './csv';
+import { detectDecimalMark, parseNumber, parseTable, splitRows, type Table } from './csv';
 
 /** Grid field of the date column (data columns use their header as field). */
 export const DATE_FIELD = '__date';
 
 export interface Anchor { row: number; field: string }
 
-/** Split clipboard text from a spreadsheet (tab-separated) or a CSV. */
+/** Split clipboard text from a spreadsheet (tab-separated) or a CSV, from any
+ * OS or app: every line ending, a leading byte-order mark and a final newline
+ * are handled. */
 export function splitClipboard(text: string): string[][] {
-  const parsed = Papa.parse<string[]>(text.replace(/\r?\n$/, ''), { delimiter: '', skipEmptyLines: false });
-  return parsed.data.map((r) => r.map((c) => c.trim()));
+  return splitRows(text);
 }
 
-const isNumberLike = (cell: string) =>
-  cell === '' || ['.', 'NA', 'NaN', 'nan', '#N/A'].includes(cell) || Number.isFinite(Number(cell.replace(/,/g, '')));
+const isNumberLike = (cell: string) => {
+  try {
+    parseNumber(cell, '', 0, detectDecimalMark([cell]));
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 /** A header row has at least one non-numeric cell after the date column. */
 export function looksLikeHeader(row: string[]): boolean {
@@ -33,6 +39,8 @@ export function pasteIntoTable(table: Table | null, text: string, anchor: Anchor
   const fields = [DATE_FIELD, ...Object.keys(table.columns)];
   const first = fields.indexOf(anchor.field);
   if (first < 0) return table;
+  // The decimal mark is decided by the numbers alone (not dates like 2000.25)
+  const mark = detectDecimalMark(rows.flatMap((cells) => cells.filter((_, j) => fields[first + j] !== DATE_FIELD)));
   const dates = [...table.dates];
   const columns = Object.fromEntries(Object.entries(table.columns).map(([k, v]) => [k, [...v]]));
   rows.forEach((cells, i) => {
@@ -45,7 +53,7 @@ export function pasteIntoTable(table: Table | null, text: string, anchor: Anchor
       const field = fields[first + j];
       if (field === undefined) return;
       if (field === DATE_FIELD) dates[r] = cell;
-      else columns[field][r] = parseNumber(cell, field, r + 2);
+      else columns[field][r] = parseNumber(cell, field, r + 2, mark);
     });
   });
   return { ...table, dates, columns };
