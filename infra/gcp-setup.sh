@@ -77,21 +77,41 @@ printf '%s' '{"rule":[{"action":{"type":"Delete"},"condition":{"age":30,"matches
 gcloud storage buckets update "$STATE_BUCKET" --lifecycle-file="$LIFECYCLE" >/dev/null
 rm -f "$LIFECYCLE"
 
-# Budgets (need Billing Account Administrator, or Costs Manager + project Editor)
+# Workload Identity Federation: only this GitHub repository may deploy
+gcloud iam workload-identity-pools describe github --location=global >/dev/null 2>&1 || \
+  gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
+gcloud iam workload-identity-pools providers describe github --location=global \
+  --workload-identity-pool=github >/dev/null 2>&1 || \
+  gcloud iam workload-identity-pools providers create-oidc github --location=global \
+    --workload-identity-pool=github --issuer-uri="https://token.actions.githubusercontent.com" \
+    --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" \
+    --attribute-condition="assertion.repository=='${GITHUB_REPO}' && assertion.ref=='refs/heads/main'"
+gcloud iam service-accounts add-iam-policy-binding "$DEPLOY_SA" --role=roles/iam.workloadIdentityUser \
+  --member="principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github/attribute.repository/${GITHUB_REPO}" >/dev/null
+
+# Budgets, last: they need billing-account permissions (Billing Account
+# Administrator, or Costs Manager + project Editor), which a project owner may
+# not have, so a failure here is reported instead of stopping the script.
+BUDGETS_DONE=true
 BILLING_ACCOUNT="$(gcloud billing projects describe "$PROJECT_ID" --format='value(billingAccountName)')"
 BILLING_ACCOUNT="${BILLING_ACCOUNT#billingAccounts/}"
 [[ -n "$BILLING_ACCOUNT" ]] || { echo "Link a billing account to $PROJECT_ID first." >&2; exit 1; }
-CURRENCY="$(gcloud billing accounts describe "$BILLING_ACCOUNT" --format='value(currencyCode)')"
-echo "Budgets in ${CURRENCY}: Cloud Run spend cap ${SPEND_CAP}, project alerts at ${ALERT_BUDGET}."
-[[ "$CURRENCY" == AUD ]] || echo "NOTE: the billing account is not in AUD; set SPEND_CAP/ALERT_BUDGET in ${CURRENCY}." >&2
-
-existing_budgets="$(gcloud billing budgets list --billing-account="$BILLING_ACCOUNT" --format='value(displayName)')"
-if ! grep -qx "blp alerts" <<< "$existing_budgets"; then
-  gcloud billing budgets create --billing-account="$BILLING_ACCOUNT" --display-name="blp alerts"     --budget-amount="${ALERT_BUDGET}${CURRENCY}" --filter-projects="projects/${PROJECT_ID}"     --calendar-period=month --threshold-rule=percent=0.5 --threshold-rule=percent=0.9     --threshold-rule=percent=1.0 --threshold-rule=percent=1.0,basis=forecasted-spend >/dev/null
-fi
-if ! grep -qx "blp cloud run spend cap" <<< "$existing_budgets"; then
-  # Spend caps are set through the Budget API (spendCap); 152E-C115-5142 = Cloud Run
-  curl --fail --silent --show-error -X POST     -H "Authorization: Bearer $(gcloud auth print-access-token)"     -H "x-goog-user-project: ${PROJECT_ID}" -H "Content-Type: application/json"     "https://billingbudgets.googleapis.com/v1/billingAccounts/${BILLING_ACCOUNT}/budgets"     -d @- >/dev/null <<JSON
+if CURRENCY="$(gcloud billing accounts describe "$BILLING_ACCOUNT" --format='value(currencyCode)' 2>/dev/null)" &&
+   existing_budgets="$(gcloud billing budgets list --billing-account="$BILLING_ACCOUNT" --format='value(displayName)' 2>/dev/null)"; then
+  echo "Budgets in ${CURRENCY}: Cloud Run spend cap ${SPEND_CAP}, project alerts at ${ALERT_BUDGET}."
+  [[ "$CURRENCY" == AUD ]] || echo "NOTE: the billing account is not in AUD; set SPEND_CAP/ALERT_BUDGET in ${CURRENCY}." >&2
+  if ! grep -qx "blp alerts" <<< "$existing_budgets"; then
+    gcloud billing budgets create --billing-account="$BILLING_ACCOUNT" --display-name="blp alerts" \
+      --budget-amount="${ALERT_BUDGET}${CURRENCY}" --filter-projects="projects/${PROJECT_ID}" \
+      --calendar-period=month --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 \
+      --threshold-rule=percent=1.0 --threshold-rule=percent=1.0,basis=forecasted-spend >/dev/null || BUDGETS_DONE=false
+  fi
+  if ! grep -qx "blp cloud run spend cap" <<< "$existing_budgets"; then
+    # Spend caps are set through the Budget API (spendCap); 152E-C115-5142 = Cloud Run
+    curl --fail --silent --show-error -X POST -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+      -H "x-goog-user-project: ${PROJECT_ID}" -H "Content-Type: application/json" \
+      "https://billingbudgets.googleapis.com/v1/billingAccounts/${BILLING_ACCOUNT}/budgets" \
+      -d @- >/dev/null <<JSON || BUDGETS_DONE=false
 {
   "displayName": "blp cloud run spend cap",
   "budgetFilter": {
@@ -106,19 +126,10 @@ if ! grep -qx "blp cloud run spend cap" <<< "$existing_budgets"; then
   "spendCap": {"inputState": "CONFIGURED"}
 }
 JSON
+  fi
+else
+  BUDGETS_DONE=false
 fi
-
-# Workload Identity Federation: only this GitHub repository may deploy
-gcloud iam workload-identity-pools describe github --location=global >/dev/null 2>&1 || \
-  gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
-gcloud iam workload-identity-pools providers describe github --location=global \
-  --workload-identity-pool=github >/dev/null 2>&1 || \
-  gcloud iam workload-identity-pools providers create-oidc github --location=global \
-    --workload-identity-pool=github --issuer-uri="https://token.actions.githubusercontent.com" \
-    --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" \
-    --attribute-condition="assertion.repository=='${GITHUB_REPO}' && assertion.ref=='refs/heads/main'"
-gcloud iam service-accounts add-iam-policy-binding "$DEPLOY_SA" --role=roles/iam.workloadIdentityUser \
-  --member="principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github/attribute.repository/${GITHUB_REPO}" >/dev/null
 
 cat <<EOF
 
@@ -131,3 +142,16 @@ Done. Set these GitHub repository variables (Settings > Secrets and variables > 
 App settings (allowed site origins, limits) live in server/.env.production.
 Then follow docs/DEPLOYMENT.md, "Going live", steps 3 and 4. Check both budgets under Billing > Budgets & alerts.
 EOF
+if [[ "$BUDGETS_DONE" != true ]]; then
+  cat >&2 <<EOF
+
+WARNING: the budgets were not created (this needs Billing Account Administrator,
+or Costs Manager plus project Editor, on the billing account). Ask the billing
+account's administrator to run this script again, or create them in the console
+under Billing > Budgets & alerts:
+  * "blp cloud run spend cap": this project, service Cloud Run, ${SPEND_CAP} a month,
+    with "Spend cap" turned on;
+  * "blp alerts": this project, all services, ${ALERT_BUDGET} a month, email alerts.
+Everything else is set up, so deploying works in the meantime.
+EOF
+fi
