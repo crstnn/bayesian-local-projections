@@ -56,7 +56,8 @@ It prints five values for the next step. Running it again is safe.
 * **Settings > Secrets and variables > Actions > Variables > New repository
   variable**, once for each printed value: `GCP_PROJECT_ID`, `GCP_REGION`,
   `GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`, `GCP_RUNTIME_SA`. They are identifiers,
-  not secrets.
+  not secrets. Optional: `CLOUD_RUN_MAX_INSTANCES` (default 4) and
+  `CLOUD_RUN_CONCURRENCY` (default 6), see [Scaling and busy periods](#scaling-and-busy-periods).
 * **Settings > Pages > Build and deployment > Source: GitHub Actions.** Nothing
   else is needed: the workflow builds `blp-app` and publishes it. The site's
   address is `https://<owner>.github.io/bayesian-local-projections/`, which is
@@ -74,10 +75,17 @@ It prints five values for the next step. Running it again is safe.
    to `main` as `fix(deploy): point the site at the Cloud Run API`. That
    releases the next site version and publishes it to Pages. (The site deploy
    refuses to publish while the URL is the placeholder.)
-3. Check: open the site and run the NZ example (Data step: paste
-   `local-test/nz_quarterly.csv`); `<service URL>/api/health` shows
-   `"env":"production"`, the version and the usage; both budgets appear under
-   **Billing > Budgets & alerts**.
+3. Check: open the site and run the NZ example (Data step: **Load NZ example**);
+   `<service URL>/api/health` shows `"env":"production"`, the version, the usage
+   and the run queue; both budgets appear under **Billing > Budgets & alerts**.
+4. Check what only the live service can show (uses one short run):
+   ```bash
+   npm run check-live -- <service URL>
+   ```
+   It starts an estimation over HTTP/2 and checks that quick requests still get
+   through while it runs. It then resets the run's stream, as a closed browser
+   tab does: confirm in **Cloud Run > blp-api > Logs** that a line saying the run
+   "stopped after ... nobody is waiting for it" appears within a few seconds.
 
 ### Custom domain (optional)
 
@@ -168,22 +176,32 @@ Three layers, each a backstop for the one before:
 Why these numbers (us-central1, request-based billing; A$1 ≈ US$0.65):
 
 * An instance (2 vCPU, 2 GiB) costs about US$0.19 (A$0.29) per hour, and only
-  while it serves requests; it scales to zero when idle. `max-instances=1`, so
-  at most one instance's worth is ever billed.
+  while it serves requests; it scales to zero when idle. Each instance runs one
+  estimation at a time, so billed instance time is the estimation time.
+  **The number of instances doesn't change the cost of a given amount of
+  work**: two instances doing one run each bill the same as one instance doing
+  them one after the other. More instances only let it happen at the same time.
 * The free tier is 180,000 vCPU-seconds and 360,000 GiB-seconds a month, i.e.
   25 instance-hours. Layer 1 stops at 18 h of estimations, leaving room for
-  start-up, health checks and FRED lookups. Two runs at once are both counted
-  in full, so the count is conservative.
-* The usage totals live in a Cloud Storage bucket mounted at `/state`, so
-  restarts and scale-to-zero don't reset them. If the mount fails the app logs
-  a warning and counts in memory instead (layer 2 still applies). After the
-  first deploy, check that `usage` in `/api/health` survives a redeploy.
+  start-up, health checks and FRED lookups.
+* Layer 1 counts all instances together: each instance writes its own file in
+  the Cloud Storage bucket mounted at `/state`, and the check adds them up
+  (instances never write the same file; Cloud Storage has no locking). Restarts
+  and scale-to-zero don't reset it. It can overshoot by about one run per
+  instance, since runs in progress elsewhere are counted when they finish. If
+  the mount fails the app logs a warning and counts in memory (layer 2 still
+  applies). After the first deploy, check that `usage` in `/api/health`
+  survives a redeploy.
+* With more instances, a busy period uses the day's 3 hours faster: at 4
+  instances running flat out, in about 45 minutes. The monthly ceiling is
+  unchanged.
 * The spend cap uses list prices before credits. If Google counts free-tier
   usage towards it, it trips earlier than A$6 of real spend: still safe.
   Overshoot from its lag is small because layer 1 has normally stopped runs first.
 * Everything else stays in free tiers: Artifact Registry keeps 2 images (under
-  0.5 GB), Secret Manager (one secret, read at start-up), the state bucket (one
-  tiny file), GitHub Pages and Actions (public repo).
+  0.5 GB), Secret Manager (one secret, read at start-up), the state bucket
+  (usage files and cached results, which a lifecycle rule deletes after 30 days),
+  GitHub Pages and Actions.
 
 When a cap is hit: layer 1 lifts by itself at the next UTC day/month. Layer 2
 lifts on the 1st, or by hand: Billing > Budgets & alerts > the spend cap >
@@ -191,9 +209,58 @@ lifts on the 1st, or by hand: Billing > Budgets & alerts > the spend cap >
 raise `RUN_SECONDS_PER_MONTH` and, if needed, the cap (`SPEND_CAP`), keeping
 the cost of the extra hours (about A$0.29 each) under the limit you want.
 
-Other request limits: 2 estimations at once (`RUN_SLOTS`), 840 s per run
-(`MAX_RUN_SECONDS`, under the 900 s Cloud Run timeout), 30 runs per IP per hour
-(`RUNS_PER_HOUR`).
+Other request limits: one estimation at a time per instance (`RUN_SLOTS`), 540 s
+per run (`MAX_RUN_SECONDS`), at most 300 s in the queue (`QUEUE_WAIT_SECONDS`;
+queue plus run stay inside Cloud Run's 900 s timeout), 30 runs per IP per hour
+(`RUNS_PER_HOUR`, counted per instance).
+
+## Scaling and busy periods
+
+How a request for an estimation is handled:
+
+1. **Cloud Run's load balancer** picks an instance with room. Each takes up to
+   `CLOUD_RUN_CONCURRENCY` requests (default 6: the run, a short queue and quick
+   requests such as FRED lookups). When all are full it starts another, up to
+   `CLOUD_RUN_MAX_INSTANCES` (default 4). Beyond that a request waits about 10 s
+   at Google's side and is then refused (429); the site waits and retries a few
+   times (5, 15, 30, 60 s) before saying the server is busy.
+2. **On the instance**, runs go first come, first served through one run slot.
+   Waiting users see their place and an estimated wait, which is updated from
+   the progress of the runs in front. A request that would wait more than
+   `QUEUE_WAIT_SECONDS` is told so at once.
+3. **Identical requests share one run** (e.g. a class all running the example):
+   the second request joins the first, and finished results are kept in the
+   bucket (`RESULTS_DIR`), so every instance can answer a repeat at once.
+4. **Leaving stops the run**: when nobody is waiting for a run any more (tabs
+   closed), it leaves the queue or is stopped, freeing the slot.
+
+Why it's set up this way (all from Cloud Run's documented behaviour):
+
+* **One run per 2 vCPU (`RUN_SLOTS=1`, `--cpu=2`).** Cloud Run's *adaptive
+  concurrency tuning* lowers an instance's concurrency by 1 every second its CPU
+  is over 90%, and can't be turned off. An estimation keeps one core fully busy,
+  so two runs on 2 vCPU would stop the instance taking new requests, including
+  quick ones, until a run ends. One run keeps it near 50%.
+* **HTTP/2 end to end (`--use-http2`).** Over HTTP/1.1, Cloud Run doesn't tell
+  the container that a browser went away, so an abandoned run would hold its
+  slot to the end. Gunicorn's ASGI worker serves each HTTP/2 stream as its own
+  task (its threaded worker serves one connection's streams one after another,
+  which would let one run block other requests), and `blp_api/asgi.py` stops
+  reading a response as soon as its stream is reset. CI checks this end to end
+  on Linux (`server/tests/test_http2.py`); `scripts/check_live.py` checks it
+  through Cloud Run.
+* **Shared state only in the bucket.** Queues and run sharing are per instance;
+  results and the usage budget are shared, so adding instances needs no other
+  change. The per-IP limit is per instance (Cloud Run's session affinity uses a
+  cookie, which browsers block from `github.io` to `run.app`).
+* Cloud Run can briefly run more instances than `max-instances` (it says "a
+  few times per week", for up to 15 minutes); layer 1 still bounds the cost.
+
+To handle more at once, raise `CLOUD_RUN_MAX_INSTANCES` (a repository variable;
+takes effect on the next deploy). Lower `CLOUD_RUN_CONCURRENCY` to start new
+instances sooner instead of queueing. If use grows far beyond this, the next
+step is a separate service for estimations behind a task queue, with this
+scheduler in front.
 
 ## Security
 

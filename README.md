@@ -24,11 +24,20 @@ No MATLAB is needed to build or run the site.
 
 ## Local development
 
-Backend (Python 3.12+ and gcc, or MinGW on Windows):
+Backend (Python 3.12+ and a C compiler: gcc or clang on macOS/Linux, MinGW gcc on
+Windows). Create the virtualenv in `server/.venv` (the top-level npm scripts
+look for it there) and activate it:
 
 ```bash
 cd server
-python -m venv .venv && .venv/Scripts/pip install -r requirements-dev.txt   # .venv/bin/pip on Linux/macOS
+python3 -m venv .venv              # Windows: py -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+```
+
+Then, with it active, on any OS:
+
+```bash
+pip install -r requirements-dev.txt
 python blp_c/build_lib.py          # compiles the generated C into blp_c/build/
 python -m pytest tests             # includes the MATLAB closeness tests
 python wsgi.py                     # http://localhost:8080, settings from .env.development
@@ -59,20 +68,37 @@ documenting every setting. Real environment variables always win. Details and a
 
 ## When the MATLAB code changes
 
+Needs MATLAB with MATLAB Coder (found on `PATH`, in the `MATLAB` environment
+variable, or in the usual install folder) and the backend set up as above.
+
 1. Put the new files in `linear-blp-matlab-code/`. If anything fails to compile,
-   see the rules in `docs/MATLAB_CODER_CHANGES.md`.
-2. In MATLAB, from `matlab-codegen/`:
-   ```matlab
-   build_codegen('all')   % MEX for testing + C source into server/blp_c/generated
-   check_reference()      % L0: run script vs entry point (expect 0 difference)
-   export_fixtures()      % L1: MATLAB vs MEX for every case, writes the test fixtures
+   see the rules in `docs/MATLAB_CODER_CHANGES.md`. If the run script's setup or
+   post-processing changed, mirror it in `matlab-codegen/blp_webtool_entry.m`.
+2. From the top level:
+   ```bash
+   npm run codegen
    ```
-   If the run script's setup or post-processing changed, mirror it in
-   `matlab-codegen/blp_webtool_entry.m` first.
+   This runs MATLAB without its window and takes about 10 minutes plus tests:
+   * generates the MEX and the C (`server/blp_c/generated/`);
+   * **L0:** runs the unchanged run script and the web tool's entry point, and
+     stops unless every result is identical;
+   * **L1:** runs every test case in MATLAB and as MEX, stops if they disagree,
+     and writes the MATLAB results the backend is tested against
+     (`server/tests/fixtures/`);
+   * compiles the C and runs the backend tests against those results.
+
+   `npm run codegen -- --no-tests` skips the last step; `-- --lib-only` only
+   regenerates the C. The same steps by hand, in MATLAB from `matlab-codegen/`:
+   `build_codegen('all')`, `check_reference()`, `export_fixtures()`.
 3. Commit the MATLAB change, then the regenerated C and fixtures separately,
    e.g. `build(codegen): regenerate C and fixtures`.
 4. CI fails if the C or the fixtures are older than the MATLAB sources
    (`scripts/source_hash.py`), and checks the backend against the new fixtures.
+
+How it works: MATLAB Coder's `codegen` command turns the entry point and the
+code it calls into portable C for 64-bit Linux, generated on any OS (no Linux
+machine or VM needed); `packNGo` collects the sources and headers into one
+folder, which is committed. The server compiles it with gcc and needs no MATLAB.
 
 ## Commits and releases
 
