@@ -46,8 +46,11 @@ class RunInputs:
 def parse_run_request(payload: Any) -> RunInputs:
     if not isinstance(payload, dict):
         raise RequestError("Request body must be a JSON object.")
+    options_raw = payload.get("options") or {}
+    if not isinstance(options_raw, dict):
+        raise RequestError("Options must be a JSON object.")
     try:
-        options = parse_options({**(payload.get("options") or {}), "frequency": payload.get("frequency", "q")})
+        options = parse_options({**options_raw, "frequency": payload.get("frequency", "q")})
     except OptionsError as exc:
         raise RequestError(str(exc)) from None
 
@@ -58,6 +61,9 @@ def parse_run_request(payload: Any) -> RunInputs:
         raise RequestError(f"Select between one and {MAX_RESPONSES} response variables.")
     if not isinstance(controls_raw, list) or len(controls_raw) > MAX_CONTROLS:
         raise RequestError(f"Select at most {MAX_CONTROLS} block exogenous controls.")
+    # Each series is an object with its values (and optionally a name, units and impact sign).
+    if not all(isinstance(s, dict) for s in [shock_raw, *responses_raw, *controls_raw]):
+        raise RequestError("Each series must be a JSON object with its 'values'.")
 
     shock = _vector(shock_raw.get("values"), "shock series")
     T = shock.size
@@ -98,6 +104,8 @@ def parse_run_request(payload: Any) -> RunInputs:
     endog = np.column_stack([responses[i] for i in order])
     bx = np.column_stack(controls) if controls else np.zeros((T, 0))
     periods = payload.get("periods") or []
+    if not isinstance(periods, list):
+        raise RequestError("The dates must be a list.")
     if periods and len(periods) != T:
         raise RequestError("The number of dates does not match the number of observations.")
 

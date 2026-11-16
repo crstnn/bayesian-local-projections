@@ -86,6 +86,20 @@ def test_proxied_response_is_moved_first():
     assert inputs.endog.shape == (103, 2) and inputs.bx.shape == (103, 1)
 
 
+@pytest.mark.parametrize("part, value, match", [
+    ("options", [1, 2], "Options must be a JSON object"),
+    ("shock", "MP shock", "Each series must be a JSON object"),
+    ("responses", [3, 4], "Each series must be a JSON object"),
+    ("controls", ["Oil"], "Each series must be a JSON object"),
+    ("periods", "2000Q1", "The dates must be a list"),
+])
+def test_parts_of_the_wrong_type_are_rejected(part, value, match):
+    payload = run_payload()
+    payload[part] = value
+    with pytest.raises(RequestError, match=match):
+        parse_run_request(payload)
+
+
 def test_short_samples_are_rejected():
     with pytest.raises(RequestError, match="at least"):
         parse_run_request(run_payload(T=40))
