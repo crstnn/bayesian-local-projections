@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0 (2026-11-16)
+
+### Features
+
+- **api:** fair run queue, shared runs and state shared across instances (ed35797)
+- **codegen:** one command for code generation on windows, macos and linux (4602438)
+
+### Bug fixes
+
+- **matlab:** keep controls with an exact zero in controls too (df0ea1d)
+- **codegen:** generate plain C so the library also builds on ARM (bdd3b7f)
+
+### Refactoring
+
+- **matlab:** split the run script into estimate, plot and report (760bf28)
+- **codegen:** compile blp_estimate instead of a copy of the run script (632bbc1)
+
 ## 0.3.0 (2026-11-15)
 
 ### Features

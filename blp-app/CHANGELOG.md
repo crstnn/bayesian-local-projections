@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 (2026-11-16)
+
+### Features
+
+- **ui:** show place in line, shared runs and retry when the server is busy (2a91670)
+
 ## 0.7.0 (2026-11-15)
 
 ### Features
