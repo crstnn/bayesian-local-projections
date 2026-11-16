@@ -4,9 +4,11 @@ estimation that tests can pause and release."""
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import json
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pytest
@@ -326,3 +328,44 @@ def test_asgi_serves_the_flask_app():
     assert sent[0]["status"] == 200
     body = json.loads(b"".join(m.get("body", b"") for m in sent[1:]))
     assert body["status"] == "ok" and body["runs"]["slots"] >= 1
+
+
+class ContextCopyingPool(ThreadPoolExecutor):
+    """Runs each task in a copy of the submitter's context, as Python 3.14's
+    ThreadPoolExecutor does, so the test catches the same failure on older Pythons."""
+
+    def submit(self, fn, /, *args, **kwargs):
+        return super().submit(contextvars.copy_context().run, fn, *args, **kwargs)
+
+
+def test_a_finished_result_reaches_the_browser_through_the_asgi_adapter(monkeypatch):
+    # The production path end to end: Flask's /api/run behind WsgiToAsgi, each
+    # chunk read in a pool task with its own context (Python 3.14). A cached
+    # result is one line, then the end of the stream.
+    from blp_api import create_app
+    from blp_api.config import Config
+
+    app = create_app(Config(runs_per_hour=0))
+    sched = app.extensions["blp_scheduler"]
+    monkeypatch.setattr(sched, "stream", lambda inputs, client="": iter(
+        [json.dumps({"type": "result", "cached": True, "result": {"ok": 1}}) + "\n"]))
+    body = json.dumps(run_payload()).encode()
+    sent: list = []
+
+    async def send(message):
+        sent.append(message)
+
+    async def main():
+        queue: asyncio.Queue = asyncio.Queue()
+        queue.put_nowait({"type": "http.request", "body": body})
+        scope = {"type": "http", "method": "POST", "path": "/api/run", "query_string": b"",
+                 "headers": [(b"content-type", b"application/json")], "http_version": "2"}
+        adapter = WsgiToAsgi(app, threads=8)
+        adapter.pool = ContextCopyingPool(max_workers=8)
+        await asyncio.wait_for(adapter(scope, queue.get, send), timeout=5)
+
+    asyncio.run(main())
+    assert sent[0]["status"] == 200
+    text = b"".join(m.get("body", b"") for m in sent[1:]).decode()
+    assert json.loads(text)["cached"] is True
+    assert sent[-1] == {"type": "http.response.body", "body": b"", "more_body": False}

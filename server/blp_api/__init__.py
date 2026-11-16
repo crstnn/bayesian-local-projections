@@ -6,7 +6,7 @@ import logging
 import math
 import re
 
-from flask import Flask, Response, jsonify, request, stream_with_context
+from flask import Flask, Response, jsonify, request
 from flask_cors import CORS
 
 from .config import Config
@@ -105,7 +105,10 @@ def create_app(config: Config | None = None, fred: FredClient | None = None) -> 
         # request that joins its own earlier one isn't reported as shared
         run_client = (request.headers.get("X-Run-Id") or "")[:64]
         body = scheduler.stream(inputs, run_client)
-        return Response(stream_with_context(body), mimetype="application/x-ndjson",
+        # A plain generator, not stream_with_context: the stream needs nothing
+        # from the request, and the ASGI adapter reads each chunk in a pool task
+        # with its own context (Python 3.14), where Flask's context can't be closed.
+        return Response(body, mimetype="application/x-ndjson",
                         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     return app
