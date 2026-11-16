@@ -66,10 +66,16 @@ fi
 gcloud secrets add-iam-policy-binding fred-api-key --member="serviceAccount:${RUNTIME_SA}" \
   --role=roles/secretmanager.secretAccessor >/dev/null
 
-# Usage totals (USAGE_FILE): one small JSON object, mounted into the service at /state
+# Shared state, mounted into the service at /state: usage totals (one small file per
+# instance, USAGE_DIR) and finished results (RESULTS_DIR), shared by every instance
 STATE_BUCKET="gs://${PROJECT_ID}-blp-state"
 gcloud storage buckets describe "$STATE_BUCKET" >/dev/null 2>&1 ||   gcloud storage buckets create "$STATE_BUCKET" --location="$REGION"     --uniform-bucket-level-access --public-access-prevention
 gcloud storage buckets add-iam-policy-binding "$STATE_BUCKET"   --member="serviceAccount:${RUNTIME_SA}" --role=roles/storage.objectUser >/dev/null
+# Cached results are only a speed-up: delete them after 30 days so storage stays tiny
+LIFECYCLE="$(mktemp)"
+printf '%s' '{"rule":[{"action":{"type":"Delete"},"condition":{"age":30,"matchesPrefix":["results/"]}}]}' > "$LIFECYCLE"
+gcloud storage buckets update "$STATE_BUCKET" --lifecycle-file="$LIFECYCLE" >/dev/null
+rm -f "$LIFECYCLE"
 
 # Budgets (need Billing Account Administrator, or Costs Manager + project Editor)
 BILLING_ACCOUNT="$(gcloud billing projects describe "$PROJECT_ID" --format='value(billingAccountName)')"

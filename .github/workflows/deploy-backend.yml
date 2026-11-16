@@ -21,6 +21,7 @@ concurrency:
 
 # Repository variables (Settings > Secrets and variables > Actions > Variables), infrastructure only:
 #   GCP_PROJECT_ID, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOY_SA, GCP_RUNTIME_SA
+#   Optional scaling: CLOUD_RUN_MAX_INSTANCES (default 4), CLOUD_RUN_CONCURRENCY (default 6)
 # App settings live in server/.env.production (baked into the image); the
 # FRED key comes from Secret Manager. See docs/DEPLOYMENT.md.
 env:
@@ -63,12 +64,17 @@ jobs:
           image: ${{ env.IMAGE }}
           region: ${{ vars.GCP_REGION }}
           project_id: ${{ vars.GCP_PROJECT_ID }}
-          # Cost controls: docs/DEPLOYMENT.md. One instance at most; the usage
-          # totals (USAGE_FILE) live in the blp-state bucket mounted at /state.
+          # Scaling and cost: docs/DEPLOYMENT.md. One run per instance on 2 vCPU
+          # (RUN_SLOTS=1) keeps CPU under Cloud Run's 90% adaptive-concurrency
+          # threshold; concurrency = that run + a short queue + quick requests.
+          # Usage totals and results are shared through the bucket at /state,
+          # so the budget holds across instances. HTTP/2 end to end lets Cloud
+          # Run report closed browser tabs, which stops their runs.
           flags: >-
             --service-account=${{ vars.GCP_RUNTIME_SA }}
-            --cpu=2 --memory=2Gi --concurrency=8
-            --min-instances=0 --max-instances=1 --timeout=900
+            --cpu=2 --memory=2Gi --concurrency=${{ vars.CLOUD_RUN_CONCURRENCY || 6 }}
+            --min-instances=0 --max-instances=${{ vars.CLOUD_RUN_MAX_INSTANCES || 4 }} --timeout=900
+            --use-http2
             --add-volume=name=state,type=cloud-storage,bucket=${{ vars.GCP_PROJECT_ID }}-blp-state
             --add-volume-mount=volume=state,mount-path=/state
             --cpu-boost --execution-environment=gen2
