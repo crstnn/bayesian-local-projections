@@ -99,9 +99,13 @@ def wait_until(cond, timeout=5):
 def test_runs_start_first_come_first_served():
     runs = FakeRuns()
     s = scheduler(runs)
-    clients = [Client(s, inputs(h)) for h in (4, 5, 6)]
+    # A request joins the queue when its stream is first read (in the client's
+    # thread), so wait for each to be answered before the next one arrives.
+    clients = []
+    for h in (4, 5, 6):
+        clients.append(Client(s, inputs(h)))
+        wait_until(lambda: clients[-1].events)
     wait_until(lambda: runs.started == [4])
-    wait_until(lambda: all(c.events for c in clients[1:]))
     assert [c.events[0].get("position") for c in clients[1:]] == [1, 2]
     for h in (4, 5, 6):
         runs.gate(h).set()
