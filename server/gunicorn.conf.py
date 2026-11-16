@@ -19,3 +19,6 @@ http_protocols = "h2,h1"
 http2_cleartext = "both"
 forwarded_allow_ips = "*"
 wsgi_app = "wsgi:asgi_app"
+# No gunicornc control socket: unused, and its default home ($HOME/.gunicorn)
+# does not exist for the image's user, which logged an error at every start.
+control_socket_disable = True
