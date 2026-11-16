@@ -72,15 +72,17 @@ Needs MATLAB with MATLAB Coder (found on `PATH`, in the `MATLAB` environment
 variable, or in the usual install folder) and the backend set up as above.
 
 1. Put the new files in `linear-blp-matlab-code/`. If anything fails to compile,
-   see the rules in `docs/MATLAB_CODER_CHANGES.md`. If the run script's setup or
-   post-processing changed, mirror it in `matlab-codegen/blp_webtool_entry.m`.
+   see the rules in `docs/MATLAB_CODER_CHANGES.md`. The estimation is in
+   `blp_estimate.m`, which both the NZ run script and the web tool call, so
+   nothing needs mirroring; only a new setting the web tool should expose needs
+   adding to `matlab-codegen/blp_webtool_entry.m`.
 2. From the top level:
    ```bash
    npm run codegen
    ```
    This runs MATLAB without its window and takes about 10 minutes plus tests:
    * generates the MEX and the C (`server/blp_c/generated/`);
-   * **L0:** runs the unchanged run script and the web tool's entry point, and
+   * **L0:** runs the NZ run script and the web tool's entry point, and
      stops unless every result is identical;
    * **L1:** runs every test case in MATLAB and as MEX, stops if they disagree,
      and writes the MATLAB results the backend is tested against
@@ -120,4 +122,5 @@ updates its `CHANGELOG.md`, commits once to `main`, tags `api-v<version>` /
 ## Citation
 
 Javed, N. and Morley, J. (2026), "Diminishing Monetary Potency under Fiscal
-Dominance: A Bayesian Local Projections Analysis", CAMA Working Paper.
+Dominance: A Bayesian Local Projections Perspective", RBNZ Discussion Paper
+(forthcoming).
