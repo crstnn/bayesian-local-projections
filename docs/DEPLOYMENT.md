@@ -126,7 +126,9 @@ push to `main`:
    A dependency update that should ship is a `fix(deps): ...`. All bumped components go into **one** commit on
    `main`, `chore(release): api 0.2.0, web 0.1.1`, made by the GitHub Actions
    bot; then each gets a tag and a GitHub release. The push is atomic (commit
-   and tags together) and pushes made by the workflow token start no new runs.
+   and tags together) and uses the deploy key `RELEASE_DEPLOY_KEY`, the only
+   thing allowed to push to `main` directly; the commit carries `[skip ci]` so
+   the push doesn't start Release again.
 3. **Deploy** (`.github/workflows/deploy.yml`). The release job starts it on the
    release commit, so the deploy's result shows on the `chore(release)` commit,
    not on the change that triggered it. It deploys each released component from
@@ -286,12 +288,20 @@ What a visitor can send, and why it cannot run anything on the server:
   a non-root user, inside Cloud Run's sandbox, with one runtime service account
   that can read only the FRED key and the usage bucket.
 * **Abuse limits.** 30 runs per caller per hour (keyed on the address Google's
-  front end records, which callers cannot forge), 2 runs at once, 14 minutes per
-  run, the usage budget and the spend cap. Failed runs return a generic message;
+  front end records, which callers cannot forge), one run at a time per
+  instance and at most 4 instances, 9 minutes per run (`MAX_RUN_SECONDS`), the
+  usage budget and the spend cap. Failed runs return a generic message;
   details go only to the server log.
 * **Secrets.** The FRED key is only in Secret Manager (production) and the
-  gitignored `server/.env` (local). GitHub holds no keys: deploys use Workload
-  Identity Federation, accepted only from this repository's `main` branch.
+  gitignored `server/.env` (local). GitHub holds no Google keys: deploys use
+  Workload Identity Federation, accepted only from this repository's `main`
+  branch. Its one secret is `RELEASE_DEPLOY_KEY`, a deploy key that can push to
+  this repository only (see [Releases](#releases)).
+* **`main` takes pull requests only** (repository ruleset "main: pull requests
+  only"): the six CI and Commitlint checks must pass, history stays linear (rebase
+  or squash merges), and force-pushes and deletion are blocked. Only the release
+  deploy key pushes directly; an admin can merge a pull request without its
+  checks in an emergency, but cannot push to `main`.
 * **Workflows.** Pull requests from forks get no secrets (`pull_request`, not
   `pull_request_target`); inputs reach shell commands only through environment
   variables, and deploy versions must match `1.2.3`.
