@@ -6,8 +6,10 @@ The site is static files on **GitHub Pages**. The API is a container on
 
 ```
 Browser --> GitHub Pages (blp-app)  --HTTPS-->  Cloud Run service "blp-api" (server/Dockerfile)
-            static HTML/JS/CSS                  Flask + gunicorn, one process, 8 threads
-                                                each estimation in its own child process
+            static HTML/JS/CSS                  Flask app, gunicorn ASGI worker, HTTP/2
+                                                one estimation at a time per instance
+                                                (RUN_SLOTS), others queued in order;
+                                                each in its own child process
                                                 (MATLAB Coder C library, progress as NDJSON)
                                                 FRED_API_KEY from Secret Manager
 ```
@@ -75,7 +77,7 @@ It prints five values for the next step. Running it again is safe.
    to `main` as `fix(deploy): point the site at the Cloud Run API`. That
    releases the next site version and publishes it to Pages. (The site deploy
    refuses to publish while the URL is the placeholder.)
-3. Check: open the site and run the NZ example (Data step: **Load NZ example**);
+3. Check: open the site and run the NZ example (Data step: **Load the NZ example**);
    `<service URL>/api/health` shows `"env":"production"`, the version, the usage
    and the run queue; both budgets appear under **Billing > Budgets & alerts**.
 4. Check what only the live service can show (uses one short run):
