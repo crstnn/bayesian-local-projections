@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.14"
+          python-version: "3.15"
           cache: pip
           cache-dependency-path: server/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
@@ -95,7 +95,7 @@ jobs:
           node-version: 26
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.14"
+          python-version: "3.15"
       - name: Backend virtualenv where the scripts look for it
         run: |
           python -m venv server/.venv

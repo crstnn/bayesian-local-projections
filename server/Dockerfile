@@ -2,7 +2,7 @@
 # Backend image for Cloud Run: compiles the MATLAB Coder generated C with gcc
 # (no MATLAB, no VM) and serves the Flask API with gunicorn over HTTP/2.
 
-FROM python:3.14-slim AS build
+FROM python:3.15-slim AS build
 RUN apt-get update \
  && apt-get install -y --no-install-recommends gcc libc6-dev \
  && rm -rf /var/lib/apt/lists/*
@@ -10,7 +10,7 @@ WORKDIR /app
 COPY blp_c/ blp_c/
 RUN python blp_c/build_lib.py
 
-FROM python:3.14-slim
+FROM python:3.15-slim
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     APP_ENV=production \

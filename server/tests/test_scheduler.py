@@ -331,8 +331,8 @@ def test_asgi_serves_the_flask_app():
 
 
 class ContextCopyingPool(ThreadPoolExecutor):
-    """Runs each task in a copy of the submitter's context, as Python 3.14's
-    ThreadPoolExecutor does, so the test catches the same failure on older Pythons."""
+    """Runs each task in a copy of the submitter's context, as ThreadPoolExecutor
+    does from Python 3.14, so the test catches the same failure on older Pythons."""
 
     def submit(self, fn, /, *args, **kwargs):
         return super().submit(contextvars.copy_context().run, fn, *args, **kwargs)
@@ -340,7 +340,7 @@ class ContextCopyingPool(ThreadPoolExecutor):
 
 def test_a_finished_result_reaches_the_browser_through_the_asgi_adapter(monkeypatch):
     # The production path end to end: Flask's /api/run behind WsgiToAsgi, each
-    # chunk read in a pool task with its own context (Python 3.14). A cached
+    # chunk read in a pool task with its own context (Python 3.14 and later). A cached
     # result is one line, then the end of the stream.
     from blp_api import create_app
     from blp_api.config import Config

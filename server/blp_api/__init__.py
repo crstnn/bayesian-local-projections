@@ -107,7 +107,7 @@ def create_app(config: Config | None = None, fred: FredClient | None = None) -> 
         body = scheduler.stream(inputs, run_client)
         # A plain generator, not stream_with_context: the stream needs nothing
         # from the request, and the ASGI adapter reads each chunk in a pool task
-        # with its own context (Python 3.14), where Flask's context can't be closed.
+        # with its own context (Python 3.14 and later), where Flask's context can't be closed.
         return Response(body, mimetype="application/x-ndjson",
                         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
