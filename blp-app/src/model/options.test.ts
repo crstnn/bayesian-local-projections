@@ -14,6 +14,13 @@ describe('options gating', () => {
     expect(applyGating({ ...defaultOptions('q'), peak: 3 }).peak).toBe(3);
   });
 
+  it('leaves the chosen options alone, so a short horizon on the way does not lose the peak', () => {
+    const choices = { ...defaultOptions('q'), h_max: 2 };       // e.g. while typing 20 -> 12
+    expect(applyGating(choices).peak).toBe(2);                   // in effect while the horizon is 2
+    expect(choices.peak).toBe(6);                                // the choice itself is untouched
+    expect(applyGating({ ...choices, h_max: 12 }).peak).toBe(6); // and applies again at 12
+  });
+
   it('needs a proxied variable for normalize, IV and the impact prior', () => {
     const opts = { ...defaultOptions('q'), proxied: false, identification: 'iv' as const };
     expect(availability(opts).identification.normalize).toMatch(/proxied/);

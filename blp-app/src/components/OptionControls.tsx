@@ -2,14 +2,48 @@ import {
   Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, Link, MenuItem, Paper, Radio, RadioGroup, Stack,
   Switch, TextField, Typography,
 } from '@mui/material';
-import type { ReactNode } from 'react';
-import { applyGating, availability, DEFAULT_PEAK, H_MAX_LIMIT } from '../model/options';
+import { useState, type ReactNode } from 'react';
+import { availability, DEFAULT_PEAK, H_MAX_LIMIT } from '../model/options';
 import type { Frequency, Identification, ModelOptions } from '../types';
 
 interface Props {
+  /** The options in effect (after the gating rules), for display. */
   options: ModelOptions;
   frequency: Frequency;
-  onChange: (next: ModelOptions) => void;
+  /** Only what the user changed: the app keeps the choices as made and applies
+   * the gating rules when it uses them, so a temporarily short horizon, say,
+   * doesn't overwrite the chosen peak. */
+  onChange: (patch: Partial<ModelOptions>) => void;
+}
+
+/** A whole-number field that can be edited freely: what's typed stays in the
+ * field, each valid value is saved as you go, and leaving the field puts back
+ * the last valid value. */
+function WholeNumberField({ label, value, min, max, onCommit, helperText, sx }: {
+  label: string; value: number; min: number; max: number; onCommit: (v: number) => void;
+  helperText: ReactNode; sx?: object;
+}) {
+  const [text, setText] = useState(String(value));
+  const [shown, setShown] = useState(value);
+  if (value !== shown) {  // changed elsewhere (reset, frequency, another setting)
+    setShown(value);
+    setText(String(value));
+  }
+  const isValid = (t: string) => t.trim() !== '' && Number.isInteger(Number(t)) && Number(t) >= min && Number(t) <= max;
+  const valid = isValid(text);
+  return (
+    <TextField type="number" size="small" label={label} value={text} sx={sx} error={!valid}
+               onChange={(e) => {
+                 setText(e.target.value);
+                 if (isValid(e.target.value)) {
+                   setShown(Number(e.target.value));
+                   onCommit(Number(e.target.value));
+                 }
+               }}
+               onBlur={() => { if (!valid) setText(String(value)); }}
+               slotProps={{ htmlInput: { min, max, step: 1 } }}
+               helperText={valid ? helperText : `A whole number from ${min} to ${max}`} />
+  );
 }
 
 function Toggle({ label, help, checked, disabled, onChange }: {
@@ -24,7 +58,7 @@ function Toggle({ label, help, checked, disabled, onChange }: {
 }
 
 export function SpecificationStep({ options, frequency, onChange }: Props) {
-  const set = (patch: Partial<ModelOptions>) => onChange(applyGating({ ...options, ...patch }));
+  const set = onChange;
   const avail = availability(options);
   const unit = frequency === 'q' ? 'quarters' : 'months';
   const idOptions: { value: Identification; label: string; help: string }[] = [
@@ -45,14 +79,9 @@ export function SpecificationStep({ options, frequency, onChange }: Props) {
                      helperText="Lags of the responses and block exogenous controls">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((p) => <MenuItem key={p} value={p}>{p}</MenuItem>)}
           </TextField>
-          <TextField type="number" size="small" label={`Maximum horizon (${unit})`} value={options.h_max}
-                     sx={{ minWidth: 200 }}
-                     onChange={(e) => {
-                       const v = Math.round(Number(e.target.value));
-                       if (v >= 1 && v <= H_MAX_LIMIT[frequency]) set({ h_max: v });
-                     }}
-                     slotProps={{ htmlInput: { min: 1, max: H_MAX_LIMIT[frequency] } }}
-                     helperText={`Default 5 years (${frequency === 'q' ? 20 : 60} ${unit})`} />
+          <WholeNumberField label={`Maximum horizon (${unit})`} value={options.h_max} min={1}
+                            max={H_MAX_LIMIT[frequency]} onCommit={(v) => set({ h_max: v })} sx={{ minWidth: 200 }}
+                            helperText={`Default 5 years (${frequency === 'q' ? 20 : 60} ${unit})`} />
         </Stack>
         <Stack spacing={1.5}>
           <Toggle label="Time trend" checked={options.trend} onChange={(v) => set({ trend: v })}
@@ -87,7 +116,7 @@ export function SpecificationStep({ options, frequency, onChange }: Props) {
 }
 
 export function PriorsStep({ options, frequency, onChange }: Props) {
-  const set = (patch: Partial<ModelOptions>) => onChange(applyGating({ ...options, ...patch }));
+  const set = onChange;
   const avail = availability(options);
   const unit = frequency === 'q' ? 'quarters' : 'months';
   const defaultPeak = Math.min(DEFAULT_PEAK[frequency], options.h_max);
@@ -102,14 +131,9 @@ export function PriorsStep({ options, frequency, onChange }: Props) {
               The benchmark informative prior: smooth impulse responses that shrink towards zero in the long run.
             </FormHelperText>
             <Collapse in={options.prior === 'shape'}>
-              <TextField type="number" size="small" label={`Peak horizon (${unit})`} value={options.peak}
-                         sx={{ ml: 4, mt: 2, mb: 1, width: 200 }}
-                         onChange={(e) => {
-                           const v = Math.round(Number(e.target.value));
-                           if (v >= 1 && v <= options.h_max) set({ peak: v });
-                         }}
-                         slotProps={{ htmlInput: { min: 1, max: options.h_max } }}
-                         helperText={options.peak === defaultPeak
+              <WholeNumberField label={`Peak horizon (${unit})`} value={options.peak} min={1} max={options.h_max}
+                                onCommit={(v) => set({ peak: v })} sx={{ ml: 4, mt: 2, mb: 1, width: 200 }}
+                                helperText={options.peak === defaultPeak
                            ? `As in the paper (${defaultPeak} ${unit})`
                            : <>Paper: {defaultPeak} {unit} · <Link component="button" type="button"
                                onClick={() => set({ peak: defaultPeak })}>reset</Link></>} />

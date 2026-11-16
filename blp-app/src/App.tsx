@@ -41,7 +41,9 @@ export default function App() {
     setData(patch);
   };
 
-  // The proxied variable chosen on the Data step drives option gating.
+  // `options` holds the choices as made; the gating rules (proxied variable
+  // chosen on the Data step, peak within the horizon, ...) apply on use.
+  const changeOptions = (patch: Partial<ModelOptions>) => setOptions((o) => ({ ...o, ...patch }));
   const effectiveOptions = useMemo(
     () => applyGating({ ...options, proxied: !!data.proxiedKey }), [options, data.proxiedKey]);
 
@@ -104,8 +106,8 @@ export default function App() {
 
         <FadeIn id={step}>
           {step === 0 && <DataStep state={data} setState={setDataPatch} />}
-          {step === 1 && <SpecificationStep options={effectiveOptions} frequency={data.frequency} onChange={setOptions} />}
-          {step === 2 && <PriorsStep options={effectiveOptions} frequency={data.frequency} onChange={setOptions} />}
+          {step === 1 && <SpecificationStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions} />}
+          {step === 2 && <PriorsStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions} />}
           {step === 3 && payload && <ResultsStep key={runId} payload={payload} />}
         </FadeIn>
 
