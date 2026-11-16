@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 (2026-11-16)
+
+### Bug fixes
+
+- **api:** reject request parts of the wrong type with a clear message (29cb071)
+- **api:** say what usually stops an estimation part-way (22b08c7)
+
 ## 0.4.0 (2026-11-16)
 
 ### Features

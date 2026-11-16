@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.1 (2026-11-16)
+
+### Bug fixes
+
+- **ui:** pick a proxied variable when the first response is added after the shock (517bef3)
+- **ui:** editing the horizon no longer overwrites the peak (7319513)
+- **ui:** a FRED lookup that can't reach the server says so and can be retried (33f7c6f)
+
 ## 0.9.0 (2026-11-16)
 
 ### Features
