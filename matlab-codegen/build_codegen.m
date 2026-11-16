@@ -43,6 +43,9 @@ if any(strcmp(target, {'lib', 'all'}))
     cfg.TargetLang = 'C';
     cfg.GenCodeOnly = true;
     cfg.HardwareImplementation.ProdHWDeviceType = 'Intel->x86-64 (Linux 64)';
+    % Plain C, no SSE/AVX intrinsics, so the library also builds on ARM
+    % (Apple silicon, ARM Linux); 'Auto' would choose SSE2 for this target.
+    cfg.InstructionSetExtensions = 'None';
     cfg.SupportNonFinite = true;
     cfg.FilePartitionMethod = 'MapMFileToCFile';
     % Bounds and size checks in the generated library: an out-of-range
