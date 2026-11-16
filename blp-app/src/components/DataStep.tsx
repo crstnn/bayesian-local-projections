@@ -92,10 +92,11 @@ export default function DataStep({ state, setState }: {
 
   /** New series list. The proxied variable stays while it is still a response;
    * if it goes, the first response takes over. Choosing "no proxied variable"
-   * is kept as long as some series remain. */
+   * is kept as long as some series remain; it can only have been a choice if
+   * there was already a response to pick. */
   const setSpecs = (next: SeriesSpec[], extra: Partial<DataState> = {}) => {
     const stillProxied = next.some((s) => s.key === proxiedKey && s.role === 'response');
-    const keepNone = proxiedKey === null && specs.length > 0 && next.length > 0;
+    const keepNone = proxiedKey === null && specs.some((s) => s.role === 'response') && next.length > 0;
     const proxied = stillProxied ? proxiedKey : keepNone ? null : next.find((s) => s.role === 'response')?.key ?? null;
     setState({ ...extra, specs: next, proxiedKey: proxied });
     setParseError(null);  // an earlier paste or upload error no longer applies
