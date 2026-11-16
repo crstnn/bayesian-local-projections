@@ -124,8 +124,8 @@ push to `main`:
    `BREAKING CHANGE:` footer) = major, `feat` = minor, `fix`/`perf` = patch,
    anything else (`docs`, `refactor`, `chore`, `ci`, `test`, ...) = no release.
    A dependency update that should ship is a `fix(deps): ...`. All bumped components go into **one** commit on
-   `main`, `chore(release): api 0.2.0, web 0.1.1`, authored as the repository
-   owner; then each gets a tag and a GitHub release. The push is atomic (commit
+   `main`, `chore(release): api 0.2.0, web 0.1.1`, made by the GitHub Actions
+   bot; then each gets a tag and a GitHub release. The push is atomic (commit
    and tags together) and pushes made by the workflow token start no new runs.
 3. **Deploy** (`.github/workflows/deploy.yml`). The release job starts it on the
    release commit, so the deploy's result shows on the `chore(release)` commit,
