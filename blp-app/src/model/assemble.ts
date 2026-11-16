@@ -65,6 +65,9 @@ const lastValid = (s: Series) => {
 };
 const valueAt = (s: Series, t: number) => (t < s.start || t >= s.start + s.values.length ? null : s.values[t - s.start]);
 
+/** How the note about gaps in the data starts (the Data step shows it next to the table). */
+export const GAP_NOTE = 'Some series have missing values';
+
 /** Without gaps the sample is the whole common span. A gap in any series (for
  * example a month FRED never published) would otherwise block the estimation,
  * so use the longest stretch where every series has values (the latest on a tie). */
@@ -90,7 +93,7 @@ function longestCompleteWindow(series: Series[], start: number, end: number, fre
   return {
     start: lo,
     end: hi,
-    note: `Some series have missing values (${shown}), so the sample is the longest stretch without gaps: `
+    note: `${GAP_NOTE} (${shown}), so the sample is the longest stretch without gaps: `
       + `${periodLabel(lo, frequency)}–${periodLabel(hi, frequency)}.`,
   };
 }
@@ -112,7 +115,8 @@ export function assembleDataset(frequency: Frequency, specs: SeriesSpec[], table
       start = parsePeriod(f.start, frequency);
       raw = f.values;
       meta = { fred_id: f.info.fred_id, title: f.info.title, seasonal_adjustment: f.info.seasonal_adjustment };
-      units = spec.units || f.info.units;
+      // FRED's units describe the raw series, so they only label it untransformed
+      units = spec.units || (isIdentity(spec.transform) ? f.info.units : '');
     } else {
       if (!table || !(spec.column in table.columns)) throw new Error(`Choose a data column for '${name}'.`);
       ({ start, values: raw } = seriesFromColumn(table.dates, table.columns[spec.column], frequency, name));
@@ -129,7 +133,11 @@ export function assembleDataset(frequency: Frequency, specs: SeriesSpec[], table
 
   let start = Math.max(...series.map(firstValid));
   let end = Math.min(...series.map(lastValid));
-  if (end < start) throw new Error('The series have no dates in common.');
+  if (end < start) {
+    const ranges = series.map((s) => `${s.name} ${periodLabel(firstValid(s), frequency)}–${periodLabel(lastValid(s), frequency)}`);
+    throw new Error(`The series in the model have no dates in common (${ranges.join('; ')}). `
+      + "Change or remove the series whose dates fall outside the others'.");
+  }
   const available = { start, end };
   const warnings: string[] = [];
   const window = longestCompleteWindow(series, start, end, frequency);

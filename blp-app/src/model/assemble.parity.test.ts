@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Dataset, Frequency, SeriesSpec, Transform } from '../types';
 import { assembleDataset, type FredSeries } from './assemble';
+import { isIdentity } from './transforms';
 import { parseTable } from './csv';
 import fixture from './__fixtures__/assemble_parity.json';
 
@@ -33,7 +34,11 @@ describe.each(fixture as unknown as Case[])('parity with the previous Python pip
       const got = ds.series.find((s) => s.id === want.id)!;
       expect(got.name).toBe(want.name);
       expect(got.role).toBe(want.role);
-      expect(got.units).toBe(want.units);
+      // The old pipeline labelled transformed FRED series with FRED's raw units;
+      // now they are left for the user to fill in.
+      const spec = c.specs.find((s) => s.key === want.id)!;
+      const transformed = spec.source === 'fred' && !isIdentity(spec.transform);
+      expect(got.units).toBe(transformed ? '' : want.units);
       expect(got.values).toHaveLength(want.values.length);
       got.values.forEach((v, i) => {
         // Same IEEE doubles; log() may differ in the last bit between libraries

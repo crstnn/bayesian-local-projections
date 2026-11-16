@@ -53,7 +53,10 @@ describe('assembleDataset', () => {
     expect(ds.periods.at(-1)).toBe('2002Q4');
     const gdp = ds.series.find((s) => s.id === 'GDP')!;
     expect(gdp.values[0]).toBeCloseTo(100 * Math.log(5));
-    expect(gdp.units).toBe('Bil. Chn. 2017 $');
+    expect(gdp.units).toBe('');  // FRED's units would mislabel log GDP x 100
+    const raw = assembleDataset('q', [spec('Shock', 'shock'), spec('GDP', 'response', { source: 'fred', fredId: 'GDPC1', column: '' })],
+                                table, () => fredGdp);
+    expect(raw.series.find((s) => s.id === 'GDP')!.units).toBe('Bil. Chn. 2017 $');
     expect(gdp.meta.fred_id).toBe('GDPC1');
   });
 
@@ -73,6 +76,13 @@ describe('assembleDataset', () => {
       'The common sample starts in 2000Q2 because of S.',
       'The common sample ends in 2000Q4 because of S.',
     ]);
+  });
+
+  it('lists every series range when they do not overlap', () => {
+    const table = parseTable('date,Shock\n1980Q1,1\n1980Q2,2\n');
+    expect(() => assembleDataset('q', [
+      spec('Shock', 'shock'), spec('GDP', 'response', { source: 'fred', fredId: 'GDPC1', column: '' }),
+    ], table, () => fredGdp)).toThrow('no dates in common (Shock 1980Q1–1980Q2; GDP 1999Q1–2008Q4)');
   });
 
   it('explains monthly dates loaded as quarterly', () => {
