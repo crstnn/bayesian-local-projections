@@ -29,13 +29,15 @@ type Status =
   | { kind: 'done'; result: BlpResult }
   | { kind: 'error'; message: string };
 
+/** Identifies this browser tab to the server, so a run that joins one this tab
+ * started earlier (Run again, or React re-running the effect in development)
+ * is not reported as someone else's. */
+const TAB_ID = crypto.randomUUID();
+
 /** Runs one estimation on mount; the parent remounts it (via `key`) to run again. */
 export default function ResultsStep({ payload }: { payload: RunPayload }) {
   const [status, setStatus] = useState<Status>({ kind: 'running', fraction: 0, draw: 0, total: 0, queued: false });
   const update = (patch: Partial<Running>) => setStatus((s) => (s.kind === 'running' ? { ...s, ...patch } : s));
-  // One id per run (this component remounts for each run), kept when React
-  // re-runs the effect in development or the request is resubmitted
-  const [runId] = useState(() => crypto.randomUUID());
   const ctrl = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -46,11 +48,11 @@ export default function ResultsStep({ payload }: { payload: RunPayload }) {
       if (e.type === 'queued') update({ queued: true, position: e.position, waitSeconds: e.wait_seconds, retry: undefined });
       if (e.type === 'started') update({ queued: false, shared: e.shared, retry: undefined });
       if (e.type === 'retrying') update({ retry: { attempt: e.attempt, of: e.of, inSeconds: e.in_seconds } });
-    }, c.signal, undefined, runId)
+    }, c.signal, undefined, TAB_ID)
       .then((result) => setStatus({ kind: 'done', result }))
       .catch((err: Error) => { if (!c.signal.aborted) setStatus({ kind: 'error', message: err.message }); });
     return () => c.abort();
-  }, [payload, runId]);
+  }, [payload]);
 
   if (status.kind === 'running') {
     return (
