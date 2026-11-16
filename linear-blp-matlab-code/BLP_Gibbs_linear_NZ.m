@@ -3,8 +3,8 @@
 %with New Zealand data
 %
 %If you use this BLP method and code, please cite "Diminishing Monetary
-%Potency under Fiscal Dominance: A Bayesian Local Projections Analysis" by
-%Naveed Javed and James Morley, September 2026, CAMA WP
+%Potency under Fiscal Dominance: A Bayesian Local Projections Perspective" by
+%Naveed Javed and James Morley, 2026, RBNZ Discussion Paper (forthcoming)
 %
 %Code allows for multiple shocks/instruments
 %Allows Autocorrelation Correction (AC) using controls, SUR inferences across horizons and possibly endogenous variables
@@ -304,7 +304,7 @@ if ps == 1
             x_other_lags = [x_other_lags endogenous_variables(p+1-j:T-h-j,1:i-1) endogenous_variables(p+1-j:T-h-j,i+1:N)];% includes levels of all variables except the response variable (other than OCR)
         end
 end        
-        if controls ~= 0
+        if ~isequal(controls, 0)
         x=[x,controls(p+1-j:T-h-j,:)];
         if ld == 1 && ps == 0
         x(:,size(x,2)-size(controls,2)+1:size(x,2))=controls(p+1-j:T-h-j,:)-controls(p-j:T-h-1-j,:);    
@@ -414,7 +414,7 @@ if ps == 1
             x_other_lags = [x_other_lags endogenous_variables(p+1-j:T-h-j,1:i-1) endogenous_variables(p+1-j:T-h-j,i+1:N)];% includes levels of all variables except the response variable (other than OCR)
         end
 end        
-        if controls ~= 0
+        if ~isequal(controls, 0)
         x=[x,controls(p+1-j:T-h-j,:)];
         if ld == 1 && ps == 0
         x(:,size(x,2)-size(controls,2)+1:size(x,2))=controls(p+1-j:T-h-j,:)-controls(p-j:T-h-1-j,:);    

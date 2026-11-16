@@ -90,7 +90,7 @@ end
         if ld == 1
         x(:,size(x,2)-N+1:size(x,2))=endogenous_variables(p+1-j:T-h-j,:)-endogenous_variables(p-j:T-h-1-j,:);
         end
-        if controls ~= 0
+        if ~isequal(controls, 0)
             x=[x,controls(p+1-j:T-h-j,:)];
         if ld == 1
         x(:,size(x,2)-size(controls,2)+1:size(x,2))=controls(p+1-j:T-h-j,:)-controls(p-j:T-h-1-j,:);
@@ -165,7 +165,7 @@ j=1;
             x_other_lags = [x_other_lags endogenous_variables(p+1-j:T-h-j,1:i-1) endogenous_variables(p+1-j:T-h-j,i+1:N)];% includes levels of all variables except the response variable (other than OCR)
          end
 
-        if controls ~= 0
+        if ~isequal(controls, 0)
             x=[x,controls(p+1-j:T-h-j,:)];
         end
         if ~isequal(block_exogenous_controls, 0)
@@ -195,7 +195,7 @@ end
         if ld == 1
         x(:,size(x,2)-N+1:size(x,2))=endogenous_variables(p+1-j:T-h-j,:)-endogenous_variables(p-j:T-h-1-j,:);
         end
-        if controls ~= 0
+        if ~isequal(controls, 0)
             x=[x,controls(p+1-j:T-h-j,:)];
         if ld == 1
         x(:,size(x,2)-size(controls,2)+1:size(x,2))=controls(p+1-j:T-h-j,:)-controls(p-j:T-h-1-j,:);

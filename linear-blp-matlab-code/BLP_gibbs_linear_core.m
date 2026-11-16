@@ -295,7 +295,7 @@ if precompute_x
                 if ld == 1
                     xb(:,size(xb,2)-N+1:size(xb,2))=endogenous_variables(pp+1-jj:T-hh-jj,:)-endogenous_variables(pp-jj:T-hh-1-jj,:); % ps==0 branch of the original's ld==1 in-place overwrite
                 end
-                if controls ~= 0
+                if ~isequal(controls, 0)
                     xb=[xb,controls(pp+1-jj:T-hh-jj,:)];
                     if ld == 1 && ps == 0
                         xb(:,size(xb,2)-size(controls,2)+1:size(xb,2))=controls(pp+1-jj:T-hh-jj,:)-controls(pp-jj:T-hh-1-jj,:);
@@ -484,7 +484,7 @@ if precompute_x_iv
                 if ld == 1
                     xb(:,size(xb,2)-N+1:size(xb,2))=endogenous_variables(pp+1-jj:T-hh-jj,:)-endogenous_variables(pp-jj:T-hh-1-jj,:);
                 end
-                if controls ~= 0
+                if ~isequal(controls, 0)
                     xb=[xb,controls(pp+1-jj:T-hh-jj,:)];
                     if ld == 1
                         xb(:,size(xb,2)-size(controls,2)+1:size(xb,2))=controls(pp+1-jj:T-hh-jj,:)-controls(pp-jj:T-hh-1-jj,:);
@@ -655,7 +655,7 @@ if precompute_x_ps
                 else
                     x_other_lags_ps = [x_other_lags_ps, endogenous_variables(pp+1-jj:T-hh-jj,1:ii-1), endogenous_variables(pp+1-jj:T-hh-jj,ii+1:N)];
                 end
-                if controls ~= 0
+                if ~isequal(controls, 0)
                     xb=[xb,controls(pp+1-jj:T-hh-jj,:)];
                 end
                 if ~isequal(block_exogenous_controls, 0)
@@ -904,7 +904,7 @@ while g <= CAPN
                             x_other_lags = [x_other_lags endogenous_variables(p+1-j:T-h-j,1:i-1) endogenous_variables(p+1-j:T-h-j,i+1:N)];
                         end
                     end
-                    if controls ~= 0
+                    if ~isequal(controls, 0)
                         x=[x,controls(p+1-j:T-h-j,:)];
                         if ld == 1 && ps == 0
                             x(:,size(x,2)-size(controls,2)+1:size(x,2))=controls(p+1-j:T-h-j,:)-controls(p-j:T-h-1-j,:);
@@ -1060,7 +1060,7 @@ while g <= CAPN
                             x_other_lags = [x_other_lags endogenous_variables(p+1-j:T-h-j,1:i-1) endogenous_variables(p+1-j:T-h-j,i+1:N)];
                         end
                     end
-                    if controls ~= 0
+                    if ~isequal(controls, 0)
                         x=[x,controls(p+1-j:T-h-j,:)];
                         if ld == 1 && ps == 0
                             x(:,size(x,2)-size(controls,2)+1:size(x,2))=controls(p+1-j:T-h-j,:)-controls(p-j:T-h-1-j,:);
