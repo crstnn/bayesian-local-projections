@@ -127,7 +127,7 @@ end
 
 if sum(sum(dummies2))>0 && i==2
     x=[x,dummies2(p+1+h:T,:)];
-    z=[z11,dummies2(p+1+h:T,:)]; %was z=[z,dummies2(...)] -- that dropped dummies1 from the instrument set for i==2 whenever both dummies1 and dummies2 were present, inconsistent with CLP_fcn.m/CLP_fcn_PigerStockwell.m/CLP_diff_fcn_PigerStockwell.m, which all correctly build off z11 here (z11 already picked up dummies1 unconditionally above); fixed to match that 3-of-4 consensus
+    z=[z11,dummies2(p+1+h:T,:)]; %was z=[z,dummies2(...)] -- that dropped dummies1 from the instrument set for i==2 whenever both dummies1 and dummies2 were present, inconsistent with CLP_fcn.m and the Piger-Stockwell copies of both functions (since removed), which all correctly build off z11 here (z11 already picked up dummies1 unconditionally above); fixed to match that 3-of-4 consensus
 end
 
 if h > 0
