@@ -12,6 +12,7 @@ function x = rndc(a)
 %x        Draw from Chisquared
     
 a = a/2;
+w = NaN; %MATLAB Coder: define w on every path (only stays NaN if a is NaN)
 if a > 1
 w = rg2(a);
 elseif a < 1
@@ -19,6 +20,6 @@ a = a + 1;
 u = rand;
 w = rg2(a)*u^(1/a);
 elseif a == 1
-w = -ln(rand);
+w = -log(rand);
 end
 x = w * 2;

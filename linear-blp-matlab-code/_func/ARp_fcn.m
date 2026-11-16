@@ -13,6 +13,7 @@ function [sige2,resids] = ARp_fcn(endogenous_variables,p,dummies1,dummies2,ld)
 %sige2                   Vector of OLS residual variances from AR(4)models
 
 
+coder.varsize('sige2','resids',[Inf Inf]); %MATLAB Coder: arrays grown in a loop (no effect in MATLAB)
 T = length(endogenous_variables);
 N = size(endogenous_variables,2); %number of endogenous variables
 p_max=p;

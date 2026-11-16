@@ -3,6 +3,7 @@ function x = rg2(a)
 b = a-1;
 c = 3*a - 0.75;
 accept = 0;
+x = 0; %MATLAB Coder: define x before the loop (always overwritten below)
 while accept == 0
 u = rand;
 v = rand;

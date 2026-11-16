@@ -4,8 +4,8 @@
 %with New Zealand data
 %
 %If you use this BLP method and code, please cite "Diminishing Monetary
-%Potency under Fiscal Dominance: A Bayesian Local Projections Analysis" by
-%Naveed Javed and James Morley, September 2026, CAMA WP
+%Potency under Fiscal Dominance: A Bayesian Local Projections Perspective" by
+%Naveed Javed and James Morley, 2026, RBNZ Discussion Paper (forthcoming)
 %
 %Code allows for multiple shocks/instruments
 %Allows Autocorrelation Correction (AC) using controls, SUR inferences across horizons and possibly endogenous variables

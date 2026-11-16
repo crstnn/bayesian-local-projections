@@ -15,6 +15,7 @@ function [se_nw] = neweywest_fcn(x,b,u,h)
 %se_nw    Newey West standard errors
 
 
+coder.varsize('emat',[Inf Inf]); %MATLAB Coder: array grown in a loop (no effect in MATLAB)
 emat=[];
 k=1;
 while k <= length(b)

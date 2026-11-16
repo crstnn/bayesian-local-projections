@@ -13,6 +13,7 @@ function [sort_out] = moments_fcn(fnl_mat,c_level)
 %sort_out       moments (mean, std dev, median, (1-c_level)/2, 1-(1-c_level)/2, correlations b/w draws) for simulated draws
 
 
+coder.varsize('sort_out',[Inf Inf]); %MATLAB Coder: array grown in a loop (no effect in MATLAB)
 sort_out=[];
 
 i_ndx=1;

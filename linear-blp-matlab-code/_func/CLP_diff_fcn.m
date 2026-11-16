@@ -27,6 +27,7 @@ function [irf_diff_store,se_store,prmtr_point_store,b1] = CLP_diff_fcn(endogenou
 %se_store                 Standard errors for estimated IRFs
 %pmrtr_point_store        vector of point estimates for all regression parameters
 
+coder.varsize('b1','bh','bh_diff','seh','irf_diff_store','se_store','prmtr_point_store','instrumented_variables','x_other_lags',[Inf Inf]); %MATLAB Coder: arrays grown in loops (no effect in MATLAB)
 iv_approach=3; %1=IV, 2=2SLS, 3=2SLSCF
 
 if nargin < 17 || isempty(trend), trend = 1; end
@@ -77,7 +78,7 @@ end
 end
 
 x=[instrumented_variables(p+1:T-h,:)-instrumented_variables(p:T-h-1,:),ones(T-p-h,1),repmat((1:1:T-p-h)',1,trend)];   %OCR, constant, time trend
-if block_exogenous_controls ~= 0
+if ~isequal(block_exogenous_controls, 0)
     x=[x,block_exogenous_controls(p+1:T-h,:)];
     if ld ==1
     x(:,size(x,2)-size(block_exogenous_controls,2)+1:size(x,2))=block_exogenous_controls(p+1:T-h,:)-block_exogenous_controls(p:T-h-1,:);
@@ -89,13 +90,13 @@ end
         if ld == 1
         x(:,size(x,2)-N+1:size(x,2))=endogenous_variables(p+1-j:T-h-j,:)-endogenous_variables(p-j:T-h-1-j,:);
         end
-        if controls ~= 0
+        if ~isequal(controls, 0)
             x=[x,controls(p+1-j:T-h-j,:)];
         if ld == 1
         x(:,size(x,2)-size(controls,2)+1:size(x,2))=controls(p+1-j:T-h-j,:)-controls(p-j:T-h-1-j,:);
         end
         end
-        if block_exogenous_controls ~= 0
+        if ~isequal(block_exogenous_controls, 0)
             x=[x,block_exogenous_controls(p+1-j:T-h-j,:)];
         if ld == 1
         x(:,size(x,2)-size(block_exogenous_controls,2)+1:size(x,2))=block_exogenous_controls(p+1-j:T-h-j,:)-block_exogenous_controls(p-j:T-h-1-j,:);
@@ -148,7 +149,7 @@ if ps == 1
 
 x=[shock_series(p+1:T-h,:),ones(T-p-h,1),repmat((1:1:T-p-h)',1,trend)];   %mp shock, constant, time trend@
 
-if block_exogenous_controls ~= 0
+if ~isequal(block_exogenous_controls, 0)
     x=[x,block_exogenous_controls(p+1:T-h,:)];  % contemporaneous values of Block Exogenous controls in levels
 end
 
@@ -164,10 +165,10 @@ j=1;
             x_other_lags = [x_other_lags endogenous_variables(p+1-j:T-h-j,1:i-1) endogenous_variables(p+1-j:T-h-j,i+1:N)];% includes levels of all variables except the response variable (other than OCR)
          end
 
-        if controls ~= 0
+        if ~isequal(controls, 0)
             x=[x,controls(p+1-j:T-h-j,:)];
         end
-        if block_exogenous_controls ~= 0
+        if ~isequal(block_exogenous_controls, 0)
             x=[x,block_exogenous_controls(p+1-j:T-h-j,:)]; %lags of Block Exogenous controls
         end
         if leads==1
@@ -182,7 +183,7 @@ x_other_lags=[];
 else
 
 x=[shock_series(p+1:T-h,:),ones(T-p-h,1),repmat((1:1:T-p-h)',1,trend)];   %mp shock, constant, time trend@
-if block_exogenous_controls ~= 0
+if ~isequal(block_exogenous_controls, 0)
     x=[x,block_exogenous_controls(p+1:T-h,:)];
     if ld ==1
     x(:,size(x,2)-size(block_exogenous_controls,2)+1:size(x,2))=block_exogenous_controls(p+1:T-h,:)-block_exogenous_controls(p:T-h-1,:);
@@ -194,13 +195,13 @@ end
         if ld == 1
         x(:,size(x,2)-N+1:size(x,2))=endogenous_variables(p+1-j:T-h-j,:)-endogenous_variables(p-j:T-h-1-j,:);
         end
-        if controls ~= 0
+        if ~isequal(controls, 0)
             x=[x,controls(p+1-j:T-h-j,:)];
         if ld == 1
         x(:,size(x,2)-size(controls,2)+1:size(x,2))=controls(p+1-j:T-h-j,:)-controls(p-j:T-h-1-j,:);
         end
         end
-        if block_exogenous_controls ~= 0
+        if ~isequal(block_exogenous_controls, 0)
             x=[x,block_exogenous_controls(p+1-j:T-h-j,:)];
         if ld == 1
         x(:,size(x,2)-size(block_exogenous_controls,2)+1:size(x,2))=block_exogenous_controls(p+1-j:T-h-j,:)-block_exogenous_controls(p-j:T-h-1-j,:);
