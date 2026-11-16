@@ -2553,7 +2553,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   /*      shock_series          : T x k matrix of observed shock(s) */
   /*      opts                  : struct of settings; see DEFAULTS below. */
   /*                              Any field you omit takes the value used in */
-  /*                              BLP_Gibbs_linear_NZ.m's global settings. */
+  /*                              the NZ benchmark settings. */
   /*  */
   /*    Output (struct) */
   /*      out.irfmm            : MM x (l*N*(h_max+1)) matrix of post-burn-in */
@@ -2581,7 +2581,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   /*                              reproduce its serial-correlation diagnostic */
   /*                              plots */
   /* MATLAB Coder: arrays grown in loops (no effect in MATLAB) */
-  /*  Defaults -- same values as the global settings in BLP_Gibbs_linear_NZ.m */
+  /*  Defaults -- the NZ benchmark settings */
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
   /* Small shared option-parsing helper used throughout both codebases (the */
