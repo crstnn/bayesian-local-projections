@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Backend image for Cloud Run: compiles the MATLAB Coder generated C with gcc
-# (no MATLAB, no VM) and serves the Flask API with gunicorn.
+# (no MATLAB, no VM) and serves the Flask API with gunicorn over HTTP/2.
 
 FROM python:3.14-slim AS build
 RUN apt-get update \
@@ -20,9 +20,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY --from=build /app/blp_c/build/libblp.so blp_c/build/libblp.so
 COPY blp_api/ blp_api/
-COPY wsgi.py .env.production ./
+COPY wsgi.py gunicorn.conf.py .env.production ./
 RUN useradd --uid 10001 --no-create-home app
 USER app
-# One process (in-memory cache and run slots), threads for concurrent
-# requests; --timeout 0 because estimation responses stream for minutes.
-CMD exec gunicorn --bind ":${PORT:-8080}" --workers 1 --threads 8 --timeout 0 wsgi:app
+# Settings (ASGI worker, HTTP/2 to Cloud Run, port): gunicorn.conf.py
+CMD ["gunicorn"]

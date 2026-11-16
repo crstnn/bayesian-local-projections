@@ -1,15 +1,21 @@
 """Global estimation-time budget: the app's own cost ceiling.
 
 Cloud Run bills (roughly) for the seconds an instance spends serving requests,
-and estimations are nearly all of that. Counting their wall-clock seconds per
-UTC day and month, and refusing new runs once either budget is used, keeps
-spending inside Cloud Run's free tier no matter how many clients call the API.
-Google's spend cap is the backstop for anything this does not see, but it lags
-by hours; this check is immediate.
+and estimations are nearly all of that. Counting their seconds per UTC day and
+month, and refusing new runs once either budget is used, keeps spending inside
+Cloud Run's free tier however many clients call the API. Google's spend cap is
+the backstop for anything this does not see, but it lags by hours; this check
+is immediate.
 
-With USAGE_FILE set (Cloud Run mounts a Cloud Storage bucket for it) the
-totals survive restarts and scale-to-zero; without it they live in memory.
-Concurrent runs are each counted in full, so this over-counts billed time.
+With USAGE_DIR set (a Cloud Storage bucket mounted on every instance) each
+instance writes only its own file, and checks add up all of them. Cloud Storage
+has no locking and the last writer wins, so instances never write the same
+file. The totals survive restarts and scale-to-zero, and hold across however
+many instances run. Without USAGE_DIR they live in memory (one process).
+
+The check can lag slightly: runs already in progress on other instances are
+only counted when they finish, and the mount caches file metadata for up to a
+minute. Overshoot is therefore at most about one run per instance.
 """
 
 from __future__ import annotations
@@ -18,69 +24,115 @@ import json
 import logging
 import os
 import threading
-from datetime import datetime, timezone
+import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 log = logging.getLogger(__name__)
 
 
+def _blank() -> dict:
+    return {"day": "", "day_seconds": 0.0, "month": "", "month_seconds": 0.0}
+
+
+def _until(now: datetime, nxt: datetime) -> str:
+    hours = (nxt - now).total_seconds() / 3600
+    return "in under an hour" if hours < 1 else f"in about {round(hours)} hours"
+
+
 class UsageBudget:
-    def __init__(self, per_day: int, per_month: int, path: str | None = None):
+    def __init__(self, per_day: int, per_month: int, directory: str | None = None, instance: str | None = None):
         self.per_day, self.per_month = per_day, per_month
-        self.path = Path(path) if path else None
+        self.directory = Path(directory) if directory else None
+        if self.directory:
+            try:
+                self.directory.mkdir(parents=True, exist_ok=True)
+            except OSError:
+                log.warning("Usage folder %s is not available (bucket not mounted?); counting in memory, "
+                            "for this instance only", self.directory)
+                self.directory = None
+        # One file per instance start: Cloud Run's K_REVISION plus a random part.
+        self.instance = instance or f"{os.environ.get('K_REVISION', 'local')}-{uuid.uuid4().hex[:8]}"
         self._lock = threading.Lock()
-        self._state = {"day": "", "day_seconds": 0.0, "month": "", "month_seconds": 0.0}
+        self._own = _blank()
 
     @staticmethod
     def _now() -> datetime:
         return datetime.now(timezone.utc)
 
-    def _load(self) -> dict:
-        """Current totals, reset at the start of each UTC day and month."""
-        if self.path and self.path.is_file():
-            try:
-                self._state.update(json.loads(self.path.read_text(encoding="utf-8")))
-            except (OSError, ValueError):
-                log.warning("Could not read %s; keeping the in-memory totals", self.path)
-        now = self._now()
+    @staticmethod
+    def _roll(state: dict, now: datetime) -> dict:
+        """Reset a state's totals at the start of each UTC day and month."""
         day, month = now.strftime("%Y-%m-%d"), now.strftime("%Y-%m")
-        if self._state["day"] != day:
-            self._state.update(day=day, day_seconds=0.0)
-        if self._state["month"] != month:
-            self._state.update(month=month, month_seconds=0.0)
-        return self._state
+        if state["day"] != day:
+            state.update(day=day, day_seconds=0.0)
+        if state["month"] != month:
+            state.update(month=month, month_seconds=0.0)
+        return state
+
+    def _totals(self, now: datetime) -> tuple[float, float]:
+        own = self._roll(self._own, now)
+        day, month = own["day_seconds"], own["month_seconds"]
+        if not self.directory:
+            return day, month
+        try:
+            others = [p for p in self.directory.glob("*.json") if p.stem != self.instance]
+        except OSError:
+            log.warning("Could not list %s; counting this instance only", self.directory)
+            return day, month
+        for path in others:
+            try:
+                state = json.loads(path.read_text(encoding="utf-8"))
+            except FileNotFoundError:
+                continue
+            except (OSError, ValueError):
+                log.warning("Could not read %s", path)
+                continue
+            if state.get("month") == own["month"]:
+                month += state.get("month_seconds", 0.0)
+                if state.get("day") == own["day"]:
+                    day += state.get("day_seconds", 0.0)
+            elif state.get("month", "") < own["month"]:
+                try:  # from an earlier month: no longer counts
+                    path.unlink()
+                except OSError:
+                    pass
+        return day, month
 
     def _save(self) -> None:
-        if not self.path:
+        if not self.directory:
             return
         try:
-            tmp = self.path.with_suffix(".tmp")
-            tmp.write_text(json.dumps(self._state), encoding="utf-8")
-            os.replace(tmp, self.path)
+            tmp = self.directory / f"{self.instance}.tmp"
+            tmp.write_text(json.dumps(self._own), encoding="utf-8")
+            os.replace(tmp, self.directory / f"{self.instance}.json")
         except OSError:
-            log.exception("Could not write %s", self.path)
+            log.exception("Could not write the usage file for %s", self.instance)
 
     def check(self) -> str | None:
         """None if a new estimation may start, else the reason it may not."""
         with self._lock:
-            state = self._load()
-            if self.per_month > 0 and state["month_seconds"] >= self.per_month:
-                return ("The web tool has used its computing budget for this month. "
-                        "It will be available again on the 1st (UTC).")
-            if self.per_day > 0 and state["day_seconds"] >= self.per_day:
-                return ("The web tool has used its computing budget for today. "
-                        "Please try again tomorrow (UTC).")
-            return None
+            now = self._now()
+            day, month = self._totals(now)
+        if self.per_month > 0 and month >= self.per_month:
+            first = (now.replace(day=1) + timedelta(days=32)).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+            return ("The web tool has used its computing budget for this month. "
+                    f"It resets on {first:%d %B} (00:00 UTC).")
+        if self.per_day > 0 and day >= self.per_day:
+            midnight = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+            return ("The web tool has used its computing budget for today. "
+                    f"It resets at 00:00 UTC, {_until(now, midnight)}.")
+        return None
 
     def record(self, seconds: float) -> None:
         with self._lock:
-            state = self._load()
-            state["day_seconds"] += seconds
-            state["month_seconds"] += seconds
+            own = self._roll(self._own, self._now())
+            own["day_seconds"] += seconds
+            own["month_seconds"] += seconds
             self._save()
 
     def snapshot(self) -> dict:
         with self._lock:
-            state = self._load()
-            return {"day_seconds": round(state["day_seconds"]), "day_limit": self.per_day,
-                    "month_seconds": round(state["month_seconds"]), "month_limit": self.per_month}
+            day, month = self._totals(self._now())
+        return {"day_seconds": round(day), "day_limit": self.per_day,
+                "month_seconds": round(month), "month_limit": self.per_month}

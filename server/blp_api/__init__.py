@@ -15,7 +15,7 @@ from .fred import FredClient, FredError
 from .periods import label
 from .ratelimit import RateLimiter
 from .run_request import RequestError, parse_run_request
-from .runner import ResultCache, RunSlots, stream_run
+from .runner import ProcessExecutor, ResultCache, Scheduler
 from .usage import UsageBudget
 
 MAX_BODY_BYTES = 5 * 1024 * 1024
@@ -38,10 +38,18 @@ def create_app(config: Config | None = None, fred: FredClient | None = None) -> 
     CORS(app, resources={r"/api/*": {"origins": list(config.allowed_origins)}})
 
     fred = fred or FredClient(config.fred_api_key)
-    slots = RunSlots(config.run_slots)
-    cache = ResultCache()
     limiter = RateLimiter(config.runs_per_hour)
-    usage = UsageBudget(config.run_seconds_per_day, config.run_seconds_per_month, config.usage_file)
+    usage = UsageBudget(config.run_seconds_per_day, config.run_seconds_per_month, config.usage_dir)
+    queue_wait = config.queue_wait_seconds
+    if queue_wait + config.max_run_seconds + 30 > config.request_timeout_seconds:
+        queue_wait = max(0, config.request_timeout_seconds - config.max_run_seconds - 30)
+        app.logger.warning("QUEUE_WAIT_SECONDS lowered to %d so a queued run still finishes inside "
+                           "REQUEST_TIMEOUT_SECONDS", queue_wait)
+    scheduler = Scheduler(config.run_slots, ResultCache(directory=config.results_dir),
+                          ProcessExecutor(config.lib_path), max_run_seconds=config.max_run_seconds,
+                          queue_wait=queue_wait, usage=usage, typical_run_seconds=config.typical_run_seconds)
+    app.extensions["blp_scheduler"] = scheduler
+    app.extensions["blp_usage"] = usage
 
     def client_id() -> str:
         # Cloud Run's front end appends the caller's real address as the LAST
@@ -58,7 +66,7 @@ def create_app(config: Config | None = None, fred: FredClient | None = None) -> 
     @app.get("/api/health")
     def health():
         return jsonify(status="ok", env=config.env, version=config.version, fred=bool(config.fred_api_key),
-                       usage=usage.snapshot())
+                       usage=usage.snapshot(), runs=scheduler.snapshot())
 
     @app.get("/api/fred/observations")
     def fred_observations():
@@ -92,10 +100,11 @@ def create_app(config: Config | None = None, fred: FredClient | None = None) -> 
             resp.headers["Retry-After"] = str(retry_after)
             return resp, 429
         if reason := usage.check():
-            return jsonify(error=reason), 503
-        body = stream_run(inputs, slots=slots, cache=cache, lib_path=config.lib_path,
-                          max_seconds=config.max_run_seconds, queue_wait=config.queue_wait_seconds,
-                          usage=usage)
+            return jsonify(error=reason, code="budget"), 503
+        # A random id per browser run (kept across resubmits), so a resubmitted
+        # request that joins its own earlier one isn't reported as shared
+        run_client = (request.headers.get("X-Run-Id") or "")[:64]
+        body = scheduler.stream(inputs, run_client)
         return Response(stream_with_context(body), mimetype="application/x-ndjson",
                         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 

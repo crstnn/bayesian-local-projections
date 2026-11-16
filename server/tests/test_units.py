@@ -128,8 +128,8 @@ def test_unpack_layout():
 # --- security --------------------------------------------------------------
 
 def test_rate_limit_cannot_be_dodged_with_a_forged_forwarded_header(monkeypatch):
-    import blp_api
-    monkeypatch.setattr(blp_api, "stream_run", lambda *a, **k: iter(['{"type":"result"}\n']))
+    from blp_api.runner import Scheduler
+    monkeypatch.setattr(Scheduler, "stream", lambda self, inputs, client="": iter(['{"type":"result"}\n']))
     client = create_app(Config(runs_per_hour=2)).test_client()
     statuses = []
     for i in range(4):
@@ -148,7 +148,7 @@ def test_samples_longer_than_the_limit_are_rejected():
 
 def test_failed_runs_do_not_reveal_internal_errors(monkeypatch):
     import blp_api.runner as runner
-    from blp_api.runner import ResultCache, RunSlots, stream_run
+    from blp_api.runner import ProcessExecutor, ResultCache, Scheduler
 
     class FakeQueue:
         def get(self, timeout):
@@ -164,7 +164,7 @@ def test_failed_runs_do_not_reveal_internal_errors(monkeypatch):
         def Process(self, **kw): return FakeProc()
 
     monkeypatch.setattr(runner.mp, "get_context", lambda _: FakeCtx())
-    lines = list(stream_run(parse_run_request(run_payload()), slots=RunSlots(1), cache=ResultCache(),
-                            lib_path=None, max_seconds=10, queue_wait=1))
+    sched = Scheduler(1, ResultCache(), ProcessExecutor(None), max_run_seconds=10, queue_wait=300)
+    lines = list(sched.stream(parse_run_request(run_payload())))
     assert "secret detail" not in "".join(lines) and "internal" not in "".join(lines)
     assert '"code":"failed"' in lines[-1]

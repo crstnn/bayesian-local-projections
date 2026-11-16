@@ -34,12 +34,37 @@ def test_monthly_budget_wins_and_resets_on_the_first():
 
 
 def test_totals_survive_a_restart(tmp_path):
-    path = tmp_path / "usage.json"
-    at(UsageBudget(100, 1000, str(path)), "2026-11-15T10:00").record(70)
-    restarted = at(UsageBudget(100, 1000, str(path)), "2026-11-15T11:00")
+    at(UsageBudget(100, 1000, str(tmp_path), instance="a"), "2026-11-15T10:00").record(70)
+    restarted = at(UsageBudget(100, 1000, str(tmp_path), instance="b"), "2026-11-15T11:00")
     assert restarted.snapshot()["day_seconds"] == 70
     restarted.record(40)
     assert restarted.check() is not None
+
+
+def test_instances_share_one_budget_without_writing_the_same_file(tmp_path):
+    one = at(UsageBudget(100, 1000, str(tmp_path), instance="one"), "2026-11-15T10:00")
+    two = at(UsageBudget(100, 1000, str(tmp_path), instance="two"), "2026-11-15T10:00")
+    one.record(60)
+    assert two.check() is None and two.snapshot()["day_seconds"] == 60
+    two.record(45)
+    assert "today" in one.check() and "today" in two.check()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["one.json", "two.json"]
+
+
+def test_files_from_earlier_months_are_dropped(tmp_path):
+    at(UsageBudget(0, 1000, str(tmp_path), instance="old"), "2026-10-31T23:00").record(999)
+    now = at(UsageBudget(0, 1000, str(tmp_path), instance="new"), "2026-11-01T01:00")
+    assert now.check() is None and now.snapshot()["month_seconds"] == 0
+    assert not (tmp_path / "old.json").exists()
+
+
+def test_refusals_say_when_the_budget_resets():
+    day = at(UsageBudget(10, 0), "2026-11-15T21:00")
+    day.record(10)
+    assert "00:00 UTC, in about 3 hours" in day.check()
+    month = at(UsageBudget(0, 10), "2026-11-20T09:00")
+    month.record(10)
+    assert "01 December" in month.check()
 
 
 def test_zero_means_unlimited():
@@ -59,3 +84,12 @@ def test_run_is_refused_when_budget_is_used():
     assert resp.status_code == 503
     assert "today" in resp.get_json()["error"]
     assert client.get("/api/health").get_json()["usage"]["day_seconds"] == 5
+
+
+def test_an_unavailable_folder_falls_back_to_memory(tmp_path):
+    blocked = tmp_path / "file"
+    blocked.write_text("not a folder")
+    b = UsageBudget(10, 0, str(blocked / "usage"))
+    assert b.directory is None
+    b.record(10)
+    assert "today" in b.check()
