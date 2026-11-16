@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.3 (2026-11-16)
+
+### Bug fixes
+
+- **deps:** run the api and its tests on Python 3.15 (c256100)
+
 ## 0.4.2 (2026-11-16)
 
 ### Bug fixes
