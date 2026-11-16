@@ -70,6 +70,10 @@ export function panelLayout(t: ChartTokens, opts: { title: string; xTitle: strin
 
 export const PLOT_CONFIG = {
   displaylogo: false,
+  // No "Share chart" button: Plotly 4 shows it by default and it uploads the
+  // chart and its data to Plotly Cloud. An empty server URL backs that up.
+  showSendToCloud: false,
+  plotlyServerURL: '',
   responsive: true,
   modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d'],
   toImageButtonOptions: { format: 'png', scale: 2 },
