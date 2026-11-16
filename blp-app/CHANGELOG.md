@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.0 (2026-11-16)
+
+### Features
+
+- **ui:** one data table for your own series and FRED series (d7e57e6)
+
+### Bug fixes
+
+- **data:** read pasted and uploaded data the same way on every system (1cf4749)
+- **data:** name each series' dates when they don't overlap (54e3a0b)
+- **ui:** don't report your own earlier run as someone else's (e2a1c4e)
+
 ## 0.8.0 (2026-11-16)
 
 ### Features
