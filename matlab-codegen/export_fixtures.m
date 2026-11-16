@@ -20,7 +20,7 @@ if nargin >= 1
     cases = cases(ismember({cases.name}, names));
 end
 
-[status, src_hash] = system(sprintf('python "%s"', fullfile(root, 'scripts', 'source_hash.py')));
+[status, src_hash] = system(python_cmd(fullfile(root, 'scripts', 'source_hash.py')));
 if status ~= 0, error('export_fixtures:hash', 'source_hash.py failed: %s', src_hash); end
 src_hash = strtrim(src_hash);
 

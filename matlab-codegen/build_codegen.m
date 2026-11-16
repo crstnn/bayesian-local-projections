@@ -89,7 +89,7 @@ end
 function write_source_hash(root, dest)
 % Record the hash of the MATLAB sources the C was generated from, so CI can
 % fail when the MATLAB changes without regenerating the C.
-[status, txt] = system(sprintf('python "%s"', fullfile(root, 'scripts', 'source_hash.py')));
+[status, txt] = system(python_cmd(fullfile(root, 'scripts', 'source_hash.py')));
 if status ~= 0
     error('build_codegen:hash', 'source_hash.py failed: %s', txt);
 end

@@ -1,10 +1,10 @@
 """Compile the MATLAB Coder generated C into a shared library.
 
-    python server/blp_c/build_lib.py            -> server/blp_c/build/libblp.so (Linux)
+    python server/blp_c/build_lib.py            -> server/blp_c/build/libblp.so (Linux, macOS)
                                                    server/blp_c/build/blp.dll   (Windows)
 
 Used by the Dockerfile, CI and local development. Needs only a C compiler
-(gcc or cc); no MATLAB.
+(gcc, cc or clang; CC overrides); no MATLAB.
 """
 
 from __future__ import annotations
@@ -25,12 +25,13 @@ def library_path() -> Path:
 
 
 def build(compiler: str | None = None, extra_flags: list[str] | None = None) -> Path:
-    cc = compiler or os.environ.get("CC") or shutil.which("gcc") or shutil.which("cc")
+    cc = (compiler or os.environ.get("CC")
+          or next((c for c in ("gcc", "cc", "clang") if shutil.which(c)), None))
     if not cc:
-        raise SystemExit("No C compiler found (install gcc or set CC).")
+        raise SystemExit("No C compiler found: install gcc (MinGW on Windows) or clang, or set CC.")
     sources = sorted(str(p) for p in GENERATED.glob("*.c"))
     if not sources:
-        raise SystemExit(f"No generated C in {GENERATED}; run matlab-codegen/build_codegen('lib').")
+        raise SystemExit(f"No generated C in {GENERATED}; run `npm run codegen` (needs MATLAB).")
     BUILD.mkdir(exist_ok=True)
     out = library_path()
     flags = ["-O2", "-fwrapv", "-shared", "-I", str(GENERATED)]
