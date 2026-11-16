@@ -15,7 +15,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = [
     ROOT / "linear-blp-matlab-code" / "BLP_gibbs_linear_core.m",
-    # blp_webtool_entry.m mirrors the run script's setup and post-processing
+    # blp_estimate.m is the compiled estimation (the web tool's entry point calls it)
+    ROOT / "linear-blp-matlab-code" / "blp_estimate.m",
+    # check_reference.m runs the NZ script against the web tool's entry point
     ROOT / "linear-blp-matlab-code" / "BLP_Gibbs_linear_NZ_run.m",
     ROOT / "linear-blp-matlab-code" / "data_NZ.xlsx",
     *sorted((ROOT / "linear-blp-matlab-code" / "_func").glob("*.m")),

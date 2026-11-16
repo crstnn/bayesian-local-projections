@@ -1,6 +1,7 @@
 function report = check_reference()
-%CHECK_REFERENCE  Test layer L0: the original run script, unchanged, vs
-%   blp_webtool_entry running in MATLAB with the same settings.
+%CHECK_REFERENCE  Test layer L0: the NZ run script, unchanged, vs
+%   blp_webtool_entry running in MATLAB with the same settings. Both call
+%   blp_estimate.m, so this checks the web tool's mapping of its settings.
 %
 %   Runs BLP_Gibbs_linear_NZ_run.m from a temporary copy of the code folder
 %   (it writes results.txt and opens figures), then compares its LP and BLP
@@ -49,8 +50,8 @@ function ref = run_script(work)
 % Run the script in this function's workspace (its `clear all` only clears
 % this workspace) and return the variables to compare.
 evalc('run(fullfile(work, ''BLP_Gibbs_linear_NZ_run.m''))');
-ref = struct('irfs', irfs, 'irfs_lower', irfs_lower, 'irfs_upper', irfs_upper, ...
-    'Bayes_irfs', Bayes_irfs, 'Bayes_irfs_lower', Bayes_irfs_lower, 'Bayes_irfs_upper', Bayes_irfs_upper, ...
-    'sc_pe', sc_pe, 'sc_lower', sc_lower, 'sc_upper', sc_upper, ...
-    'avg_corrhmm', avg_corrhmm, 'avg_corrmm', avg_corrmm, 'avg_corr2mm', avg_corr2mm);
+ref = struct('irfs', est.irfs, 'irfs_lower', est.irfs_lower, 'irfs_upper', est.irfs_upper, ...
+    'Bayes_irfs', est.Bayes_irfs, 'Bayes_irfs_lower', est.Bayes_irfs_lower, 'Bayes_irfs_upper', est.Bayes_irfs_upper, ...
+    'sc_pe', est.sc_pe, 'sc_lower', est.sc_lower, 'sc_upper', est.sc_upper, ...
+    'avg_corrhmm', est.avg_corrhmm, 'avg_corrmm', est.avg_corrmm, 'avg_corr2mm', est.avg_corr2mm);
 end
