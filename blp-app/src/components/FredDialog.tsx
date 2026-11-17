@@ -1,7 +1,8 @@
 import {
   Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography,
 } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { warmUp } from '../api';
 import type { Frequency, Role } from '../types';
 import { RolePicker } from './RolePicker';
 import { useFredSeries } from './useFred';
@@ -25,6 +26,8 @@ function FredForm({ frequency, onClose, onSave, validateName }: {
   frequency: Frequency;
   onClose: () => void; onSave: (choice: FredChoice) => void; validateName: (name: string) => string | null;
 }) {
+  // Start the server now, while the ID is being typed.
+  useEffect(() => { warmUp(); }, []);
   const [fredId, setFredId] = useState('');
   const [name, setName] = useState('');
   const [role, setRole] = useState<Role>('response');
