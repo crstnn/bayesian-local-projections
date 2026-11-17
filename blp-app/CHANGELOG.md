@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.2 (2026-11-17)
+
+### Bug fixes
+
+- **ui:** pasting into the table always fills cells, never replaces it (f3f9c07)
+
 ## 0.12.1 (2026-11-17)
 
 ### Bug fixes
