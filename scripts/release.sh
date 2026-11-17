@@ -8,8 +8,8 @@
 #
 # Each component sees only commits that touched its paths. The MATLAB sources
 # belong to the API: a model change regenerates server/blp_c, which ships in
-# the API image. Commits like docs/ci/chore that touch no component's paths
-# never release anything.
+# the API image. docs/test/ci/chore commits never release anything, even when
+# they touch a component's paths.
 set -euo pipefail
 
 DRY_RUN=false
@@ -43,8 +43,9 @@ write_version() {  # <file> <version>
 # Decide how far to bump from the conventional commit messages on stdin (full
 # messages, each terminated by a NUL byte). Print one of: major minor patch none
 #   breaking ("type!:" or a "BREAKING CHANGE:" footer) -> major
-#   feat -> minor;  fix, perf -> patch;  anything else -> none
-# (dependency updates that should ship: "fix(deps): ...")
+#   feat -> minor;  fix, perf, refactor, build -> patch;  anything else -> none
+# (refactor and build count because they can change what runs, e.g. a
+# regenerated C library or a dependency update)
 bump_level() {
   local level=0 msg subject  # 0 none, 1 patch, 2 minor, 3 major
   while IFS= read -r -d '' msg; do
@@ -54,7 +55,7 @@ bump_level() {
       level=3; break
     elif [[ "$subject" =~ ^feat(\([^\)]*\))?: ]]; then
       (( level < 2 )) && level=2
-    elif [[ "$subject" =~ ^(fix|perf)(\([^\)]*\))?: ]]; then
+    elif [[ "$subject" =~ ^(fix|perf|refactor|build)(\([^\)]*\))?: ]]; then
       (( level < 1 )) && level=1
     fi
   done
