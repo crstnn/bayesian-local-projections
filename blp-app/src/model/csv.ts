@@ -1,8 +1,13 @@
 import Papa from 'papaparse';
+import { parsePeriod } from './periods';
 
 export interface Table {
   dateColumn: string;
   dates: string[];
+  /** Column names in the order they appear. Kept apart from `columns` because
+   * an object lists integer-like keys ("3", "2019") first, which would reorder
+   * the columns (and so their default roles). */
+  names: string[];
   columns: Record<string, (number | null)[]>;
 }
 
@@ -10,7 +15,10 @@ export interface Table {
  * as Excel and Sheets copy in many European locales). */
 export type DecimalMark = '.' | ',';
 
-const MISSING = ['', '.', 'NA', 'NaN', 'nan', '#N/A', 'N/A', 'n/a'];
+/** Cells read as missing values: blanks, the usual NA spellings, dashes used
+ * as placeholders, and the error values Excel and Bloomberg put in cells. */
+const MISSING = ['', '.', 'NA', 'NaN', 'nan', '#N/A', 'N/A', 'n/a', '-', '–', '—', 'NULL', 'null',
+  '#N/A N/A', '#DIV/0!', '#VALUE!', '#REF!', '#NUM!', '#NAME?', '#NULL!'];
 
 /** Clipboard and file text from any OS or app: no byte-order mark, and every
  * line ending (Windows \r\n, macOS and Linux \n, classic Mac \r) as \n. */
@@ -20,6 +28,8 @@ export function normalizeText(text: string): string {
 
 /** Spaces and signs some apps put inside numbers: non-breaking and thin spaces
  * as thousands separators (fr, ru: "1 234,5"), Unicode minus (Numbers, Word). */
+const isMissing = (raw: string, cleaned: string) => MISSING.includes(raw.trim()) || MISSING.includes(cleaned);
+
 function cleanNumber(cell: string): string {
   return cell.replace(/[\u00A0\u2007\u2009\u202F ']/g, '').replace(/[\u2212\u2012\u2013]/g, '-');
 }
@@ -35,7 +45,7 @@ export function detectDecimalMark(cells: string[]): DecimalMark {
   let commaDecimal = false;
   for (const raw of cells) {
     const c = cleanNumber(raw);
-    if (MISSING.includes(c)) continue;
+    if (isMissing(raw, c)) continue;
     if (/\d\.\d/.test(c) && !EURO_THOUSANDS.test(c)) return '.';
     if ((DECIMAL_COMMA.test(c) && !/^[-+]?\d{1,3},\d{3}$/.test(c)) || (EURO_THOUSANDS.test(c) && c.includes(','))) {
       commaDecimal = true;
@@ -62,25 +72,59 @@ export function parseTable(text: string): Table {
   let last = width - 1;
   while (last > 0 && empty(last)) last -= 1;
   rows = rows.map((r) => r.slice(0, last + 1));
-  const header = rows[0];
-  if (header.length < 2) throw new Error('Need a date column and at least one series column.');
+  if (rows[0].length < 2) throw new Error('Need a date column and at least one series column.');
 
+  // Without a header row the first row is data: name the columns instead of
+  // turning that row's date and values into names.
+  const hasHeader = !looksLikeData(rows[0]);
+  const header = hasHeader ? rows[0] : rows[0].map((_, i) => (i === 0 ? 'date' : `Series ${i}`));
   const names = header.map((h, i) => h || `Column ${i + 1}`);
   if (new Set(names).size !== names.length) throw new Error('Column headers must be distinct.');
-  const body = rows.slice(1);
+  const body = hasHeader ? rows.slice(1) : rows;
+  if (!body.length) throw new Error('Paste a header row and at least one row of data.');
+  const lineOf = (i: number) => i + (hasHeader ? 2 : 1);
   const mark = detectDecimalMark(body.flatMap((r) => r.slice(1)));
   const columns: Table['columns'] = {};
   names.slice(1).forEach((name, j) => {
-    columns[name] = body.map((r, i) => parseNumber(r[j + 1], name, i + 2, mark));
+    columns[name] = body.map((r, i) => parseNumber(r[j + 1], name, lineOf(i), mark));
   });
-  return { dateColumn: names[0], dates: body.map((r) => r[0] ?? ''), columns };
+  return { dateColumn: names[0], dates: body.map((r) => r[0] ?? ''), names: names.slice(1), columns };
+}
+
+/** A row of data rather than headers: a readable date, then only numbers or
+ * blanks (with at least one number). */
+export function looksLikeData(row: string[]): boolean {
+  const cells = row.slice(1);
+  return isDate(row[0] ?? '') && cells.some((c) => c !== '') && cells.every((c) => c === '' || isNumberLike(c));
+}
+
+function isDate(cell: string): boolean {
+  try {
+    parsePeriod(cell, 'm');
+    return true;
+  } catch {
+    try {
+      parsePeriod(cell, 'q');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
+export function isNumberLike(cell: string): boolean {
+  try {
+    return parseNumber(cell, '', 0, detectDecimalMark([cell])) !== null;
+  } catch {
+    return false;
+  }
 }
 
 export function parseNumber(cell: string | undefined, column: string, line: number,
                             mark: DecimalMark = '.'): number | null {
   if (cell === undefined) return null;
   const c = cleanNumber(cell);
-  if (MISSING.includes(c)) return null;
+  if (isMissing(cell, c)) return null;
   let plain: string;
   if (mark === ',') {
     if (!DECIMAL_COMMA.test(c) && !EURO_THOUSANDS.test(c) && !/^[-+]?\d+([eE][-+]?\d+)?$/.test(c)) {

@@ -67,7 +67,7 @@ describe('text from any OS or app', () => {
   ];
   it.each(variants)('reads %s the same way', async (_, text) => {
     const { parseTable } = await import('./csv');
-    expect(parseTable(text)).toEqual({ dateColumn: 'date', dates: ['2000Q1', '2000Q2'], columns: { a: [1.5, 3], b: [2, 4.25] } });
+    expect(parseTable(text)).toEqual({ dateColumn: 'date', dates: ['2000Q1', '2000Q2'], names: ['a', 'b'], columns: { a: [1.5, 3], b: [2, 4.25] } });
   });
 
   it('reads decimal commas from a European-locale spreadsheet', async () => {

@@ -74,7 +74,7 @@ export function roleProblems(specs: SeriesSpec[], proxiedKey: string | null): st
 function nameProblem(name: string, table: Table | null, specs: SeriesSpec[], exceptKey: string | null): string | null {
   const n = name.trim();
   if (!n) return 'A series needs a name.';
-  const taken = (table ? Object.keys(table.columns) : []).includes(n)
+  const taken = (table ? table.names : []).includes(n)
     || specs.some((s) => s.key !== exceptKey && s.name.trim() === n);
   return taken ? `There is already a series called '${n}'.` : null;
 }
@@ -162,8 +162,9 @@ export default function DataStep({ state, setState }: {
     onDelete: (column) => {
       const { specs: cur, table: t, setSpecs: set } = latest.current;
       if (!t) return;
-      const rest = Object.fromEntries(Object.entries(t.columns).filter(([c]) => c !== column));
-      const next = Object.keys(rest).length ? { ...t, columns: rest } : null;
+      const names = t.names.filter((c) => c !== column);
+      const next = names.length
+        ? { ...t, names, columns: Object.fromEntries(names.map((c) => [c, t.columns[c]])) } : null;
       // Only this column's series goes; the other columns keep their roles.
       set(cur.filter((s) => !(s.source === 'upload' && s.column === column)), { table: next });
     },
@@ -191,10 +192,10 @@ export default function DataStep({ state, setState }: {
     .map((r) => r.date), [fredColumns, frequency]);
   const canAddColumn = !!table || fredDates.length > 0;
   const addColumn = () => {
-    const base: Table = table ?? { dateColumn: 'date', dates: fredDates, columns: {} };
+    const base: Table = table ?? { dateColumn: 'date', dates: fredDates, names: [], columns: {} };
     let name = 'New series';
     for (let i = 2; nameProblem(name, base, specs, null); i += 1) name = `New series ${i}`;
-    setState({ table: { ...base, columns: { ...base.columns, [name]: base.dates.map(() => null) } } });
+    setState({ table: { ...base, names: [...base.names, name], columns: { ...base.columns, [name]: base.dates.map(() => null) } } });
     setView('input');
   };
 
@@ -209,7 +210,7 @@ export default function DataStep({ state, setState }: {
       const resp = await fetch(NZ_EXAMPLE.url);
       if (!resp.ok) throw new Error('Could not load the example data.');
       const example = parseTable(await resp.text());
-      const fresh = Object.keys(example.columns).map((c) => ({
+      const fresh = example.names.map((c) => ({
         ...newSpec('upload', c, c, NZ_EXAMPLE.roles[c] ?? 'response'), units: NZ_EXAMPLE.units[c] ?? '',
       }));
       setState({ frequency: 'q', table: example, specs: fresh,
@@ -298,10 +299,18 @@ export default function DataStep({ state, setState }: {
   // Rows the model leaves out (FRED dates beyond your data, unused or partly empty columns)
   const tableRows = useMemo(() => gridRows(table, fredColumns.flatMap((f) => (f.data ? [f.data] : [])), frequency).length,
                             [table, fredColumns, frequency]);
+  // The chosen Start/End (the pickers keep them in order), or the whole common span
+  const i0 = dataset ? Math.max(0, dataset.periods.indexOf(state.sampleStart)) : 0;
+  const i1 = dataset ? dataset.periods.indexOf(state.sampleEnd) : -1;
+  const used = dataset && i1 >= i0 ? i1 - i0 + 1 : dataset?.periods.length ?? 0;
+  const narrowed = !!dataset && used < dataset.periods.length;
   const status = dataset
-    ? `The model uses ${dataset.periods.length} periods, ${dataset.available.start}–${dataset.available.end}: `
-      + 'the dates where every series in it has values.'
-      + (tableRows > dataset.periods.length ? ' The other rows are shown for reference.' : '')
+    ? (narrowed
+      ? `The model uses ${used} periods, ${state.sampleStart}–${state.sampleEnd}, out of `
+        + `${dataset.periods.length} (${dataset.available.start}–${dataset.available.end}) where every series in it has values.`
+      : `The model uses ${dataset.periods.length} periods, ${dataset.available.start}–${dataset.available.end}: `
+        + 'the dates where every series in it has values.')
+      + (tableRows > used ? ' The other rows are shown for reference.' : '')
     : fredPending && fredSpecs.length
       ? 'Fetching FRED series…'
       : dateError ?? assembled.error
@@ -337,9 +346,12 @@ export default function DataStep({ state, setState }: {
           </Box>
           {dataset && (
             <Stack direction="row" spacing={1}>
-              <PeriodSelect label="Start" value={state.sampleStart} periods={dataset.periods}
+              {/* Each picker only offers periods on its side of the other, so Start never passes End */}
+              <PeriodSelect label="Start" value={state.sampleStart}
+                            periods={dataset.periods.slice(0, dataset.periods.indexOf(state.sampleEnd) + 1 || undefined)}
                             onChange={(v) => setState({ sampleStart: v, sampleChosen: true })} />
-              <PeriodSelect label="End" value={state.sampleEnd} periods={dataset.periods}
+              <PeriodSelect label="End" value={state.sampleEnd}
+                            periods={dataset.periods.slice(Math.max(0, dataset.periods.indexOf(state.sampleStart)))}
                             onChange={(v) => setState({ sampleEnd: v, sampleChosen: true })} />
             </Stack>
           )}

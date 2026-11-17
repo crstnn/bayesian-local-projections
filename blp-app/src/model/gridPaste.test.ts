@@ -48,7 +48,7 @@ describe('helpers', () => {
 });
 
 describe('changedRows', () => {
-  const base: Table = { dateColumn: 'date', dates: ['2000Q1', '2000Q2'], columns: { y: [1, 2] } };
+  const base: Table = { dateColumn: 'date', dates: ['2000Q1', '2000Q2'], names: ['y'], columns: { y: [1, 2] } };
 
   it('finds edited and added rows', () => {
     const after: Table = { ...base, dates: [...base.dates, '2000Q3'], columns: { y: [1, 5, 3] } };
@@ -57,7 +57,7 @@ describe('changedRows', () => {
 
   it('treats a new table or new columns as all rows changed', () => {
     expect(changedRows(null, base)).toEqual([0, 1]);
-    expect(changedRows(base, { ...base, columns: { z: [1, 2] } })).toEqual([0, 1]);
+    expect(changedRows(base, { ...base, names: ['z'], columns: { z: [1, 2] } })).toEqual([0, 1]);
   });
 
   it('finds nothing when the paste changed nothing', () => {

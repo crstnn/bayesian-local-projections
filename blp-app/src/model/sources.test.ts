@@ -3,7 +3,7 @@ import type { Table } from './csv';
 import { columnRoles, newSpec, orderedSpecs, renameColumn, setColumnRole, sourceLabel, syncSpecsToTable } from './sources';
 
 function table(names: string[]): Table {
-  return { dateColumn: 'date', dates: ['2000Q1', '2000Q2'], columns: Object.fromEntries(names.map((n) => [n, [1, 2]])) };
+  return { dateColumn: 'date', dates: ['2000Q1', '2000Q2'], names, columns: Object.fromEntries(names.map((n) => [n, [1, 2]])) };
 }
 
 describe('pasted columns and series', () => {
