@@ -1,5 +1,4 @@
 import Papa from 'papaparse';
-import { parsePeriod } from './periods';
 
 export interface Table {
   dateColumn: string;
@@ -76,7 +75,7 @@ export function parseTable(text: string): Table {
 
   // Without a header row the first row is data: name the columns instead of
   // turning that row's date and values into names.
-  const hasHeader = !looksLikeData(rows[0]);
+  const hasHeader = isHeaderRow(rows[0]);
   const header = hasHeader ? rows[0] : rows[0].map((_, i) => (i === 0 ? 'date' : `Series ${i}`));
   const names = header.map((h, i) => h || `Column ${i + 1}`);
   if (new Set(names).size !== names.length) throw new Error('Column headers must be distinct.');
@@ -91,32 +90,21 @@ export function parseTable(text: string): Table {
   return { dateColumn: names[0], dates: body.map((r) => r[0] ?? ''), names: names.slice(1), columns };
 }
 
-/** A row of data rather than headers: a readable date, then only numbers or
- * blanks (with at least one number). */
-export function looksLikeData(row: string[]): boolean {
-  const cells = row.slice(1);
-  return isDate(row[0] ?? '') && cells.some((c) => c !== '') && cells.every((c) => c === '' || isNumberLike(c));
+/** A header row: a series cell holds text (a name), or the date cell has no
+ * digits (date, Quarter, or blank). A data row has a date, so a mistyped date
+ * (2001Q5) next to numbers stays data and is reported, not taken as names. */
+export function isHeaderRow(row: string[]): boolean {
+  return row.slice(1).some(isText) || !/\d/.test(row[0] ?? '');
 }
 
-function isDate(cell: string): boolean {
+/** A cell that is neither a number nor a missing value (NA, blank, #N/A…),
+ * such as a series name in a header row. */
+export function isText(cell: string): boolean {
   try {
-    parsePeriod(cell, 'm');
-    return true;
-  } catch {
-    try {
-      parsePeriod(cell, 'q');
-      return true;
-    } catch {
-      return false;
-    }
-  }
-}
-
-export function isNumberLike(cell: string): boolean {
-  try {
-    return parseNumber(cell, '', 0, detectDecimalMark([cell])) !== null;
-  } catch {
+    parseNumber(cell, '', 0, detectDecimalMark([cell]));
     return false;
+  } catch {
+    return true;
   }
 }
 
