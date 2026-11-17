@@ -121,9 +121,10 @@ or the release commit that follows it:
    The MATLAB code counts as the API because a model change regenerates
    `server/blp_c`, which ships in the API image. The commit types decide the bump
    (`bump_level` in the script): breaking (`feat(api)!: ...` or a
-   `BREAKING CHANGE:` footer) = major, `feat` = minor, `fix`/`perf` = patch,
-   anything else (`docs`, `refactor`, `chore`, `ci`, `test`, ...) = no release.
-   A dependency update that should ship is a `fix(deps): ...`. All bumped components go into **one** commit on
+   `BREAKING CHANGE:` footer) = major, `feat` = minor, `fix`/`perf`/`refactor`/`build`
+   = patch, anything else (`docs`, `chore`, `ci`, `test`, ...) = no release.
+   `refactor` and `build` release because they can change what runs (a
+   regenerated C library, a dependency update). All bumped components go into **one** commit on
    `main`, `chore(release): api 0.2.0, web 0.1.1`, made by the GitHub Actions
    bot; then each gets a tag and a GitHub release. The push is atomic (commit
    and tags together) and uses the deploy key `RELEASE_DEPLOY_KEY`, the only
