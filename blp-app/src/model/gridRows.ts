@@ -14,7 +14,9 @@ export interface FredColumn {
  * or every row when nothing is pasted) are read-only. */
 export interface GridRow {
   id: string;
-  date: string;
+  date: string;             // as entered (pasted rows) or the period's label (FRED-only rows)
+  label: string;            // what the table shows: the period's label when the date can be read, so
+                            // 2000.25 and 2000-04-01 both show as 2000Q2 next to FRED's dates
   tableRow: number | null;  // index in the pasted table, or null for a FRED-only row
   period: number | null;    // period index, when the date can be read
 }
@@ -36,18 +38,42 @@ export function gridRows(table: Table | null, fred: FredColumn[], frequency: Fre
   const fredLast = fredPeriods.length ? Math.max(...fredPeriods) : null;
   const fredRows = (from: number, to: number): GridRow[] => {
     const rows: GridRow[] = [];
-    for (let p = from; p <= to; p += 1) rows.push({ id: `p${p}`, date: periodLabel(p, frequency), tableRow: null, period: p });
+    for (let p = from; p <= to; p += 1) {
+      const label = periodLabel(p, frequency);
+      rows.push({ id: `p${p}`, date: label, label, tableRow: null, period: p });
+    }
     return rows;
   };
 
   if (!table) return fredFirst === null || fredLast === null ? [] : fredRows(fredFirst, fredLast);
 
-  const own = table.dates.map((d, i): GridRow => ({ id: `t${i}`, date: d, tableRow: i, period: tablePeriod(d, frequency) }));
+  const own = table.dates.map((d, i): GridRow => {
+    const period = tablePeriod(d, frequency);
+    return { id: `t${i}`, date: d, label: period === null ? d : periodLabel(period, frequency), tableRow: i, period };
+  });
   const known = own.map((r) => r.period).filter((p): p is number => p !== null);
   if (fredFirst === null || fredLast === null || !known.length) return own;
   const first = Math.min(...known);
   const last = Math.max(...known);
   return [...fredRows(fredFirst, first - 1), ...own, ...fredRows(last + 1, fredLast)];
+}
+
+/** The date ranges (first and last label) of the rows only FRED series reach,
+ * before and after the pasted rows. Empty when nothing is pasted: then every
+ * row is FRED's and there is nothing to tell apart. */
+export function fredOnlyRanges(rows: GridRow[]): [string, string][] {
+  if (!rows.some((r) => r.tableRow !== null)) return [];
+  const ranges: [string, string][] = [];
+  let open: GridRow | null = null;
+  rows.forEach((r, i) => {
+    if (r.tableRow !== null) return;
+    open ??= r;
+    if (i === rows.length - 1 || rows[i + 1].tableRow !== null) {
+      ranges.push([open.label, r.label]);
+      open = null;
+    }
+  });
+  return ranges;
 }
 
 /** A FRED series' value in a row (null where it has none). */

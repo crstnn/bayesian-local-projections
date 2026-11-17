@@ -12,7 +12,7 @@ import {
 import { memo, useEffect, useMemo, useState, type ClipboardEvent, type ReactNode } from 'react';
 import type { Table } from '../model/csv';
 import { changedRows, DATE_FIELD, pasteIntoTable, setCell } from '../model/gridPaste';
-import { fredValue, gridRows, tableRowOf, type FredColumn } from '../model/gridRows';
+import { fredOnlyRanges, fredValue, gridRows, tableRowOf, type FredColumn } from '../model/gridRows';
 import type { ColumnRole } from '../model/sources';
 import type { Frequency, Role } from '../types';
 import { FadeIn } from './Motion';
@@ -148,6 +148,7 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
   const names = useMemo(() => (table ? Object.keys(table.columns) : []), [table]);
   const fredData = useMemo(() => fred.flatMap((f) => (f.data ? [{ ...f.data, key: f.key }] : [])), [fred]);
   const layout = useMemo(() => gridRows(table, fredData, frequency), [table, fredData, frequency]);
+  const fredOnly = useMemo(() => fredOnlyRanges(layout), [layout]);
 
   // FRED series can add many rows before your own dates; open the page where
   // your rows start, on first showing and whenever that changes (paging by
@@ -170,14 +171,17 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
   }, [firstOwnRow, apiRef]);
 
   const rows = useMemo<GridValidRowModel[]>(() => layout.map((r) => ({
-    id: r.id, [DATE_FIELD]: r.date, tableRow: r.tableRow, period: r.period,
+    id: r.id, [DATE_FIELD]: r.date, label: r.label, tableRow: r.tableRow, period: r.period,
     ...(table && r.tableRow !== null ? Object.fromEntries(names.map((c) => [c, table.columns[c][r.tableRow!]])) : {}),
   })), [layout, table, names]);
 
   const numberCell = (value: number | null) => (value === null || value === undefined ? '' : number.format(value));
 
   const columns = useMemo<GridColDef[]>(() => [
-    { field: DATE_FIELD, headerName: table?.dateColumn || 'date', width: 120, editable: true, sortable: false },
+    // Every date shows in one format (2000Q2, 2000-04); editing starts from the date as entered,
+    // which is also what exports keep.
+    { field: DATE_FIELD, headerName: table?.dateColumn || 'date', width: 120, editable: true, sortable: false,
+      valueFormatter: (value, row) => (row.label as string | undefined) ?? value },
     ...names.map((c): GridColDef => ({
       field: c, headerName: c, type: 'number', editable: true, sortable: false, minWidth: 190, flex: 1,
       valueFormatter: numberCell,
@@ -264,6 +268,12 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
 
   return (
     <FadeIn id="grid">
+    {fredOnly.length > 0 && (
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+        Shaded rows ({fredOnly.map(([a, b]) => (a === b ? a : `${a}–${b}`)).join(' and ')}) only have FRED data. They
+        aren't part of your table, and go if the FRED series that reach them are deleted.
+      </Typography>
+    )}
     <Box onPasteCapture={onPaste} sx={(t) => ({
       height: 440, width: '100%',
       '@keyframes blpRowFlash0': flashKeyframes(alpha(t.palette.primary.main, 0.22)),
@@ -273,7 +283,7 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
       // Unused columns stay editable but recede; FRED cells and FRED-only rows are read-only and grey
       '& .col-unused': { color: 'text.disabled' },
       '& .col-fred': { color: 'text.secondary', bgcolor: 'action.hover' },
-      '& .row-fred-only': { color: 'text.secondary', bgcolor: alpha(t.palette.text.primary, 0.025) },
+      '& .row-fred-only': { color: 'text.secondary', bgcolor: alpha(t.palette.text.primary, 0.07) },
       '& .MuiDataGrid-columnHeader': { px: 1.25 },
       '& .MuiDataGrid-columnHeaderTitleContainerContent': { width: '100%' },
       ...Object.fromEntries((['shock', 'response', 'control'] as const).map((r) => [

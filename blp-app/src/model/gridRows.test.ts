@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Table } from './csv';
-import { fredValue, gridRows, tableRowOf, type FredColumn } from './gridRows';
+import { fredOnlyRanges, fredValue, gridRows, tableRowOf, type FredColumn } from './gridRows';
 import { parsePeriod } from './periods';
 
 const q = (label: string) => parsePeriod(label, 'q');
@@ -14,6 +14,22 @@ describe('data table rows', () => {
       ['2000Q1', null], ['2000Q2', null], ['2000Q3', 0], ['2000Q4', 1], ['2001Q1', null], ['2001Q2', null],
     ]);
     expect(rows.map((r) => fredValue(fred, r.period))).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  it('labels every readable date the same way, keeping the date as entered', () => {
+    const fred: FredColumn = { key: 'g', start: q('2000Q1'), values: [1, 2, 3] };
+    const rows = gridRows(table(['2000.25', '2000-07-01', 'soon']), [fred], 'q');
+    expect(rows.map((r) => [r.label, r.date])).toEqual([
+      ['2000Q1', '2000Q1'], ['2000Q2', '2000.25'], ['2000Q3', '2000-07-01'], ['soon', 'soon'],
+    ]);
+  });
+
+  it('lists the date ranges only FRED reaches, before and after the pasted rows', () => {
+    const fred: FredColumn = { key: 'g', start: q('1999Q3'), values: [1, 2, 3, 4, 5, 6, 7] };  // 1999Q3–2001Q1
+    expect(fredOnlyRanges(gridRows(table(['2000Q1', '2000Q2']), [fred], 'q')))
+      .toEqual([['1999Q3', '1999Q4'], ['2000Q3', '2001Q1']]);
+    expect(fredOnlyRanges(gridRows(table(['1999Q3', '2001Q1']), [fred], 'q'))).toEqual([]);  // covers FRED's span
+    expect(fredOnlyRanges(gridRows(null, [fred], 'q'))).toEqual([]);  // nothing pasted: nothing to tell apart
   });
 
   it('shows the FRED dates alone when nothing is pasted', () => {
