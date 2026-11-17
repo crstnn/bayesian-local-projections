@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0 (2026-11-17)
+
+### Features
+
+- **ui:** wake the server when the FRED dialog opens (b5fc674)
+
 ## 0.10.1 (2026-11-16)
 
 ### Bug fixes
