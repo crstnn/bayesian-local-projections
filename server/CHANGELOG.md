@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.5 (2026-11-17)
+
+### Refactoring
+
+- **matlab:** remove the old single-file NZ script and its Piger-Stockwell copies (ada44f4)
+- **matlab:** shorten the dummies2 instrument comment in CLP_diff_fcn (16097d6)
+
+### Build
+
+- **codegen:** regenerate C and fixtures (c2688ad)
+- **codegen:** regenerate C and fixtures (20af36b)
+
 ## 0.4.4 (2026-11-16)
 
 ### Bug fixes
