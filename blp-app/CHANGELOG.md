@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.1 (2026-11-17)
+
+### Bug fixes
+
+- **ui:** data table problems found in an audit of pastes, dates and the sample (0b0511d)
+- **ui:** one header rule for new tables and pastes into the table (6d117e8)
+
 ## 0.12.0 (2026-11-17)
 
 ### Features
