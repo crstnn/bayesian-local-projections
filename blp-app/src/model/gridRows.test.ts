@@ -4,7 +4,7 @@ import { fredOnlyRanges, fredValue, gridRows, tableRowOf, type FredColumn } from
 import { parsePeriod } from './periods';
 
 const q = (label: string) => parsePeriod(label, 'q');
-const table = (dates: string[]): Table => ({ dateColumn: 'date', dates, columns: { a: dates.map((_, i) => i) } });
+const table = (dates: string[]): Table => ({ dateColumn: 'date', dates, names: ['a'], columns: { a: dates.map((_, i) => i) } });
 
 describe('data table rows', () => {
   it('keeps the pasted rows and adds FRED-only dates before and after them', () => {

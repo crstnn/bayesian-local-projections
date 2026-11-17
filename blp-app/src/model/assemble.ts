@@ -29,6 +29,11 @@ export function seriesFromColumn(dates: string[], values: (number | null)[], fre
   const points: [number, number | null][] = [];
   dates.forEach((d, i) => {
     if (d.trim() === '' && values[i] === null) return; // blank row
+    if (d.trim() === '') {
+      const before = dates.slice(0, i).reverse().find((x) => x.trim() !== '');
+      throw new Error(`'${name}' has a value in a row with no date${before ? ` (after ${before})` : ''}. `
+        + 'Add the date, or clear the value.');
+    }
     let period: number;
     try {
       period = parsePeriod(d, frequency);
@@ -44,6 +49,10 @@ export function seriesFromColumn(dates: string[], values: (number | null)[], fre
       const hint = frequency === 'q' ? ' Is it monthly data? Set Frequency to Monthly.' : '';
       throw new Error(`'${name}': several dates fall in the same period at the selected frequency.${hint}`);
     }
+  }
+  const perYear = frequency === 'q' ? 4 : 12;
+  if (points.length > 2 && points.every((p, i) => i === 0 || (p[0] - points[i - 1][0]) % perYear === 0)) {
+    throw new Error(`'${name}': the dates are a year apart. The tool needs quarterly or monthly data.`);
   }
   if (frequency === 'm' && points.length > 2 && points.every((p, i) => i === 0 || (p[0] - points[i - 1][0]) % 3 === 0)) {
     throw new Error(`'${name}': the dates are three months apart. Is it quarterly data? Set Frequency to Quarterly.`);

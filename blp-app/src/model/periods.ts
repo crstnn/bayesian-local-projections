@@ -5,30 +5,58 @@ import type { Frequency } from '../types';
  * Labels are 2000Q2 and 2000-05 (the run request and results use them). */
 
 const QUARTER = /^\s*(\d{4})\s*[-:]?\s*[Qq]([1-4])\s*$/;
+const QUARTER_FIRST = /^\s*[Qq]([1-4])[\s\-/]*(\d{4})\s*$/;   // Q2 2000, Q2-2000
+const COLON = /^\s*(\d{4}):(\d{1,2})\s*$/;                     // 2000:2 (RATS, EViews)
 const ISO = /^\s*(\d{4})[-/](\d{1,2})(?:[-/](\d{1,2}))?\s*$/;
 const MONTH_M = /^\s*(\d{4})[Mm](\d{1,2})\s*$/;
+const MONTH_NAME = /^\s*([A-Za-z]{3,9})\.?[\s\-/,]*(\d{4})\s*$/; // Apr 2000, April 2000, Apr-2000
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
-/** Parse 2000Q2, 2000:Q2, 2000-04-01, 2000-04, 2000M04 or a decimal year
- * (2000.25 = 2000Q2 or April 2000) into a period of the given frequency. */
+const FORMATS = 'Use dates like 2000Q2, 2000-04-01, Apr 2000 or 2000.25.';
+const unrecognised = (text: string) => new Error(`Unrecognised date: "${text}". ${FORMATS}`);
+
+const fromQuarter = (year: number, quarter: number, frequency: Frequency) =>
+  (frequency === 'q' ? year * 4 + quarter - 1 : year * 12 + 3 * (quarter - 1));
+const fromMonth = (year: number, month: number, frequency: Frequency) =>
+  (frequency === 'q' ? year * 4 + Math.floor((month - 1) / 3) : year * 12 + month - 1);
+
+/** Parse 2000Q2, 2000:Q2, Q2 2000, 2000-04-01, 2000-04, 2000M04, Apr 2000,
+ * 2000:2 (a quarter at quarterly frequency, a month at monthly) or a decimal
+ * year (2000.25 = 2000Q2 or April 2000) into a period of the given frequency.
+ * Day/month dates with slashes (01/04/2000) are not read: they mean different
+ * months in different countries. */
 export function parsePeriod(value: string | number, frequency: Frequency): number {
   if (typeof value === 'number') return fromDecimal(value, frequency);
   const text = value.trim();
   let m = QUARTER.exec(text);
+  if (m) return fromQuarter(Number(m[1]), Number(m[2]), frequency);
+  m = QUARTER_FIRST.exec(text);
+  if (m) return fromQuarter(Number(m[2]), Number(m[1]), frequency);
+  m = COLON.exec(text);
   if (m) {
-    const year = Number(m[1]);
-    const quarter = Number(m[2]);
-    return frequency === 'q' ? year * 4 + quarter - 1 : year * 12 + 3 * (quarter - 1);
+    const n = Number(m[2]);
+    if (frequency === 'q' && n >= 1 && n <= 4) return fromQuarter(Number(m[1]), n, frequency);
+    if (frequency === 'm' && n >= 1 && n <= 12) return fromMonth(Number(m[1]), n, frequency);
+    throw unrecognised(text);
   }
   m = ISO.exec(text) ?? MONTH_M.exec(text);
   if (m) {
-    const year = Number(m[1]);
     const month = Number(m[2]);
-    if (month < 1 || month > 12) throw new Error(`Unrecognised date: "${text}".`);
-    return frequency === 'q' ? year * 4 + Math.floor((month - 1) / 3) : year * 12 + month - 1;
+    if (month < 1 || month > 12) throw unrecognised(text);
+    return fromMonth(Number(m[1]), month, frequency);
+  }
+  m = MONTH_NAME.exec(text);
+  if (m) {
+    const month = MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()) + 1;
+    const full = m[1].toLowerCase();
+    // Three letters, or the whole name (not "Marx 2000")
+    const known = month > 0 && (full.length === 3 || new Date(2000, month - 1).toLocaleString('en', { month: 'long' })
+      .toLowerCase().startsWith(full) || (full === 'sept' && month === 9));
+    if (known) return fromMonth(Number(m[2]), month, frequency);
   }
   const decimal = Number(text);
   if (text !== '' && Number.isFinite(decimal)) return fromDecimal(decimal, frequency);
-  throw new Error(`Unrecognised date: "${text}".`);
+  throw unrecognised(text);
 }
 
 function fromDecimal(value: number, frequency: Frequency): number {

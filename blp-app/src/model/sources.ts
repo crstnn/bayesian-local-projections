@@ -24,7 +24,7 @@ export function defaultColumnRole(index: number): ColumnRole {
 /** The role of each pasted column, from the series that use it. */
 export function columnRoles(specs: SeriesSpec[], table: Table | null): Record<string, ColumnRole> {
   const roles: Record<string, ColumnRole> = {};
-  for (const c of table ? Object.keys(table.columns) : []) {
+  for (const c of table ? table.names : []) {
     roles[c] = specs.find((s) => s.source === 'upload' && s.column === c)?.role ?? 'unused';
   }
   return roles;
@@ -43,7 +43,7 @@ export function setColumnRole(specs: SeriesSpec[], column: string, role: ColumnR
  * rest keep their settings, and new columns start unused. A first paste (no
  * pasted series yet) gives every column its default role. */
 export function syncSpecsToTable(specs: SeriesSpec[], table: Table | null): SeriesSpec[] {
-  const names = table ? Object.keys(table.columns) : [];
+  const names = table ? table.names : [];
   const kept = specs.filter((s) => s.source !== 'upload' || names.includes(s.column));
   if (!table || specs.some((s) => s.source === 'upload')) return kept;
   return [...kept, ...names.flatMap((c, i) => {
@@ -55,7 +55,7 @@ export function syncSpecsToTable(specs: SeriesSpec[], table: Table | null): Seri
 /** Series in the order the data panel shows them: pasted columns left to
  * right, then FRED series in the order they were added. */
 export function orderedSpecs(specs: SeriesSpec[], table: Table | null): SeriesSpec[] {
-  const names = table ? Object.keys(table.columns) : [];
+  const names = table ? table.names : [];
   const pasted = specs.filter((s) => s.source === 'upload')
     .sort((a, b) => names.indexOf(a.column) - names.indexOf(b.column));
   return [...pasted, ...specs.filter((s) => s.source === 'fred')];
@@ -76,12 +76,13 @@ export function renameColumn(table: Table, specs: SeriesSpec[], from: string, to
   const name = to.trim();
   if (name === from) return { table, specs };
   if (!name) return { error: 'A column needs a name.' };
-  const taken = Object.keys(table.columns).includes(name)
+  const taken = table.names.includes(name)
     || specs.some((s) => s.source === 'fred' && s.name.trim() === name);
   if (taken) return { error: `There is already a series called '${name}'.` };
-  const columns = Object.fromEntries(Object.entries(table.columns).map(([c, v]) => [c === from ? name : c, v]));
+  const names = table.names.map((c) => (c === from ? name : c));
+  const columns = Object.fromEntries(names.map((c) => [c, table.columns[c === name ? from : c]]));
   return {
-    table: { ...table, columns },
+    table: { ...table, names, columns },
     specs: specs.map((s) => (s.source === 'upload' && s.column === from ? { ...s, column: name, name } : s)),
   };
 }

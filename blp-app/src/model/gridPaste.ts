@@ -28,7 +28,8 @@ export function looksLikeHeader(row: string[]): boolean {
 
 /** Apply a paste the way a spreadsheet does. A paste with a header row into an
  * empty grid, or at the top-left cell, replaces the table; anything else fills
- * cells from the anchor, adding rows as needed (extra columns are ignored). */
+ * cells from the anchor, adding rows as needed and new columns for cells past
+ * the last one. */
 export function pasteIntoTable(table: Table | null, text: string, anchor: Anchor | null): Table {
   const rows = splitClipboard(text);
   if (!rows.length) return table ?? parseTable(text);
@@ -36,13 +37,22 @@ export function pasteIntoTable(table: Table | null, text: string, anchor: Anchor
   if (!table || (atTopLeft && looksLikeHeader(rows[0]))) return parseTable(text);
   if (!anchor) return table;
 
-  const fields = [DATE_FIELD, ...Object.keys(table.columns)];
-  const first = fields.indexOf(anchor.field);
+  const names = [...table.names];
+  const first = [DATE_FIELD, ...names].indexOf(anchor.field);
   if (first < 0) return table;
+  const columns = Object.fromEntries(names.map((k) => [k, [...table.columns[k]]]));
+  // Cells past the last column go into new columns, named like "Add series → Empty column".
+  const width = Math.max(...rows.map((r) => r.length));
+  for (let j = names.length + 1; j < first + width; j += 1) {
+    let name = 'New series';
+    for (let i = 2; name in columns; i += 1) name = `New series ${i}`;
+    names.push(name);
+    columns[name] = table.dates.map(() => null);
+  }
+  const fields = [DATE_FIELD, ...names];
   // The decimal mark is decided by the numbers alone (not dates like 2000.25)
   const mark = detectDecimalMark(rows.flatMap((cells) => cells.filter((_, j) => fields[first + j] !== DATE_FIELD)));
   const dates = [...table.dates];
-  const columns = Object.fromEntries(Object.entries(table.columns).map(([k, v]) => [k, [...v]]));
   rows.forEach((cells, i) => {
     const r = anchor.row + i;
     while (dates.length <= r) {
@@ -56,7 +66,7 @@ export function pasteIntoTable(table: Table | null, text: string, anchor: Anchor
       else columns[field][r] = parseNumber(cell, field, r + 2, mark);
     });
   });
-  return { ...table, dates, columns };
+  return { ...table, dates, names, columns };
 }
 
 /** Set one cell (from an edit in the grid). */
@@ -75,9 +85,8 @@ export function setCell(table: Table, row: number, field: string, value: string 
  * the grid can highlight what a paste changed. A new set of columns counts as
  * every row changing. */
 export function changedRows(before: Table | null, after: Table): number[] {
-  const names = Object.keys(after.columns);
-  const sameColumns = !!before && names.length === Object.keys(before.columns).length
-    && names.every((c) => c in before.columns);
+  const names = after.names;
+  const sameColumns = !!before && names.length === before.names.length && names.every((c) => c in before.columns);
   return after.dates.flatMap((d, i) => {
     if (!before || !sameColumns || i >= before.dates.length || before.dates[i] !== d) return [i];
     return names.some((c) => !Object.is(before.columns[c][i], after.columns[c][i])) ? [i] : [];

@@ -145,7 +145,7 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
     const timer = setTimeout(() => setFlash((f) => ({ ...f, rows: new Set() })), FLASH_MS);
     return () => clearTimeout(timer);
   }, [flash]);
-  const names = useMemo(() => (table ? Object.keys(table.columns) : []), [table]);
+  const names = useMemo(() => table?.names ?? [], [table]);
   const fredData = useMemo(() => fred.flatMap((f) => (f.data ? [{ ...f.data, key: f.key }] : [])), [fred]);
   const layout = useMemo(() => gridRows(table, fredData, frequency), [table, fredData, frequency]);
   const fredOnly = useMemo(() => fredOnlyRanges(layout), [layout]);
