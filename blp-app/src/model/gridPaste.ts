@@ -1,4 +1,4 @@
-import { detectDecimalMark, parseNumber, parseTable, splitRows, type Table } from './csv';
+import { detectDecimalMark, isHeaderRow, isText, parseNumber, parseTable, splitRows, type Table } from './csv';
 
 /** Grid field of the date column (data columns use their header as field). */
 export const DATE_FIELD = '__date';
@@ -12,18 +12,14 @@ export function splitClipboard(text: string): string[][] {
   return splitRows(text);
 }
 
-const isNumberLike = (cell: string) => {
-  try {
-    parseNumber(cell, '', 0, detectDecimalMark([cell]));
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-/** A header row has at least one non-numeric cell after the date column. */
-export function looksLikeHeader(row: string[]): boolean {
-  return row.length > 1 && row.slice(1).some((c) => c !== '' && !isNumberLike(c));
+/** Whether a pasted block starts with a header row. From the date column, the
+ * same rule as for a new table (isHeaderRow). From a series column there is no
+ * date to go by: the first row is names only when every filled cell is text
+ * and data follows, so a single mistyped value is reported, not dropped. */
+export function startsWithHeader(rows: string[][], fromDateColumn: boolean): boolean {
+  const first = rows[0] ?? [];
+  if (fromDateColumn) return first.length > 1 && isHeaderRow(first);
+  return rows.length > 1 && first.some((c) => c !== '') && first.every((c) => c === '' || isText(c));
 }
 
 /** Apply a paste the way a spreadsheet does. A paste with a header row into an
@@ -34,8 +30,11 @@ export function pasteIntoTable(table: Table | null, text: string, anchor: Anchor
   const rows = splitClipboard(text);
   if (!rows.length) return table ?? parseTable(text);
   const atTopLeft = !anchor || (anchor.row === 0 && anchor.field === DATE_FIELD);
-  if (!table || (atTopLeft && looksLikeHeader(rows[0]))) return parseTable(text);
+  if (!table || (atTopLeft && startsWithHeader(rows, true))) return parseTable(text);
   if (!anchor) return table;
+  // A header copied with the cells (e.g. a column with its name) isn't data: skip it
+  if (startsWithHeader(rows, anchor.field === DATE_FIELD)) rows.shift();
+  if (!rows.length) return table;
 
   const names = [...table.names];
   const first = [DATE_FIELD, ...names].indexOf(anchor.field);

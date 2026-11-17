@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseTable, type Table } from './csv';
-import { changedRows, DATE_FIELD, looksLikeHeader, pasteIntoTable, setCell } from './gridPaste';
+import { changedRows, DATE_FIELD, pasteIntoTable, setCell, startsWithHeader } from './gridPaste';
 
 const base = () => parseTable('date\tA\tB\n2000Q1\t1\t2\n2000Q2\t3\t4\n');
 
@@ -36,8 +36,8 @@ describe('pasteIntoTable', () => {
 
 describe('helpers', () => {
   it('detects header rows', () => {
-    expect(looksLikeHeader(['date', 'GDP'])).toBe(true);
-    expect(looksLikeHeader(['2000Q1', '1.5', ''])).toBe(false);
+    expect(startsWithHeader([['date', 'GDP']], true)).toBe(true);
+    expect(startsWithHeader([['2000Q1', '1.5', '']], true)).toBe(false);
   });
 
   it('sets single cells', () => {

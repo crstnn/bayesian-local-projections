@@ -20,6 +20,15 @@ describe('pasted tables', () => {
     expect(parseTable('date,2019,2020\n2000Q1,1,2').names).toEqual(['2019', '2020']);
   });
 
+  it('keeps a first data row with missing values as data', () => {
+    expect(parseTable('2000Q1\tNA\t2\n2000Q2\t1.6\t3').dates).toEqual(['2000Q1', '2000Q2']);
+    expect(parseTable('2000Q1\t\t\n2000Q2\t1.6\t3').dates).toEqual(['2000Q1', '2000Q2']);
+  });
+
+  it('reports a mistyped date in the first row instead of taking the row as names', () => {
+    expect(parseTable('2001Q5\t1\n2001Q6\t2').dates).toEqual(['2001Q5', '2001Q6']);  // flagged later as dates
+  });
+
   it('keeps columns with number-like names in their place, so default roles follow the columns', () => {
     const t = parseTable('date,rate,1,2\n2000Q1,5,1,2\n2000Q2,6,3,4');
     expect(t.names).toEqual(['rate', '1', '2']);
@@ -51,6 +60,22 @@ describe('pastes into an existing table', () => {
 
   it('still replaces the table when a header row is pasted at the top-left cell', () => {
     expect(pasteIntoTable(t, 'date\tc\n2000Q1\t7', { row: 0, field: DATE_FIELD }).names).toEqual(['c']);
+    expect(pasteIntoTable(t, 'date\t2019\n2000Q1\t7', { row: 0, field: DATE_FIELD }).names).toEqual(['2019']);
+  });
+
+  it('fills cells from the top-left cell when the paste has no header', () => {
+    const next = pasteIntoTable(t, '2000Q1\t5\t50', { row: 0, field: DATE_FIELD });
+    expect(next.names).toEqual(['a', 'b']);
+    expect(next.columns.a).toEqual([5, 2]);
+  });
+
+  it('skips a header copied with a column of values', () => {
+    expect(pasteIntoTable(t, 'GDP\n5\n6', { row: 0, field: 'a' }).columns.a).toEqual([5, 6]);
+    expect(pasteIntoTable(t, 'date\tGDP\n2001Q1\t5', { row: 1, field: DATE_FIELD }).dates).toEqual(['2000Q1', '2001Q1']);
+  });
+
+  it('reports a mistyped value rather than dropping it as a header', () => {
+    expect(() => pasteIntoTable(t, '1..5', { row: 0, field: 'a' })).toThrow(/not a number/);
   });
 });
 
