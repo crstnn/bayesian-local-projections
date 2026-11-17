@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, fredObservations, NetworkError, runEstimation, type RunPayload } from './api';
+import { API_BASE, ApiError, fredObservations, NetworkError, runEstimation, warmUp, type RunPayload } from './api';
 import type { RunEvent } from './types';
 
 const payload = {} as RunPayload;
@@ -12,6 +12,24 @@ function streamResponse(lines: object[]): Response {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
+});
+
+describe('warmUp', () => {
+  it('asks the server for its health once, so it starts up before the first real request', () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}'));
+    vi.stubGlobal('fetch', fetchMock);
+    warmUp();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(`${API_BASE}/api/health`);
+  });
+
+  it('ignores a server that cannot be reached', async () => {
+    const rejection = Promise.reject(new TypeError('Failed to fetch'));
+    vi.stubGlobal('fetch', vi.fn().mockReturnValue(rejection));
+    expect(() => warmUp()).not.toThrow();
+    await rejection.catch(() => {});
+    await new Promise((r) => setTimeout(r, 0)); // an unhandled rejection would fail the run here
+  });
 });
 
 describe('fredObservations', () => {
