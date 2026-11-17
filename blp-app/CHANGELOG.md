@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0 (2026-11-17)
+
+### Features
+
+- **ui:** one date format in the data table and a note on FRED-only rows (242d92b)
+
 ## 0.11.0 (2026-11-17)
 
 ### Features
