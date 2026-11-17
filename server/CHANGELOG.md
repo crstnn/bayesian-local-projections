@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.6 (2026-11-17)
+
+### Performance
+
+- **api:** precompile the standard library and app in the image (4272571)
+
 ## 0.4.5 (2026-11-17)
 
 ### Refactoring
