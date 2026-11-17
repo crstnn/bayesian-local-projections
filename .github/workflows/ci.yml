@@ -61,6 +61,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t blp-api:ci server
+      # Cold starts load ready-made bytecode (see the Dockerfile): fail if the
+      # standard library or the app ship without it. Prints the import time.
+      - name: Bytecode is precompiled
+        run: |
+          docker run --rm blp-api:ci python -c "
+          import importlib.util, json, os, sys, time
+          for mod in (json.__file__, '/app/blp_api/__init__.py'):
+              pyc = importlib.util.cache_from_source(mod)
+              assert os.path.exists(pyc), f'no bytecode for {mod}'
+          t = time.perf_counter(); import wsgi
+          print(f'app import: {time.perf_counter() - t:.2f} s', file=sys.stderr)"
       # Start the real image (gunicorn.conf.py, ASGI worker) without the Cloud
       # Run bucket: it must fall back to memory, and answer over HTTP/1.1 and
       # the cleartext HTTP/2 that Cloud Run sends with --use-http2.
