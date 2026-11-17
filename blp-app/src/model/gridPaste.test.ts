@@ -11,9 +11,15 @@ describe('pasteIntoTable', () => {
     expect(t.dates).toEqual(['2001Q1']);
   });
 
-  it('replaces the table when a header row is pasted at the top-left cell', () => {
+  it('fills cells from the top-left cell too, skipping a header row, and never replaces the table', () => {
     const t = pasteIntoTable(base(), 'date,C\n1999Q4,9\n', { row: 0, field: DATE_FIELD });
-    expect(Object.keys(t.columns)).toEqual(['C']);
+    expect(t.names).toEqual(['A', 'B']);
+    expect(t.dates).toEqual(['1999Q4', '2000Q2']);
+    expect(t.columns.A).toEqual([9, 3]);
+  });
+
+  it('asks for a cell when none is selected', () => {
+    expect(() => pasteIntoTable(base(), 'date,C\n1999Q4,9\n', null)).toThrow(/Click the cell to paste into/);
   });
 
   it('fills cells from the anchor like a spreadsheet and adds rows', () => {
