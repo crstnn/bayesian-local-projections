@@ -58,9 +58,9 @@ describe('pastes into an existing table', () => {
     expect(next.dates).toEqual(['2000Q1', '2000Q2', '', '']);
   });
 
-  it('still replaces the table when a header row is pasted at the top-left cell', () => {
-    expect(pasteIntoTable(t, 'date\tc\n2000Q1\t7', { row: 0, field: DATE_FIELD }).names).toEqual(['c']);
-    expect(pasteIntoTable(t, 'date\t2019\n2000Q1\t7', { row: 0, field: DATE_FIELD }).names).toEqual(['2019']);
+  it('skips a header row pasted at the top-left cell instead of replacing the table', () => {
+    expect(pasteIntoTable(t, 'date\tc\n2000Q1\t7', { row: 0, field: DATE_FIELD }).columns.a).toEqual([7, 2]);
+    expect(pasteIntoTable(t, 'date\t2019\n2000Q1\t7', { row: 0, field: DATE_FIELD }).columns.a).toEqual([7, 2]);
   });
 
   it('fills cells from the top-left cell when the paste has no header', () => {

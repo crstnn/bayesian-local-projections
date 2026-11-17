@@ -22,16 +22,15 @@ export function startsWithHeader(rows: string[][], fromDateColumn: boolean): boo
   return rows.length > 1 && first.some((c) => c !== '') && first.every((c) => c === '' || isText(c));
 }
 
-/** Apply a paste the way a spreadsheet does. A paste with a header row into an
- * empty grid, or at the top-left cell, replaces the table; anything else fills
- * cells from the anchor, adding rows as needed and new columns for cells past
- * the last one. */
+/** Apply a paste. Into an empty grid it becomes the table (with or without a
+ * header row). Into a table it fills cells from the selected cell, adding rows
+ * as needed and new columns for cells past the last one; it never replaces the
+ * table (Clear all data does that). */
 export function pasteIntoTable(table: Table | null, text: string, anchor: Anchor | null): Table {
+  if (!table) return parseTable(text);
   const rows = splitClipboard(text);
-  if (!rows.length) return table ?? parseTable(text);
-  const atTopLeft = !anchor || (anchor.row === 0 && anchor.field === DATE_FIELD);
-  if (!table || (atTopLeft && startsWithHeader(rows, true))) return parseTable(text);
-  if (!anchor) return table;
+  if (!rows.length) return table;
+  if (!anchor) throw new Error('Click the cell to paste into first. To start over with new data, use Clear all data.');
   // A header copied with the cells (e.g. a column with its name) isn't data: skip it
   if (startsWithHeader(rows, anchor.field === DATE_FIELD)) rows.shift();
   if (!rows.length) return table;
