@@ -18,10 +18,11 @@ async function json<T>(resp: Response): Promise<T> {
   return body as T;
 }
 
-/** Wake the server while someone types a FRED ID, so the lookup doesn't wait
- * for it to start up (about 5 s after it has been idle, against under half a
- * second warm). Runs don't need this: 5 s barely shows on a 35-50 s run. The
- * answer is not needed and any failure is ignored: the lookup reports its own. */
+/** Wake the server before it is needed. After about 15 idle minutes it shuts
+ * down, and starting again takes 4-8 s (under half a second warm). Called when
+ * the page loads, so it is up by the time the data is in, and again when the
+ * FRED dialog opens, for a tab that has been left open. The answer is not
+ * needed and any failure is ignored: lookups and runs report their own. */
 export function warmUp(): void {
   fetch(`${API_BASE}/api/health`).catch(() => {});
 }
