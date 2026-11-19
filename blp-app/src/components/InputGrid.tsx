@@ -9,10 +9,12 @@ import { alpha } from '@mui/material/styles';
 import {
   DataGrid, gridFocusCellSelector, useGridApiRef, type GridColDef, type GridValidRowModel,
 } from '@mui/x-data-grid';
-import { memo, useEffect, useMemo, useState, type ClipboardEvent, type ReactNode } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type ClipboardEvent, type ReactNode } from 'react';
 import type { Table } from '../model/csv';
 import { changedRows, DATE_FIELD, pasteIntoTable, setCell } from '../model/gridPaste';
-import { dateOf, fredOnlyRanges, fredValue, gridRows, tableRowOf, type FredColumn } from '../model/gridRows';
+import {
+  addedColumnIndex, dateOf, fredOnlyRanges, fredValue, gridRows, tableRowOf, type FredColumn,
+} from '../model/gridRows';
 import type { ColumnRole } from '../model/sources';
 import type { Frequency, Role } from '../types';
 import { FadeIn } from './Motion';
@@ -216,6 +218,19 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
       ),
     })),
   ], [names, fred, table?.dateColumn, roles, actions]);
+
+  // Bring a newly added column into view (an empty column, a FRED series, or
+  // columns a paste added): in a wide table it would otherwise appear off-screen.
+  const fieldsKey = columns.map((c) => c.field).join('\n');
+  const shownFields = useRef(fieldsKey);
+  useEffect(() => {
+    const added = addedColumnIndex(shownFields.current.split('\n'), fieldsKey.split('\n'));
+    shownFields.current = fieldsKey;
+    if (added < 0) return;
+    // After the new column is laid out
+    const timer = setTimeout(() => apiRef.current?.scrollToIndexes?.({ colIndex: added }), 50);
+    return () => clearTimeout(timer);
+  }, [fieldsKey, apiRef]);
 
   const onPaste = (e: ClipboardEvent) => {
     const text = e.clipboardData.getData('text/plain');
