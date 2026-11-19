@@ -9,6 +9,7 @@ import { downloadText, irfRows, serialCorrelationRows, toCsv } from '../model/ex
 import { chartTokens } from '../theme';
 import type { BlpResult } from '../types';
 import { bandTraces, PLOT_CONFIG, panelLayout, type BandSeries } from './charts';
+import { LoadBoundary } from './LoadBoundary';
 import { FadeIn } from './Motion';
 import Plot from './Plot';
 
@@ -228,11 +229,15 @@ function SerialCorrelation({ result, x, unit, t }: {
     );
 }
 
+/** A group of charts. If Plotly can't be loaded the group shows one message;
+ * the rest of the results, and the CSV files, stay usable. */
 function Grid({ children }: { children: ReactNode }) {
   return (
-    <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr', xl: '1fr 1fr 1fr' } }}>
-      {children}
-    </Box>
+    <LoadBoundary what="These charts">
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr', xl: '1fr 1fr 1fr' } }}>
+        {children}
+      </Box>
+    </LoadBoundary>
   );
 }
 

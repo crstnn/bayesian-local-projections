@@ -63,6 +63,7 @@ export function splitRows(text: string): string[][] {
 /** Parse pasted or uploaded CSV/TSV text. The first column holds dates
  * (e.g. 2000Q2, 2000-04-01, 2000.25); every other column is a series. */
 export function parseTable(text: string): Table {
+  if (!normalizeText(text).trim()) throw new Error('There is nothing to read: the file or the pasted text is empty.');
   let rows = splitRows(normalizeText(text).trim()).filter((r) => r.some((c) => c !== ''));
   if (rows.length < 2) throw new Error('Paste at least two rows, with dates in the first column and one column per series.');
   // A trailing empty column (some spreadsheets copy one) is dropped

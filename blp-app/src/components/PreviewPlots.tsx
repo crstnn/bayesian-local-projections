@@ -2,6 +2,7 @@ import { Box, useColorScheme } from '@mui/material';
 import type { Dataset } from '../types';
 import { chartTokens } from '../theme';
 import { PLOT_CONFIG, panelLayout } from './charts';
+import { LoadBoundary } from './LoadBoundary';
 import Plot from './Plot';
 
 const ROLE: Record<string, string> = { shock: 'Shock', response: 'Response', control: 'Control' };
@@ -21,6 +22,7 @@ export default function PreviewPlots({ dataset, start, end }: { dataset: Dataset
   const x = dataset.periods;
 
   return (
+    <LoadBoundary what="These charts">
     <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr', lg: '1fr 1fr 1fr' } }}>
       {dataset.series.map((s) => (
         <Plot key={s.id} config={PLOT_CONFIG} useResizeHandler style={{ width: '100%' }}
@@ -35,5 +37,6 @@ export default function PreviewPlots({ dataset, start, end }: { dataset: Dataset
               }} />
       ))}
     </Box>
+    </LoadBoundary>
   );
 }

@@ -18,6 +18,11 @@ describe('parseTable', () => {
   it('rejects non-numeric values with their location', () => {
     expect(() => parseTable('date,y\n2000Q1,abc')).toThrow(/line 2/);
   });
+
+  it('says an empty file is empty', () => {
+    expect(() => parseTable('')).toThrow(/nothing to read/);
+    expect(() => parseTable('﻿ \r\n')).toThrow(/nothing to read/);
+  });
 });
 
 describe('number cells', () => {
