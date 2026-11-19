@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.1 (2026-11-19)
+
+### Bug fixes
+
+- **ui:** an edited date cell shows the new date (8537d53)
+
 ## 0.13.0 (2026-11-19)
 
 ### Features
