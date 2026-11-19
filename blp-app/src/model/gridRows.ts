@@ -87,6 +87,14 @@ export function fredValue(f: FredColumn, period: number | null): number | null {
   return v === undefined || v === null || !Number.isFinite(v) ? null : v;
 }
 
+/** The position of the first column that is new in `after`, or -1 when no
+ * column was added (the same columns, fewer, or only a rename). A column added
+ * to a wide table lands out of sight on the right, so the table scrolls to it. */
+export function addedColumnIndex(before: string[], after: string[]): number {
+  if (after.length <= before.length) return -1;
+  return after.findIndex((field) => !before.includes(field));
+}
+
 /** Grid row id → pasted table row index (null for FRED-only rows). */
 export function tableRowOf(id: string | number): number | null {
   const m = /^t(\d+)$/.exec(String(id));

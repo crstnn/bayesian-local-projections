@@ -1,10 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import type { Table } from './csv';
-import { dateOf, fredOnlyRanges, fredValue, gridRows, tableRowOf, type FredColumn } from './gridRows';
+import { addedColumnIndex, dateOf, fredOnlyRanges, fredValue, gridRows, tableRowOf, type FredColumn } from './gridRows';
 import { parsePeriod } from './periods';
 
 const q = (label: string) => parsePeriod(label, 'q');
 const table = (dates: string[]): Table => ({ dateColumn: 'date', dates, names: ['a'], columns: { a: dates.map((_, i) => i) } });
+
+describe('data table columns', () => {
+  it('finds the column that was added, so the table can scroll to it', () => {
+    expect(addedColumnIndex(['date', 'a', 'fred:1'], ['date', 'a', 'New series', 'fred:1'])).toBe(2);
+    expect(addedColumnIndex(['date', 'a'], ['date', 'a', 'fred:1'])).toBe(2);
+  });
+
+  it('finds nothing after a rename or a deletion', () => {
+    expect(addedColumnIndex(['date', 'a', 'b'], ['date', 'a', 'c'])).toBe(-1);
+    expect(addedColumnIndex(['date', 'a', 'b'], ['date', 'a'])).toBe(-1);
+    expect(addedColumnIndex(['date', 'a'], ['date', 'a'])).toBe(-1);
+  });
+});
 
 describe('data table rows', () => {
   it('gives an edited date its own label and period, and shows an unreadable one as typed', () => {
