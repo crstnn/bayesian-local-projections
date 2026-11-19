@@ -64,7 +64,7 @@ export function splitRows(text: string): string[][] {
  * (e.g. 2000Q2, 2000-04-01, 2000.25); every other column is a series. */
 export function parseTable(text: string): Table {
   let rows = splitRows(normalizeText(text).trim()).filter((r) => r.some((c) => c !== ''));
-  if (rows.length < 2) throw new Error('Paste a header row and at least one row of data.');
+  if (rows.length < 2) throw new Error('Paste at least two rows, with dates in the first column and one column per series.');
   // A trailing empty column (some spreadsheets copy one) is dropped
   const width = Math.max(...rows.map((r) => r.length));
   const empty = (j: number) => rows.every((r) => (r[j] ?? '') === '');
@@ -80,7 +80,7 @@ export function parseTable(text: string): Table {
   const names = header.map((h, i) => h || `Column ${i + 1}`);
   if (new Set(names).size !== names.length) throw new Error('Column headers must be distinct.');
   const body = hasHeader ? rows.slice(1) : rows;
-  if (!body.length) throw new Error('Paste a header row and at least one row of data.');
+  if (!body.length) throw new Error('Paste at least two rows, with dates in the first column and one column per series.');
   const lineOf = (i: number) => i + (hasHeader ? 2 : 1);
   const mark = detectDecimalMark(body.flatMap((r) => r.slice(1)));
   const columns: Table['columns'] = {};

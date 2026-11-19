@@ -12,7 +12,7 @@ import {
 import { memo, useEffect, useMemo, useState, type ClipboardEvent, type ReactNode } from 'react';
 import type { Table } from '../model/csv';
 import { changedRows, DATE_FIELD, pasteIntoTable, setCell } from '../model/gridPaste';
-import { fredOnlyRanges, fredValue, gridRows, tableRowOf, type FredColumn } from '../model/gridRows';
+import { dateOf, fredOnlyRanges, fredValue, gridRows, tableRowOf, type FredColumn } from '../model/gridRows';
 import type { ColumnRole } from '../model/sources';
 import type { Frequency, Role } from '../types';
 import { FadeIn } from './Motion';
@@ -257,8 +257,8 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
                  '&:focus': { borderColor: 'primary.main' } }}>
         <Typography variant="body1" sx={{ fontWeight: 600 }}>Start with your data</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
-          Upload or drop a CSV file, or click here and paste (Ctrl+V / ⌘V) cells copied from a spreadsheet. Include
-          the header row; dates in the first column (2000Q2, 2000-04-01 or 2000.25), one column per series.
+          Upload or drop a CSV file, or click here and paste (Ctrl+V / ⌘V) cells copied from a spreadsheet. Dates
+          go in the first column (2000Q2, 2000-04-01 or 2000.25), one column per series, with or without a header row.
         </Typography>
         {start}
       </Box>
@@ -317,7 +317,9 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
           }
           actions.onTableChange(t);
           actions.onError(null);
-          return next;
+          // The grid keeps the row returned here, so an edited date needs its new
+          // label and period: with the old ones the cell kept showing the old date.
+          return { ...next, ...dateOf(String(next[DATE_FIELD] ?? ''), frequency) };
         }}
         onProcessRowUpdateError={(err: Error) => actions.onError(err.message)}
       />

@@ -29,6 +29,13 @@ export function tablePeriod(date: string, frequency: Frequency): number | null {
   }
 }
 
+/** What a row shows for a date as entered, and the period it stands for. The
+ * table uses it for every row, and again for a row whose date was just edited. */
+export function dateOf(date: string, frequency: Frequency): Pick<GridRow, 'label' | 'period'> {
+  const period = tablePeriod(date, frequency);
+  return { label: period === null ? date : periodLabel(period, frequency), period };
+}
+
 export function gridRows(table: Table | null, fred: FredColumn[], frequency: Frequency): GridRow[] {
   const fredPeriods = fred.flatMap((f) => {
     const valid = f.values.map((v, i) => (v === null || !Number.isFinite(v) ? null : f.start + i)).filter((p) => p !== null);
@@ -47,10 +54,7 @@ export function gridRows(table: Table | null, fred: FredColumn[], frequency: Fre
 
   if (!table) return fredFirst === null || fredLast === null ? [] : fredRows(fredFirst, fredLast);
 
-  const own = table.dates.map((d, i): GridRow => {
-    const period = tablePeriod(d, frequency);
-    return { id: `t${i}`, date: d, label: period === null ? d : periodLabel(period, frequency), tableRow: i, period };
-  });
+  const own = table.dates.map((d, i): GridRow => ({ id: `t${i}`, date: d, tableRow: i, ...dateOf(d, frequency) }));
   const known = own.map((r) => r.period).filter((p): p is number => p !== null);
   if (fredFirst === null || fredLast === null || !known.length) return own;
   const first = Math.min(...known);

@@ -9,7 +9,7 @@ import {
   MenuItem, Paper, Radio, Select, Skeleton, Stack, Tab, Tabs, TextField, ToggleButton, ToggleButtonGroup, Tooltip,
   Typography,
 } from '@mui/material';
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { assembleDataset, GAP_NOTE, seriesFromColumn } from '../model/assemble';
 import { AnimatedList, FadeIn } from './Motion';
 import { parseTable, type Table } from '../model/csv';
@@ -304,11 +304,12 @@ export default function DataStep({ state, setState }: {
   const i1 = dataset ? dataset.periods.indexOf(state.sampleEnd) : -1;
   const used = dataset && i1 >= i0 ? i1 - i0 + 1 : dataset?.periods.length ?? 0;
   const narrowed = !!dataset && used < dataset.periods.length;
+  const periods = (k: number) => `${k} period${k === 1 ? '' : 's'}`;
   const status = dataset
     ? (narrowed
-      ? `The model uses ${used} periods, ${state.sampleStart}–${state.sampleEnd}, out of `
+      ? `The model uses ${periods(used)}, ${state.sampleStart}–${state.sampleEnd}, out of `
         + `${dataset.periods.length} (${dataset.available.start}–${dataset.available.end}) where every series in it has values.`
-      : `The model uses ${dataset.periods.length} periods, ${dataset.available.start}–${dataset.available.end}: `
+      : `The model uses ${periods(dataset.periods.length)}, ${dataset.available.start}–${dataset.available.end}: `
         + 'the dates where every series in it has values.')
       + (tableRows > used ? ' The other rows are shown for reference.' : '')
     : fredPending && fredSpecs.length
@@ -324,8 +325,8 @@ export default function DataStep({ state, setState }: {
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: { sm: 'center' } }}>
           <FormControl size="small" sx={{ minWidth: 180 }}>
-            <InputLabel>Frequency</InputLabel>
-            <Select label="Frequency" value={frequency}
+            <InputLabel id="frequency-label">Frequency</InputLabel>
+            <Select label="Frequency" labelId="frequency-label" value={frequency}
                     onChange={(e) => setState({ frequency: e.target.value as Frequency })}>
               <MenuItem value="q">Quarterly</MenuItem>
               <MenuItem value="m">Monthly</MenuItem>
@@ -495,10 +496,12 @@ export default function DataStep({ state, setState }: {
 function PeriodSelect({ label, value, periods, onChange }: {
   label: string; value: string; periods: string[]; onChange: (v: string) => void;
 }) {
+  // The label's id ties it to the list, so screen readers announce "Start" with the value
+  const labelId = useId();
   return (
     <FormControl size="small" sx={{ minWidth: 130 }}>
-      <InputLabel>{label}</InputLabel>
-      <Select label={label} value={value} onChange={(e) => onChange(e.target.value)}
+      <InputLabel id={labelId}>{label}</InputLabel>
+      <Select label={label} labelId={labelId} value={value} onChange={(e) => onChange(e.target.value)}
               MenuProps={{ slotProps: { paper: { sx: { maxHeight: 320 } } } }}>
         {periods.map((p) => <MenuItem key={p} value={p}>{p}</MenuItem>)}
       </Select>
