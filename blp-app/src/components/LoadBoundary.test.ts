@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { retryOnce } from './LoadBoundary';
+import { lazyWithRetry, preloadLazyParts, retryOnce } from './LoadBoundary';
 
 describe('loading a part of the app', () => {
   const failing = (times: number) => {
@@ -14,5 +14,14 @@ describe('loading a part of the app', () => {
 
   it('reports the failure when the second attempt fails too', async () => {
     await expect(retryOnce(failing(2), 1)).rejects.toThrow('offline');
+  });
+
+  it('fetches every on-demand part ahead of use, ignoring a failure', () => {
+    let fetched = 0;
+    lazyWithRetry(() => { fetched += 1; return Promise.resolve({ default: () => null }); });
+    lazyWithRetry(() => { fetched += 1; return Promise.reject<{ default: () => null }>(new Error('offline')); });
+    expect(fetched).toBe(0);  // nothing is fetched until asked
+    expect(() => preloadLazyParts()).not.toThrow();
+    expect(fetched).toBe(2);
   });
 });

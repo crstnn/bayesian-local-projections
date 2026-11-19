@@ -6,9 +6,21 @@ export function retryOnce<T>(load: () => Promise<T>, waitMs = 1500): Promise<T> 
   return load().catch(() => new Promise((resolve) => { setTimeout(resolve, waitMs); }).then(load));
 }
 
+const loaders: (() => Promise<unknown>)[] = [];
+
 /** Like React's `lazy`, for the parts of the app that load on demand (the data grid, Plotly). */
 export function lazyWithRetry<P>(load: () => Promise<{ default: ComponentType<P> }>) {
+  loaders.push(load);
   return lazy(() => retryOnce(load));
+}
+
+/** Fetch every part that loads on demand now, in the background, so it is
+ * already here when first used. The page still appears before they arrive, and
+ * a page left open no longer depends on files that a later update of the site
+ * removes. A failure is ignored here: the part is fetched again, and any
+ * failure reported, where it is used. */
+export function preloadLazyParts(): void {
+  for (const load of loaders) load().catch(() => {});
 }
 
 /** Shows a message in place of a part of the page that failed, instead of the
