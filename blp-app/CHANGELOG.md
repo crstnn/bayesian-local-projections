@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.3 (2026-11-19)
+
+### Bug fixes
+
+- **ui:** pressing Enter in the FRED dialog no longer reopens the Add series menu (1e305ea)
+
 ## 0.12.2 (2026-11-17)
 
 ### Bug fixes
