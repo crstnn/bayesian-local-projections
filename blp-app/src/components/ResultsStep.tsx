@@ -131,7 +131,9 @@ function Results({ result }: { result: BlpResult }) {
                             disabled={opts.prior_only} label="Serial correlation diagnostics" />
           <Box sx={{ flexGrow: 1 }} />
           <Button startIcon={<DownloadIcon />} onClick={() => downloadIrfs(result)}>Impulse responses (CSV)</Button>
-          <Button startIcon={<DownloadIcon />} onClick={() => downloadSerialCorrelation(result)}>Diagnostics (CSV)</Button>
+          {/* No diagnostics for a simulation from the prior: there are no projection errors to examine */}
+          <Button startIcon={<DownloadIcon />} disabled={opts.prior_only}
+                  onClick={() => downloadSerialCorrelation(result)}>Diagnostics (CSV)</Button>
         </Stack>
       </Paper>
 
@@ -159,7 +161,7 @@ function Results({ result }: { result: BlpResult }) {
         })}
       </Grid>
       <Typography variant="body2" color="text.secondary">
-        Lines: posterior {opts.prior_only ? '(prior) ' : ''}mean{showLp ? ' (solid) and classical LP point estimate (dashed)' : ''}.
+        Lines: {opts.prior_only ? 'prior' : 'posterior'} mean{showLp ? ' (solid) and classical LP point estimate (dashed)' : ''}.
         Shaded: {pct}% {bandWord}{showLp ? ' and confidence interval' : ''}. Responses to
         {opts.identification === 'raw' ? ` a one-unit change in ${labels.shock}` : ` a shock that raises ${labels.responses[0]} by one unit on impact`}.
       </Typography>

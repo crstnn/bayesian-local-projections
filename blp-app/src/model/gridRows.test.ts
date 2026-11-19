@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { Table } from './csv';
-import { fredOnlyRanges, fredValue, gridRows, tableRowOf, type FredColumn } from './gridRows';
+import { dateOf, fredOnlyRanges, fredValue, gridRows, tableRowOf, type FredColumn } from './gridRows';
 import { parsePeriod } from './periods';
 
 const q = (label: string) => parsePeriod(label, 'q');
 const table = (dates: string[]): Table => ({ dateColumn: 'date', dates, names: ['a'], columns: { a: dates.map((_, i) => i) } });
 
 describe('data table rows', () => {
+  it('gives an edited date its own label and period, and shows an unreadable one as typed', () => {
+    expect(dateOf('2001-01-01', 'q')).toEqual({ label: '2001Q1', period: q('2001Q1') });
+    expect(dateOf('2001-01-01', 'm')).toEqual({ label: '2001-01', period: parsePeriod('2001-01', 'm') });
+    expect(dateOf('notadate', 'q')).toEqual({ label: 'notadate', period: null });
+  });
+
   it('keeps the pasted rows and adds FRED-only dates before and after them', () => {
     const fred: FredColumn = { key: 'g', start: q('2000Q1'), values: [1, 2, 3, 4, 5, 6] };  // 2000Q1–2001Q2
     const rows = gridRows(table(['2000Q3', '2000Q4']), [fred], 'q');

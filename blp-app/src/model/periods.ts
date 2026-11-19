@@ -60,7 +60,7 @@ export function parsePeriod(value: string | number, frequency: Frequency): numbe
 }
 
 function fromDecimal(value: number, frequency: Frequency): number {
-  if (!Number.isFinite(value) || value < 1000 || value > 3000) throw new Error(`Unrecognised date: ${value}.`);
+  if (!Number.isFinite(value) || value < 1000 || value > 3000) throw unrecognised(String(value));
   const period = value * (frequency === 'q' ? 4 : 12);
   const rounded = Math.round(period);
   if (Math.abs(period - rounded) > 1e-6) {

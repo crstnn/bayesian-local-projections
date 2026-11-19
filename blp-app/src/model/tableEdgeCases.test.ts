@@ -91,6 +91,7 @@ describe('dates', () => {
     expect(() => parsePeriod('01/04/2000', 'q')).toThrow(/Use dates like 2000Q2/);
     expect(() => parsePeriod('Marx 2000', 'm')).toThrow(/Unrecognised date/);
     expect(() => parsePeriod('2000:5', 'q')).toThrow(/Unrecognised date/);
+    expect(() => parsePeriod('36526', 'q')).toThrow(/Use dates like 2000Q2/);  // a spreadsheet's date number
   });
 
   it('names the row when a value has no date', () => {

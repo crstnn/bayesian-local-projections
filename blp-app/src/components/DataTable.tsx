@@ -46,7 +46,7 @@ export default function DataTable({ dataset, start, end }: { dataset: Dataset; s
       <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
         <Typography variant="body2" color="text.secondary" sx={{ flexGrow: 1 }}>
           Values as they enter the estimation (after FRED aggregation and transforms). {inSample} of{' '}
-          {model.rows.length} periods are in the selected sample; others are dimmed.
+          {model.rows.length} periods are in the selected sample{inSample < model.rows.length ? '; others are dimmed' : ''}.
         </Typography>
         <FormControlLabel control={<Switch size="small" checked={sampleOnly} onChange={(e) => setSampleOnly(e.target.checked)} />}
                           label="Selected sample only" />
