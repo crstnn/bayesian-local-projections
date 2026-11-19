@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.2 (2026-11-19)
+
+### Bug fixes
+
+- **ui:** show a message instead of a blank page when part of the app fails to load (37111bf)
+
 ## 0.13.1 (2026-11-19)
 
 ### Bug fixes
