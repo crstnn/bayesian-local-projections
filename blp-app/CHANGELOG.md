@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.3 (2026-11-19)
+
+### Bug fixes
+
+- **ui:** fetch the data grid and charts in the background once the page shows (3920b50)
+
 ## 0.13.2 (2026-11-19)
 
 ### Bug fixes
