@@ -113,7 +113,8 @@ function Results({ result }: { result: BlpResult }) {
   return (
     <Stack spacing={3}>
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
-        <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
+        {/* useFlexGap: spacing as a gap, so rows that wrap on a narrow screen start at the left edge too */}
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
           <Chip label={`${labels.periods[0] ?? ''}–${labels.periods.at(-1) ?? ''} · ${meta.observations} obs.`} />
           <Chip label={`${pct}% equal-tailed bands`} />
           <Chip label={opts.prior === 'shape' ? 'Shape prior' : 'Uninformative prior'} />
@@ -123,7 +124,7 @@ function Results({ result }: { result: BlpResult }) {
           {opts.prior_only && <Chip color="warning" label="Simulated from the prior" />}
           <Chip variant="outlined" label={`${meta.draws.keep} draws after ${meta.draws.burn_in} burn-in · ${meta.seconds}s`} />
         </Stack>
-        <Stack direction="row" spacing={3} sx={{ mt: 2, flexWrap: 'wrap' }}>
+        <Stack direction="row" spacing={3} useFlexGap sx={{ mt: 2, flexWrap: 'wrap', rowGap: 0.5 }}>
           <FormControlLabel control={<Switch checked={showLp} onChange={(e) => setShowLp(e.target.checked)} />}
                             label={`Compare with classical LP${method} (Newey-West)`} />
           <FormControlLabel control={<Switch checked={showSc} onChange={(e) => setShowSc(e.target.checked)} />}

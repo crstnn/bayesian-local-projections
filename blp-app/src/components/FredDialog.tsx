@@ -1,7 +1,7 @@
 import {
   Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography,
 } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import { warmUp } from '../api';
 import type { Frequency, Role } from '../types';
 import { RolePicker } from './RolePicker';
@@ -41,6 +41,14 @@ function FredForm({ frequency, onClose, onSave, validateName }: {
   const nameError = shownName.trim() ? validateName(shownName.trim()) : null;
   const ready = !!data && !nameError && !!shownName.trim();
   const save = () => { if (ready) onSave({ fredId: id, name: shownName.trim(), role }); };
+  // Enter in either field saves. Saving closes the dialog and puts the focus back
+  // on the Add series button; without preventDefault the same key press would
+  // then click that button and open its menu again.
+  const saveOnEnter = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    save();
+  };
 
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="sm" aria-labelledby="fred-dialog-title">
@@ -49,7 +57,7 @@ function FredForm({ frequency, onClose, onSave, validateName }: {
         <Stack spacing={2.5} sx={{ pt: 1 }}>
           <TextField autoFocus label="FRED ID" value={fredId} placeholder="e.g. GDPC1, CPIAUCSL, FEDFUNDS"
                      onChange={(e) => setFredId(e.target.value.toUpperCase())}
-                     onKeyDown={(e) => { if (e.key === 'Enter') save(); }}
+                     onKeyDown={saveOnEnter}
                      helperText="The code in the FRED address: fred.stlouisfed.org/series/GDPC1"
                      slotProps={{ input: { endAdornment: entry?.status === 'loading' ? <CircularProgress size={16} /> : null } }} />
           {entry?.status === 'error' && (
@@ -72,7 +80,7 @@ function FredForm({ frequency, onClose, onSave, validateName }: {
           )}
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: { sm: 'center' } }}>
             <TextField label="Name" value={shownName} error={!!nameError} helperText={nameError ?? 'Shown in the table and the charts'}
-                       onChange={(e) => { setName(e.target.value); setNameTouched(true); }}
+                       onChange={(e) => { setName(e.target.value); setNameTouched(true); }} onKeyDown={saveOnEnter}
                        slotProps={{ htmlInput: { maxLength: 60 } }} sx={{ flex: 1 }} />
             <Box sx={{ minWidth: 160, pb: { sm: 2.5 } }}>
               <RolePicker value={role} label="Role of the FRED series" onChange={(r) => setRole(r as Role)} />
