@@ -9,7 +9,7 @@ import {
   MenuItem, Paper, Radio, Select, Skeleton, Stack, Tab, Tabs, TextField, ToggleButton, ToggleButtonGroup, Tooltip,
   Typography,
 } from '@mui/material';
-import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { assembleDataset, GAP_NOTE, seriesFromColumn } from '../model/assemble';
 import { AnimatedList, FadeIn } from './Motion';
 import { parseTable, type Table } from '../model/csv';
@@ -20,14 +20,15 @@ import {
 } from '../model/sources';
 import type { Dataset, Frequency, ImpactSign, Role, SeriesSpec, Transform } from '../types';
 import FredDialog, { type FredChoice } from './FredDialog';
+import { LoadBoundary, lazyWithRetry } from './LoadBoundary';
 import type { FredGridColumn, GridActions } from './InputGrid';
 import PreviewPlots from './PreviewPlots';
 import { ROLE_COLOR, ROLE_TEXT, RoleDot } from './RolePicker';
 import { useFredSeries } from './useFred';
 
 // The data grids load on demand (they share one chunk with MUI X).
-const DataTable = lazy(() => import('./DataTable'));
-const InputGrid = lazy(() => import('./InputGrid'));
+const DataTable = lazyWithRetry(() => import('./DataTable'));
+const InputGrid = lazyWithRetry(() => import('./InputGrid'));
 
 export interface DataState {
   frequency: Frequency;
@@ -419,10 +420,12 @@ export default function DataStep({ state, setState }: {
             {/* A gap shortens the sample, so say so next to the data (the other notes are on the next tab) */}
             {dataset?.warnings.filter((w) => w.startsWith(GAP_NOTE)).map((w) => <Alert key={w} severity="warning">{w}</Alert>)}
             {parseError && <Alert severity="error" onClose={() => setParseError(null)}>{parseError}</Alert>}
-            <Suspense fallback={<Skeleton variant="rounded" height={hasData ? 440 : 120} />}>
-              <InputGrid table={table} fred={fredColumns} frequency={frequency} roles={roles} actions={actions}
-                         onFile={onDroppedFile} start={startButtons} />
-            </Suspense>
+            <LoadBoundary what="The data table">
+              <Suspense fallback={<Skeleton variant="rounded" height={hasData ? 440 : 120} />}>
+                <InputGrid table={table} fred={fredColumns} frequency={frequency} roles={roles} actions={actions}
+                           onFile={onDroppedFile} start={startButtons} />
+              </Suspense>
+            </LoadBoundary>
           </Stack>
         ) : dataset && (
           <Stack spacing={1.5}>
@@ -435,9 +438,11 @@ export default function DataStep({ state, setState }: {
             {modelView === 'charts'
               ? <PreviewPlots dataset={dataset} start={state.sampleStart} end={state.sampleEnd} />
               : (
-                <Suspense fallback={<Skeleton variant="rounded" height={480} />}>
-                  <DataTable dataset={dataset} start={state.sampleStart} end={state.sampleEnd} />
-                </Suspense>
+                <LoadBoundary what="The table">
+                  <Suspense fallback={<Skeleton variant="rounded" height={480} />}>
+                    <DataTable dataset={dataset} start={state.sampleStart} end={state.sampleEnd} />
+                  </Suspense>
+                </LoadBoundary>
               )}
           </Stack>
         )}
