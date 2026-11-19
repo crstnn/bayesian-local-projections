@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.4 (2026-11-19)
+
+### Bug fixes
+
+- **ui:** the data table scrolls to a column that was just added (4b4b157)
+
 ## 0.13.3 (2026-11-19)
 
 ### Bug fixes
