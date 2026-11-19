@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 (2026-11-19)
+
+### Features
+
+- **ui:** wake the server when the page loads (59a4bb6)
+
 ## 0.12.3 (2026-11-19)
 
 ### Bug fixes
