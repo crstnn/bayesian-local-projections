@@ -44,8 +44,8 @@ export function panelLayout(t: ChartTokens, opts: { title: string; xTitle: strin
   yRange?: [number, number]; showLegend: boolean; height?: number }): object {
   const axis = {
     gridcolor: t.grid,
-    zerolinecolor: t.baseline,
-    zerolinewidth: 1,
+    zerolinecolor: t.zero,
+    zerolinewidth: 1.5,
     linecolor: t.baseline,
     tickfont: { color: t.muted, size: 11 },
     exponentformat: 'power', // 4×10⁻⁶ rather than SI prefixes like "4µ"
