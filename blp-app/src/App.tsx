@@ -137,7 +137,8 @@ export default function App() {
           <Link href="https://sites.google.com/site/jamescmorley" target="_blank" rel="noopener noreferrer"
                 underline="hover" color="inherit">James Morley</Link>
           <Box component="span" sx={{ mx: 1, color: 'text.secondary' }}>·</Box>
-          Naveed Javed
+          <Link href="https://sites.google.com/view/naveed-javed/home" target="_blank" rel="noopener noreferrer"
+                underline="hover" color="inherit">Naveed Javed</Link>
         </Typography>
         <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 0.5 }}>
           Web tool by{' '}
