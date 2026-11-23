@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0 (2026-11-23)
+
+### Features
+
+- **ui:** make the zero line on the charts bolder (f6b26ca)
+
 ## 0.14.0 (2026-11-23)
 
 ### Features
