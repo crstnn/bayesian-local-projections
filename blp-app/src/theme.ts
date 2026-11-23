@@ -79,15 +79,17 @@ export interface ChartTokens {
   muted: string;
   grid: string;
   baseline: string;
+  /** The horizontal zero line: darker than the axes, since responses settle back to zero at long horizons. */
+  zero: string;
   surface: string;
 }
 
 export function chartTokens(mode: 'light' | 'dark'): ChartTokens {
   return mode === 'dark'
     ? { series: ['#3987e5', '#d95926'], textPrimary: '#f0efec', textSecondary: '#c3c2b7', muted: '#898781',
-        grid: '#2c2c2a', baseline: '#383835', surface: '#1a1a19' }
+        grid: '#2c2c2a', baseline: '#383835', zero: '#9d9c95', surface: '#1a1a19' }
     : { series: ['#2a78d6', '#eb6834'], textPrimary: '#0b0b0b', textSecondary: '#52514e', muted: '#898781',
-        grid: '#e1e0d9', baseline: '#c3c2b7', surface: '#fcfcfb' };
+        grid: '#e1e0d9', baseline: '#c3c2b7', zero: '#75746f', surface: '#fcfcfb' };
 }
 
 export function withAlpha(hex: string, alpha: number): string {
