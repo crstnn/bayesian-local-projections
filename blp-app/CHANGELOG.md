@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0 (2026-11-23)
+
+### Features
+
+- **ui:** link Naveed Javed's name in the footer to his site (7e8d583)
+
 ## 0.13.4 (2026-11-19)
 
 ### Bug fixes
