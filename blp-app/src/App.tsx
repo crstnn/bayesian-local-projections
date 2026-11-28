@@ -133,7 +133,10 @@ export default function App() {
 
       <Box component="footer" sx={{ mt: 6, py: 3, borderTop: 1, borderColor: 'divider', bgcolor: 'background.paper',
                                     textAlign: 'center' }}>
-        <Typography variant="body2" sx={{ fontWeight: 500 }}>
+        {/* Equal outer columns keep the dot centred over the line below */}
+        <Typography variant="body2" component="div"
+                    sx={{ fontWeight: 500, display: 'grid', gridTemplateColumns: '1fr auto 1fr',
+                          '& > :first-child': { justifySelf: 'end' }, '& > :last-child': { justifySelf: 'start' } }}>
           <Link href="https://sites.google.com/site/jamescmorley" target="_blank" rel="noopener noreferrer"
                 underline="hover" color="inherit">James Morley</Link>
           <Box component="span" sx={{ mx: 1, color: 'text.secondary' }}>·</Box>
