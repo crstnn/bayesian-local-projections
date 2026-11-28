@@ -141,9 +141,8 @@ export default function App() {
                 underline="hover" color="inherit">Naveed Javed</Link>
         </Typography>
         <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 0.5 }}>
-          Web tool by{' '}
           <Link href="https://crstnn.github.io/" target="_blank" rel="noopener noreferrer" underline="hover"
-                color="inherit">Cristian</Link>
+                color="inherit">Cristian Corrado</Link>
         </Typography>
       </Box>
     </Box>
