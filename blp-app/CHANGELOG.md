@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0 (2026-11-28)
+
+### Features
+
+- **ui:** show my full name in the footer (#19) (e7c6eb0)
+
 ## 0.15.0 (2026-11-23)
 
 ### Features
