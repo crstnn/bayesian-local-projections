@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.1 (2026-11-28)
+
+### Bug fixes
+
+- **ui:** centre the footer names (#20) (2d3cdcf)
+
 ## 0.16.0 (2026-11-28)
 
 ### Features
