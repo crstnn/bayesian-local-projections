@@ -10,7 +10,9 @@ function blp_plot(est, var_names, units)
 %              {'ppts','log points','ppts','log points'}
 %
 %   Draws the figures of BLP_Gibbs_linear_NZ_run.m: (1) LP and BLP impulse
-%   responses; (2) serial correlation of the residuals (1st, 2nd and 5th
+%   responses; (2) serial correlation of the residuals (orders est.sc_orders:
+%   1st, L+1 and L+4 for L lagged previous-horizon disturbances, i.e., 1st,
+%   2nd and 5th in the baseline;
 %   order; not when simulating from the prior); (3) with two shock sides,
 %   the contractionary vs expansionary comparison.
 
@@ -19,6 +21,14 @@ Bayes_irfs = est.Bayes_irfs; Bayes_irfs_lower = est.Bayes_irfs_lower; Bayes_irfs
 sc_pe = est.sc_pe; sc_lower = est.sc_lower; sc_upper = est.sc_upper;
 sc2_pe = est.sc2_pe; sc2_lower = est.sc2_lower; sc2_upper = est.sc2_upper;
 sc5_pe = est.sc5_pe; sc5_lower = est.sc5_lower; sc5_upper = est.sc5_upper;
+sc_orders = [1 2 5]; %orders of the three serial correlation panels
+if isfield(est, 'sc_orders')
+    sc_orders = est.sc_orders;
+end
+ord_lbl = cell(1,3);
+for q = 1:3
+    ord_lbl{q} = ordinal_label(sc_orders(q));
+end
 Bayes_irfs_compare = est.Bayes_irfs_compare;
 Bayes_irfs_lower_compare = est.Bayes_irfs_lower_compare;
 Bayes_irfs_upper_compare = est.Bayes_irfs_upper_compare;
@@ -150,9 +160,9 @@ names1 = cell(N,1);
 names3 = cell(N,1);
 names2 = cell(N,1);
 for j=1:N
-    names1{j} = ['Serial corr. (1st) for ',var_names{j}];
-    names3{j} = ['Serial corr. (2nd) for ',var_names{j}];
-    names2{j} = ['Serial corr. (5th) for ',var_names{j}];
+    names1{j} = ['Serial corr. (',ord_lbl{1},') for ',var_names{j}];
+    names3{j} = ['Serial corr. (',ord_lbl{2},') for ',var_names{j}];
+    names2{j} = ['Serial corr. (',ord_lbl{3},') for ',var_names{j}];
 end
 
 if ~prior_only
@@ -268,4 +278,17 @@ fig_cmp_handle.SizeChangedFcn = @(~,~) place_legend_below_row(lgd_cmp, ax_cmp, 0
 
 hold off
 end
+end
+
+function s = ordinal_label(n)
+%ORDINAL_LABEL  1 -> '1st', 2 -> '2nd', 3 -> '3rd', 5 -> '5th', 13 -> '13th', 22 -> '22nd'
+suffix = 'th';
+if mod(n,100) < 11 || mod(n,100) > 13
+    switch mod(n,10)
+        case 1, suffix = 'st';
+        case 2, suffix = 'nd';
+        case 3, suffix = 'rd';
+    end
+end
+s = sprintf('%d%s', n, suffix);
 end

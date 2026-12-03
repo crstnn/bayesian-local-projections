@@ -1,0 +1,111 @@
+Changes to the linear BLP code, December 2026 (for the web tool repo)
+
+Starting point: linear-blp-matlab-code/ in Cristian Corrado's repo (estimate /
+plot / report structure, MATLAB Coder edits). None of the changes below alters
+results for any existing setting.
+
+NEW FILES
+  blp_defaults.m        Every setting with its default, in one place (%#codegen).
+                        Frequency-dependent defaults (h_max, gamma_lr, peak,
+                        base, mean_decay, scc_offset) follow opts.monthly. In
+                        MATLAB only (inside coder.target('MATLAB')), an unknown
+                        option name stops with an error. Builds a new struct;
+                        fields are only written, never read, inside it.
+  _func/scc_prior_fcn.m Prior on the lagged previous-horizon disturbances
+                        (%#codegen). Replaces four copies of the same loop in
+                        BLP_gibbs_linear_core.m (three precompute paths and the
+                        inline path used by generated code).
+  BLP_Gibbs_linear_run.m  Monthly example (U.S. industrial production, TPU
+                        shocks; data in indpro_tpu.xlsx).
+
+CHANGED FILES
+  blp_estimate.m        Reads every setting from blp_defaults.m instead of its
+                        own getopt defaults; builds the core's options with a
+                        second blp_defaults call that adds the internal
+                        settings (norm_sign, l, n_x, orthogonalize), replacing
+                        the ~45 lines that copied fields one by one. Returns
+                        est.opts (every setting used).
+  BLP_gibbs_linear_core.m  Defaults block replaced by blp_defaults.m, so the
+                        core's defaults now match blp_estimate.m. For direct
+                        callers (e.g., Monte Carlo code) that leave these out,
+                        this changes impact_prior (0 -> 1), N0 (1000 -> 25),
+                        MM (3000 -> 475), verbose (false -> true) and, with
+                        prior_only, c_level (0.68 -> 0.99). blp_estimate.m
+                        always passed these, so web tool results are
+                        unaffected. Prior on lagged disturbances via
+                        scc_prior_fcn.m.
+  blp_report.m          results.txt ends with every setting used (est.opts).
+  BLP_Gibbs_linear_NZ_run.m  control_truncation -> scc_lags; legacy and
+                        advanced options (scc_origin, scc_control,
+                        minnesota_lr, lambda_irf, minnesota_lags, lambda_lags,
+                        horizon_expand) moved to their own commented section
+                        at their default values.
+
+SERIAL CORRELATION DIAGNOSTICS
+  - Orders reported: [1, L+1, L+4] for L = min(scc_lags, h_max) lagged
+    previous-horizon disturbances (L = 1 if ac = 0), i.e., [1 2 5] as before
+    in the baseline. Order L+1 is the lowest order the control leaves, so it
+    shows whether enough lags were included. Returned as est.sc_orders (and
+    out.sc_orders from the core); the field names sc2_*/sc5_*,
+    corr2mm/corr5mm and avg_corr2mm keep their baseline names. avg_corr2mm
+    averages order L+1 over horizons h >= L+1. Plot titles and results.txt
+    labels use the actual orders.
+  - LP-IV: at h = 0 the first stage fixes the fit for the instrumented
+    variable, so its serial correlation was meaningless (about 1). It is now
+    NaN (a gap in the plot), and that variable is left out of the h = 0
+    cross-variable correlation. Averages skip NaN. For the web tool, NaN in
+    the result matrix R needs handling in the API (not valid JSON).
+  - opts.scc_lags must be a whole number of at least 1. Horizon h uses
+    min(h, scc_lags) lagged disturbances, so the sample does not change.
+    With scc_lags >= h_max every horizon includes all lower-horizon
+    disturbances, and there is no horizon h >= L+1 left at which to check
+    the order-(L+1) serial correlation (avg_corr2mm is then NaN). So
+    scc_lags up to about round(h_max/2) is the useful range.
+
+DRAWS
+  Defaults now N0 = 25 burn-in and MM = 475 retained draws, 500 in total
+  (were 500 and 1500), as in both run scripts and suggested for the web
+  tool; MATLAB users can set more. With 8 seeds x 1000 draws in four cases (NZ
+  long differences, LP-IV, sign asymmetry, monthly IP/TPU with 12 lags), the
+  draws were essentially independent (lag-1 autocorrelation about 0) and,
+  apart from the first three draws in the monthly case, already from the
+  posterior; at 500 draws, posterior means typically differ from a long run
+  by about 2% of the 68% band width, and the 68% band edges by about 2.5%
+  (worst 5% of cases: about 7%). The
+  paper used N0 = 1000 and MM = 3000.
+
+NEW SETTINGS
+  scc_lags    number of lagged previous-horizon disturbances (default 1);
+              control_truncation still accepted (error if both differ)
+  scc_offset  lag j prior sd = lambda_controls*(1+scc_offset)/(j+scc_offset);
+              default 0 quarterly ((1/3)/j, as before) and 2 monthly (1/(j+2))
+  mean_decay  default now 0.9 for monthly data (0.75 quarterly, as before)
+  With scc_lags = 1 (the default and the web tool's setting), only lag 1
+  enters, with prior mean 1 and sd lambda_controls at either frequency, so the
+  monthly defaults change nothing unless scc_lags > 1.
+
+FOR THE WEB TOOL
+  - matlab-codegen/blp_webtool_entry.m needs no change. Its peak defaults
+    (6 / 18) now duplicate blp_defaults.m; setting opts.peak only when
+    settings(18) > 0 would leave them in one place, if Coder accepts the
+    conditional field (it may not, which is presumably why both branches set
+    it).
+  - To offer more lagged disturbances, pass settings -> opts.scc_lags, with
+    1 as the default and round(h_max/2) as the upper bound (e.g., 24 lags are
+    needed to remove the serial correlation in the monthly IP/TPU example,
+    with h_max = 60).
+  - Label the serial correlation panels with the orders [1, L+1, L+4]
+    (est.sc_orders), e.g., 1st, 25th and 28th with 24 lags.
+  - Please run npm run codegen: the Coder-compatibility of blp_defaults.m
+    (struct built field by field, fieldnames() inside coder.target('MATLAB'),
+    est.opts as a nested struct) has not been checked with MATLAB Coder.
+
+CHECKS (Octave 8, against the repo version, same seed; IRFs and draws, plus
+1st-order serial correlation)
+  Identical results (max abs difference 0) for: the NZ run settings; long
+  differences with Piger-Stockwell controls; LP-IV; sign asymmetry;
+  normalization with Covid dummies; four lagged disturbances (long
+  differences); LP-IV with three lagged disturbances; the monthly example with
+  12 lagged disturbances and scc_offset = 0. The NZ, four-lag and IV three-lag
+  cases are also identical on the generated-code (inline) path, i.e., with
+  coder.target('MATLAB') false.

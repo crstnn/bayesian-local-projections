@@ -22,9 +22,12 @@ function out = BLP_gibbs_linear_core(endogenous_variables, shock_series, opts)
 %     endogenous_variables : T x N matrix (N=1 for the univariate AR(8)
 %                             Monte Carlo)
 %     shock_series          : T x k matrix of observed shock(s)
-%     opts                  : struct of settings; see DEFAULTS below.
-%                             Any field you omit takes the value used in
-%                             the NZ benchmark settings.
+%     opts                  : struct of settings. Any field you omit
+%                             takes its default in blp_defaults.m (the
+%                             same defaults as blp_estimate.m; before
+%                             December 2026 the core had its own, which
+%                             differed for impact_prior, N0, MM and
+%                             verbose).
 %
 %   Output (struct)
 %     out.irfmm            : MM x (l*N*(h_max+1)) matrix of post-burn-in
@@ -42,7 +45,19 @@ function out = BLP_gibbs_linear_core(endogenous_variables, shock_series, opts)
 %                             already computed by moments_fcn, just not
 %                             carried through to Bayes_irfs in the
 %                             original)
-%     out.corrmm/corr2mm/corr5mm : MM x N matrices of 1st-, 2nd- and 5th-order
+%     out.sc_orders         : the three orders of serial correlation
+%                             reported: [1, L+1, L+4], where L is the number
+%                             of lagged previous-horizon disturbances
+%                             (min(scc_lags,h_max); L = 1 if ac = 0), i.e.,
+%                             [1 2 5] in the baseline. Order L+1 is the
+%                             lowest order the control leaves (see the AR(1)
+%                             appendix), so it shows whether enough lags were
+%                             included
+%     out.corrmm/corr2mm/corr5mm : MM x N matrices of serial correlation of
+%                             orders sc_orders(1), sc_orders(2) and
+%                             sc_orders(3) (1st, 2nd and 5th in the baseline;
+%                             NaN where undefined, e.g., the OCR at h = 0 with
+%                             LP-IV, where the first stage fixes the fit)
 %                             residual serial correlation per draw, and
 %     out.corrhmm           : MM x (h_max+1) matrix of average absolute
 %                             cross-equation residual correlation per
@@ -54,72 +69,76 @@ function out = BLP_gibbs_linear_core(endogenous_variables, shock_series, opts)
 
 coder.varsize('betag1','vjb','instrumented_variables','instrumented_variables_iv_fixed','irfdiffmm','sr_i','sr_first','v','x_other_lags','x_other_lags_ps','xt','zt','Bayes_irfs','Bayes_irfs_median','Bayes_irfs_lower','Bayes_irfs_upper',[Inf Inf]); %MATLAB Coder: arrays grown in loops (no effect in MATLAB)
 
-%% Defaults -- the NZ benchmark settings
-controls                  = getopt(opts,'controls',0);
-block_exogenous_controls  = getopt(opts,'block_exogenous_controls',0);
-dummies1                  = getopt(opts,'dummies1',zeros(size(endogenous_variables,1),1));
-dummies2                  = getopt(opts,'dummies2',zeros(size(endogenous_variables,1),1));
+%% Settings -- every default is in blp_defaults.m (the same defaults as blp_estimate.m)
+% Internal settings that blp_estimate.m derives (norm_sign, l, n_x,
+% orthogonalize) are read from opts below, with defaults for direct callers.
+o = blp_defaults(opts, size(endogenous_variables,1));
+controls                  = o.controls;
+block_exogenous_controls  = o.block_exogenous_controls;
+dummies1                  = o.dummies1;
+dummies2                  = o.dummies2;
 norm_sign                 = getopt(opts,'norm_sign',ones(size(shock_series,2),1));
 n_x                       = getopt(opts,'n_x',0);
 
-p_max                     = getopt(opts,'p',4);
-h_max                     = getopt(opts,'h_max',20);
-iv                        = getopt(opts,'iv',0);
+p_max                     = o.p;
+h_max                     = o.h_max;
+iv                        = o.iv;
 orthogonalize             = getopt(opts,'orthogonalize',1);
-c_level                   = getopt(opts,'c_level',0.68);
-ld                        = getopt(opts,'ld',0);
-ps                        = getopt(opts,'ps',0);
-trend                     = getopt(opts,'trend',1); %1 (default) includes a linear time trend with the intercept in every LP regression; 0 drops it (intercept only, as in Piger and Stockwell, 2025, for long differences)
+c_level                   = o.c_level;
+ld                        = o.ld;
+ps                        = o.ps;
+trend                     = o.trend; %1 includes a linear time trend with the intercept in every LP regression; 0 drops it (intercept only, as in Piger and Stockwell, 2025, for long differences)
 if ps == 1 && (ld ~= 1 || iv ~= 0)
     error('ps=1 (Piger-Stockwell specification) requires ld=1 and iv=0 -- see the ps note where these options are set in the calling script. Set opts.ld=1 and opts.iv=0, or opts.ps=0.');
 end
 
-neweywest                 = getopt(opts,'neweywest',1); % unused when iv==0,smoothing/Gibbs path, kept for CLP_fcn calls
-ac                        = getopt(opts,'ac',1);
+neweywest                 = o.neweywest; % unused when iv==0,smoothing/Gibbs path, kept for CLP_fcn calls
+ac                        = o.ac;
 if ~(isequal(ac,0) || isequal(ac,1)), error('opts.ac must be 1 (previous-horizon control for serial correlation, as in the paper) or 0 (no control).'); end
-control_truncation        = getopt(opts,'control_truncation',1);
-leads                     = getopt(opts,'leads',1);
+control_truncation        = o.scc_lags; %number of lagged previous-horizon disturbances (opts.scc_lags; old name control_truncation)
+leads                     = o.leads;
 
-minnesota_lr              = getopt(opts,'minnesota_lr',0);
-lambda_irf                = getopt(opts,'lambda_irf',30);
+minnesota_lr              = o.minnesota_lr;
+lambda_irf                = o.lambda_irf;
 
-smoothing                 = getopt(opts,'smoothing',1);
-lambda_smooth             = getopt(opts,'lambda_smooth',8);
-gamma_lr                  = getopt(opts,'gamma_lr',0.99);
-peak                      = getopt(opts,'peak',6);
-base                      = getopt(opts,'base',12);
+smoothing                 = o.smoothing;
+lambda_smooth             = o.lambda_smooth;
+gamma_lr                  = o.gamma_lr;
+peak                      = o.peak;
+base                      = o.base;
 
-minnesota_lags            = getopt(opts,'minnesota_lags',0);
-lambda_lags               = getopt(opts,'lambda_lags',1);
+minnesota_lags            = o.minnesota_lags;
+lambda_lags               = o.lambda_lags;
 
-minnesota_variance        = getopt(opts,'minnesota_variance',1);
-lambda_var                = getopt(opts,'lambda_var',50);
-horizon_expand            = getopt(opts,'horizon_expand',0);
+minnesota_variance        = o.minnesota_variance;
+lambda_var                = o.lambda_var;
+horizon_expand            = o.horizon_expand;
 
-minnesota_controls        = getopt(opts,'minnesota_controls',1);
-lambda_controls           = getopt(opts,'lambda_controls',1/3);
-mean_decay                = getopt(opts,'mean_decay',0.75);
+minnesota_controls        = o.minnesota_controls;
+lambda_controls           = o.lambda_controls;
+mean_decay                = o.mean_decay;
+scc_offset                = o.scc_offset; %0 quarterly, 2 monthly: prior sd lambda_controls*(1+scc_offset)/(j+scc_offset) on lag j (see _func/scc_prior_fcn.m)
 
-prior_iv                  = getopt(opts,'prior_iv',1);
-iv_prior_mean             = getopt(opts,'iv_prior_mean',1);
-iv_prior_var              = getopt(opts,'iv_prior_var',0.5^2);
+prior_iv                  = o.prior_iv;
+iv_prior_mean             = o.iv_prior_mean;
+iv_prior_var              = o.iv_prior_var;
 
-proxy_first               = getopt(opts,'proxy_first',1); %1 (default) = the shock series is a proxy/instrument for the FIRST endogenous variable (e.g., the policy rate), so the impact prior centres that variable's impact response on norm_sign with lambda_impact, and normalization/IV are available; 0 = no proxied variable, so variable 1 gets the same weak impact prior (mean 0, lambda_impact_others) as all other variables and iv must be 0
-impact_prior              = getopt(opts,'impact_prior',0);
-lambda_impact             = getopt(opts,'lambda_impact',0.5);
-lambda_impact_others      = getopt(opts,'lambda_impact_others',15);
+proxy_first               = o.proxy_first; %1 = the shock series is a proxy/instrument for the FIRST endogenous variable (e.g., the policy rate), so the impact prior centres that variable's impact response on norm_sign with lambda_impact, and normalization/IV are available; 0 = no proxied variable, so variable 1 gets the same weak impact prior (mean 0, lambda_impact_others) as all other variables and iv must be 0
+impact_prior              = o.impact_prior;
+lambda_impact             = o.lambda_impact;
+lambda_impact_others      = o.lambda_impact_others;
 
-sign_lag                  = getopt(opts,'sign_lag',-1);
-sign_restrictions         = getopt(opts,'sign_restrictions',[]); %N-by-1 vector, one entry per endogenous variable (in the column order of endogenous_variables): +1 = response must be non-negative, -1 = non-positive, 0 = unrestricted, for horizons h<=sign_lag. Signs are stated for a shock with norm_sign=+1 (e.g., a contractionary shock) and flip automatically for a shock with norm_sign=-1 (e.g., the expansionary side under sign_asymmetry). Leave empty to use the legacy NZ restrictions hard-coded in GEN_BETA.m (GDP and inflation fall, TWI appreciates, OCR unrestricted).
+sign_lag                  = o.sign_lag;
+sign_restrictions         = o.sign_restrictions; %N-by-1 vector, one entry per endogenous variable (in the column order of endogenous_variables): +1 = response must be non-negative, -1 = non-positive, 0 = unrestricted, for horizons h<=sign_lag. Signs are stated for a shock with norm_sign=+1 (e.g., a contractionary shock) and flip automatically for a shock with norm_sign=-1 (e.g., the expansionary side under sign_asymmetry). Leave empty to use the legacy NZ restrictions hard-coded in GEN_BETA.m (GDP and inflation fall, TWI appreciates, OCR unrestricted).
 
-prior_only                = getopt(opts,'prior_only',false); %true simulates every draw from the prior (GEN_BETA/GEN_SIG both ignore the data) instead of the data-conditioned posterior -- see GEN_BETA.m/GEN_SIG.m. Requires minnesota_variance==1 (a proper, non-degenerate prior on the residual variance); v0=0,d0=0 (the minnesota_variance==0 default) is an improper prior and will produce NaN/Inf draws here.
+prior_only                = o.prior_only; %true simulates every draw from the prior (GEN_BETA/GEN_SIG both ignore the data) instead of the data-conditioned posterior -- see GEN_BETA.m/GEN_SIG.m. Requires minnesota_variance==1 (a proper, non-degenerate prior on the residual variance); v0=0,d0=0 (the minnesota_variance==0 default) is an improper prior and will produce NaN/Inf draws here.
 
-N0                        = getopt(opts,'N0',1000);
-MM                        = getopt(opts,'MM',3000);
+N0                        = o.N0;
+MM                        = o.MM;
 
-verbose                   = getopt(opts,'verbose',false);
-print_every               = getopt(opts,'print_every',500);
-show_progress             = getopt(opts,'show_progress',true); %independent of verbose (which also gates other dumps in the *_replication.m scripts) -- always prints Gibbs-draw progress to the command window every print_every draws, diary-toggled below so it's never written into replication_results.txt while a diary log is active
+verbose                   = o.verbose;
+print_every               = o.print_every;
+show_progress             = o.show_progress; %independent of verbose -- prints Gibbs-draw progress to the command window every print_every draws, diary-toggled below so it's never written into a diary log
 
 CAPN = N0 + MM;
 
@@ -199,6 +218,16 @@ if has_dummies2
 end
 
 irfmm   = zeros(MM, l*N*(h_max+1));
+%Orders of serial correlation reported: 1st, plus L+1 and L+4 for L lagged
+%previous-horizon disturbances ([1 2 5] in the baseline with L = 1)
+if ac == 1
+    L_sc = min(control_truncation, h_max);
+else
+    L_sc = 1;
+end
+sc_orders = [1, L_sc+1, L_sc+4];
+coder.varsize('eh', [Inf Inf]); %MATLAB Coder (no effect in MATLAB)
+
 corrmm  = zeros(MM, N*(h_max+1));
 corr5mm = zeros(MM, N*(h_max+1));
 corr2mm = zeros(MM, N*(h_max+1));
@@ -213,7 +242,7 @@ end
 %   the code before November 2026, in which a storage offset meant that, with
 %   long differences only, the control was eps^{(h-1)}_{t+h} from origin t+1.
 %   Levels (ld=0) are unaffected: both settings give the same-origin control.
-scc_origin = getopt(opts,'scc_origin','same');
+scc_origin = o.scc_origin;
 if ~any(strcmp(scc_origin,{'same','next'})), error('opts.scc_origin must be ''same'' or ''next''.'); end
 scc_shift = double(ld==1 && strcmp(scc_origin,'same'));   % extra rows before the stored disturbances
 % scc_control (default 'disturbance'): what is stored and used as the serial
@@ -223,7 +252,7 @@ scc_shift = double(ld==1 && strcmp(scc_origin,'same'));   % extra rows before th
 %   (u = eps + theta*control), the alternative discussed in the footnote on
 %   controlling for the previous-horizon projection error. out.thetamm returns
 %   the draws of the coefficient theta_h on the previous-horizon control.
-scc_control = getopt(opts,'scc_control','disturbance');
+scc_control = o.scc_control;
 if ~any(strcmp(scc_control,{'disturbance','projection_error'})), error('opts.scc_control must be ''disturbance'' or ''projection_error''.'); end
 if strcmp(scc_control,'projection_error') && ac ~= 1, error('opts.scc_control=''projection_error'' requires ac=1.'); end
 errors_rows = T - (ld==1) + scc_shift;                    % 'same': T rows; 'next' (legacy): T-(ld==1)
@@ -374,15 +403,10 @@ if precompute_x
             if ac == 1
                 if minnesota_controls == 1
                     if hh>0
-                        acj=0; acjj=0;
-                        if hh>control_truncation
-                            acjj=hh-control_truncation;
-                        end
-                        while acjj<=hh-1
-                            b0_m_bh(bb+1+acj)=mean_decay^(hh-1-acjj);
-                            b0_v_bh(bb+1+acj,bb+1+acj)=(lambda_controls/(hh-acjj))^2;
-                            acj=acj+1;
-                            acjj=acjj+1;
+                        [m_ac, sd_ac] = scc_prior_fcn(hh, control_truncation, mean_decay, lambda_controls, scc_offset);
+                        for acj = 1:numel(m_ac)
+                            b0_m_bh(bb+acj) = m_ac(acj);
+                            b0_v_bh(bb+acj,bb+acj) = sd_ac(acj)^2;
                         end
                     end
                 end
@@ -572,15 +596,10 @@ if precompute_x_iv
             if ac == 1
                 if minnesota_controls == 1
                     if hh>0
-                        acj=0; acjj=0;
-                        if hh>control_truncation
-                            acjj=hh-control_truncation;
-                        end
-                        while acjj<=hh-1
-                            b0_m_bh(bb+1+acj)=mean_decay^(hh-1-acjj);
-                            b0_v_bh(bb+1+acj,bb+1+acj)=(lambda_controls/(hh-acjj))^2;
-                            acj=acj+1;
-                            acjj=acjj+1;
+                        [m_ac, sd_ac] = scc_prior_fcn(hh, control_truncation, mean_decay, lambda_controls, scc_offset);
+                        for acj = 1:numel(m_ac)
+                            b0_m_bh(bb+acj) = m_ac(acj);
+                            b0_v_bh(bb+acj,bb+acj) = sd_ac(acj)^2;
                         end
                     end
                 end
@@ -730,15 +749,10 @@ if precompute_x_ps
             if ac == 1
                 if minnesota_controls == 1
                     if hh>0
-                        acj=0; acjj=0;
-                        if hh>control_truncation
-                            acjj=hh-control_truncation;
-                        end
-                        while acjj<=hh-1
-                            b0_m_bh(bb+1+acj)=mean_decay^(hh-1-acjj);
-                            b0_v_bh(bb+1+acj,bb+1+acj)=(lambda_controls/(hh-acjj))^2;
-                            acj=acj+1;
-                            acjj=acjj+1;
+                        [m_ac, sd_ac] = scc_prior_fcn(hh, control_truncation, mean_decay, lambda_controls, scc_offset);
+                        for acj = 1:numel(m_ac)
+                            b0_m_bh(bb+acj) = m_ac(acj);
+                            b0_v_bh(bb+acj,bb+acj) = sd_ac(acj)^2;
                         end
                     end
                 end
@@ -1215,15 +1229,10 @@ while g <= CAPN
                 if ac == 1
                     if minnesota_controls == 1
                         if h>0
-                            j=0; jj=0;
-                            if h>control_truncation
-                                jj=h-control_truncation;
-                            end
-                            while jj<=h-1
-                                b0_m(b+1+j)=mean_decay^(h-1-jj);
-                                b0_v(b+1+j,b+1+j)=(lambda_controls/(h-jj))^2;
-                                j=j+1;
-                                jj=jj+1;
+                            [m_ac, sd_ac] = scc_prior_fcn(h, control_truncation, mean_decay, lambda_controls, scc_offset);
+                            for jac = 1:numel(m_ac)
+                                b0_m(b+jac) = m_ac(jac);
+                                b0_v(b+jac,b+jac) = sd_ac(jac)^2;
                             end
                         end
                     end
@@ -1374,7 +1383,10 @@ while g <= CAPN
             errors=y-x*betag;
             hi_idx = N*h+i;
             errors_hg(:,i) = errors;
-            corr_pair = serial_correlation_pair_fcn(errors,[1 2 5],0);
+            corr_pair = serial_correlation_pair_fcn(errors,sc_orders,0);
+            if iv == 1 && i == 1 && h == 0
+                corr_pair = NaN(1,3); %the first stage fixes the h = 0 fit for the instrumented variable, so its "errors" are not regression errors
+            end
             corr_out  = corr_pair(1);
             corr2_out = corr_pair(2);
             corr5_out = corr_pair(3);
@@ -1428,7 +1440,13 @@ while g <= CAPN
             i=i+1;
         end
 
-        corr_i_out=(sum(sum(abs(corrcoef(errors_hg))))-N)/(N^2-N+eps); %corrcoef (same column correlations as corr) because MATLAB Coder does not support corr
+        if iv == 1 && h == 0
+            eh = errors_hg(:,2:N); %leave out the instrumented variable at h = 0 (see above)
+        else
+            eh = errors_hg;
+        end
+        Nh = size(eh,2);
+        corr_i_out=(sum(sum(abs(corrcoef(eh))))-Nh)/(Nh^2-Nh+eps); %corrcoef (same column correlations as corr) because MATLAB Coder does not support corr
         corrhg(h+1) = corr_i_out;
 
         h=h+1;
@@ -1477,6 +1495,7 @@ out.Bayes_irfs_upper   = Bayes_irfs_upper';
 % residuals across draws, and cross-equation correlation at each
 % horizon), computed during the loop above -- surfaced here so a wrapper
 % can reproduce the serial-correlation diagnostic plots.
+out.sc_orders = sc_orders;
 out.corrmm  = corrmm;
 out.corr5mm = corr5mm;
 out.corr2mm = corr2mm;
