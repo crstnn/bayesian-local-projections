@@ -1,6 +1,7 @@
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import {
-  Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, Link, MenuItem, Paper, Radio, RadioGroup, Stack,
-  Switch, TextField, Typography,
+  Box, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, Link, MenuItem, Paper, Radio, RadioGroup, Stack,
+  Switch, TextField, Tooltip, Typography,
 } from '@mui/material';
 import { useState, type ReactNode } from 'react';
 import { availability, DEFAULT_PEAK, H_MAX_LIMIT } from '../model/options';
@@ -115,6 +116,20 @@ export function SpecificationStep({ options, frequency, onChange }: Props) {
   );
 }
 
+/** Where to go for more draws or the threshold model: an info icon with a tooltip
+ * (shown on tap too, for touch screens). */
+export function DrawsInfo() {
+  return (
+    <Tooltip enterTouchDelay={0} leaveTouchDelay={4000}
+             title="The web tool runs the linear model with a fixed number of Gibbs draws. For more draws, or the threshold estimation in the paper, download the MATLAB code (link at the top of the page).">
+      <Box component="span" tabIndex={0} aria-label="About the number of draws"
+           sx={{ display: 'inline-flex', verticalAlign: 'text-bottom', ml: 0.5, cursor: 'help', color: 'text.secondary' }}>
+        <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+      </Box>
+    </Tooltip>
+  );
+}
+
 export function PriorsStep({ options, frequency, onChange }: Props) {
   const set = onChange;
   const avail = availability(options);
@@ -160,6 +175,7 @@ export function PriorsStep({ options, frequency, onChange }: Props) {
       <Typography variant="body2" color="text.secondary">
         Fixed as in the paper: Minnesota-type prior on residual variances, serial correlation control using the
         previous-horizon disturbance, 500 burn-in and 1,500 retained Gibbs draws (seed 9999), 68% equal-tailed bands.
+        <DrawsInfo />
       </Typography>
     </Stack>
   );

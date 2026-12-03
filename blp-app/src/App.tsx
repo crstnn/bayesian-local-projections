@@ -1,4 +1,5 @@
 import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
+import CodeOutlinedIcon from '@mui/icons-material/CodeOutlined';
 import BrightnessAutoOutlinedIcon from '@mui/icons-material/BrightnessAutoOutlined';
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
@@ -76,15 +77,19 @@ export default function App() {
                 <Typography variant="overline" color="primary">Econometrics web tool</Typography>
                 <Typography variant="h4" component="h1" sx={{ mt: 0.5 }}>Bayesian Local Projections</Typography>
                 <Typography variant="body1" color="text.secondary" sx={{ mt: 1, maxWidth: 760 }}>
-                  Impulse responses with smooth shape priors and a control for serial correlation in the projection
-                  errors, with classical local projections for comparison.
+                  Impulse responses from linear Bayesian local projections, with smooth shape priors and a control
+                  for serial correlation in the projection errors, and classical local projections for comparison.
                 </Typography>
-                <Chip component="a" clickable href={PAPER_URL} target="_blank" rel="noopener noreferrer"
-                      icon={<ArticleOutlinedIcon />} label="Javed & Morley (2026)" variant="outlined" color="primary"
-                      size="small" sx={{ mt: 2 }} />
+                <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 2, flexWrap: 'wrap' }}>
+                  <Chip component="a" clickable href={PAPER_URL} target="_blank" rel="noopener noreferrer"
+                        icon={<ArticleOutlinedIcon />} label="Javed & Morley (2026)" variant="outlined" color="primary"
+                        size="small" sx={LINK_CHIP_SX} />
+                  <Chip component="a" clickable href={CODE_URL} target="_blank" rel="noopener noreferrer"
+                        icon={<CodeOutlinedIcon />} label="MATLAB code" variant="outlined" color="primary"
+                        size="small" sx={LINK_CHIP_SX} />
+                </Stack>
               </Box>
             </Stack>
-            <ThemeToggle />
           </Stack>
         </Container>
       </Box>
@@ -147,12 +152,23 @@ export default function App() {
           <Link href="https://crstnn.github.io/" target="_blank" rel="noopener noreferrer" underline="hover"
                 color="inherit">Cristian Corrado</Link>
         </Typography>
+        {/* Out of the way down here: most people never need it */}
+        <Box sx={{ mt: 1 }}><ThemeToggle /></Box>
       </Box>
     </Box>
   );
 }
 
-const PAPER_URL = 'https://sites.google.com/site/jamescmorley/research';
+// The paper's entry on each page. The text fragment (first words, last words)
+// makes the browser scroll to the entry and highlight all of it; a browser
+// without support, or a reworded entry, just opens the page.
+const SITE = 'https://sites.google.com/site/jamescmorley';
+/** Title and authors under Current Working Papers. */
+const PAPER_URL = `${SITE}/research#:~:text=Diminishing%20Monetary%20Potency,with%20Naveed%20Javed`;
+/** Title, authors and the line with the zip file. */
+const CODE_URL = `${SITE}/code#:~:text=Diminishing%20Monetary%20Potency,developed%20in%20paper`;
+/** A little larger than a small chip (24px, 13px text). */
+const LINK_CHIP_SX = { height: 28, fontSize: '0.875rem', '& .MuiChip-icon': { fontSize: 18, ml: 1 } };
 
 /** Cycles system → light → dark; the choice is remembered by MUI. */
 function ThemeToggle() {
@@ -164,7 +180,8 @@ function ThemeToggle() {
                  dark: <DarkModeOutlinedIcon /> }[current];
   return (
     <Tooltip title={`Theme: ${current} (switch to ${next})`}>
-      <IconButton onClick={() => setMode(next)} aria-label={`Theme: ${current}. Switch to ${next}.`}>{icon}</IconButton>
+      <IconButton size="small" onClick={() => setMode(next)} aria-label={`Theme: ${current}. Switch to ${next}.`}
+                  sx={{ color: 'text.secondary', '& svg': { fontSize: 18 } }}>{icon}</IconButton>
     </Tooltip>
   );
 }
