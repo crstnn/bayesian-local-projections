@@ -22,28 +22,11 @@ function est = blp_estimate(endogenous_variables, shock, opts) %#codegen
 %                           negative parts are split here when
 %                           opts.sign_asymmetry is true)
 %     opts                  struct of settings. Every field is optional;
-%                           an omitted field takes the default below (the
-%                           values of BLP_Gibbs_linear_NZ_run.m).
-%
-%   Settings (opts fields) and defaults -- see BLP_Gibbs_linear_NZ_run.m for
-%   what each one does
-%     Data:      controls 0, block_exogenous_controls 0, dummies1 / dummies2
-%                zeros(T,1), sign_asymmetry false, monthly 0, proxy_first 1
-%     Global:    iv 0, p 4, h_max 20 (60 if monthly), normalize 0, c_level 0.68
-%                (0.99 if prior_only), ld 0, ps 0, trend 1, prior_only 0
-%     Serial correlation: neweywest 1, ac 1, scc_origin 'same',
-%                control_truncation 1, leads 1
-%     Priors:    minnesota_lr 0, lambda_irf 30, smoothing 1, lambda_smooth 8,
-%                gamma_lr 0.99 / peak 6 / base 12 (monthly: 0.999 / 18 / 20),
-%                minnesota_lags 0, lambda_lags 1, minnesota_variance 1,
-%                lambda_var 50, horizon_expand 0, minnesota_controls 1,
-%                lambda_controls 1/3, mean_decay 0.75, prior_iv 1,
-%                iv_prior_mean 1, iv_prior_var 0.25, impact_prior 1,
-%                lambda_impact 0.5, lambda_impact_others 15, sign_lag -1,
-%                sign_restrictions [] (legacy restrictions in GEN_BETA.m)
-%     Sampler:   N0 500 burn-in, MM 1500 retained draws, seed (if given,
-%                rng(seed) first), verbose true, show_progress true,
-%                print_every 500
+%                           an omitted field takes its default. All
+%                           settings and defaults are listed in
+%                           blp_defaults.m; see BLP_Gibbs_linear_NZ_run.m
+%                           for what each one does. A misspelled option
+%                           name stops with an error.
 %
 %   Output (struct est)
 %     irfs, ses, irfs_lower, irfs_upper    classical LP, (h_max+1) x (l*N)
@@ -53,9 +36,15 @@ function est = blp_estimate(endogenous_variables, shock, opts) %#codegen
 %                                          of the change-in-IRF draws with
 %                                          smoothing), as in results.txt
 %     avg_corrhmm, avg_corrmm, avg_corr2mm summary serial correlations
-%     sc_pe, sc_sd, sc_lower, sc_upper     1st-order serial correlation of
-%     sc2_pe, sc2_lower, sc2_upper         residuals (95%), 2nd order and
-%     sc5_pe, sc5_sd, sc5_lower, sc5_upper 5th order, (h_max+1) x N
+%     sc_pe, sc_sd, sc_lower, sc_upper     serial correlation of residuals
+%     sc2_pe, sc2_lower, sc2_upper         (95%) of orders sc_orders(1),
+%     sc5_pe, sc5_sd, sc5_lower, sc5_upper sc_orders(2) and sc_orders(3),
+%                                          (h_max+1) x N; NaN where undefined
+%     sc_orders                            [1, L+1, L+4] for L lagged
+%                                          previous-horizon disturbances
+%                                          ([1 2 5] in the baseline; the
+%                                          field names keep the baseline
+%                                          orders)
 %     Bayes_irfs_compare, Bayes_ses_compare, Bayes_irfs_lower_compare,
 %     Bayes_irfs_upper_compare             with l > 1: first side minus the
 %                                          others, (h_max+1) x ((l-1)*N);
@@ -63,6 +52,8 @@ function est = blp_estimate(endogenous_variables, shock, opts) %#codegen
 %     irfmm, irfdiffmm                     the IRF draws after normalization
 %     N, k, l, h_max, c_level, norm_sign, iv, prior_only, smoothing
 %                                          settings the plots/report need
+%     opts                                 every setting used, including
+%                                          defaults (from blp_defaults.m)
 
 shock_series = shock; %the shock/instrument series used below (split by sign under sign_asymmetry)
 coder.varsize('shock_series', [Inf 2], [1 1]);
@@ -74,36 +65,37 @@ if nargin < 3
     opts = struct();
 end
 
-seed = getopt(opts, 'seed', []);
+o = blp_defaults(opts, size(endogenous_variables,1)); %every setting, with the defaults for any not given (see blp_defaults.m)
+
+seed = o.seed;
 if ~isempty(seed)
     rng(seed); %fix seed for replicability
 end
 
 %% DATA
-controls                 = getopt(opts, 'controls', 0);
-block_exogenous_controls = getopt(opts, 'block_exogenous_controls', 0);
-dummies1 = getopt(opts, 'dummies1', zeros(size(endogenous_variables,1),1));
-dummies2 = getopt(opts, 'dummies2', zeros(size(endogenous_variables,1),1));
+controls                 = o.controls;
+block_exogenous_controls = o.block_exogenous_controls;
+dummies1 = o.dummies1;
+dummies2 = o.dummies2;
 
 norm_sign = ones(size(shock_series,2),1); %1 normalizes as a contractionary monetary policy shock
 
 shock_series_positive = shock_series.*(shock_series>0);
 shock_series_negative = shock_series.*(shock_series<0);
 
-sign_asymmetry = getopt(opts, 'sign_asymmetry', false);
+sign_asymmetry = o.sign_asymmetry;
 if sign_asymmetry
     norm_sign = [1;-1]; %multiplies second shock by -1 to normalize as an expansionary shock
     shock_series = [norm_sign(1)*shock_series_positive,norm_sign(2)*shock_series_negative];
 end
 
-monthly = getopt(opts, 'monthly', 0);
-proxy_first = getopt(opts, 'proxy_first', 1);
+proxy_first = o.proxy_first;
 
 T = length(endogenous_variables); %#ok<NASGU>
 N = size(endogenous_variables,2); %number of endogenous variables
 k = size(shock_series,2); %number of shocks series
 
-iv = getopt(opts, 'iv', 0);
+iv = o.iv;
 if iv && ~proxy_first
     error('iv=1 requires proxy_first=1 (LP-IV instruments the first response variable with the shock series).');
 end
@@ -118,71 +110,32 @@ else
 end
 
 %% GLOBAL SETTINGS
-p = getopt(opts, 'p', 4);
-if monthly
-    h_max = getopt(opts, 'h_max', 60);
-else
-    h_max = getopt(opts, 'h_max', 20);
-end
-normalize = getopt(opts, 'normalize', 0);
+p = o.p;
+h_max = o.h_max; %default 20 quarters, or 60 months when monthly=1
+normalize = o.normalize;
 if normalize && ~proxy_first
     error('normalize=1 requires proxy_first=1 (IRFs are normalized by the impact on the first, proxied response variable).');
 end
-ld = getopt(opts, 'ld', 0);
-ps = getopt(opts, 'ps', 0);
-trend = getopt(opts, 'trend', 1);
+ld = o.ld;
+ps = o.ps;
+trend = o.trend;
 if ps == 1 && (ld ~= 1 || iv ~= 0)
     error('ps=1 (Piger-Stockwell specification) requires ld=1 and iv=0: with ld=0 the response variable''s own lag is dropped from the regression entirely under ps=1, and with iv~=0 the ps setting has no effect at all (the control-function branch is ps-invariant). Set ld=1 and iv=0, or use ps=0.');
 end
 
-prior_only = getopt(opts, 'prior_only', 0);
-if prior_only
-    c_level = getopt(opts, 'c_level', 0.99);
-else
-    c_level = getopt(opts, 'c_level', 0.68);
-end
+prior_only = o.prior_only;
+c_level = o.c_level; %default 0.68, or 0.99 when prior_only=1
 
 %% AUTOCORRELATION CORRECTION
-neweywest = getopt(opts, 'neweywest', 1);
-ac = getopt(opts, 'ac', 1);
-scc_origin = getopt(opts, 'scc_origin', 'same');
-control_truncation = getopt(opts, 'control_truncation', 1);
-leads = getopt(opts, 'leads', 1);
+neweywest = o.neweywest;
+leads = o.leads;
 if leads==-1
     [~,shock_series_resids]=ARp_fcn(shock_series,p,0,0,0);
     shock_series=shock_series_resids;
 end
 
-%% INFORMATIVE PRIORS FOR BLP ANALYSIS
-minnesota_lr = getopt(opts, 'minnesota_lr', 0);
-lambda_irf = getopt(opts, 'lambda_irf', 30);
-smoothing = getopt(opts, 'smoothing', 1);
-lambda_smooth = getopt(opts, 'lambda_smooth', 8);
-if monthly
-    gamma_lr = getopt(opts, 'gamma_lr', 0.999);
-    peak = getopt(opts, 'peak', 18);
-    base = getopt(opts, 'base', 20);
-else
-    gamma_lr = getopt(opts, 'gamma_lr', 0.99);
-    peak = getopt(opts, 'peak', 6);
-    base = getopt(opts, 'base', 12);
-end
-minnesota_lags = getopt(opts, 'minnesota_lags', 0);
-lambda_lags = getopt(opts, 'lambda_lags', 1);
-minnesota_variance = getopt(opts, 'minnesota_variance', 1);
-lambda_var = getopt(opts, 'lambda_var', 50);
-horizon_expand = getopt(opts, 'horizon_expand', 0);
-minnesota_controls = getopt(opts, 'minnesota_controls', 1);
-lambda_controls = getopt(opts, 'lambda_controls', 1/3);
-mean_decay = getopt(opts, 'mean_decay', 0.75);
-prior_iv = getopt(opts, 'prior_iv', 1);
-iv_prior_mean = getopt(opts, 'iv_prior_mean', 1);
-iv_prior_var = getopt(opts, 'iv_prior_var', 0.5^2);
-impact_prior = getopt(opts, 'impact_prior', 1);
-lambda_impact = getopt(opts, 'lambda_impact', 0.5);
-lambda_impact_others = getopt(opts, 'lambda_impact_others', 15);
-sign_lag = getopt(opts, 'sign_lag', -1);
-sign_restrictions = getopt(opts, 'sign_restrictions', []);
+%% PRIORS (only the smoothing switch is needed here; the core reads the rest)
+smoothing = o.smoothing;
 
 %% Internal/derived settings
 n_x = 0;
@@ -211,63 +164,9 @@ irfs_lower=irfs-norminv(1-(1-c_level)/2)*ses;
 irfs_upper=irfs+norminv(1-(1-c_level)/2)*ses;
 
 %% Bayesian LP using Gibbs -- via BLP_gibbs_linear_core.m
-N0 = getopt(opts, 'N0', 500);
-MM = getopt(opts, 'MM', 1500);
-
-copts = struct();
-copts.norm_sign = norm_sign;
-copts.n_x       = n_x;
-copts.l         = l;
-copts.controls                 = controls;
-copts.block_exogenous_controls = block_exogenous_controls;
-copts.dummies1                 = dummies1;
-copts.dummies2                 = dummies2;
-copts.p     = p;
-copts.h_max = h_max;
-copts.iv    = iv;
-copts.orthogonalize = orthogonalize;
-copts.c_level = c_level;
-copts.ld    = ld;
-copts.ps    = ps;
-copts.trend = trend;
-copts.neweywest = neweywest;
-copts.ac        = ac;
-copts.scc_origin    = scc_origin;
-copts.control_truncation = control_truncation;
-copts.leads     = leads;
-copts.minnesota_lr = minnesota_lr;
-copts.lambda_irf   = lambda_irf;
-copts.smoothing     = smoothing;
-copts.lambda_smooth = lambda_smooth;
-copts.gamma_lr      = gamma_lr;
-copts.peak          = peak;
-copts.base          = base;
-copts.minnesota_lags = minnesota_lags;
-copts.lambda_lags    = lambda_lags;
-copts.minnesota_variance = minnesota_variance;
-copts.lambda_var         = lambda_var;
-copts.horizon_expand     = horizon_expand;
-copts.minnesota_controls = minnesota_controls;
-copts.lambda_controls    = lambda_controls;
-copts.mean_decay         = mean_decay;
-copts.prior_iv      = prior_iv;
-copts.iv_prior_mean = iv_prior_mean;
-copts.iv_prior_var  = iv_prior_var;
-copts.proxy_first          = proxy_first;
-copts.impact_prior         = impact_prior;
-copts.lambda_impact        = lambda_impact;
-copts.lambda_impact_others = lambda_impact_others;
-copts.sign_lag = sign_lag;
-copts.sign_restrictions = sign_restrictions;
-copts.prior_only = prior_only;
-copts.N0 = N0;
-copts.MM = MM;
-copts.verbose = getopt(opts, 'verbose', true);
-copts.show_progress = getopt(opts, 'show_progress', true);
-copts.print_every = getopt(opts, 'print_every', 500);
-if isfield(opts, 'scc_control')
-    copts.scc_control = opts.scc_control;
-end
+%Every setting goes to the core, plus the internal ones derived above
+copts = blp_defaults(opts, size(endogenous_variables,1), ...
+    struct('norm_sign', norm_sign, 'l', l, 'n_x', n_x, 'orthogonalize', orthogonalize));
 
 result = BLP_gibbs_linear_core(endogenous_variables, shock_series, copts);
 
@@ -310,9 +209,11 @@ end
 %Store BLP results in same format as CLP
 [Bayes_irfs, Bayes_ses, Bayes_irfs_median, Bayes_irfs_lower, Bayes_irfs_upper] = by_horizon(posterior_moments, l*N, h_max);
 
-avg_corrhmm = mean(mean(corrhmm)); %average absolute value of sample correlations of errors across variables for each horizon
-avg_corrmm  = mean(mean(corrmm)); %average first-order serial correlation across all variables and horizon
-avg_corr2mm = mean(mean(corr2mm(:,2*N+1:end))); %second-order serial correlation averaged over all variables and horizons h>=2
+sc_orders = result.sc_orders;
+L_sc = sc_orders(2) - 1; %number of lagged previous-horizon disturbances used
+avg_corrhmm = mean_omitnan(corrhmm); %average absolute value of sample correlations of errors across variables for each horizon
+avg_corrmm  = mean_omitnan(corrmm); %average first-order serial correlation across all variables and horizon
+avg_corr2mm = mean_omitnan(corr2mm(:,(L_sc+1)*N+1:end)); %order-(L+1) serial correlation averaged over all variables and horizons h>=L+1 (second order, h>=2, in the baseline)
 
 %Serial correlation of residuals (95% bands)
 [sc_pe, sc_sd, ~, sc_lower, sc_upper] = by_horizon(moments_fcn(corrmm,0.95), N, h_max);
@@ -353,7 +254,24 @@ est = struct('irfs', irfs, 'ses', ses, 'irfs_lower', irfs_lower, 'irfs_upper', i
     'Bayes_irfs_lower_compare', Bayes_irfs_lower_compare, 'Bayes_irfs_upper_compare', Bayes_irfs_upper_compare, ...
     'irfmm', irfmm, 'irfdiffmm', irfdiffmm, ...
     'N', N, 'k', k, 'l', l, 'h_max', h_max, 'c_level', c_level, 'norm_sign', norm_sign, ...
-    'iv', iv, 'prior_only', prior_only, 'smoothing', smoothing);
+    'iv', iv, 'prior_only', prior_only, 'smoothing', smoothing, 'sc_orders', sc_orders, 'opts', o);
+end
+
+function m = mean_omitnan(X)
+%MEAN_OMITNAN  mean(mean(X)) as before when X has no NaN; otherwise the mean
+%   of the non-NaN entries (e.g., LP-IV, where the h = 0 entry for the
+%   instrumented variable is NaN). NaN if every entry is NaN or X is empty.
+if ~any(isnan(X(:)))
+    m = mean(mean(X));
+else
+    x = X(:);
+    x = x(~isnan(x));
+    if isempty(x)
+        m = NaN;
+    else
+        m = mean(x);
+    end
+end
 end
 
 function [pe, sd, med, lower, upper] = by_horizon(moments, w, h_max)
