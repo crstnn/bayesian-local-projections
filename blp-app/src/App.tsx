@@ -88,10 +88,10 @@ export default function App() {
                 <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 2, flexWrap: 'wrap' }}>
                   <Chip component="a" clickable href={PAPER_URL} target="_blank" rel="noopener noreferrer"
                         icon={<ArticleOutlinedIcon />} label="Javed & Morley (2026)" variant="outlined" color="primary"
-                        size="small" />
+                        size="small" sx={LINK_CHIP_SX} />
                   <Chip component="a" clickable href={CODE_URL} target="_blank" rel="noopener noreferrer"
                         icon={<CodeOutlinedIcon />} label="MATLAB code" variant="outlined" color="primary"
-                        size="small" />
+                        size="small" sx={LINK_CHIP_SX} />
                 </Stack>
               </Box>
             </Stack>
@@ -163,11 +163,16 @@ export default function App() {
   );
 }
 
-const PAPER_URL = 'https://sites.google.com/site/jamescmorley/research';
-/** The paper's entry on the Code page. The text fragment makes the browser scroll
- * to the title and highlight it; one without support just opens the page. */
-const CODE_URL = 'https://sites.google.com/site/jamescmorley/code'
-  + '#:~:text=Diminishing%20Monetary%20Potency%20under%20Fiscal%20Dominance:%20A%20Bayesian%20Local%20Projections%20Analysis';
+// The paper's entry on each page. The text fragment (first words, last words)
+// makes the browser scroll to the entry and highlight all of it; a browser
+// without support, or a reworded entry, just opens the page.
+const SITE = 'https://sites.google.com/site/jamescmorley';
+/** Title and authors under Current Working Papers. */
+const PAPER_URL = `${SITE}/research#:~:text=Diminishing%20Monetary%20Potency,with%20Naveed%20Javed`;
+/** Title, authors and the line with the zip file. */
+const CODE_URL = `${SITE}/code#:~:text=Diminishing%20Monetary%20Potency,developed%20in%20paper`;
+/** A little larger than a small chip (24px, 13px text). */
+const LINK_CHIP_SX = { height: 28, fontSize: '0.875rem', '& .MuiChip-icon': { fontSize: 18 } };
 
 /** Cycles system → light → dark; the choice is remembered by MUI. */
 function ThemeToggle() {
