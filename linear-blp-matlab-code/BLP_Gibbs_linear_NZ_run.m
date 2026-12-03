@@ -76,7 +76,7 @@ opts.dummies1 = zeros(length(data),6); %uncomment to remove ZLB dummies
 opts.dummies2 = data(:,13:14); %separate dummies for 2020Q2 and 2020Q3 for Covid
 opts.dummies2 = zeros(length(data),2); %uncomment to remove Covid dummies
 
-opts.sign_asymmetry = false; %set to true to select the two-shock (expansionary vs contractionary) case; false keeps the single symmetric shock series -- matches the toggle in BLP_Gibbs_regimes_NZ_run.m. The shock is then split into its positive (contractionary) and negative (expansionary, normalized by -1) parts inside blp_estimate.m
+opts.sign_asymmetry = false; %set to true to select the two-shock (expansionary vs contractionary) case; false keeps the single symmetric shock series. The shock is then split into its positive (contractionary) and negative (expansionary, normalized by -1) parts inside blp_estimate.m
 
 opts.monthly = 0; %data frequency: 0 = quarterly (as in the NZ application), 1 = monthly. Switches the shape-prior hyperparameters (peak, base, gamma_lr) and the prior on extra lagged previous-horizon disturbances (mean_decay, scc_offset) to their recommended monthly values and the default h_max to 60 months (5 years) -- see GLOBAL SETTINGS and INFORMATIVE PRIORS below. All horizons (h_max, sign_lag, peak) are then in months.
 
@@ -112,7 +112,7 @@ opts.smoothing = 1; %set to 1 to estimate using changes in IRFs to impose smooth
     %IRFs are zero in the long run, set to 1 for prior mean for diff is zero),
     %peak = 6 (prior on peak impact period of shock), base = 12. Monthly
     %(monthly=1), hard-coded since gamma_lr needed a manual rounding judgment
-    %call -- see BLP_Gibbs_linear_NZ_prior_slow.m for the logic:
+    %call:
     %peak: 3x the quarterly peak, to land on the same real-time point (18)
     %base: quarterly base scaled by sqrt(3), then rounded (12*sqrt(3)=20.8->20)
     %gamma_lr: quarterly gamma_lr^(1/3) matches its half-life in months
