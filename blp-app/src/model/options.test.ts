@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { applyGating, availability, defaultOptions } from './options';
+import { applyGating, availability, defaultOptions, maxSccLags } from './options';
 
 describe('options gating', () => {
   it('uses the specification defaults', () => {
     const q = defaultOptions('q');
     expect(q).toMatchObject({ p: 4, h_max: 20, trend: true, leads: true, prior: 'shape', impact_prior: true });
     expect(defaultOptions('m').h_max).toBe(60);
+    expect([defaultOptions('q').p, defaultOptions('m').p]).toEqual([4, 12]);
+    expect(q.scc_lags).toBe(1);
     expect([defaultOptions('q').peak, defaultOptions('m').peak]).toEqual([6, 18]);
   });
 
@@ -33,5 +35,13 @@ describe('options gating', () => {
     expect(avail.identification.iv).toMatch(/Piger-Stockwell/);
     expect(avail.identification.normalize).toBeNull();
     expect(applyGating(opts).identification).toBe('raw');
+  });
+
+  it('allows serial correlation control lags up to half the horizon', () => {
+    // round(h_max / 2) as in MATLAB: 10 of 20 quarters, 30 of 60 months, 3 of 5
+    expect([20, 60, 5, 1].map(maxSccLags)).toEqual([10, 30, 3, 1]);
+    const choices = { ...defaultOptions('q'), scc_lags: 10 };
+    expect(applyGating({ ...choices, h_max: 8 }).scc_lags).toBe(4);
+    expect(applyGating(choices).scc_lags).toBe(10);
   });
 });

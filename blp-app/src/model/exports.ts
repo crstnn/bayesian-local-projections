@@ -26,14 +26,15 @@ export function irfRows(r: BlpResult): Cell[][] {
   return rows;
 }
 
-/** Serial correlation diagnostics in long format (orders 1, 2 and 5). */
+/** Serial correlation diagnostics in long format, for the three orders
+ * reported (1, 2 and 5 with one lagged disturbance). A statistic that is not
+ * defined is left empty. */
 export function serialCorrelationRows(r: BlpResult): Cell[][] {
   const rows: Cell[][] = [['variable', 'order', 'horizon', 'mean', 'lower_95', 'upper_95']];
-  (['order1', 'order2', 'order5'] as const).forEach((key) => {
-    const sc = r.serial_correlation[key];
+  r.serial_correlation.forEach((sc) => {
     r.labels.responses.forEach((name, j) => {
       for (let h = 0; h <= r.h_max; h++) {
-        rows.push([name, key.replace('order', ''), h, sc.mean[j][h], sc.lower[j][h], sc.upper[j][h]]);
+        rows.push([name, sc.order, h, sc.mean[j][h] ?? '', sc.lower[j][h] ?? '', sc.upper[j][h] ?? '']);
       }
     });
   });

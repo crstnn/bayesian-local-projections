@@ -1,4 +1,5 @@
 import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
+import CodeOutlinedIcon from '@mui/icons-material/CodeOutlined';
 import BrightnessAutoOutlinedIcon from '@mui/icons-material/BrightnessAutoOutlined';
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
@@ -13,7 +14,7 @@ import { PriorsStep, SpecificationStep } from './components/OptionControls';
 import Logo from './components/Logo';
 import { FadeIn } from './components/Motion';
 import ResultsStep from './components/ResultsStep';
-import { applyGating, defaultOptions, DEFAULT_H_MAX, DEFAULT_PEAK } from './model/options';
+import { applyGating, defaultOptions, DEFAULT_H_MAX, DEFAULT_P, DEFAULT_PEAK } from './model/options';
 import { buildRunPayload } from './model/payload';
 import type { ModelOptions } from './types';
 
@@ -36,7 +37,8 @@ export default function App() {
 
   const setDataPatch = (patch: Partial<DataState>) => {
     if (patch.frequency && patch.frequency !== data.frequency) {
-      setOptions((o) => ({ ...o, h_max: DEFAULT_H_MAX[patch.frequency!], peak: DEFAULT_PEAK[patch.frequency!] }));
+      const f = patch.frequency;
+      setOptions((o) => ({ ...o, p: DEFAULT_P[f], h_max: DEFAULT_H_MAX[f], peak: DEFAULT_PEAK[f] }));
     }
     setData(patch);
   };
@@ -79,9 +81,18 @@ export default function App() {
                   Impulse responses with smooth shape priors and a control for serial correlation in the projection
                   errors, with classical local projections for comparison.
                 </Typography>
-                <Chip component="a" clickable href={PAPER_URL} target="_blank" rel="noopener noreferrer"
-                      icon={<ArticleOutlinedIcon />} label="Javed & Morley (2026)" variant="outlined" color="primary"
-                      size="small" sx={{ mt: 2 }} />
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 1, maxWidth: 760 }}>
+                  The tool estimates the linear model with a fixed number of Gibbs draws. For more draws, or the
+                  threshold estimation in the paper, the MATLAB code is available to download.
+                </Typography>
+                <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 2, flexWrap: 'wrap' }}>
+                  <Chip component="a" clickable href={PAPER_URL} target="_blank" rel="noopener noreferrer"
+                        icon={<ArticleOutlinedIcon />} label="Javed & Morley (2026)" variant="outlined" color="primary"
+                        size="small" />
+                  <Chip component="a" clickable href={CODE_URL} target="_blank" rel="noopener noreferrer"
+                        icon={<CodeOutlinedIcon />} label="MATLAB code" variant="outlined" color="primary"
+                        size="small" />
+                </Stack>
               </Box>
             </Stack>
             <ThemeToggle />
@@ -153,6 +164,10 @@ export default function App() {
 }
 
 const PAPER_URL = 'https://sites.google.com/site/jamescmorley/research';
+/** The paper's entry on the Code page. The text fragment makes the browser scroll
+ * to the title and highlight it; one without support just opens the page. */
+const CODE_URL = 'https://sites.google.com/site/jamescmorley/code'
+  + '#:~:text=Diminishing%20Monetary%20Potency%20under%20Fiscal%20Dominance:%20A%20Bayesian%20Local%20Projections%20Analysis';
 
 /** Cycles system → light → dark; the choice is remembered by MUI. */
 function ThemeToggle() {

@@ -45,12 +45,15 @@ export interface DataState {
 
 
 /** The New Zealand application in the original run script: the Romer-Romer type
- * shock proxies for the OCR; world variables are block exogenous controls. */
+ * shock proxies for the OCR; world variables are block exogenous controls. Its
+ * impact sign restrictions are on (after a contractionary shock the OCR rises,
+ * GDP and inflation fall and the TWI appreciates); other data starts with none. */
 const NZ_EXAMPLE = {
   url: `${import.meta.env.BASE_URL}examples/nz_quarterly.csv`,
   roles: { RR_shock: 'shock', OCR: 'response', GDP: 'response', Inflation: 'response', TWI: 'response',
            World_IP: 'control', Oil: 'control', Commodities: 'control' } as Record<string, Role>,
   units: { OCR: 'ppts', GDP: 'log', Inflation: 'ppts', TWI: 'log' } as Record<string, string>,
+  signs: { OCR: 1, GDP: -1, Inflation: -1, TWI: 1 } as Record<string, ImpactSign>,
   proxied: 'OCR',
 };
 
@@ -213,6 +216,7 @@ export default function DataStep({ state, setState }: {
       const example = parseTable(await resp.text());
       const fresh = example.names.map((c) => ({
         ...newSpec('upload', c, c, NZ_EXAMPLE.roles[c] ?? 'response'), units: NZ_EXAMPLE.units[c] ?? '',
+        impactSign: NZ_EXAMPLE.signs[c] ?? 0,
       }));
       setState({ frequency: 'q', table: example, specs: fresh,
                  proxiedKey: fresh.find((s) => s.name === NZ_EXAMPLE.proxied)?.key ?? null });

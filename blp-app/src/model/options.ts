@@ -2,13 +2,24 @@ import type { Frequency, Identification, ModelOptions } from '../types';
 
 export const DEFAULT_H_MAX: Record<Frequency, number> = { q: 20, m: 60 };
 export const H_MAX_LIMIT: Record<Frequency, number> = { q: 40, m: 120 };
+/** Lags of the responses and controls (p): a year by default, up to two years. */
+export const DEFAULT_P: Record<Frequency, number> = { q: 4, m: 12 };
+export const P_LIMIT: Record<Frequency, number> = { q: 8, m: 24 };
+/** Most lagged previous-horizon disturbances (K) for a horizon: half of it,
+ * as MATLAB's round(h_max/2). Whether K is large enough shows in the serial
+ * correlation of order K+1, which only horizons h ≥ K+1 can show. Mirrors
+ * max_scc_lags in server/blp_api/options.py. */
+export function maxSccLags(hMax: number): number {
+  return Math.max(1, Math.floor((hMax + 1) / 2));
+}
 /** Shape-prior peak horizon from the paper: 6 quarters, 18 months. */
 export const DEFAULT_PEAK: Record<Frequency, number> = { q: 6, m: 18 };
 
-/** Defaults from the original MATLAB run script (see server/blp_api/options.py). */
+/** Defaults of the MATLAB code (blp_defaults.m; see server/blp_api/options.py). */
 export function defaultOptions(frequency: Frequency): ModelOptions {
   return {
-    p: 4,
+    p: DEFAULT_P[frequency],
+    scc_lags: 1,
     h_max: DEFAULT_H_MAX[frequency],
     peak: DEFAULT_PEAK[frequency],
     trend: true,
@@ -50,5 +61,6 @@ export function applyGating(opts: ModelOptions): ModelOptions {
   if (avail.identification[next.identification]) next.identification = 'raw';
   if (avail.impactPrior) next.impact_prior = false;
   next.peak = Math.min(Math.max(next.peak, 1), next.h_max); // the peak must lie within the horizon
+  next.scc_lags = Math.min(Math.max(next.scc_lags, 1), maxSccLags(next.h_max));
   return next;
 }

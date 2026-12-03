@@ -1,9 +1,9 @@
 import {
-  Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, Link, MenuItem, Paper, Radio, RadioGroup, Stack,
+  Box, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, Link, MenuItem, Paper, Radio, RadioGroup, Stack,
   Switch, TextField, Typography,
 } from '@mui/material';
 import { useState, type ReactNode } from 'react';
-import { availability, DEFAULT_PEAK, H_MAX_LIMIT } from '../model/options';
+import { availability, DEFAULT_P, DEFAULT_PEAK, H_MAX_LIMIT, maxSccLags, P_LIMIT } from '../model/options';
 import type { Frequency, Identification, ModelOptions } from '../types';
 
 interface Props {
@@ -61,6 +61,7 @@ export function SpecificationStep({ options, frequency, onChange }: Props) {
   const set = onChange;
   const avail = availability(options);
   const unit = frequency === 'q' ? 'quarters' : 'months';
+  const maxK = maxSccLags(options.h_max);
   const idOptions: { value: Identification; label: string; help: string }[] = [
     { value: 'raw', label: 'Raw responses', help: 'Responses to a one-unit change in the shock series.' },
     { value: 'normalize', label: 'Unit-normalized responses',
@@ -73,16 +74,23 @@ export function SpecificationStep({ options, frequency, onChange }: Props) {
     <Stack spacing={3}>
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
         <Typography variant="subtitle1" sx={{ mb: 2 }}>Projection settings</Typography>
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
-          <TextField select size="small" label="Lags of controls (p)" value={options.p} sx={{ minWidth: 200 }}
-                     onChange={(e) => set({ p: Number(e.target.value) })}
-                     helperText="Lags of the responses and block exogenous controls">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((p) => <MenuItem key={p} value={p}>{p}</MenuItem>)}
-          </TextField>
+        {/* Equal columns, so the fields line up and their notes wrap under them */}
+        <Box sx={{ display: 'grid', gap: 2, mb: 3, gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' } }}>
+          {/* The horizon first: it sets how many serial correlation control lags are allowed */}
           <WholeNumberField label={`Maximum horizon (${unit})`} value={options.h_max} min={1}
-                            max={H_MAX_LIMIT[frequency]} onCommit={(v) => set({ h_max: v })} sx={{ minWidth: 200 }}
+                            max={H_MAX_LIMIT[frequency]} onCommit={(v) => set({ h_max: v })}
                             helperText={`Default 5 years (${frequency === 'q' ? 20 : 60} ${unit})`} />
-        </Stack>
+          <WholeNumberField label="Lags of serial correlation controls (K)" value={options.scc_lags} min={1} max={maxK}
+                            onCommit={(v) => set({ scc_lags: v })}
+                            helperText={<>Maximum lags of previous horizon disturbances to include, or <i>h</i> lags
+                              if <i>h</i> &lt; K. Default 1; up to {maxK} for this horizon</>} />
+          <TextField select size="small" label="Lags of other controls (p)" value={options.p}
+                     onChange={(e) => set({ p: Number(e.target.value) })}
+                     helperText={`Lags of the responses and block exogenous controls. Default ${DEFAULT_P[frequency]}`}>
+            {Array.from({ length: P_LIMIT[frequency] }, (_, i) => i + 1)
+              .map((p) => <MenuItem key={p} value={p}>{p}</MenuItem>)}
+          </TextField>
+        </Box>
         <Stack spacing={1.5}>
           <Toggle label="Time trend" checked={options.trend} onChange={(v) => set({ trend: v })}
                   help="Include a linear time trend with the intercept in every regression." />
@@ -158,8 +166,9 @@ export function PriorsStep({ options, frequency, onChange }: Props) {
         </Stack>
       </Paper>
       <Typography variant="body2" color="text.secondary">
-        Fixed as in the paper: Minnesota-type prior on residual variances, serial correlation control using the
-        previous-horizon disturbance, 500 burn-in and 1,500 retained Gibbs draws (seed 9999), 68% equal-tailed bands.
+        Fixed here: Minnesota-type prior on residual variances, serial correlation control using previous-horizon
+        disturbances, 25 burn-in and 475 retained Gibbs draws (seed 9999), 68% equal-tailed bands. The draws are close
+        to independent, so results are close to those of longer runs; the MATLAB code takes any number of draws.
       </Typography>
     </Stack>
   );
