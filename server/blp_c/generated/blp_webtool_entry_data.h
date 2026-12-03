@@ -26,6 +26,7 @@ extern rtRunTimeErrorInfo emlrtRTEI;
 extern rtRunTimeErrorInfo c_emlrtRTEI;
 extern rtRunTimeErrorInfo f_emlrtRTEI;
 extern rtRunTimeErrorInfo j_emlrtRTEI;
+extern const char cv[11];
 extern bool isInitialized_blp_webtool_entry;
 
 #endif

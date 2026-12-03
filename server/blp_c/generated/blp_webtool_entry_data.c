@@ -38,6 +38,8 @@ rtRunTimeErrorInfo j_emlrtRTEI = {
     "sqrt" /* fName */
 };
 
+const char cv[11] = {'d', 'i', 's', 't', 'u', 'r', 'b', 'a', 'n', 'c', 'e'};
+
 bool isInitialized_blp_webtool_entry = false;
 
 /* End of code generation (blp_webtool_entry_data.c) */

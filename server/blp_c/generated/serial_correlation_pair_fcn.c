@@ -14,14 +14,17 @@
 #include "blp_webtool_entry_emxutil.h"
 #include "blp_webtool_entry_rtwutil.h"
 #include "blp_webtool_entry_types.h"
+#include "colon.h"
 #include "indexShapeCheck.h"
 #include "rt_nonfinite.h"
 #include "sum.h"
+#include "rt_nonfinite.h"
+#include <math.h>
 #include <string.h>
 
 /* Function Definitions */
 void serial_correlation_pair_fcn(const emxArray_real_T *tmpm1,
-                                 double corr_out[3])
+                                 const double orders[3], double corr_out[3])
 {
   static rtBoundsCheckInfo m_emlrtBCI = {
       41,                           /* lineNo */
@@ -46,7 +49,6 @@ void serial_correlation_pair_fcn(const emxArray_real_T *tmpm1,
       41,                           /* lineNo */
       "serial_correlation_pair_fcn" /* fName */
   };
-  static const signed char iv[3] = {1, 2, 5};
   emxArray_real_T *b_tmpm1;
   emxArray_real_T *idx_lag;
   emxArray_real_T *idx_now;
@@ -54,7 +56,7 @@ void serial_correlation_pair_fcn(const emxArray_real_T *tmpm1,
   double *b_tmpm1_data;
   double *idx_lag_data;
   double *idx_now_data;
-  int i2;
+  int i1;
   int nnn;
   int oi;
   tmpm1_data = tmpm1->data;
@@ -93,79 +95,86 @@ void serial_correlation_pair_fcn(const emxArray_real_T *tmpm1,
   emxInit_real_T(&b_tmpm1, 1);
   for (oi = 0; oi < 3; oi++) {
     double cov_out;
-    int b_loop_ub;
-    int i1;
+    int i;
     int loop_ub;
-    signed char i;
-    i = iv[oi];
-    if (nnn < i + 1) {
+    cov_out = orders[oi] + 1.0;
+    if (nnn < cov_out) {
       idx_now->size[0] = 1;
       idx_now->size[1] = 0;
-    } else {
-      loop_ub = idx_now->size[0] * idx_now->size[1];
+    } else if (rtIsInf(cov_out) && (cov_out == nnn)) {
+      i = idx_now->size[0] * idx_now->size[1];
       idx_now->size[0] = 1;
-      i1 = nnn - i;
-      idx_now->size[1] = i1;
-      emxEnsureCapacity_real_T(idx_now, loop_ub);
+      idx_now->size[1] = 1;
+      emxEnsureCapacity_real_T(idx_now, i);
       idx_now_data = idx_now->data;
-      loop_ub = i1 - 1;
-      for (i2 = 0; i2 <= loop_ub; i2++) {
-        idx_now_data[i2] = ((unsigned int)i + (unsigned int)i2) + 1U;
+      idx_now_data[0] = rtNaN;
+    } else if (floor(cov_out) == cov_out) {
+      i = idx_now->size[0] * idx_now->size[1];
+      idx_now->size[0] = 1;
+      loop_ub = (int)((double)nnn - cov_out);
+      idx_now->size[1] = loop_ub + 1;
+      emxEnsureCapacity_real_T(idx_now, i);
+      idx_now_data = idx_now->data;
+      for (i1 = 0; i1 <= loop_ub; i1++) {
+        idx_now_data[i1] = cov_out + (double)i1;
       }
+    } else {
+      eml_float_colon(cov_out, nnn, idx_now);
+      idx_now_data = idx_now->data;
     }
-    loop_ub = idx_lag->size[0] * idx_lag->size[1];
+    i = idx_lag->size[0] * idx_lag->size[1];
     idx_lag->size[0] = 1;
-    b_loop_ub = idx_now->size[1];
+    loop_ub = idx_now->size[1];
     idx_lag->size[1] = idx_now->size[1];
-    emxEnsureCapacity_real_T(idx_lag, loop_ub);
+    emxEnsureCapacity_real_T(idx_lag, i);
     idx_lag_data = idx_lag->data;
-    for (i2 = 0; i2 < b_loop_ub; i2++) {
-      idx_lag_data[i2] = idx_now_data[i2] - ((double)(i + 1) - 1.0);
+    for (i1 = 0; i1 < loop_ub; i1++) {
+      idx_lag_data[i1] = idx_now_data[i1] - orders[oi];
     }
     indexShapeCheck(nnn, idx_now->size);
     indexShapeCheck(nnn, idx_lag->size);
-    for (i2 = 0; i2 < b_loop_ub; i2++) {
-      i1 = (int)idx_now_data[i2];
-      if (idx_now_data[i2] != i1) {
-        rtIntegerError(idx_now_data[i2], &b_emlrtDCI);
+    for (i1 = 0; i1 < loop_ub; i1++) {
+      if (idx_now_data[i1] != (int)floor(idx_now_data[i1])) {
+        rtIntegerError(idx_now_data[i1], &b_emlrtDCI);
       }
-      if ((i1 < 1) || (i1 > nnn)) {
-        rtDynamicBoundsError(i1, 1, nnn, &m_emlrtBCI);
-      }
-    }
-    for (i2 = 0; i2 < b_loop_ub; i2++) {
-      loop_ub = (int)idx_lag_data[i2];
-      if (idx_lag_data[i2] != loop_ub) {
-        rtIntegerError(idx_lag_data[i2], &c_emlrtDCI);
-      }
-      if ((loop_ub < 1) || (loop_ub > nnn)) {
-        rtDynamicBoundsError(loop_ub, 1, nnn, &n_emlrtBCI);
+      i = (int)idx_now_data[i1];
+      if ((i < 1) || (i > nnn)) {
+        rtDynamicBoundsError(i, 1, nnn, &m_emlrtBCI);
       }
     }
-    loop_ub = b_tmpm1->size[0];
+    for (i1 = 0; i1 < loop_ub; i1++) {
+      if (idx_lag_data[i1] != (int)floor(idx_lag_data[i1])) {
+        rtIntegerError(idx_lag_data[i1], &c_emlrtDCI);
+      }
+      i = (int)idx_lag_data[i1];
+      if ((i < 1) || (i > nnn)) {
+        rtDynamicBoundsError(i, 1, nnn, &n_emlrtBCI);
+      }
+    }
+    i = b_tmpm1->size[0];
     b_tmpm1->size[0] = idx_now->size[1];
-    emxEnsureCapacity_real_T(b_tmpm1, loop_ub);
+    emxEnsureCapacity_real_T(b_tmpm1, i);
     b_tmpm1_data = b_tmpm1->data;
-    for (i2 = 0; i2 < b_loop_ub; i2++) {
-      b_tmpm1_data[i2] = tmpm1_data[(int)idx_now_data[i2] - 1] *
-                         tmpm1_data[(int)idx_lag_data[i2] - 1];
+    for (i1 = 0; i1 < loop_ub; i1++) {
+      b_tmpm1_data[i1] = tmpm1_data[(int)idx_now_data[i1] - 1] *
+                         tmpm1_data[(int)idx_lag_data[i1] - 1];
     }
     cov_out = sum(b_tmpm1);
     indexShapeCheck(nnn, idx_now->size);
     indexShapeCheck(nnn, idx_now->size);
-    loop_ub = b_tmpm1->size[0];
+    i = b_tmpm1->size[0];
     b_tmpm1->size[0] = idx_now->size[1];
-    emxEnsureCapacity_real_T(b_tmpm1, loop_ub);
+    emxEnsureCapacity_real_T(b_tmpm1, i);
     b_tmpm1_data = b_tmpm1->data;
-    for (i2 = 0; i2 < b_loop_ub; i2++) {
-      loop_ub = (int)idx_now_data[i2];
-      if ((loop_ub < 1) || (loop_ub > nnn)) {
-        rtDynamicBoundsError(loop_ub, 1, nnn, &o_emlrtBCI);
+    for (i1 = 0; i1 < loop_ub; i1++) {
+      i = (int)idx_now_data[i1];
+      if ((i < 1) || (i > nnn)) {
+        rtDynamicBoundsError(i, 1, nnn, &o_emlrtBCI);
       }
-      b_tmpm1_data[i2] = tmpm1_data[loop_ub - 1];
+      b_tmpm1_data[i1] = tmpm1_data[i - 1];
     }
-    for (i2 = 0; i2 < b_loop_ub; i2++) {
-      b_tmpm1_data[i2] *= b_tmpm1_data[i2];
+    for (i1 = 0; i1 < loop_ub; i1++) {
+      b_tmpm1_data[i1] *= b_tmpm1_data[i1];
     }
     double var_out;
     var_out = sum(b_tmpm1);

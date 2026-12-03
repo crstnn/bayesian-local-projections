@@ -27,7 +27,7 @@ extern "C" {
 
 /* Function Declarations */
 void serial_correlation_pair_fcn(const emxArray_real_T *tmpm1,
-                                 double corr_out[3]);
+                                 const double orders[3], double corr_out[3]);
 
 #ifdef __cplusplus
 }

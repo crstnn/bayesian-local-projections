@@ -28,7 +28,7 @@ extern "C" {
 /* Function Declarations */
 void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables,
                            const emxArray_real_T *shock_series,
-                           const d_struct_T *opts, struct_T *out);
+                           const f_struct_T *opts, struct_T *out);
 
 void binary_expand_op_10(emxArray_real_T *in1, const emxArray_real_T *in2,
                          int in3, int in4, int in5, int in6);

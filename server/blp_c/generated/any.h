@@ -26,7 +26,7 @@ extern "C" {
 #endif
 
 /* Function Declarations */
-bool any(const bool x_data[], int x_size);
+bool any(const emxArray_boolean_T *x);
 
 void b_any(const emxArray_boolean_T *x, emxArray_boolean_T *y);
 
