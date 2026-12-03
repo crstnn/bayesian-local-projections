@@ -17,6 +17,7 @@ SOURCES = [
     ROOT / "linear-blp-matlab-code" / "BLP_gibbs_linear_core.m",
     # blp_estimate.m is the compiled estimation (the web tool's entry point calls it)
     ROOT / "linear-blp-matlab-code" / "blp_estimate.m",
+    ROOT / "linear-blp-matlab-code" / "blp_defaults.m",
     # check_reference.m runs the NZ script against the web tool's entry point
     ROOT / "linear-blp-matlab-code" / "BLP_Gibbs_linear_NZ_run.m",
     ROOT / "linear-blp-matlab-code" / "data_NZ.xlsx",

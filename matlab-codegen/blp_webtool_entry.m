@@ -6,8 +6,7 @@ function [R, S] = blp_webtool_entry(endog, shock, bx, sign_restr, settings) %#co
 %   Turns the web tool's numeric settings into options for blp_estimate.m
 %   (in ../linear-blp-matlab-code, the single source of truth for the
 %   econometrics) and packs its results into one matrix. Settings the web
-%   tool doesn't expose take blp_estimate's defaults, i.e. the values of
-%   BLP_Gibbs_linear_NZ_run.m.
+%   tool doesn't expose take their defaults in blp_defaults.m.
 %
 %   Inputs
 %     endog      T x N   response variables (N <= 5); column 1 is the proxied
@@ -15,23 +14,29 @@ function [R, S] = blp_webtool_entry(endog, shock, bx, sign_restr, settings) %#co
 %     shock      T x 1   shock / proxy series
 %     bx         T x nbx block exogenous controls (0 <= nbx <= 5)
 %     sign_restr N x 1   impact sign restriction per response (+1, -1, 0)
-%     settings   1 x 18  see the SETTINGS table below
+%     settings   1 x 19  see the SETTINGS table below
 %
 %   Outputs
 %     R  (h_max+1) x (7*l*N + 12*N) result blocks, see RESULT LAYOUT below
-%     S  1 x 7  [avg_corrh avg_corr1 avg_corr2 l k N h_max]
+%     S  1 x 10 [avg_corrh avg_corr1 avg_corr2 l k N h_max sc_orders(1:3)]
+%        avg_corr2 is the average of order sc_orders(2); sc_orders are the
+%        orders of the three serial correlation blocks of R: [1, L+1, L+4]
+%        for L = min(scc_lags, h_max) lagged previous-horizon disturbances
 %
 %   SETTINGS (index: name)
 %     1 p | 2 h_max | 3 monthly | 4 proxy_first | 5 trend | 6 ps_ld
 %     7 leads | 8 sign_asymmetry | 9 normalize | 10 iv | 11 smoothing
 %     12 impact_prior | 13 prior_only | 14 seed | 15 N0 | 16 MM
 %     17 progress_every | 18 peak (shape-prior peak horizon; 0 = the
-%     default for the frequency: 6 quarters or 18 months)
+%     default for the frequency: 6 quarters or 18 months) | 19 scc_lags
+%     (number of lagged previous-horizon disturbances, K in the paper)
 %
 %   RESULT LAYOUT (column blocks of R, in order; w = l*N)
 %     LP point, LP lower, LP upper                       3 blocks of width w
 %     BLP mean, BLP median, BLP lower, BLP upper         4 blocks of width w
-%     SC1 mean/lower/upper, SC2 ..., SC5 ...             9 blocks of width N
+%     SC mean/lower/upper for each order in sc_orders    9 blocks of width N
+%                                  (NaN where undefined: LP-IV, proxied
+%                                  variable, horizon 0)
 %     Compare (positive vs negative shock) mean/lo/up    3 blocks of width N
 %                                                      (zeros unless l = 2)
 
@@ -58,6 +63,7 @@ opts.seed = settings(14);
 opts.N0 = settings(15);
 opts.MM = settings(16);
 opts.print_every = settings(17);
+opts.scc_lags = settings(19);
 opts.verbose = false;
 opts.show_progress = true;           % progress reaches the web tool via coder.ceval
 % (Fields are only written here, never read: MATLAB Coder fixes a struct's
@@ -65,9 +71,9 @@ opts.show_progress = true;           % progress reaches the web tool via coder.c
 if settings(18) > 0
     opts.peak = settings(18);        % user-chosen peak horizon
 elseif settings(3) ~= 0
-    opts.peak = 18;                  % blp_estimate's monthly default
+    opts.peak = 18;                  % the monthly default in blp_defaults.m
 else
-    opts.peak = 6;                   % blp_estimate's quarterly default
+    opts.peak = 6;                   % the quarterly default in blp_defaults.m
 end
 opts.controls = 0;
 opts.dummies1 = zeros(T, 1);
@@ -93,5 +99,5 @@ R = [est.irfs, est.irfs_lower, est.irfs_upper, ...
      est.Bayes_irfs, est.Bayes_irfs_median, est.Bayes_irfs_lower, est.Bayes_irfs_upper, ...
      est.sc_pe, est.sc_lower, est.sc_upper, est.sc2_pe, est.sc2_lower, est.sc2_upper, ...
      est.sc5_pe, est.sc5_lower, est.sc5_upper, compare];
-S = [est.avg_corrhmm, est.avg_corrmm, est.avg_corr2mm, est.l, est.k, N, opts.h_max];
+S = [est.avg_corrhmm, est.avg_corrmm, est.avg_corr2mm, est.l, est.k, N, opts.h_max, est.sc_orders];
 end
