@@ -26,6 +26,9 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 # Agreement to ~5 significant digits of each block's magnitude. Real logic
 # errors move results by O(magnitude), so this is far from both.
 EXACT_RTOL_OF_SCALE = 1e-5
+# Statistical agreement: posterior means within this fraction of MATLAB's band
+# width (see statistically_close).
+STATISTICAL_BAND_FRACTION = 0.25
 
 IRF_BLOCKS = ("lp_point", "lp_lower", "lp_upper", "blp_mean", "blp_median", "blp_lower", "blp_upper")
 # sc1/sc2/sc5: the three serial correlation orders reported ([1, L+1, L+4], i.e.
@@ -109,6 +112,29 @@ def compare_exact(actual: np.ndarray, expected: np.ndarray) -> tuple[float, floa
     max_diff = float(np.max(diff))
     return max_diff, max_diff / scale, bool(max_diff <= EXACT_RTOL_OF_SCALE * scale + 1e-12)
 
+
+
+def statistically_close(actual_mean: np.ndarray, expected_mean: np.ndarray,
+                        expected_lower: np.ndarray, expected_upper: np.ndarray) -> np.ndarray:
+    """Elementwise: is the backend's posterior mean within Monte Carlo error of
+    MATLAB's, given MATLAB's equal-tailed band at the same horizon and variable
+    (68%, 99% for prior-only runs, 95% for serial correlations)?
+
+    Returns a boolean array with the shape of expected_mean. Entries that are
+    NaN in both (a statistic that is not defined) count as close.
+    """
+    # Two independent runs of 475 near-independent draws have posterior means
+    # about sqrt(2/475) = 0.065 posterior standard deviations apart. The
+    # narrowest band here (68%) is about 2 standard deviations wide, so a
+    # quarter of the band width is at least 0.5 standard deviations: far more
+    # than chance gives in any of the hundreds of cells compared, and far less
+    # than a logic error, which moves results by about a band width.
+    width = expected_upper - expected_lower
+    floor = 1e-6 * max(1.0, float(np.nanmax(np.abs(expected_mean), initial=0.0)))  # a band of zero width
+    both_undefined = np.isnan(actual_mean) & np.isnan(expected_mean)
+    with np.errstate(invalid="ignore"):
+        close = np.abs(actual_mean - expected_mean) <= STATISTICAL_BAND_FRACTION * width + floor
+    return close | both_undefined
 
 
 def compare_fixture(fx: Fixture, R: np.ndarray, S: np.ndarray) -> list[BlockReport]:

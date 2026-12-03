@@ -160,6 +160,44 @@ def test_unpack_layout():
     json.dumps(out, allow_nan=False)  # valid JSON
 
 
+# --- MATLAB closeness helpers ----------------------------------------------
+
+def test_statistical_closeness_allows_monte_carlo_error_only():
+    from tests.closeness import statistically_close
+    mean = np.array([[1.0, -2.0, np.nan, 0.5]])
+    lower, upper = mean - 1.0, mean + 1.0          # 68% band: one standard deviation each side
+    lower[0, 3] = upper[0, 3] = 0.5                # a band of zero width
+    chance = mean + np.array([[0.065, -0.2, np.nan, 0.0]])   # what a second run could give
+    assert statistically_close(chance, mean, lower, upper).all()
+    moved = mean + np.array([[1.0, 0.0, 0.0, 0.01]])         # a band width out; off a degenerate value
+    assert statistically_close(moved, mean, lower, upper).tolist() == [[False, True, True, False]]
+    # Undefined in one run only is a difference
+    assert not statistically_close(np.array([[np.nan]]), np.array([[1.0]]), np.array([[0.0]]), np.array([[2.0]])).any()
+
+
+def test_a_diverged_sign_restricted_run_is_judged_statistically():
+    from tests.closeness import Fixture, compare_fixture
+    l, N, H = 1, 2, 3
+    w = l * N
+    rng = np.random.default_rng(0)
+    R = rng.standard_normal((H, 7 * w + 12 * N))
+    R[:, 5 * w:6 * w], R[:, 6 * w:7 * w] = R[:, 3 * w:4 * w] - 1, R[:, 3 * w:4 * w] + 1   # BLP band around the mean
+    for k in range(3):                                                                   # and each diagnostic
+        base = 7 * w + 3 * k * N
+        R[:, base + N:base + 2 * N], R[:, base + 2 * N:base + 3 * N] = R[:, base:base + N] - 1, R[:, base:base + N] + 1
+    R[:, 7 * w + 9 * N:] = 0                       # no comparison block with one shock side
+    S = np.array([0.1, 0.2, 0.3, l, 1, N, H - 1, 1, 2, 5])
+    fx = Fixture("case", True, {}, np.zeros((1, N)), np.zeros(1), np.zeros((1, 0)), np.zeros(N), [], R, S)
+    other = R.copy()
+    other[:, 3 * w:7 * w] += 0.05                  # a different chain: Bayesian blocks shift a little
+    reports = {r.block: r for r in compare_fixture(fx, other, S)}
+    assert reports["blp_mean"].mode == "statistical" and all(r.passed for r in reports.values())
+    other[:, 3 * w:4 * w] += 2.0                   # a real difference
+    assert not {r.block: r for r in compare_fixture(fx, other, S)}["blp_mean"].passed
+    fx.restricted = False                          # without sign restrictions the results must match exactly
+    assert not all(r.passed for r in compare_fixture(fx, R + 1e-3, S))
+
+
 # --- security --------------------------------------------------------------
 
 def test_rate_limit_cannot_be_dodged_with_a_forged_forwarded_header(monkeypatch):
