@@ -1,6 +1,7 @@
 """Layer L3: the full HTTP path (validation, request building, the streamed
-run in a child process, result unpacking) reproduces MATLAB. Uses the
-nz_baseline fixture, which has the web tool's fixed 500/1500 draws."""
+run in a child process, result unpacking) reproduces MATLAB. Uses fixtures
+with the web tool's fixed 25/475 draws: the baseline, and LP-IV with three
+lagged disturbances (an undefined statistic, and other diagnostic orders)."""
 
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ def options_from_settings(s: list[float]) -> dict:
             "piger_stockwell": bool(s[5]), "leads": bool(s[6]), "sign_asymmetry": bool(s[7]),
             "identification": ident, "prior": "shape" if s[10] else "uninformative",
             "impact_prior": bool(s[11]), "prior_only": bool(s[12]),
-            **({"peak": int(s[17])} if s[17] > 0 else {})}
+            "scc_lags": int(s[18]), **({"peak": int(s[17])} if s[17] > 0 else {})}
 
 
 def payload_from_fixture(fx: Fixture) -> dict:
@@ -44,8 +45,10 @@ def run_stream(client, payload) -> list[dict]:
 
 
 def assert_nested_close(got, want, path=""):
-    got, want = np.asarray(got, dtype=float), np.asarray(want, dtype=float)
+    got, want = np.asarray(got, dtype=float), np.asarray(want, dtype=float)  # None (undefined) becomes NaN
     assert got.shape == want.shape, f"{path}: shape {got.shape} vs {want.shape}"
+    assert np.array_equal(np.isnan(got), np.isnan(want)), f"{path}: undefined in different places"
+    got, want = got[~np.isnan(want)], want[~np.isnan(want)]
     scale = float(np.max(np.abs(want))) if want.size else 1.0
     assert np.max(np.abs(got - want), initial=0.0) <= EXACT_RTOL_OF_SCALE * max(scale, 1e-300) + 1e-12, path
 
@@ -56,9 +59,10 @@ def client(lib_path):
     return app.test_client()
 
 
-def test_api_run_matches_matlab(client):
-    fx = Fixture.load(FIXTURES / "nz_baseline.json")
-    assert fx.settings[14:16] == [BURN_IN, KEEP], "nz_baseline must use the web tool's draws"
+@pytest.mark.parametrize("name,orders", [("nz_baseline", [1, 2, 5]), ("nz_iv_scc_lags_3", [1, 4, 7])])
+def test_api_run_matches_matlab(client, name, orders):
+    fx = Fixture.load(FIXTURES / f"{name}.json")
+    assert fx.settings[14:16] == [BURN_IN, KEEP], f"{name} must use the web tool's draws"
 
     lines = run_stream(client, payload_from_fixture(fx))
     kinds = [line["type"] for line in lines]
@@ -71,9 +75,12 @@ def test_api_run_matches_matlab(client):
     for group in ("lp", "blp"):
         for key in want[group]:
             assert_nested_close(got[group][key], want[group][key], f"{group}.{key}")
-    for order, blocks in want["serial_correlation"].items():
-        for key in blocks:
-            assert_nested_close(got["serial_correlation"][order][key], blocks[key], f"sc.{order}.{key}")
+    assert [sc["order"] for sc in got["serial_correlation"]] == orders
+    for got_sc, want_sc in zip(got["serial_correlation"], want["serial_correlation"]):
+        for key in ("mean", "lower", "upper"):
+            assert_nested_close(got_sc[key], want_sc[key], f"sc.{want_sc['order']}.{key}")
+    if name == "nz_iv_scc_lags_3":  # LP-IV: nothing is estimated for the proxied variable at horizon 0
+        assert all(sc["mean"][0][0] is None and sc["mean"][1][0] is not None for sc in got["serial_correlation"])
     for key, value in want["summary"].items():
         assert abs(got["summary"][key] - value) <= 1e-8, key
 

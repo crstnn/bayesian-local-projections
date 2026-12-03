@@ -7,11 +7,13 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
-# Fixed in the web tool (see BLP_Gibbs_linear_NZ_run.m): seed for
-# reproducibility and 500 burn-in + 1500 retained Gibbs draws.
+# Fixed in the web tool (see blp_defaults.m and the run scripts): seed for
+# reproducibility and 25 burn-in + 475 retained Gibbs draws. The draws are
+# close to independent, so results are close to those of longer runs; the
+# MATLAB code takes any number.
 SEED = 9999
-BURN_IN = 500
-KEEP = 1500
+BURN_IN = 25
+KEEP = 475
 PROGRESS_EVERY = 20
 
 MAX_RESPONSES = 5
@@ -19,6 +21,9 @@ MAX_CONTROLS = 5
 MAX_OBSERVATIONS = 2000  # 500 years quarterly, 166 monthly: bounds memory and run time
 H_MAX_LIMIT = {"q": 40, "m": 120}
 DEFAULT_H_MAX = {"q": 20, "m": 60}
+# Lags of the responses and controls (p): a year by default, up to two years
+DEFAULT_P = {"q": 4, "m": 12}
+P_LIMIT = {"q": 8, "m": 24}
 # Shape-prior peak horizon: the paper's values (run script), in periods
 DEFAULT_PEAK = {"q": 6, "m": 18}
 
@@ -34,6 +39,7 @@ class OptionsError(ValueError):
 class ModelOptions:
     frequency: Literal["q", "m"] = "q"
     p: int = 4
+    scc_lags: int = 1
     h_max: int = 20
     peak: int = 6
     trend: bool = True
@@ -76,8 +82,9 @@ def parse_options(raw: dict[str, Any] | None) -> ModelOptions:
                 raise OptionsError(f"Option '{name}' must be true or false.")
             values[name] = raw[name]
 
-    values["p"] = _int_option(raw, "p", 4, 1, 8)
+    values["p"] = _int_option(raw, "p", DEFAULT_P[frequency], 1, P_LIMIT[frequency])
     values["h_max"] = _int_option(raw, "h_max", DEFAULT_H_MAX[frequency], 1, H_MAX_LIMIT[frequency])
+    values["scc_lags"] = _int_option(raw, "scc_lags", 1, 1, max_scc_lags(values["h_max"]))
     values["peak"] = _int_option(raw, "peak", min(DEFAULT_PEAK[frequency], values["h_max"]), 1, values["h_max"])
 
     identification = raw.get("identification", "raw")
@@ -102,6 +109,14 @@ def parse_options(raw: dict[str, Any] | None) -> ModelOptions:
     return opts
 
 
+def max_scc_lags(h_max: int) -> int:
+    """Most lagged previous-horizon disturbances (K) the API accepts: half the
+    horizon, rounded as MATLAB's round(h_max/2). The diagnostic for whether K
+    is large enough is the serial correlation of order K+1, which only
+    horizons h >= K+1 can show, so a larger K would leave too few to check."""
+    return max(1, (h_max + 1) // 2)
+
+
 def _int_option(raw: dict[str, Any], name: str, default: int, lo: int, hi: int) -> int:
     value = raw.get(name, default)
     if isinstance(value, bool) or not isinstance(value, int) or not lo <= value <= hi:
@@ -110,7 +125,7 @@ def _int_option(raw: dict[str, Any], name: str, default: int, lo: int, hi: int) 
 
 
 def settings_vector(opts: ModelOptions) -> list[float]:
-    """The 1x18 settings vector documented in blp_webtool_entry.m."""
+    """The 1x19 settings vector documented in blp_webtool_entry.m."""
     return [
         float(opts.p),
         float(opts.h_max),
@@ -130,6 +145,7 @@ def settings_vector(opts: ModelOptions) -> list[float]:
         float(KEEP),
         float(PROGRESS_EVERY),
         float(opts.peak),
+        float(opts.scc_lags),
     ]
 
 
@@ -139,7 +155,7 @@ def min_observations(opts: ModelOptions, n_resp: int, n_controls: int) -> int:
     k = 2 if opts.sign_asymmetry else 1
     per_lag = n_resp + n_controls + (k if opts.leads else 0)
     regressors = k + 1 + int(opts.trend) + n_controls + opts.p * per_lag
-    regressors += 1  # serial correlation control (h > 0)
+    regressors += min(opts.scc_lags, opts.h_max)  # serial correlation controls (horizon h has min(h, K))
     if opts.leads:
         regressors += k * min(opts.p, opts.h_max)
     if opts.identification == "iv":

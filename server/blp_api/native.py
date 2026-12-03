@@ -4,8 +4,8 @@ C signature (server/blp_c/generated/blp_webtool_entry.h):
 
     void blp_webtool_entry(const emxArray_real_T *endog, const emxArray_real_T *shock,
                            const emxArray_real_T *bx, const double sign_restr_data[],
-                           const int sign_restr_size[1], const double settings[18],
-                           emxArray_real_T *R, double S[7]);
+                           const int sign_restr_size[1], const double settings[19],
+                           emxArray_real_T *R, double S[10]);
 
 Arrays are column-major (MATLAB order). The generated emxAPI functions create
 and free emxArrays so ownership stays with the library's own allocator.
@@ -25,8 +25,8 @@ from typing import Callable
 
 import numpy as np
 
-N_SETTINGS = 18
-N_SUMMARY = 7
+N_SETTINGS = 19
+N_SUMMARY = 10
 MAX_SIGN = 5
 
 ProgressCallback = Callable[[int, int], None]
