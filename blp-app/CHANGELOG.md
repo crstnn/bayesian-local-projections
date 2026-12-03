@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.17.0 (2026-12-03)
+
+### Features
+
+- **ui:** header links to the paper and code, a draws note and the theme switch in the footer (a5e6258)
+
+### Refactoring
+
+- **ui:** trim comments in the header and draws note (4902e79)
+
 ## 0.16.1 (2026-11-28)
 
 ### Bug fixes
