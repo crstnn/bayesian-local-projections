@@ -95,7 +95,6 @@ export default function App() {
                 </Stack>
               </Box>
             </Stack>
-            <ThemeToggle />
           </Stack>
         </Container>
       </Box>
@@ -158,6 +157,8 @@ export default function App() {
           <Link href="https://crstnn.github.io/" target="_blank" rel="noopener noreferrer" underline="hover"
                 color="inherit">Cristian Corrado</Link>
         </Typography>
+        {/* Out of the way down here: most people never need it */}
+        <Box sx={{ mt: 1 }}><ThemeToggle /></Box>
       </Box>
     </Box>
   );
@@ -172,7 +173,7 @@ const PAPER_URL = `${SITE}/research#:~:text=Diminishing%20Monetary%20Potency,wit
 /** Title, authors and the line with the zip file. */
 const CODE_URL = `${SITE}/code#:~:text=Diminishing%20Monetary%20Potency,developed%20in%20paper`;
 /** A little larger than a small chip (24px, 13px text). */
-const LINK_CHIP_SX = { height: 28, fontSize: '0.875rem', '& .MuiChip-icon': { fontSize: 18 } };
+const LINK_CHIP_SX = { height: 28, fontSize: '0.875rem', '& .MuiChip-icon': { fontSize: 18, ml: 1 } };
 
 /** Cycles system → light → dark; the choice is remembered by MUI. */
 function ThemeToggle() {
@@ -184,7 +185,8 @@ function ThemeToggle() {
                  dark: <DarkModeOutlinedIcon /> }[current];
   return (
     <Tooltip title={`Theme: ${current} (switch to ${next})`}>
-      <IconButton onClick={() => setMode(next)} aria-label={`Theme: ${current}. Switch to ${next}.`}>{icon}</IconButton>
+      <IconButton size="small" onClick={() => setMode(next)} aria-label={`Theme: ${current}. Switch to ${next}.`}
+                  sx={{ color: 'text.secondary', '& svg': { fontSize: 18 } }}>{icon}</IconButton>
     </Tooltip>
   );
 }
