@@ -70,15 +70,37 @@ separate and is not affected.
 | Layer | Compares | Result (R2026a) |
 |---|---|---|
 | L0 | `BLP_Gibbs_linear_NZ_run.m` vs the web tool's entry point in MATLAB (`matlab-codegen/check_reference.m`); both call `blp_estimate.m`, so this checks the web tool's settings | **identical** (max difference 0) |
-| L1 | Entry point in MATLAB vs the compiled MEX, 15 option combinations (`matlab-codegen/export_fixtures.m`) | max difference 4e-14 to 5e-7 (floating point) |
+| L1 | Entry point in MATLAB vs the compiled MEX, 21 option combinations (`matlab-codegen/export_fixtures.m`) | max difference 4e-14 to 2e-6 (floating point) |
 | L2 | MATLAB results vs the compiled C library called from Python (CI, every commit) | within 1e-5 of each result block's magnitude |
 | L3 | MATLAB results vs the full web API (CI, every commit) | within 1e-5 of each block's magnitude |
 
-The 15 combinations cover: the baseline, unit normalization, LP-IV, Piger-
+The 21 combinations cover: the baseline, the run script's settings (unit
+normalization with impact sign restrictions), unit normalization, LP-IV, Piger-
 Stockwell long differences, no leads/no trend, sign asymmetry (with and without
 IV), the uninformative prior, a different shape-prior peak, prior-only simulation,
 impact sign restrictions, no proxied variable, a single response without controls,
-controls containing exact zeros, and a synthetic monthly dataset with h_max = 60.
+controls containing exact zeros, more lagged previous-horizon disturbances (4 and
+10; 3 with LP-IV; 4 with long differences), and a synthetic monthly dataset with
+h_max = 60, with one lagged disturbance and with 12. All use the web tool's 25 burn-in and 475 retained draws.
+
+A statistic that is not defined is NaN in MATLAB and in the generated code (with
+LP-IV, the serial correlation for the proxied variable at horizon 0). The checks
+require NaN in the same places, and the API sends it as `null`.
+
+## December 2026 update
+
+The update described in `linear-blp-matlab-code/CHANGES_December_2026.txt`
+(`blp_defaults.m`, `_func/scc_prior_fcn.m`, `opts.scc_lags`, the serial
+correlation orders and the monthly example) compiled with MATLAB Coder as it
+came: no edits were needed to `blp_defaults.m`, to the nested `est.opts` or
+anywhere else. For the web tool:
+
+| File | Change |
+|---|---|
+| `matlab-codegen/blp_webtool_entry.m` | Settings vector 1 x 19: entry 19 is `scc_lags`. Summary vector 1 x 10: entries 8 to 10 are `est.sc_orders`, so the web tool labels the serial correlation panels from the code's own orders. |
+| `matlab-codegen/fixture_cases.m` | 25 burn-in and 475 retained draws throughout; six new cases (see below). |
+| `matlab-codegen/check_reference.m` | Compares the run script with the `nz_run_script` case, which has the script's settings (unit normalization and impact sign restrictions). |
+| `matlab-codegen/export_fixtures.m` | MATLAB and MEX must be NaN in the same places. |
 
 ## Keeping future edits compilable
 
