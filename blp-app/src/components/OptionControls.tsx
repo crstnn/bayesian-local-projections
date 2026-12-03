@@ -116,8 +116,6 @@ export function SpecificationStep({ options, frequency, onChange }: Props) {
   );
 }
 
-/** Where to go for more draws or the threshold model: an info icon with a tooltip
- * (shown on tap too, for touch screens). */
 export function DrawsInfo() {
   return (
     <Tooltip enterTouchDelay={0} leaveTouchDelay={4000}
