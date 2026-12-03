@@ -10,6 +10,7 @@ import { chartTokens } from '../theme';
 import type { BlpResult } from '../types';
 import { bandTraces, PLOT_CONFIG, panelLayout, type BandSeries } from './charts';
 import { LoadBoundary } from './LoadBoundary';
+import { DrawsInfo } from './OptionControls';
 import { FadeIn } from './Motion';
 import Plot from './Plot';
 
@@ -123,7 +124,7 @@ function Results({ result }: { result: BlpResult }) {
           {opts.piger_stockwell && <Chip label="Long differences (Piger-Stockwell)" />}
           {opts.sign_asymmetry && <Chip label="Sign asymmetry" />}
           {opts.prior_only && <Chip color="warning" label="Simulated from the prior" />}
-          <Chip variant="outlined" label={`${meta.draws.keep} draws after ${meta.draws.burn_in} burn-in · ${meta.seconds}s`} />
+          <Chip variant="outlined" label={<>{meta.draws.keep} draws after {meta.draws.burn_in} burn-in · {meta.seconds}s<DrawsInfo /></>} />
         </Stack>
         <Stack direction="row" spacing={3} useFlexGap sx={{ mt: 2, flexWrap: 'wrap', rowGap: 0.5 }}>
           <FormControlLabel control={<Switch checked={showLp} onChange={(e) => setShowLp(e.target.checked)} />}
