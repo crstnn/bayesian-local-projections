@@ -22,11 +22,11 @@ ref = run_script(work);               % `clear all` would discard an onCleanup
 cd(old);
 close all force;
 
-% Same configuration as the run script defaults (sign_lag = -1, so no sign
-% restrictions; 500/1500 draws; seed 9999).
+% Same configuration as the run script (unit-normalized responses, impact
+% sign restrictions, 25/475 draws, seed 9999).
 addpath(here, fullfile(src, '_func'), src);
 c = fixture_cases();
-c = c(strcmp({c.name}, 'nz_baseline'));
+c = c(strcmp({c.name}, 'nz_run_script'));
 in = fixture_inputs(c, root);
 [R, S] = blp_webtool_entry(in.endog, in.shock, in.bx, in.sign_restr, in.settings);
 
@@ -36,7 +36,7 @@ got.irfs = blk(1, w, 0);  got.irfs_lower = blk(2, w, 0);  got.irfs_upper = blk(3
 got.Bayes_irfs = blk(4, w, 0);  got.Bayes_irfs_lower = blk(6, w, 0);  got.Bayes_irfs_upper = blk(7, w, 0);
 o = 7*w;
 got.sc_pe = blk(1, N, o);  got.sc_lower = blk(2, N, o);  got.sc_upper = blk(3, N, o);
-got.avg_corrhmm = S(1);  got.avg_corrmm = S(2);  got.avg_corr2mm = S(3);
+got.avg_corrhmm = S(1);  got.avg_corrmm = S(2);  got.avg_corr2mm = S(3);  got.sc_orders = S(8:10);
 
 report = struct();
 for f = fieldnames(got)'
@@ -53,5 +53,6 @@ evalc('run(fullfile(work, ''BLP_Gibbs_linear_NZ_run.m''))');
 ref = struct('irfs', est.irfs, 'irfs_lower', est.irfs_lower, 'irfs_upper', est.irfs_upper, ...
     'Bayes_irfs', est.Bayes_irfs, 'Bayes_irfs_lower', est.Bayes_irfs_lower, 'Bayes_irfs_upper', est.Bayes_irfs_upper, ...
     'sc_pe', est.sc_pe, 'sc_lower', est.sc_lower, 'sc_upper', est.sc_upper, ...
-    'avg_corrhmm', est.avg_corrhmm, 'avg_corrmm', est.avg_corrmm, 'avg_corr2mm', est.avg_corr2mm);
+    'avg_corrhmm', est.avg_corrhmm, 'avg_corrmm', est.avg_corrmm, 'avg_corr2mm', est.avg_corr2mm, ...
+    'sc_orders', est.sc_orders);
 end
