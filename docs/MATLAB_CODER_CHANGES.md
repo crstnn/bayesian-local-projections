@@ -70,15 +70,20 @@ separate and is not affected.
 | Layer | Compares | Result (R2026a) |
 |---|---|---|
 | L0 | `BLP_Gibbs_linear_NZ_run.m` vs the web tool's entry point in MATLAB (`matlab-codegen/check_reference.m`); both call `blp_estimate.m`, so this checks the web tool's settings | **identical** (max difference 0) |
-| L1 | Entry point in MATLAB vs the compiled MEX, 15 option combinations (`matlab-codegen/export_fixtures.m`) | max difference 4e-14 to 5e-7 (floating point) |
+| L1 | Entry point in MATLAB vs the compiled MEX, 21 option combinations (`matlab-codegen/export_fixtures.m`) | max difference 4e-14 to 2e-6 (floating point) |
 | L2 | MATLAB results vs the compiled C library called from Python (CI, every commit) | within 1e-5 of each result block's magnitude |
 | L3 | MATLAB results vs the full web API (CI, every commit) | within 1e-5 of each block's magnitude |
 
-The 15 combinations cover: the baseline, unit normalization, LP-IV, Piger-
+The 21 combinations cover: the baseline, the run script's settings (unit
+normalization with impact sign restrictions), unit normalization, LP-IV, Piger-
 Stockwell long differences, no leads/no trend, sign asymmetry (with and without
 IV), the uninformative prior, a different shape-prior peak, prior-only simulation,
 impact sign restrictions, no proxied variable, a single response without controls,
-controls containing exact zeros, and a synthetic monthly dataset with h_max = 60.
+controls containing exact zeros, more lagged previous-horizon disturbances
+(K = 4 and 10, K = 3 with LP-IV, K = 4 with long differences), and synthetic
+monthly data with h_max = 60 and K = 1 and 12. All use 25 burn-in and 475
+retained draws. NaN (with LP-IV, the proxied variable at horizon 0) must be in
+the same places, and the API sends it as `null`.
 
 ## Keeping future edits compilable
 
