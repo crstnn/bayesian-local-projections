@@ -27,8 +27,9 @@ Pages, estimation on Google Cloud Run; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.
 
 ## Local development
 
-Backend (Python 3.12+ and a C compiler: gcc or clang on macOS/Linux, MinGW gcc on
-Windows). Create the virtualenv in `server/.venv` (the top-level npm scripts
+Backend (Python 3.12+, a C compiler: gcc or clang on macOS/Linux, MinGW gcc on
+Windows; and OpenBLAS: `apt-get install libopenblas-dev liblapacke-dev`,
+`brew install openblas`, or on Windows `python server/blp_c/fetch_openblas.py`). Create the virtualenv in `server/.venv` (the top-level npm scripts
 look for it there) and activate it:
 
 ```bash
@@ -104,7 +105,9 @@ variable, or in the usual install folder) and the backend set up as above.
 How it works: MATLAB Coder's `codegen` command turns the entry point and the
 code it calls into portable C for 64-bit Linux, generated on any OS (no Linux
 machine or VM needed); `packNGo` collects the sources and headers into one
-folder, which is committed. The server compiles it with gcc and needs no MATLAB.
+folder, which is committed. The server compiles it with gcc and needs no MATLAB. Matrix products and
+factorisations in the generated C call OpenBLAS (`matlab-codegen/openblas_blas.m`,
+`openblas_lapack.m`), on one thread.
 
 ## Commits and releases
 

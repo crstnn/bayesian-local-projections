@@ -1,17 +1,22 @@
 # syntax=docker/dockerfile:1
-# Backend image for Cloud Run: compiles the MATLAB Coder generated C with gcc
+# Backend image for Cloud Run: compiles the MATLAB Coder generated C with gcc and OpenBLAS
 # (no MATLAB, no VM) and serves the Flask API with gunicorn over HTTP/2.
 
 FROM python:3.15-slim AS build
 RUN apt-get update \
- && apt-get install -y --no-install-recommends gcc libc6-dev \
+ && apt-get install -y --no-install-recommends gcc libc6-dev libopenblas-dev liblapacke-dev \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY blp_c/ blp_c/
 RUN python blp_c/build_lib.py
 
 FROM python:3.15-slim
-ENV PYTHONUNBUFFERED=1 \
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libopenblas0 liblapacke \
+ && rm -rf /var/lib/apt/lists/*
+# Cloud Run guarantees AVX2 and nothing newer, so OpenBLAS must not pick an AVX-512 kernel
+ENV OPENBLAS_CORETYPE=Haswell \
+    PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     APP_ENV=production \
     BLP_LIB_PATH=/app/blp_c/build/libblp.so
