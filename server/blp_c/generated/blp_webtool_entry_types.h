@@ -81,6 +81,7 @@ typedef struct {
   emxArray_real_T *Bayes_irfs_median;
   emxArray_real_T *Bayes_irfs_lower;
   emxArray_real_T *Bayes_irfs_upper;
+  double sc_orders[3];
   emxArray_real_T *corrmm;
   emxArray_real_T *corr5mm;
   emxArray_real_T *corr2mm;
@@ -126,6 +127,7 @@ typedef struct {
   double N0;
   double MM;
   double print_every;
+  double scc_lags;
   double peak;
   emxArray_real_T *dummies1;
   emxArray_real_T *dummies2;
@@ -137,6 +139,44 @@ typedef struct {
 
 #ifndef typedef_c_struct_T
 #define typedef_c_struct_T
+typedef struct {
+  emxArray_real_T *block_exogenous_controls;
+  emxArray_real_T *dummies1;
+  emxArray_real_T *dummies2;
+  bool sign_asymmetry;
+  double proxy_first;
+  double iv;
+  double p;
+  double h_max;
+  double normalize;
+  double c_level;
+  double ld;
+  double ps;
+  double trend;
+  bool prior_only;
+  double leads;
+  double scc_lags;
+  double mean_decay;
+  double scc_offset;
+  double smoothing;
+  double gamma_lr;
+  double peak;
+  double base;
+  double prior_iv;
+  double impact_prior;
+  double sign_lag;
+  emxArray_real_T_5 sign_restrictions;
+  double N0;
+  double MM;
+  double seed;
+  double print_every;
+  char scc_origin[4];
+  char scc_control[11];
+} c_struct_T;
+#endif /* typedef_c_struct_T */
+
+#ifndef typedef_d_struct_T
+#define typedef_d_struct_T
 typedef struct {
   emxArray_real_T *irfs;
   emxArray_real_T *ses;
@@ -171,8 +211,10 @@ typedef struct {
   double k;
   double l;
   emxArray_real_T_2 norm_sign;
-} c_struct_T;
-#endif /* typedef_c_struct_T */
+  double sc_orders[3];
+  c_struct_T opts;
+} d_struct_T;
+#endif /* typedef_d_struct_T */
 
 #ifndef typedef_rtDoubleCheckInfo
 #define typedef_rtDoubleCheckInfo
@@ -189,39 +231,6 @@ typedef struct {
   const char *fName;
 } rtRunTimeErrorInfo;
 #endif /* typedef_rtRunTimeErrorInfo */
-
-#ifndef typedef_d_struct_T
-#define typedef_d_struct_T
-typedef struct {
-  emxArray_real_T_2 norm_sign;
-  double l;
-  emxArray_real_T *block_exogenous_controls;
-  emxArray_real_T *dummies1;
-  emxArray_real_T *dummies2;
-  double p;
-  double h_max;
-  double iv;
-  double c_level;
-  double ld;
-  double ps;
-  double trend;
-  char scc_origin[4];
-  double leads;
-  double smoothing;
-  double gamma_lr;
-  double peak;
-  double base;
-  double prior_iv;
-  double proxy_first;
-  double impact_prior;
-  double sign_lag;
-  emxArray_real_T_5 sign_restrictions;
-  bool prior_only;
-  double N0;
-  double MM;
-  double print_every;
-} d_struct_T;
-#endif /* typedef_d_struct_T */
 
 #ifndef typedef_rtEqualityCheckInfo
 #define typedef_rtEqualityCheckInfo
@@ -240,6 +249,46 @@ typedef struct {
   const char *fName;
 } rtBoundsCheckInfo;
 #endif /* typedef_rtBoundsCheckInfo */
+
+#ifndef typedef_f_struct_T
+#define typedef_f_struct_T
+typedef struct {
+  emxArray_real_T *block_exogenous_controls;
+  emxArray_real_T *dummies1;
+  emxArray_real_T *dummies2;
+  bool sign_asymmetry;
+  bool monthly;
+  double proxy_first;
+  double iv;
+  double p;
+  double h_max;
+  double normalize;
+  double c_level;
+  double ld;
+  double ps;
+  double trend;
+  bool prior_only;
+  double leads;
+  double scc_lags;
+  double mean_decay;
+  double scc_offset;
+  double smoothing;
+  double gamma_lr;
+  double peak;
+  double base;
+  double prior_iv;
+  double impact_prior;
+  double sign_lag;
+  emxArray_real_T_5 sign_restrictions;
+  double N0;
+  double MM;
+  double seed;
+  double print_every;
+  char scc_control[11];
+  emxArray_real_T_2 norm_sign;
+  double l;
+} f_struct_T;
+#endif /* typedef_f_struct_T */
 
 #endif
 /* End of code generation (blp_webtool_entry_types.h) */

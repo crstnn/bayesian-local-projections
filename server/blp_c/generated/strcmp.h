@@ -29,6 +29,8 @@ void b_strcmp(bool b_bool[2]);
 
 bool c_strcmp(const char a[4]);
 
+void d_strcmp(const char a[11], bool b_bool[2]);
+
 #ifdef __cplusplus
 }
 #endif

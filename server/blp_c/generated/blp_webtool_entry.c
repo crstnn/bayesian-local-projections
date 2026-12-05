@@ -26,25 +26,27 @@
 void blp_webtool_entry(const emxArray_real_T *endog,
                        const emxArray_real_T *shock, const emxArray_real_T *bx,
                        const double sign_restr_data[],
-                       const int sign_restr_size[1], const double settings[18],
-                       emxArray_real_T *R, double S[7])
+                       const int sign_restr_size[1], const double settings[19],
+                       emxArray_real_T *R, double S[10])
 {
   static rtDoubleCheckInfo b_emlrtDCI = {
-      88,                 /* lineNo */
+      94,                 /* lineNo */
       "blp_webtool_entry" /* fName */
   };
   static rtDoubleCheckInfo c_emlrtDCI = {
-      88,                 /* lineNo */
+      94,                 /* lineNo */
       "blp_webtool_entry" /* fName */
   };
   b_struct_T expl_temp;
-  c_struct_T b_expl_temp;
+  d_struct_T b_expl_temp;
+  emxArray_boolean_T c_sign_restr_data;
   emxArray_real_T *compare;
   const double *bx_data;
   double opts_peak;
   double *R_data;
   double *compare_data;
   int b_input_sizes_idx_1;
+  int b_sign_restr_size;
   int e_input_sizes_idx_1;
   int i;
   int i1;
@@ -91,8 +93,7 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   /*    Turns the web tool's numeric settings into options for blp_estimate.m */
   /*    (in ../linear-blp-matlab-code, the single source of truth for the */
   /*    econometrics) and packs its results into one matrix. Settings the web */
-  /*    tool doesn't expose take blp_estimate's defaults, i.e. the values of */
-  /*    BLP_Gibbs_linear_NZ_run.m. */
+  /*    tool doesn't expose take their defaults in blp_defaults.m. */
   /*  */
   /*    Inputs */
   /*      endog      T x N   response variables (N <= 5); column 1 is the
@@ -101,27 +102,37 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   /*      shock      T x 1   shock / proxy series */
   /*      bx         T x nbx block exogenous controls (0 <= nbx <= 5) */
   /*      sign_restr N x 1   impact sign restriction per response (+1, -1, 0) */
-  /*      settings   1 x 18  see the SETTINGS table below */
+  /*      settings   1 x 19  see the SETTINGS table below */
   /*  */
   /*    Outputs */
   /*      R  (h_max+1) x (7*l*N + 12*N) result blocks, see RESULT LAYOUT below
    */
-  /*      S  1 x 7  [avg_corrh avg_corr1 avg_corr2 l k N h_max] */
+  /*      S  1 x 10 [avg_corrh avg_corr1 avg_corr2 l k N h_max sc_orders(1:3)]
+   */
+  /*         avg_corr2 is the average of order sc_orders(2); sc_orders are the
+   */
+  /*         orders of the three serial correlation blocks of R: [1, L+1, L+4]
+   */
+  /*         for L = min(scc_lags, h_max) lagged previous-horizon disturbances
+   */
   /*  */
   /*    SETTINGS (index: name) */
   /*      1 p | 2 h_max | 3 monthly | 4 proxy_first | 5 trend | 6 ps_ld */
   /*      7 leads | 8 sign_asymmetry | 9 normalize | 10 iv | 11 smoothing */
   /*      12 impact_prior | 13 prior_only | 14 seed | 15 N0 | 16 MM */
   /*      17 progress_every | 18 peak (shape-prior peak horizon; 0 = the */
-  /*      default for the frequency: 6 quarters or 18 months) */
+  /*      default for the frequency: 6 quarters or 18 months) | 19 scc_lags */
+  /*      (number of lagged previous-horizon disturbances, K in the paper) */
   /*  */
   /*    RESULT LAYOUT (column blocks of R, in order; w = l*N) */
   /*      LP point, LP lower, LP upper                       3 blocks of width w
    */
   /*      BLP mean, BLP median, BLP lower, BLP upper         4 blocks of width w
    */
-  /*      SC1 mean/lower/upper, SC2 ..., SC5 ...             9 blocks of width N
+  /*      SC mean/lower/upper for each order in sc_orders    9 blocks of width N
    */
+  /*                                   (NaN where undefined: LP-IV, proxied */
+  /*                                   variable, horizon 0) */
   /*      Compare (positive vs negative shock) mean/lo/up    3 blocks of width N
    */
   /*                                                       (zeros unless l = 2)
@@ -138,19 +149,25 @@ void blp_webtool_entry(const emxArray_real_T *endog,
     /*  user-chosen peak horizon */
   } else if (settings[2] != 0.0) {
     opts_peak = 18.0;
-    /*  blp_estimate's monthly default */
+    /*  the monthly default in blp_defaults.m */
   } else {
     opts_peak = 6.0;
-    /*  blp_estimate's quarterly default */
+    /*  the quarterly default in blp_defaults.m */
   }
   input_sizes_idx_1 = endog->size[0];
   /*  No controls arrive as a T x 0 matrix: the code's `~isequal(bx, 0)` test */
   /*  then adds zero columns, the same as the run script's `= 0`. */
   b_input_sizes_idx_1 = sign_restr_size[0];
+  b_sign_restr_size = sign_restr_size[0];
   for (i = 0; i < b_input_sizes_idx_1; i++) {
     b_sign_restr_data[i] = (sign_restr_data[i] != 0.0);
   }
-  if (any(b_sign_restr_data, sign_restr_size[0])) {
+  c_sign_restr_data.data = &b_sign_restr_data[0];
+  c_sign_restr_data.size = &b_sign_restr_size;
+  c_sign_restr_data.allocatedSize = 5;
+  c_sign_restr_data.numDimensions = 1;
+  c_sign_restr_data.canFreeData = false;
+  if (any(&c_sign_restr_data)) {
     opts_sign_lag = 0;
     /*  impact-only restrictions in the web tool */
   } else {
@@ -184,6 +201,7 @@ void blp_webtool_entry(const emxArray_real_T *endog,
     expl_temp.dummies1->data[i] = 0.0;
   }
   expl_temp.peak = opts_peak;
+  expl_temp.scc_lags = settings[18];
   expl_temp.print_every = settings[16];
   expl_temp.MM = settings[15];
   expl_temp.N0 = settings[14];
@@ -771,9 +789,12 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   S[2] = b_expl_temp.avg_corr2mm;
   S[3] = b_expl_temp.l;
   S[4] = b_expl_temp.k;
-  emxFreeStruct_struct_T1(&b_expl_temp);
   S[5] = endog->size[1];
   S[6] = settings[1];
+  S[7] = 1.0;
+  S[8] = b_expl_temp.sc_orders[1];
+  S[9] = b_expl_temp.sc_orders[2];
+  emxFreeStruct_struct_T1(&b_expl_temp);
 }
 
 /* End of code generation (blp_webtool_entry.c) */

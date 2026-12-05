@@ -36,7 +36,7 @@ void eml_float_colon(double a, double b, emxArray_real_T *y)
   ndbl = floor((b - a) + 0.5);
   apnd = a + ndbl;
   cdiff = apnd - b;
-  if (fabs(cdiff) < 4.440892098500626E-16 * fmax(a, b)) {
+  if (fabs(cdiff) < 4.440892098500626E-16 * fmax(fabs(a), b)) {
     ndbl++;
     apnd = b;
   } else if (cdiff > 0.0) {

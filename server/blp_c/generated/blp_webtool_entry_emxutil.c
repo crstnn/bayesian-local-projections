@@ -138,7 +138,7 @@ void emxFreeStruct_struct_T(b_struct_T *pStruct)
   emxFree_real_T(&pStruct->block_exogenous_controls);
 }
 
-void emxFreeStruct_struct_T1(c_struct_T *pStruct)
+void emxFreeStruct_struct_T1(d_struct_T *pStruct)
 {
   emxFree_real_T(&pStruct->irfs);
   emxFree_real_T(&pStruct->ses);
@@ -167,16 +167,24 @@ void emxFreeStruct_struct_T1(c_struct_T *pStruct)
   emxFree_real_T(&pStruct->Bayes_irfs_upper_compare);
   emxFree_real_T(&pStruct->irfmm);
   emxFree_real_T(&pStruct->irfdiffmm);
+  emxFreeStruct_struct_T2(&pStruct->opts);
 }
 
-void emxFreeStruct_struct_T2(d_struct_T *pStruct)
+void emxFreeStruct_struct_T2(c_struct_T *pStruct)
 {
   emxFree_real_T(&pStruct->block_exogenous_controls);
   emxFree_real_T(&pStruct->dummies1);
   emxFree_real_T(&pStruct->dummies2);
 }
 
-void emxFreeStruct_struct_T3(struct_T *pStruct)
+void emxFreeStruct_struct_T3(f_struct_T *pStruct)
+{
+  emxFree_real_T(&pStruct->block_exogenous_controls);
+  emxFree_real_T(&pStruct->dummies1);
+  emxFree_real_T(&pStruct->dummies2);
+}
+
+void emxFreeStruct_struct_T4(struct_T *pStruct)
 {
   emxFree_real_T(&pStruct->irfmm);
   emxFree_real_T(&pStruct->irfdiffmm);
@@ -235,7 +243,7 @@ void emxInitStruct_struct_T(b_struct_T *pStruct)
   pStruct->sign_restrictions.size[0] = 0;
 }
 
-void emxInitStruct_struct_T1(c_struct_T *pStruct)
+void emxInitStruct_struct_T1(d_struct_T *pStruct)
 {
   emxInit_real_T(&pStruct->irfs, 2);
   emxInit_real_T(&pStruct->ses, 2);
@@ -265,18 +273,27 @@ void emxInitStruct_struct_T1(c_struct_T *pStruct)
   emxInit_real_T(&pStruct->irfmm, 2);
   emxInit_real_T(&pStruct->irfdiffmm, 2);
   pStruct->norm_sign.size[0] = 0;
+  emxInitStruct_struct_T2(&pStruct->opts);
 }
 
-void emxInitStruct_struct_T2(d_struct_T *pStruct)
+void emxInitStruct_struct_T2(c_struct_T *pStruct)
 {
-  pStruct->norm_sign.size[0] = 0;
   emxInit_real_T(&pStruct->block_exogenous_controls, 2);
   emxInit_real_T(&pStruct->dummies1, 1);
   emxInit_real_T(&pStruct->dummies2, 1);
   pStruct->sign_restrictions.size[0] = 0;
 }
 
-void emxInitStruct_struct_T3(struct_T *pStruct)
+void emxInitStruct_struct_T3(f_struct_T *pStruct)
+{
+  emxInit_real_T(&pStruct->block_exogenous_controls, 2);
+  emxInit_real_T(&pStruct->dummies1, 1);
+  emxInit_real_T(&pStruct->dummies2, 1);
+  pStruct->sign_restrictions.size[0] = 0;
+  pStruct->norm_sign.size[0] = 0;
+}
+
+void emxInitStruct_struct_T4(struct_T *pStruct)
 {
   emxInit_real_T(&pStruct->irfmm, 2);
   emxInit_real_T(&pStruct->irfdiffmm, 2);
