@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.0 (2026-12-05)
+
+### Features
+
+- **ui:** add serial correlation control lags and the December defaults (d63ceb8)
+
 ## 0.17.0 (2026-12-03)
 
 ### Features

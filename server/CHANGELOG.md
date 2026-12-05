@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0 (2026-12-05)
+
+### Features
+
+- **matlab:** update the linear code to the December 2026 version (f6a3e9b)
+- **codegen:** pass the serial correlation control lags to the entry point (49b9b22)
+- **api:** add serial correlation control lags and the December defaults (0d2fb6f)
+
+### Build
+
+- **codegen:** regenerate C and fixtures (0f7aaeb)
+
 ## 0.4.6 (2026-11-17)
 
 ### Performance
