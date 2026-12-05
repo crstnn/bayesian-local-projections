@@ -2,13 +2,19 @@ import type { Frequency, Identification, ModelOptions } from '../types';
 
 export const DEFAULT_H_MAX: Record<Frequency, number> = { q: 20, m: 60 };
 export const H_MAX_LIMIT: Record<Frequency, number> = { q: 40, m: 120 };
+/** Lags of the responses and controls (p): up to a year, which is the default. */
+export const DEFAULT_P: Record<Frequency, number> = { q: 4, m: 12 };
+export const P_LIMIT: Record<Frequency, number> = { q: 4, m: 12 };
+/** Lagged previous-horizon disturbances (K): mirrors SCC_LAGS_LIMIT in server/blp_api/options.py. */
+export const SCC_LAGS_LIMIT: Record<Frequency, number> = { q: 9, m: 24 };
 /** Shape-prior peak horizon from the paper: 6 quarters, 18 months. */
 export const DEFAULT_PEAK: Record<Frequency, number> = { q: 6, m: 18 };
 
-/** Defaults from the original MATLAB run script (see server/blp_api/options.py). */
+/** Defaults of the MATLAB code (blp_defaults.m; see server/blp_api/options.py). */
 export function defaultOptions(frequency: Frequency): ModelOptions {
   return {
-    p: 4,
+    p: DEFAULT_P[frequency],
+    scc_lags: 1,
     h_max: DEFAULT_H_MAX[frequency],
     peak: DEFAULT_PEAK[frequency],
     trend: true,

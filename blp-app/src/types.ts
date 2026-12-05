@@ -41,7 +41,11 @@ export interface Dataset {
 }
 
 export interface ModelOptions {
+  /** Lags of the responses and controls */
   p: number;
+  /** Lagged previous-horizon disturbances used as serial correlation controls
+   * (K in the paper); horizon h uses min(h, K) */
+  scc_lags: number;
   h_max: number;
   /** Shape-prior peak horizon, in periods (1 to h_max) */
   peak: number;
@@ -58,6 +62,8 @@ export interface ModelOptions {
 
 type Bands3 = number[][][]; // [variable][side][horizon]
 type Bands2 = number[][]; // [variable][horizon]
+/** null where the statistic is not defined (LP-IV: the proxied variable at horizon 0) */
+type Diagnostic2 = (number | null)[][]; // [variable][horizon]
 
 export interface BlpResult {
   l: number;
@@ -65,12 +71,14 @@ export interface BlpResult {
   h_max: number;
   lp: { point: Bands3; lower: Bands3; upper: Bands3 };
   blp: { mean: Bands3; median: Bands3; lower: Bands3; upper: Bands3 };
-  serial_correlation: Record<'order1' | 'order2' | 'order5', { mean: Bands2; lower: Bands2; upper: Bands2 }>;
+  /** Three orders: 1, L+1 and L+4 for L = min(K, h_max) lagged disturbances (1, 2 and 5 when K = 1) */
+  serial_correlation: { order: number; mean: Diagnostic2; lower: Diagnostic2; upper: Diagnostic2 }[];
   comparison: { mean: Bands2; lower: Bands2; upper: Bands2 } | null;
   summary: {
-    avg_abs_cross_correlation: number;
-    avg_first_order_serial_correlation: number;
-    avg_second_order_serial_correlation: number;
+    avg_abs_cross_correlation: number | null;
+    avg_first_order_serial_correlation: number | null;
+    /** Order L+1 (the second of the three orders), averaged over horizons h ≥ L+1 */
+    avg_next_order_serial_correlation: number | null;
   };
   labels: {
     responses: string[];

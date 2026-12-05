@@ -9,11 +9,11 @@ const result = {
   l: 2, N: 2, h_max: 1,
   lp: { point: band(100), lower: band(200), upper: band(300) },
   blp: { mean: band(0), median: band(10), lower: band(20), upper: band(30) },
-  serial_correlation: {
-    order1: { mean: sc(0.1), lower: sc(-0.1), upper: sc(0.3) },
-    order2: { mean: sc(0.2), lower: sc(0), upper: sc(0.4) },
-    order5: { mean: sc(0.5), lower: sc(0.3), upper: sc(0.7) },
-  },
+  serial_correlation: [
+    { order: 1, mean: sc(0.1), lower: sc(-0.1), upper: sc(0.3) },
+    { order: 2, mean: sc(0.2), lower: sc(0), upper: sc(0.4) },
+    { order: 5, mean: sc(0.5), lower: sc(0.3), upper: sc(0.7) },
+  ],
   labels: { responses: ['OCR', 'GDP, real'], sides: ['positive shock', 'negative shock'] },
 } as unknown as BlpResult;
 
@@ -31,10 +31,21 @@ describe('exports', () => {
     expect(rows[5][0]).toBe('GDP, real');
   });
 
-  it('writes serial correlation for orders 1, 2 and 5', () => {
+  it('writes serial correlation for each order reported', () => {
     const rows = serialCorrelationRows(result);
     expect(rows).toHaveLength(1 + 3 * 2 * 2);
-    expect(rows[1]).toEqual(['OCR', '1', 0, 0.1, -0.1, 0.3]);
-    expect(rows.at(-1)).toEqual(['GDP, real', '5', 1, 0.8, 0.6, 1]);
+    expect(rows[1]).toEqual(['OCR', 1, 0, 0.1, -0.1, 0.3]);
+    expect(rows.at(-1)).toEqual(['GDP, real', 5, 1, 0.8, 0.6, 1]);
+  });
+
+  it('leaves a statistic that is not defined empty', () => {
+    // LP-IV: nothing is estimated for the proxied variable at horizon 0
+    const undefinedAtImpact = [[null, 0.2], [0.3, 0.4]];
+    const iv = { ...result, serial_correlation: [{ order: 4, mean: undefinedAtImpact, lower: undefinedAtImpact,
+                                                   upper: undefinedAtImpact }] } as unknown as BlpResult;
+    const rows = serialCorrelationRows(iv);
+    expect(rows[1]).toEqual(['OCR', 4, 0, '', '', '']);
+    expect(rows[2]).toEqual(['OCR', 4, 1, 0.2, 0.2, 0.2]);
+    expect(toCsv(rows.slice(1, 2))).toBe('OCR,4,0,,,\n');
   });
 });
