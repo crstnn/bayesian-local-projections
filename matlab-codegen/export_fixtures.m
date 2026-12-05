@@ -32,7 +32,10 @@ for c = cases
     tic; [R, S] = blp_webtool_entry(args{:}); t_ml = toc;
     tic; [R2, S2] = blp_webtool_entry_mex(args{:}); t_mex = toc;
 
-    d = abs([R(:); S(:)] - [R2(:); S2(:)]);
+    d = abs([R(:); S(:)] - [R2(:); S2(:)]);   % NaN (an undefined statistic) is skipped by max below
+    if ~isequal(isnan([R(:); S(:)]), isnan([R2(:); S2(:)]))
+        d(:) = Inf;                           % but it must be NaN in the same places
+    end
     scale = max(abs([R(:); S(:)]), 1e-12);
     r = struct('name', c.name, 'max_abs_diff', max(d), 'max_rel_diff', max(d ./ scale), ...
         'matlab_s', t_ml, 'mex_s', t_mex);

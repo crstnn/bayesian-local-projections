@@ -8,13 +8,18 @@ function cases = fixture_cases()
 
 % settings: p h_max monthly proxy_first trend ps_ld leads sign_asym normalize
 %           iv smoothing impact_prior prior_only seed N0 MM progress_every peak
-base = [4 20 0 1 1 0 1 0 0 0 1 1 0 9999 500 1500 50 0];
-fast = base; fast(15:16) = [100 300];
+%           scc_lags
+% 25 burn-in and 475 retained draws, as in the run scripts and the web tool.
+base = [4 20 0 1 1 0 1 0 0 0 1 1 0 9999 25 475 50 0 1];
+fast = base;
 
 cases = struct('name', {}, 'data', {}, 'settings', {}, 'sign_restr', {}, ...
     'n_resp', {}, 'use_bx', {}, 'bx_zeros', {}, 'restricted', {});
 
 cases(end+1) = mk('nz_baseline', base);
+% The settings of BLP_Gibbs_linear_NZ_run.m (check_reference.m compares the two)
+c = mk('nz_run_script', set(base, 9, 1)); c.sign_restr = [1; -1; -1; 1]; c.restricted = true;
+cases(end+1) = c;
 cases(end+1) = mk('nz_normalize', set(fast, 9, 1));
 cases(end+1) = mk('nz_iv', set(fast, 10, 1));
 cases(end+1) = mk('nz_piger_stockwell', set(fast, 6, 1));
@@ -23,6 +28,10 @@ cases(end+1) = mk('nz_sign_asymmetry', set(fast, 8, 1));
 cases(end+1) = mk('nz_sign_asymmetry_iv', set(set(fast, 8, 1), 10, 1));
 cases(end+1) = mk('nz_uninformative', set(fast, 11, 0));
 cases(end+1) = mk('nz_peak_3', set(fast, 18, 3));
+cases(end+1) = mk('nz_scc_lags_4', set(fast, 19, 4));
+cases(end+1) = mk('nz_scc_lags_10', set(fast, 19, 10));
+cases(end+1) = mk('nz_iv_scc_lags_3', set(set(fast, 10, 1), 19, 3));
+cases(end+1) = mk('nz_piger_stockwell_scc_lags_4', set(set(fast, 6, 1), 19, 4));
 cases(end+1) = mk('nz_prior_only', set(fast, 13, 1));
 c = mk('nz_sign_restrictions', fast); c.sign_restr = [1; -1; -1; 1]; c.restricted = true;
 cases(end+1) = c;
@@ -33,6 +42,10 @@ c = mk('nz_bx_with_zeros', fast); c.bx_zeros = true;
 cases(end+1) = c;
 m = fast; m(2) = 60; m(3) = 1;
 c = mk('synthetic_monthly', m); c.data = 'synthetic_monthly'; c.n_resp = 3; c.sign_restr = [0; 0; 0];
+cases(end+1) = c;
+% Monthly with a year of lagged disturbances (the monthly prior on them)
+m = set(m, 19, 12);
+c = mk('synthetic_monthly_scc_lags_12', m); c.data = 'synthetic_monthly'; c.n_resp = 3; c.sign_restr = [0; 0; 0];
 cases(end+1) = c;
 end
 
