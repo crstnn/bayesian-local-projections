@@ -29,3 +29,6 @@ node_modules/
 dist/
 coverage/
 *.tsbuildinfo
+
+# Written by the MATLAB run scripts
+linear-blp-matlab-code/results.txt
