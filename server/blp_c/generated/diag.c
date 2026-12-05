@@ -19,10 +19,10 @@
 #include <string.h>
 
 /* Function Declarations */
-static void h_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void l_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
-static void h_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void l_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr,
           "Vector input to DIAG can only have one variable-length dimension. "
@@ -81,7 +81,7 @@ void diag(const emxArray_real_T *v, emxArray_real_T *d)
     int u0;
     int u1;
     if ((v->size[0] == 1) || (v->size[1] == 1)) {
-      h_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+      l_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     u0 = v->size[0];
     u1 = v->size[1];

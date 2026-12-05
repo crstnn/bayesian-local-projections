@@ -40,7 +40,7 @@ void b_sum(const double x_data[], const int x_size[2], double y_data[],
     b_rtErrorWithMessageID(o_emlrtRTEI.fName, o_emlrtRTEI.lineNo);
   }
   if ((x_size[0] == 0) && (x_size[1] == 0)) {
-    s_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    u_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   b_x_data.data = (double *)&x_data[0];
   b_x_data.size = (int *)&x_size[0];

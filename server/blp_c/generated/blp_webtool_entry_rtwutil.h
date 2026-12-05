@@ -35,14 +35,17 @@ extern void emlrtDimSizeImpxCheckR2021b(const int aDim1, const int aDim2,
 
 extern void g_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
-extern void i_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+extern void h_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
-extern void j_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+extern void i_rtErrorWithMessageID(const char *r, const int i,
+                                   const char *aFcnName, int aLineNum);
+
+extern void j_rtErrorWithMessageID(const char *r, const int i,
+                                   const char *aFcnName, int aLineNum);
+
+extern void k_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 extern void m_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
-
-extern void r_rtErrorWithMessageID(const char *r, const char *aFcnName,
-                                   int aLineNum);
 
 extern void rtAddSizeString(char *aBuf, const int aDim);
 
@@ -72,7 +75,10 @@ extern void rtSubAssignSizeCheck(const int *aDims1, const int aNDims1,
 
 extern double rt_powd_snf(double u0, double u1);
 
-extern void s_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+extern void t_rtErrorWithMessageID(const char *r, const char *aFcnName,
+                                   int aLineNum);
+
+extern void u_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 #ifdef __cplusplus
 }

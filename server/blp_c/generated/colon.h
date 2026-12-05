@@ -28,8 +28,6 @@ extern "C" {
 /* Function Declarations */
 void eml_float_colon(double a, double b, emxArray_real_T *y);
 
-void eml_integer_colon_dispatcher(int b, emxArray_int32_T *y);
-
 #ifdef __cplusplus
 }
 #endif

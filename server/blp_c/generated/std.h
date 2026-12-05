@@ -26,7 +26,7 @@ extern "C" {
 #endif
 
 /* Function Declarations */
-double b_std(const emxArray_real_T *x);
+double b_std(emxArray_real_T *x);
 
 #ifdef __cplusplus
 }

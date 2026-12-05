@@ -13,9 +13,11 @@
 #include "mrdivide_helper.h"
 #include "blp_webtool_entry_emxutil.h"
 #include "blp_webtool_entry_types.h"
+#include "infocheck.h"
 #include "qrsolve.h"
 #include "rt_nonfinite.h"
 #include "xgeqp3.h"
+#include "lapacke.h"
 #include <string.h>
 
 /* Function Definitions */
@@ -27,6 +29,7 @@ void mrdiv(double A, const double B_data[], const int B_size[2],
   emxArray_real_T *tau;
   double b_Y_data[2];
   double *A_data;
+  double *tau_data;
   int j;
   int *jpvt_data;
   if (B_size[0] == 0) {
@@ -37,13 +40,16 @@ void mrdiv(double A, const double B_data[], const int B_size[2],
     Y_size[1] = 1;
     Y_data[0] = A / B_data[0];
   } else {
+    double B;
+    int i;
     int loop_ub;
     int rankA;
+    B = A;
     emxInit_real_T(&b_A, 2);
-    rankA = b_A->size[0] * b_A->size[1];
+    i = b_A->size[0] * b_A->size[1];
     b_A->size[0] = 1;
     b_A->size[1] = 2;
-    emxEnsureCapacity_real_T(b_A, rankA);
+    emxEnsureCapacity_real_T(b_A, i);
     A_data = b_A->data;
     for (j = 0; j < 2; j++) {
       A_data[b_A->size[0] * j] = B_data[j];
@@ -52,18 +58,34 @@ void mrdiv(double A, const double B_data[], const int B_size[2],
     emxInit_int32_T(&jpvt, 2);
     xgeqp3(b_A, tau, jpvt);
     jpvt_data = jpvt->data;
+    tau_data = tau->data;
     A_data = b_A->data;
-    emxFree_real_T(&tau);
     rankA = rankFromQR(b_A);
     loop_ub = b_A->size[1];
     if (loop_ub - 1 >= 0) {
       memset(&b_Y_data[0], 0, (unsigned int)loop_ub * sizeof(double));
     }
+    if (b_A->size[1] != 0) {
+      lapack_int info_t;
+      lapack_int nrc_t;
+      nrc_t = (lapack_int)1;
+      if (b_A->size[1] > 1) {
+        i = 1;
+      } else {
+        i = b_A->size[1];
+      }
+      info_t = LAPACKE_dormqr(LAPACK_COL_MAJOR, 'L', 'T', nrc_t, (lapack_int)1,
+                              (lapack_int)i, &A_data[0], (lapack_int)1,
+                              &tau_data[0], &B, nrc_t);
+      if (infocheck((int)info_t)) {
+        B = rtNaN;
+      }
+    }
+    emxFree_real_T(&tau);
     if (rankA - 1 >= 0) {
-      b_Y_data[jpvt_data[0] - 1] = A;
+      b_Y_data[jpvt_data[0] - 1] = B;
     }
     for (j = rankA; j >= 1; j--) {
-      int i;
       i = jpvt_data[0];
       b_Y_data[i - 1] /= A_data[0];
     }

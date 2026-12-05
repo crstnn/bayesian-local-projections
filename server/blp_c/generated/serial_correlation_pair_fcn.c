@@ -41,11 +41,11 @@ void serial_correlation_pair_fcn(const emxArray_real_T *tmpm1,
       "dev",                        /* aName */
       "serial_correlation_pair_fcn" /* fName */
   };
-  static rtDoubleCheckInfo b_emlrtDCI = {
+  static rtDoubleCheckInfo d_emlrtDCI = {
       41,                           /* lineNo */
       "serial_correlation_pair_fcn" /* fName */
   };
-  static rtDoubleCheckInfo c_emlrtDCI = {
+  static rtDoubleCheckInfo e_emlrtDCI = {
       41,                           /* lineNo */
       "serial_correlation_pair_fcn" /* fName */
   };
@@ -135,7 +135,7 @@ void serial_correlation_pair_fcn(const emxArray_real_T *tmpm1,
     indexShapeCheck(nnn, idx_lag->size);
     for (i1 = 0; i1 < loop_ub; i1++) {
       if (idx_now_data[i1] != (int)floor(idx_now_data[i1])) {
-        rtIntegerError(idx_now_data[i1], &b_emlrtDCI);
+        rtIntegerError(idx_now_data[i1], &d_emlrtDCI);
       }
       i = (int)idx_now_data[i1];
       if ((i < 1) || (i > nnn)) {
@@ -144,7 +144,7 @@ void serial_correlation_pair_fcn(const emxArray_real_T *tmpm1,
     }
     for (i1 = 0; i1 < loop_ub; i1++) {
       if (idx_lag_data[i1] != (int)floor(idx_lag_data[i1])) {
-        rtIntegerError(idx_lag_data[i1], &c_emlrtDCI);
+        rtIntegerError(idx_lag_data[i1], &e_emlrtDCI);
       }
       i = (int)idx_lag_data[i1];
       if ((i < 1) || (i > nnn)) {

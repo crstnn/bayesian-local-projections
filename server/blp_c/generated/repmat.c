@@ -22,10 +22,10 @@
 #include <string.h>
 
 /* Function Declarations */
-static void k_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void o_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
-static void k_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void o_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Size argument must be an integer in the range: %d to %d.",
           MIN_int32_T, MAX_int32_T);
@@ -38,7 +38,7 @@ static void k_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 
 void repmat(const emxArray_real_T *a, double varargin_2, emxArray_real_T *b)
 {
-  static rtDoubleCheckInfo b_emlrtDCI = {
+  static rtDoubleCheckInfo d_emlrtDCI = {
       37,      /* lineNo */
       "repmat" /* fName */
   };
@@ -61,7 +61,7 @@ void repmat(const emxArray_real_T *a, double varargin_2, emxArray_real_T *b)
   a_data = a->data;
   if ((varargin_2 != floor(varargin_2)) || rtIsInf(varargin_2) ||
       (varargin_2 < -2.147483648E+9) || (varargin_2 > 2.147483647E+9)) {
-    k_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    o_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if (varargin_2 <= 0.0) {
     d = 0.0;
@@ -69,10 +69,10 @@ void repmat(const emxArray_real_T *a, double varargin_2, emxArray_real_T *b)
     d = varargin_2;
   }
   if (!(d <= 2.147483647E+9)) {
-    i_rtErrorWithMessageID(o_emlrtRTEI.fName, o_emlrtRTEI.lineNo);
+    m_rtErrorWithMessageID(o_emlrtRTEI.fName, o_emlrtRTEI.lineNo);
   }
   if (!(varargin_2 >= 0.0)) {
-    rtNonNegativeError(varargin_2, &b_emlrtDCI);
+    rtNonNegativeError(varargin_2, &d_emlrtDCI);
   }
   i = a->size[0];
   ibtile = b->size[0] * b->size[1];

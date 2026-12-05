@@ -11,355 +11,129 @@
 
 /* Include files */
 #include "mldivide.h"
+#include "blp_webtool_entry_data.h"
 #include "blp_webtool_entry_emxutil.h"
 #include "blp_webtool_entry_rtwutil.h"
 #include "blp_webtool_entry_types.h"
 #include "eml_int_forloop_overflow_error.h"
+#include "infocheck.h"
 #include "qrsolve.h"
 #include "rt_nonfinite.h"
 #include "xgeqp3.h"
-#include "xtrsm.h"
-#include "xzgetrf.h"
-#include <stdio.h>
+#include "lapacke.h"
 #include <string.h>
 
 /* Variable Definitions */
-static rtRunTimeErrorInfo g_emlrtRTEI = {
-    12,       /* lineNo */
-    "xzgetrs" /* fName */
-};
-
-static rtRunTimeErrorInfo h_emlrtRTEI = {
+static rtRunTimeErrorInfo f_emlrtRTEI = {
     16,        /* lineNo */
     "mldivide" /* fName */
 };
 
-/* Function Declarations */
-static void l_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
-
 /* Function Definitions */
-static void l_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+void b_mldivide(const emxArray_real_T *A, emxArray_real_T *B,
+                emxArray_real_T *Y)
 {
-  fprintf(stderr,
-          "The call site of the LAPACK routine xGETRS requires unimplemented "
-          "functionality of the reference implementation. It currently on"
-          "ly supports ia0=1, lda=size(A,1), ib0=1, and ldb=size(B,1).");
-  fprintf(stderr, "\n");
-  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
-  fprintf(stderr, "\n");
-  fflush(stderr);
-  abort();
-}
-
-void b_mldivide(const emxArray_real_T *A, emxArray_real_T *B)
-{
+  lapack_int LDA;
+  lapack_int N;
+  lapack_int nrc_t;
+  lapack_int *IPIV_data;
   emxArray_int32_T *jpvt;
+  emxArray_lapack_int *IPIV;
   emxArray_real_T *b_A;
-  emxArray_real_T *b_B;
   emxArray_real_T *tau;
   const double *A_data;
   double *B_data;
-  double *b_A_data;
-  double *b_B_data;
-  double *tau_data;
-  int b_i;
-  int i;
-  int *jpvt_data;
-  B_data = B->data;
-  A_data = A->data;
-  if (B->size[0] != A->size[0]) {
-    m_rtErrorWithMessageID(h_emlrtRTEI.fName, h_emlrtRTEI.lineNo);
-  }
-  emxInit_real_T(&b_A, 2);
-  emxInit_real_T(&tau, 1);
-  emxInit_int32_T(&jpvt, 2);
-  emxInit_real_T(&b_B, 1);
-  if ((A->size[0] == 0) || (A->size[1] == 0) || (B->size[0] == 0)) {
-    int b_kAcol;
-    int kAcol;
-    kAcol = A->size[1];
-    b_kAcol = B->size[0];
-    B->size[0] = A->size[1];
-    emxEnsureCapacity_real_T(B, b_kAcol);
-    B_data = B->data;
-    for (i = 0; i < kAcol; i++) {
-      B_data[i] = 0.0;
-    }
-  } else if (A->size[0] == A->size[1]) {
-    double temp;
-    int LDA;
-    int b_kAcol;
-    int n;
-    b_kAcol = A->size[0];
-    n = A->size[1];
-    if (b_kAcol <= n) {
-      n = b_kAcol;
-    }
-    b_kAcol = B->size[0];
-    if (b_kAcol <= n) {
-      n = b_kAcol;
-    }
-    b_kAcol = b_A->size[0] * b_A->size[1];
-    b_A->size[0] = A->size[0];
-    b_A->size[1] = A->size[1];
-    emxEnsureCapacity_real_T(b_A, b_kAcol);
-    b_A_data = b_A->data;
-    b_kAcol = A->size[0] * A->size[1];
-    for (i = 0; i < b_kAcol; i++) {
-      b_A_data[i] = A_data[i];
-    }
-    xzgetrf(n, n, b_A, A->size[0], jpvt);
-    jpvt_data = jpvt->data;
-    b_A_data = b_A->data;
-    if (A->size[0] != b_A->size[0]) {
-      l_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
-    }
-    LDA = b_A->size[0];
-    for (i = 0; i <= n - 2; i++) {
-      b_kAcol = jpvt_data[i];
-      if (b_kAcol != i + 1) {
-        temp = B_data[i];
-        B_data[i] = B_data[b_kAcol - 1];
-        B_data[b_kAcol - 1] = temp;
-      }
-    }
-    if (n > 2147483646) {
-      eml_int_forloop_overflow_error();
-    }
-    for (i = 0; i < n; i++) {
-      b_kAcol = LDA * i;
-      if (B_data[i] != 0.0) {
-        for (b_i = i + 2; b_i <= n; b_i++) {
-          B_data[b_i - 1] -= B_data[i] * b_A_data[(b_i + b_kAcol) - 1];
-        }
-      }
-    }
-    for (i = n; i >= 1; i--) {
-      int kAcol;
-      kAcol = LDA * (i - 1);
-      temp = B_data[i - 1];
-      if (temp != 0.0) {
-        temp /= b_A_data[(i + kAcol) - 1];
-        B_data[i - 1] = temp;
-        for (b_i = 0; b_i <= i - 2; b_i++) {
-          B_data[b_i] -= B_data[i - 1] * b_A_data[b_i + kAcol];
-        }
-      }
-    }
-  } else {
-    int LDA;
-    int b_kAcol;
-    int kAcol;
-    b_kAcol = b_A->size[0] * b_A->size[1];
-    b_A->size[0] = A->size[0];
-    b_A->size[1] = A->size[1];
-    emxEnsureCapacity_real_T(b_A, b_kAcol);
-    b_A_data = b_A->data;
-    b_kAcol = A->size[0] * A->size[1];
-    for (i = 0; i < b_kAcol; i++) {
-      b_A_data[i] = A_data[i];
-    }
-    xgeqp3(b_A, tau, jpvt);
-    jpvt_data = jpvt->data;
-    tau_data = tau->data;
-    b_A_data = b_A->data;
-    LDA = rankFromQR(b_A);
-    kAcol = B->size[0];
-    b_kAcol = b_B->size[0];
-    b_B->size[0] = kAcol;
-    emxEnsureCapacity_real_T(b_B, b_kAcol);
-    b_B_data = b_B->data;
-    for (i = 0; i < kAcol; i++) {
-      b_B_data[i] = B_data[i];
-    }
-    kAcol = b_A->size[1];
-    b_kAcol = B->size[0];
-    B->size[0] = b_A->size[1];
-    emxEnsureCapacity_real_T(B, b_kAcol);
-    B_data = B->data;
-    for (i = 0; i < kAcol; i++) {
-      B_data[i] = 0.0;
-    }
-    b_kAcol = b_A->size[0];
-    kAcol = b_A->size[1];
-    if (b_kAcol <= kAcol) {
-      kAcol = b_kAcol;
-    }
-    if (kAcol > 2147483646) {
-      eml_int_forloop_overflow_error();
-    }
-    for (b_i = 0; b_i < kAcol; b_i++) {
-      b_kAcol = b_A->size[0];
-      if (tau_data[b_i] != 0.0) {
-        double temp;
-        temp = b_B_data[b_i];
-        if ((b_i + 2 <= b_A->size[0]) && (b_A->size[0] > 2147483646)) {
-          eml_int_forloop_overflow_error();
-        }
-        for (i = b_i + 2; i <= b_kAcol; i++) {
-          temp += b_A_data[(i + b_A->size[0] * b_i) - 1] * b_B_data[i - 1];
-        }
-        temp *= tau_data[b_i];
-        if (temp != 0.0) {
-          b_B_data[b_i] -= temp;
-          for (i = b_i + 2; i <= b_kAcol; i++) {
-            b_B_data[i - 1] -= b_A_data[(i + b_A->size[0] * b_i) - 1] * temp;
-          }
-        }
-      }
-    }
-    if (LDA > 2147483646) {
-      eml_int_forloop_overflow_error();
-    }
-    for (i = 0; i < LDA; i++) {
-      B_data[jpvt_data[i] - 1] = b_B_data[i];
-    }
-    for (i = LDA; i >= 1; i--) {
-      b_kAcol = jpvt_data[i - 1];
-      B_data[b_kAcol - 1] /= b_A_data[(i + b_A->size[0] * (i - 1)) - 1];
-      for (b_i = 0; b_i <= i - 2; b_i++) {
-        B_data[jpvt_data[b_i] - 1] -=
-            B_data[b_kAcol - 1] * b_A_data[b_i + b_A->size[0] * (i - 1)];
-      }
-    }
-  }
-  emxFree_real_T(&b_B);
-  emxFree_int32_T(&jpvt);
-  emxFree_real_T(&tau);
-  emxFree_real_T(&b_A);
-}
-
-void mldivide(const emxArray_real_T *A, const emxArray_real_T *B,
-              emxArray_real_T *Y)
-{
-  emxArray_int32_T *jpvt;
-  emxArray_real_T *b_A;
-  emxArray_real_T *b_B;
-  emxArray_real_T *tau;
-  const double *A_data;
-  const double *B_data;
   double *Y_data;
   double *b_A_data;
-  double *b_B_data;
   double *tau_data;
   int c_i;
   int i;
   int j;
+  int k;
   int *jpvt_data;
   B_data = B->data;
   A_data = A->data;
   if (B->size[0] != A->size[0]) {
-    m_rtErrorWithMessageID(h_emlrtRTEI.fName, h_emlrtRTEI.lineNo);
+    g_rtErrorWithMessageID(f_emlrtRTEI.fName, f_emlrtRTEI.lineNo);
   }
   emxInit_real_T(&b_A, 2);
   emxInit_real_T(&tau, 1);
   emxInit_int32_T(&jpvt, 2);
-  emxInit_real_T(&b_B, 2);
+  emxInit_lapack_int(&IPIV);
   if ((A->size[0] == 0) || (A->size[1] == 0) ||
       ((B->size[0] == 0) || (B->size[1] == 0))) {
-    int jBcol;
-    jBcol = Y->size[0] * Y->size[1];
+    int m;
+    m = Y->size[0] * Y->size[1];
     Y->size[0] = A->size[1];
     Y->size[1] = B->size[1];
-    emxEnsureCapacity_real_T(Y, jBcol);
+    emxEnsureCapacity_real_T(Y, m);
     Y_data = Y->data;
-    jBcol = A->size[1] * B->size[1];
-    for (i = 0; i < jBcol; i++) {
+    m = A->size[1] * B->size[1];
+    for (i = 0; i < m; i++) {
       Y_data[i] = 0.0;
     }
   } else if (A->size[0] == A->size[1]) {
-    int jBcol;
-    int n;
-    int nrhs;
-    bool overflow;
-    jBcol = Y->size[0] * Y->size[1];
+    lapack_int INFO;
+    int m;
+    int mn;
+    m = Y->size[0] * Y->size[1];
     Y->size[0] = B->size[0];
-    nrhs = B->size[1];
     Y->size[1] = B->size[1];
-    emxEnsureCapacity_real_T(Y, jBcol);
+    emxEnsureCapacity_real_T(Y, m);
     Y_data = Y->data;
-    jBcol = B->size[0] * B->size[1];
-    for (i = 0; i < jBcol; i++) {
+    m = B->size[0] * B->size[1];
+    for (i = 0; i < m; i++) {
       Y_data[i] = B_data[i];
     }
-    jBcol = A->size[0];
-    n = A->size[1];
-    if (jBcol <= n) {
-      n = jBcol;
+    m = A->size[0];
+    mn = A->size[1];
+    if (m <= mn) {
+      mn = m;
     }
-    jBcol = B->size[0];
-    if (jBcol <= n) {
-      n = jBcol;
+    m = B->size[0];
+    if (m <= mn) {
+      mn = m;
     }
-    jBcol = b_A->size[0] * b_A->size[1];
+    m = b_A->size[0] * b_A->size[1];
     b_A->size[0] = A->size[0];
     b_A->size[1] = A->size[1];
-    emxEnsureCapacity_real_T(b_A, jBcol);
+    emxEnsureCapacity_real_T(b_A, m);
     b_A_data = b_A->data;
-    jBcol = A->size[0] * A->size[1];
-    for (i = 0; i < jBcol; i++) {
+    m = A->size[0] * A->size[1];
+    for (i = 0; i < m; i++) {
       b_A_data[i] = A_data[i];
     }
-    xzgetrf(n, n, b_A, A->size[0], jpvt);
-    jpvt_data = jpvt->data;
-    b_A_data = b_A->data;
-    if (A->size[0] != b_A->size[0]) {
-      l_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
-    }
-    for (i = 0; i <= n - 2; i++) {
-      jBcol = jpvt_data[i];
-      if (jBcol != i + 1) {
-        if (nrhs > 2147483646) {
-          eml_int_forloop_overflow_error();
-        }
-        for (j = 0; j < nrhs; j++) {
-          double temp;
-          temp = Y_data[i + Y->size[0] * j];
-          Y_data[i + Y->size[0] * j] = Y_data[(jBcol + Y->size[0] * j) - 1];
-          Y_data[(jBcol + Y->size[0] * j) - 1] = temp;
-        }
+    m = IPIV->size[0];
+    IPIV->size[0] = mn;
+    emxEnsureCapacity_lapack_int(IPIV, m);
+    IPIV_data = IPIV->data;
+    N = (lapack_int)mn;
+    LDA = (lapack_int)b_A->size[0];
+    INFO = LAPACKE_dgetrf_work(LAPACK_COL_MAJOR, N, N, &b_A_data[0], LDA,
+                               &IPIV_data[0]);
+    if ((int)INFO < 0) {
+      if ((int)INFO == (int)LAPACK_WORK_MEMORY_ERROR) {
+        h_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
+      } else {
+        i_rtErrorWithMessageID(cv1, (int)INFO, h_emlrtRTEI.fName,
+                               h_emlrtRTEI.lineNo);
       }
     }
-    if (B->size[1] > 2147483646) {
-      eml_int_forloop_overflow_error();
-    }
-    overflow = (n > 2147483646);
-    for (i = 0; i < nrhs; i++) {
-      jBcol = B->size[0] * i;
-      if (overflow) {
-        eml_int_forloop_overflow_error();
-      }
-      for (j = 0; j < n; j++) {
-        int kAcol;
-        int rankA;
-        kAcol = b_A->size[0] * j;
-        rankA = j + jBcol;
-        if (Y_data[rankA] != 0.0) {
-          if ((j + 2 <= n) && (n > 2147483646)) {
-            eml_int_forloop_overflow_error();
-          }
-          for (c_i = j + 2; c_i <= n; c_i++) {
-            int b_i;
-            b_i = (c_i + jBcol) - 1;
-            Y_data[b_i] -= Y_data[rankA] * b_A_data[(c_i + kAcol) - 1];
-          }
-        }
-      }
-    }
-    xtrsm(n, B->size[1], b_A, b_A->size[0], Y, B->size[0]);
+    LAPACKE_dgetrs_work(LAPACK_COL_MAJOR, 'N', N, (lapack_int)B->size[1],
+                        &b_A_data[0], LDA, &IPIV_data[0], &Y_data[0],
+                        (lapack_int)B->size[0]);
   } else {
-    int b_i;
-    int jBcol;
-    int kAcol;
+    int m;
+    int nb;
     int rankA;
     bool overflow;
-    jBcol = b_A->size[0] * b_A->size[1];
+    m = b_A->size[0] * b_A->size[1];
     b_A->size[0] = A->size[0];
     b_A->size[1] = A->size[1];
-    emxEnsureCapacity_real_T(b_A, jBcol);
+    emxEnsureCapacity_real_T(b_A, m);
     b_A_data = b_A->data;
-    jBcol = A->size[0] * A->size[1];
-    for (i = 0; i < jBcol; i++) {
+    m = A->size[0] * A->size[1];
+    for (i = 0; i < m; i++) {
       b_A_data[i] = A_data[i];
     }
     xgeqp3(b_A, tau, jpvt);
@@ -367,86 +141,266 @@ void mldivide(const emxArray_real_T *A, const emxArray_real_T *B,
     tau_data = tau->data;
     b_A_data = b_A->data;
     rankA = rankFromQR(b_A);
-    jBcol = b_B->size[0] * b_B->size[1];
-    b_B->size[0] = B->size[0];
-    b_i = B->size[1];
-    b_B->size[1] = B->size[1];
-    emxEnsureCapacity_real_T(b_B, jBcol);
-    b_B_data = b_B->data;
-    jBcol = B->size[0] * B->size[1];
-    for (i = 0; i < jBcol; i++) {
-      b_B_data[i] = B_data[i];
-    }
-    jBcol = Y->size[0] * Y->size[1];
+    nb = B->size[1];
+    m = Y->size[0] * Y->size[1];
     Y->size[0] = b_A->size[1];
     Y->size[1] = B->size[1];
-    emxEnsureCapacity_real_T(Y, jBcol);
+    emxEnsureCapacity_real_T(Y, m);
     Y_data = Y->data;
-    jBcol = b_A->size[1] * B->size[1];
-    for (i = 0; i < jBcol; i++) {
+    m = b_A->size[1] * B->size[1];
+    for (i = 0; i < m; i++) {
       Y_data[i] = 0.0;
     }
-    jBcol = b_A->size[0];
-    kAcol = b_A->size[1];
-    if (jBcol <= kAcol) {
-      kAcol = jBcol;
-    }
-    if (kAcol > 2147483646) {
-      eml_int_forloop_overflow_error();
-    }
-    for (j = 0; j < kAcol; j++) {
-      jBcol = b_A->size[0];
-      if (tau_data[j] != 0.0) {
-        if (b_B->size[1] > 2147483646) {
-          eml_int_forloop_overflow_error();
-        }
-        overflow = ((j + 2 <= b_A->size[0]) && (b_A->size[0] > 2147483646));
-        for (c_i = 0; c_i < b_i; c_i++) {
-          double temp;
-          temp = b_B_data[j + b_B->size[0] * c_i];
-          if (overflow) {
+    if ((b_A->size[0] != 0) && (b_A->size[1] != 0)) {
+      lapack_int info_t;
+      int mn;
+      nrc_t = (lapack_int)B->size[0];
+      m = b_A->size[0];
+      mn = b_A->size[1];
+      if (m <= mn) {
+        mn = m;
+      }
+      info_t = LAPACKE_dormqr(LAPACK_COL_MAJOR, 'L', 'T', nrc_t,
+                              (lapack_int)B->size[1], (lapack_int)mn,
+                              &b_A_data[0], (lapack_int)b_A->size[0],
+                              &tau_data[0], &B_data[0], nrc_t);
+      if (infocheck((int)info_t)) {
+        if (((int)info_t == -10) && (B->size[1] > 1)) {
+          m = b_A->size[0];
+          mn = b_A->size[1];
+          if (m <= mn) {
+            mn = m;
+          }
+          if (mn > 2147483646) {
             eml_int_forloop_overflow_error();
           }
-          for (i = j + 2; i <= jBcol; i++) {
-            temp += b_A_data[(i + b_A->size[0] * j) - 1] *
-                    b_B_data[(i + b_B->size[0] * c_i) - 1];
-          }
-          temp *= tau_data[j];
-          if (temp != 0.0) {
-            b_B_data[j + b_B->size[0] * c_i] -= temp;
-            for (i = j + 2; i <= jBcol; i++) {
-              b_B_data[(i + b_B->size[0] * c_i) - 1] -=
-                  b_A_data[(i + b_A->size[0] * j) - 1] * temp;
+          m = b_A->size[0];
+          for (j = 0; j < mn; j++) {
+            int b_i;
+            b_i = B->size[1];
+            if (tau_data[j] != 0.0) {
+              if (B->size[1] > 2147483646) {
+                eml_int_forloop_overflow_error();
+              }
+              overflow = ((j + 2 <= m) && (m > 2147483646));
+              for (k = 0; k < b_i; k++) {
+                double wj;
+                wj = B_data[j + B->size[0] * k];
+                if (overflow) {
+                  eml_int_forloop_overflow_error();
+                }
+                for (i = j + 2; i <= m; i++) {
+                  wj += b_A_data[(i + b_A->size[0] * j) - 1] *
+                        B_data[(i + B->size[0] * k) - 1];
+                }
+                wj *= tau_data[j];
+                if (wj != 0.0) {
+                  B_data[j + B->size[0] * k] -= wj;
+                  for (c_i = j + 2; c_i <= m; c_i++) {
+                    B_data[(c_i + B->size[0] * k) - 1] -=
+                        b_A_data[(c_i + b_A->size[0] * j) - 1] * wj;
+                  }
+                }
+              }
             }
+          }
+        } else {
+          int b_i;
+          m = B->size[0];
+          mn = B->size[1];
+          b_i = B->size[0] * B->size[1];
+          B->size[0] = m;
+          B->size[1] = mn;
+          emxEnsureCapacity_real_T(B, b_i);
+          B_data = B->data;
+          m *= mn;
+          for (i = 0; i < m; i++) {
+            B_data[i] = rtNaN;
           }
         }
       }
     }
-    if (B->size[1] > 2147483646) {
+    if (nb > 2147483646) {
       eml_int_forloop_overflow_error();
     }
     overflow = (rankA > 2147483646);
-    for (c_i = 0; c_i < b_i; c_i++) {
+    for (j = 0; j < nb; j++) {
       if (overflow) {
         eml_int_forloop_overflow_error();
       }
       for (i = 0; i < rankA; i++) {
-        Y_data[(jpvt_data[i] + Y->size[0] * c_i) - 1] =
-            b_B_data[i + b_B->size[0] * c_i];
+        Y_data[(jpvt_data[i] + Y->size[0] * j) - 1] =
+            B_data[i + B->size[0] * j];
       }
       for (i = rankA; i >= 1; i--) {
-        jBcol = jpvt_data[i - 1];
-        Y_data[(jBcol + Y->size[0] * c_i) - 1] /=
+        m = jpvt_data[i - 1];
+        Y_data[(m + Y->size[0] * j) - 1] /=
             b_A_data[(i + b_A->size[0] * (i - 1)) - 1];
-        for (j = 0; j <= i - 2; j++) {
-          Y_data[(jpvt_data[j] + Y->size[0] * c_i) - 1] -=
-              Y_data[(jBcol + Y->size[0] * c_i) - 1] *
-              b_A_data[j + b_A->size[0] * (i - 1)];
+        for (c_i = 0; c_i <= i - 2; c_i++) {
+          Y_data[(jpvt_data[c_i] + Y->size[0] * j) - 1] -=
+              Y_data[(m + Y->size[0] * j) - 1] *
+              b_A_data[c_i + b_A->size[0] * (i - 1)];
         }
       }
     }
   }
-  emxFree_real_T(&b_B);
+  emxFree_lapack_int(&IPIV);
+  emxFree_int32_T(&jpvt);
+  emxFree_real_T(&tau);
+  emxFree_real_T(&b_A);
+}
+
+void mldivide(const emxArray_real_T *A, emxArray_real_T *B, emxArray_real_T *Y)
+{
+  lapack_int LDA;
+  lapack_int N;
+  lapack_int nrc_t;
+  lapack_int *IPIV_data;
+  emxArray_int32_T *jpvt;
+  emxArray_lapack_int *IPIV;
+  emxArray_real_T *b_A;
+  emxArray_real_T *tau;
+  const double *A_data;
+  double *B_data;
+  double *Y_data;
+  double *b_A_data;
+  double *tau_data;
+  int b_i;
+  int i;
+  int *jpvt_data;
+  B_data = B->data;
+  A_data = A->data;
+  if (B->size[0] != A->size[0]) {
+    g_rtErrorWithMessageID(f_emlrtRTEI.fName, f_emlrtRTEI.lineNo);
+  }
+  emxInit_real_T(&b_A, 2);
+  emxInit_real_T(&tau, 1);
+  emxInit_int32_T(&jpvt, 2);
+  emxInit_lapack_int(&IPIV);
+  if ((A->size[0] == 0) || (A->size[1] == 0) || (B->size[0] == 0)) {
+    int loop_ub;
+    int u0;
+    loop_ub = A->size[1];
+    u0 = Y->size[0];
+    Y->size[0] = A->size[1];
+    emxEnsureCapacity_real_T(Y, u0);
+    Y_data = Y->data;
+    for (i = 0; i < loop_ub; i++) {
+      Y_data[i] = 0.0;
+    }
+  } else if (A->size[0] == A->size[1]) {
+    lapack_int INFO;
+    int loop_ub;
+    int u0;
+    loop_ub = B->size[0];
+    u0 = Y->size[0];
+    Y->size[0] = B->size[0];
+    emxEnsureCapacity_real_T(Y, u0);
+    Y_data = Y->data;
+    for (i = 0; i < loop_ub; i++) {
+      Y_data[i] = B_data[i];
+    }
+    u0 = A->size[0];
+    loop_ub = A->size[1];
+    if (u0 <= loop_ub) {
+      loop_ub = u0;
+    }
+    u0 = B->size[0];
+    if (u0 <= loop_ub) {
+      loop_ub = u0;
+    }
+    u0 = b_A->size[0] * b_A->size[1];
+    b_A->size[0] = A->size[0];
+    b_A->size[1] = A->size[1];
+    emxEnsureCapacity_real_T(b_A, u0);
+    b_A_data = b_A->data;
+    u0 = A->size[0] * A->size[1];
+    for (i = 0; i < u0; i++) {
+      b_A_data[i] = A_data[i];
+    }
+    u0 = IPIV->size[0];
+    IPIV->size[0] = loop_ub;
+    emxEnsureCapacity_lapack_int(IPIV, u0);
+    IPIV_data = IPIV->data;
+    N = (lapack_int)loop_ub;
+    LDA = (lapack_int)b_A->size[0];
+    INFO = LAPACKE_dgetrf_work(LAPACK_COL_MAJOR, N, N, &b_A_data[0], LDA,
+                               &IPIV_data[0]);
+    if ((int)INFO < 0) {
+      if ((int)INFO == (int)LAPACK_WORK_MEMORY_ERROR) {
+        h_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
+      } else {
+        i_rtErrorWithMessageID(cv1, (int)INFO, h_emlrtRTEI.fName,
+                               h_emlrtRTEI.lineNo);
+      }
+    }
+    LAPACKE_dgetrs_work(LAPACK_COL_MAJOR, 'N', N, (lapack_int)1, &b_A_data[0],
+                        LDA, &IPIV_data[0], &Y_data[0], (lapack_int)B->size[0]);
+  } else {
+    int loop_ub;
+    int rankA;
+    int u0;
+    u0 = b_A->size[0] * b_A->size[1];
+    b_A->size[0] = A->size[0];
+    b_A->size[1] = A->size[1];
+    emxEnsureCapacity_real_T(b_A, u0);
+    b_A_data = b_A->data;
+    u0 = A->size[0] * A->size[1];
+    for (i = 0; i < u0; i++) {
+      b_A_data[i] = A_data[i];
+    }
+    xgeqp3(b_A, tau, jpvt);
+    jpvt_data = jpvt->data;
+    tau_data = tau->data;
+    b_A_data = b_A->data;
+    rankA = rankFromQR(b_A);
+    loop_ub = b_A->size[1];
+    u0 = Y->size[0];
+    Y->size[0] = b_A->size[1];
+    emxEnsureCapacity_real_T(Y, u0);
+    Y_data = Y->data;
+    for (i = 0; i < loop_ub; i++) {
+      Y_data[i] = 0.0;
+    }
+    if ((b_A->size[0] != 0) && (b_A->size[1] != 0)) {
+      lapack_int info_t;
+      nrc_t = (lapack_int)B->size[0];
+      u0 = b_A->size[0];
+      loop_ub = b_A->size[1];
+      if (u0 <= loop_ub) {
+        loop_ub = u0;
+      }
+      info_t = LAPACKE_dormqr(LAPACK_COL_MAJOR, 'L', 'T', nrc_t, (lapack_int)1,
+                              (lapack_int)loop_ub, &b_A_data[0],
+                              (lapack_int)b_A->size[0], &tau_data[0],
+                              &B_data[0], nrc_t);
+      if (infocheck((int)info_t)) {
+        loop_ub = B->size[0];
+        u0 = B->size[0];
+        B->size[0] = loop_ub;
+        emxEnsureCapacity_real_T(B, u0);
+        B_data = B->data;
+        for (i = 0; i < loop_ub; i++) {
+          B_data[i] = rtNaN;
+        }
+      }
+    }
+    if (rankA > 2147483646) {
+      eml_int_forloop_overflow_error();
+    }
+    for (i = 0; i < rankA; i++) {
+      Y_data[jpvt_data[i] - 1] = B_data[i];
+    }
+    for (i = rankA; i >= 1; i--) {
+      u0 = jpvt_data[i - 1];
+      Y_data[u0 - 1] /= b_A_data[(i + b_A->size[0] * (i - 1)) - 1];
+      for (b_i = 0; b_i <= i - 2; b_i++) {
+        Y_data[jpvt_data[b_i] - 1] -=
+            Y_data[u0 - 1] * b_A_data[b_i + b_A->size[0] * (i - 1)];
+      }
+    }
+  }
+  emxFree_lapack_int(&IPIV);
   emxFree_int32_T(&jpvt);
   emxFree_real_T(&tau);
   emxFree_real_T(&b_A);

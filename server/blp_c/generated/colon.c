@@ -14,7 +14,6 @@
 #include "blp_webtool_entry_emxutil.h"
 #include "blp_webtool_entry_rtwutil.h"
 #include "blp_webtool_entry_types.h"
-#include "eml_int_forloop_overflow_error.h"
 #include "rt_nonfinite.h"
 #include <math.h>
 #include <string.h>
@@ -50,7 +49,7 @@ void eml_float_colon(double a, double b, emxArray_real_T *y)
     n = 0;
   }
   if (ndbl > 2.147483647E+9) {
-    i_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    m_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   nm1d2 = y->size[0] * y->size[1];
   y->size[0] = 1;
@@ -72,29 +71,6 @@ void eml_float_colon(double a, double b, emxArray_real_T *y)
         y_data[nm1d2] = a + (double)nm1d2;
         y_data[nm1d2 + 1] = apnd - (double)nm1d2;
       }
-    }
-  }
-}
-
-void eml_integer_colon_dispatcher(int b, emxArray_int32_T *y)
-{
-  int k;
-  int yk;
-  int *y_data;
-  yk = y->size[0] * y->size[1];
-  y->size[0] = 1;
-  y->size[1] = b;
-  emxEnsureCapacity_int32_T(y, yk);
-  y_data = y->data;
-  if (b > 0) {
-    y_data[0] = 1;
-    yk = 1;
-    if (b > 2147483646) {
-      eml_int_forloop_overflow_error();
-    }
-    for (k = 2; k <= b; k++) {
-      yk++;
-      y_data[k - 1] = yk;
     }
   }
 }

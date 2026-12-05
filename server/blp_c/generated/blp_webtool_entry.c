@@ -29,11 +29,11 @@ void blp_webtool_entry(const emxArray_real_T *endog,
                        const int sign_restr_size[1], const double settings[19],
                        emxArray_real_T *R, double S[10])
 {
-  static rtDoubleCheckInfo b_emlrtDCI = {
+  static rtDoubleCheckInfo d_emlrtDCI = {
       94,                 /* lineNo */
       "blp_webtool_entry" /* fName */
   };
-  static rtDoubleCheckInfo c_emlrtDCI = {
+  static rtDoubleCheckInfo e_emlrtDCI = {
       94,                 /* lineNo */
       "blp_webtool_entry" /* fName */
   };
@@ -225,10 +225,10 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   blp_estimate(endog, shock, &expl_temp, &b_expl_temp);
   emxFreeStruct_struct_T(&expl_temp);
   if (!(settings[1] + 1.0 >= 0.0)) {
-    rtNonNegativeError(settings[1] + 1.0, &b_emlrtDCI);
+    rtNonNegativeError(settings[1] + 1.0, &d_emlrtDCI);
   }
   if (settings[1] + 1.0 != (int)floor(settings[1] + 1.0)) {
-    rtIntegerError(settings[1] + 1.0, &c_emlrtDCI);
+    rtIntegerError(settings[1] + 1.0, &e_emlrtDCI);
   }
   emxInit_real_T(&compare, 2);
   b_input_sizes_idx_1 = compare->size[0] * compare->size[1];

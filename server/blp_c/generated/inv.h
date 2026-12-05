@@ -26,7 +26,7 @@ extern "C" {
 #endif
 
 /* Function Declarations */
-void inv(const emxArray_real_T *x, emxArray_real_T *y);
+void inv(emxArray_real_T *x, emxArray_real_T *y);
 
 #ifdef __cplusplus
 }
