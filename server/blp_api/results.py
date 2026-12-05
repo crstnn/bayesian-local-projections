@@ -13,7 +13,11 @@ from .run_request import RunInputs
 
 def unpack(R: np.ndarray, S: np.ndarray) -> dict[str, Any]:
     """Split R into named arrays. IRF arrays are [variable][side][horizon];
-    serial-correlation and comparison arrays are [variable][horizon]."""
+    serial-correlation and comparison arrays are [variable][horizon].
+
+    A serial correlation that is not defined is NaN in R (with LP-IV, the
+    proxied variable at horizon 0, where the first stage fixes the fit) and
+    None here, since NaN is not valid JSON."""
     S = np.asarray(S, dtype=float).ravel()
     l, N, h_max = int(S[3]), int(S[5]), int(S[6])
     H = h_max + 1
@@ -29,7 +33,9 @@ def unpack(R: np.ndarray, S: np.ndarray) -> dict[str, Any]:
 
     def var_block(i: int) -> list:
         start = 7 * w + i * N
-        return R[:, start:start + N].T.tolist()
+        return _nan_to_none(R[:, start:start + N].T)
+
+    orders = [int(o) for o in S[7:10]]  # [1, L+1, L+4] for L lagged previous-horizon disturbances
 
     out = {
         "l": l,
@@ -37,20 +43,29 @@ def unpack(R: np.ndarray, S: np.ndarray) -> dict[str, Any]:
         "h_max": h_max,
         "lp": {"point": irf_block(0), "lower": irf_block(1), "upper": irf_block(2)},
         "blp": {"mean": irf_block(3), "median": irf_block(4), "lower": irf_block(5), "upper": irf_block(6)},
-        "serial_correlation": {
-            f"order{order}": {"mean": var_block(3 * k), "lower": var_block(3 * k + 1), "upper": var_block(3 * k + 2)}
-            for k, order in enumerate((1, 2, 5))
-        },
+        "serial_correlation": [
+            {"order": order, "mean": var_block(3 * k), "lower": var_block(3 * k + 1), "upper": var_block(3 * k + 2)}
+            for k, order in enumerate(orders)
+        ],
         "comparison": (
             {"mean": var_block(9), "lower": var_block(10), "upper": var_block(11)} if l == 2 else None
         ),
         "summary": {
-            "avg_abs_cross_correlation": float(S[0]),
-            "avg_first_order_serial_correlation": float(S[1]),
-            "avg_second_order_serial_correlation": float(S[2]),
+            "avg_abs_cross_correlation": _finite(S[0]),
+            "avg_first_order_serial_correlation": _finite(S[1]),
+            # Order orders[1] = L+1, averaged over horizons h >= L+1 (None if there are none)
+            "avg_next_order_serial_correlation": _finite(S[2]),
         },
     }
     return out
+
+
+def _finite(x: float) -> float | None:
+    return float(x) if np.isfinite(x) else None
+
+
+def _nan_to_none(a: np.ndarray) -> list:
+    return [[_finite(x) for x in row] for row in a]
 
 
 def build_result(inputs: RunInputs, R: np.ndarray, S: np.ndarray, seconds: float) -> dict[str, Any]:

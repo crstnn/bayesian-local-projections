@@ -4,12 +4,14 @@ Transforms and data alignment run in the browser (blp-app/src/model/assemble.ts)
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pytest
 
 from blp_api import create_app
 from blp_api.config import Config
-from blp_api.options import OptionsError, parse_options, settings_vector
+from blp_api.options import OptionsError, min_observations, parse_options, settings_vector
 from blp_api.periods import label, parse_period
 from blp_api.run_request import RequestError, parse_run_request
 from blp_api.results import unpack
@@ -35,8 +37,9 @@ def test_decimal_dates_must_be_on_boundaries():
 
 def test_defaults_follow_specification():
     opts = parse_options({"frequency": "m"})
-    assert (opts.p, opts.h_max, opts.trend, opts.leads, opts.prior, opts.identification) == (4, 60, True, True,
+    assert (opts.p, opts.h_max, opts.trend, opts.leads, opts.prior, opts.identification) == (12, 60, True, True,
                                                                                            "shape", "raw")
+    assert parse_options({}).p == 4 and opts.scc_lags == 1
     assert opts.impact_prior and opts.proxied and not opts.sign_asymmetry and not opts.piger_stockwell
     assert opts.peak == 18 and parse_options({}).peak == 6
 
@@ -53,6 +56,11 @@ def test_default_peak_stays_within_the_horizon():
     ({"h_max": 41}, "between 1 and 40"),
     ({"h_max": 10, "peak": 11}, "'peak' must be a whole number between 1 and 10"),
     ({"peak": 0}, "'peak'"),
+    ({"p": 5}, "'p' must be a whole number between 1 and 4"),
+    ({"frequency": "m", "p": 13}, "between 1 and 12"),
+    ({"scc_lags": 10}, "'scc_lags' must be a whole number between 1 and 9"),
+    ({"frequency": "m", "scc_lags": 25}, "between 1 and 24"),
+    ({"scc_lags": 0}, "'scc_lags'"),
 ])
 def test_gating_rules(raw, match):
     with pytest.raises(OptionsError, match=match):
@@ -61,7 +69,14 @@ def test_gating_rules(raw, match):
 
 def test_settings_vector_layout():
     s = settings_vector(parse_options({"identification": "iv", "prior": "uninformative"}))
-    assert len(s) == 18 and s[9] == 1 and s[8] == 0 and s[10] == 0 and s[13] == 9999 and s[17] == 6
+    assert len(s) == 19 and s[9] == 1 and s[8] == 0 and s[10] == 0 and s[13] == 9999 and s[17] == 6
+    assert s[14:16] == [25, 475] and s[18] == 1
+    assert settings_vector(parse_options({"frequency": "m", "p": 12, "scc_lags": 24}))[18] == 24
+
+
+def test_more_lagged_disturbances_need_a_longer_sample():
+    base = min_observations(parse_options({}), 4, 3)
+    assert min_observations(parse_options({"scc_lags": 9}), 4, 3) == base + 8
 
 
 # --- run request validation ------------------------------------------------
@@ -132,11 +147,54 @@ def test_unpack_layout():
     l, N, h_max = 2, 3, 4
     H, w = h_max + 1, l * N
     R = np.arange(H * (7 * w + 12 * N), dtype=float).reshape(H, -1)
-    out = unpack(R, np.array([0.1, 0.2, 0.3, l, l, N, h_max]))
+    R[0, 7 * w] = np.nan
+    out = unpack(R, np.array([0.1, 0.2, np.nan, l, l, N, h_max, 1, 4, 7]))
     # variable j=1, side s=0 of the BLP mean block (block 3) is column 3*w + 1*l + 0
     assert out["blp"]["mean"][1][0] == R[:, 3 * w + 2].tolist()
-    assert out["serial_correlation"]["order2"]["lower"][2] == R[:, 7 * w + 4 * N + 2].tolist()
-    assert out["comparison"] is not None and out["summary"]["avg_second_order_serial_correlation"] == 0.3
+    assert [sc["order"] for sc in out["serial_correlation"]] == [1, 4, 7]
+    assert out["serial_correlation"][1]["lower"][2] == R[:, 7 * w + 4 * N + 2].tolist()
+    first = out["serial_correlation"][0]["mean"][0]
+    assert first[0] is None and first[1:] == R[1:, 7 * w].tolist()
+    assert out["comparison"] is not None and out["summary"]["avg_first_order_serial_correlation"] == 0.2
+    assert out["summary"]["avg_next_order_serial_correlation"] is None
+    json.dumps(out, allow_nan=False)
+
+
+# --- MATLAB closeness helpers ----------------------------------------------
+
+def test_statistical_closeness_allows_monte_carlo_error_only():
+    from tests.closeness import statistically_close
+    mean = np.array([[1.0, -2.0, np.nan, 0.5]])
+    lower, upper = mean - 1.0, mean + 1.0
+    lower[0, 3] = upper[0, 3] = 0.5
+    chance = mean + np.array([[0.065, -0.2, np.nan, 0.0]])
+    assert statistically_close(chance, mean, lower, upper).all()
+    moved = mean + np.array([[1.0, 0.0, 0.0, 0.01]])
+    assert statistically_close(moved, mean, lower, upper).tolist() == [[False, True, True, False]]
+    assert not statistically_close(np.array([[np.nan]]), np.array([[1.0]]), np.array([[0.0]]), np.array([[2.0]])).any()
+
+
+def test_a_diverged_sign_restricted_run_is_judged_statistically():
+    from tests.closeness import Fixture, compare_fixture
+    l, N, H = 1, 2, 3
+    w = l * N
+    rng = np.random.default_rng(0)
+    R = rng.standard_normal((H, 7 * w + 12 * N))
+    R[:, 5 * w:6 * w], R[:, 6 * w:7 * w] = R[:, 3 * w:4 * w] - 1, R[:, 3 * w:4 * w] + 1
+    for k in range(3):
+        base = 7 * w + 3 * k * N
+        R[:, base + N:base + 2 * N], R[:, base + 2 * N:base + 3 * N] = R[:, base:base + N] - 1, R[:, base:base + N] + 1
+    R[:, 7 * w + 9 * N:] = 0
+    S = np.array([0.1, 0.2, 0.3, l, 1, N, H - 1, 1, 2, 5])
+    fx = Fixture("case", True, {}, np.zeros((1, N)), np.zeros(1), np.zeros((1, 0)), np.zeros(N), [], R, S)
+    other = R.copy()
+    other[:, 3 * w:7 * w] += 0.05
+    reports = {r.block: r for r in compare_fixture(fx, other, S)}
+    assert reports["blp_mean"].mode == "statistical" and all(r.passed for r in reports.values())
+    other[:, 3 * w:4 * w] += 2.0
+    assert not {r.block: r for r in compare_fixture(fx, other, S)}["blp_mean"].passed
+    fx.restricted = False
+    assert not all(r.passed for r in compare_fixture(fx, R + 1e-3, S))
 
 
 # --- security --------------------------------------------------------------
