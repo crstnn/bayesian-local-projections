@@ -11,6 +11,7 @@
 
 /* Include files */
 #include "strcmp.h"
+#include "blp_webtool_entry_data.h"
 #include "rt_nonfinite.h"
 #include <string.h>
 
@@ -21,6 +22,13 @@ typedef struct {
   char f1[4];
 } cell_wrap_6;
 #endif /* typedef_cell_wrap_6 */
+
+#ifndef typedef_cell_wrap_8
+#define typedef_cell_wrap_8
+typedef struct {
+  char f1[11];
+} cell_wrap_8;
+#endif /* typedef_cell_wrap_8 */
 
 /* Function Definitions */
 void b_strcmp(bool b_bool[2])
@@ -45,6 +53,19 @@ bool c_strcmp(const char a[4])
   int ret;
   ret = memcmp(&a[0], &b[0], 4U);
   return ret == 0;
+}
+
+void d_strcmp(const char a[11], bool b_bool[2])
+{
+  cell_wrap_8 r;
+  int i;
+  for (i = 0; i < 11; i++) {
+    r.f1[i] = a[i];
+  }
+  int ret;
+  ret = memcmp(&r.f1[0], &cv[0], 11U);
+  b_bool[0] = (ret == 0);
+  b_bool[1] = false;
 }
 
 /* End of code generation (strcmp.c) */

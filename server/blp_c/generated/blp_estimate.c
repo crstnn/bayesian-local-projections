@@ -14,8 +14,11 @@
 #include "ARp_fcn.h"
 #include "BLP_gibbs_linear_core.h"
 #include "CLP_fcn.h"
+#include "any.h"
+#include "blp_defaults.h"
 #include "blp_webtool_entry_data.h"
 #include "blp_webtool_entry_emxutil.h"
+#include "blp_webtool_entry_internal_types.h"
 #include "blp_webtool_entry_rtwutil.h"
 #include "blp_webtool_entry_types.h"
 #include "mean.h"
@@ -29,9 +32,9 @@
 #include <string.h>
 
 /* Function Declarations */
-static void binary_expand_op(c_struct_T *in1, const struct_T *in2);
+static void binary_expand_op(d_struct_T *in1, const struct_T *in2);
 
-static void binary_expand_op_1(c_struct_T *in1, const struct_T *in2);
+static void binary_expand_op_1(d_struct_T *in1, const struct_T *in2);
 
 static void by_horizon(const emxArray_real_T *moments, double w, double h_max,
                        emxArray_real_T *pe, emxArray_real_T *sd,
@@ -40,6 +43,8 @@ static void by_horizon(const emxArray_real_T *moments, double w, double h_max,
 
 static void d_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
+static double mean_omitnan(const emxArray_real_T *X);
+
 static void rtDimSizeGeqError(const int aDim2,
                               const rtEqualityCheckInfo *aInfo);
 
@@ -47,7 +52,7 @@ static void rtSizeEqNDCheck(const int *aDims1, const int *aDims2,
                             const rtEqualityCheckInfo *aInfo);
 
 /* Function Definitions */
-static void binary_expand_op(c_struct_T *in1, const struct_T *in2)
+static void binary_expand_op(d_struct_T *in1, const struct_T *in2)
 {
   int b_loop_ub;
   int i;
@@ -88,7 +93,7 @@ static void binary_expand_op(c_struct_T *in1, const struct_T *in2)
   }
 }
 
-static void binary_expand_op_1(c_struct_T *in1, const struct_T *in2)
+static void binary_expand_op_1(d_struct_T *in1, const struct_T *in2)
 {
   int b_loop_ub;
   int i;
@@ -135,84 +140,84 @@ static void by_horizon(const emxArray_real_T *moments, double w, double h_max,
                        emxArray_real_T *upper)
 {
   static rtBoundsCheckInfo m_emlrtBCI = {
-      367,         /* lineNo */
+      285,         /* lineNo */
       "pe",        /* aName */
       "by_horizon" /* fName */
   };
   static rtBoundsCheckInfo n_emlrtBCI = {
-      367,         /* lineNo */
+      285,         /* lineNo */
       "moments",   /* aName */
       "by_horizon" /* fName */
   };
   static rtBoundsCheckInfo o_emlrtBCI = {
-      367,         /* lineNo */
+      285,         /* lineNo */
       "moments",   /* aName */
       "by_horizon" /* fName */
   };
   static rtBoundsCheckInfo p_emlrtBCI = {
-      368,         /* lineNo */
+      286,         /* lineNo */
       "moments",   /* aName */
       "by_horizon" /* fName */
   };
   static rtBoundsCheckInfo q_emlrtBCI = {
-      368,         /* lineNo */
+      286,         /* lineNo */
       "moments",   /* aName */
       "by_horizon" /* fName */
   };
   static rtBoundsCheckInfo r_emlrtBCI = {
-      369,         /* lineNo */
+      287,         /* lineNo */
       "moments",   /* aName */
       "by_horizon" /* fName */
   };
   static rtBoundsCheckInfo s_emlrtBCI = {
-      370,         /* lineNo */
+      288,         /* lineNo */
       "moments",   /* aName */
       "by_horizon" /* fName */
   };
   static rtBoundsCheckInfo t_emlrtBCI = {
-      371,         /* lineNo */
+      289,         /* lineNo */
       "moments",   /* aName */
       "by_horizon" /* fName */
   };
   static rtDoubleCheckInfo b_emlrtDCI = {
-      363,         /* lineNo */
+      281,         /* lineNo */
       "by_horizon" /* fName */
   };
   static rtDoubleCheckInfo c_emlrtDCI = {
-      363,         /* lineNo */
+      281,         /* lineNo */
       "by_horizon" /* fName */
   };
   static rtDoubleCheckInfo d_emlrtDCI = {
-      365,         /* lineNo */
+      283,         /* lineNo */
       "by_horizon" /* fName */
   };
   static rtDoubleCheckInfo e_emlrtDCI = {
-      367,         /* lineNo */
+      285,         /* lineNo */
       "by_horizon" /* fName */
   };
   static rtEqualityCheckInfo b_emlrtECI = {
       -1,          /* nDims */
-      367,         /* lineNo */
+      285,         /* lineNo */
       "by_horizon" /* fName */
   };
   static rtEqualityCheckInfo c_emlrtECI = {
       -1,          /* nDims */
-      368,         /* lineNo */
+      286,         /* lineNo */
       "by_horizon" /* fName */
   };
   static rtEqualityCheckInfo d_emlrtECI = {
       -1,          /* nDims */
-      369,         /* lineNo */
+      287,         /* lineNo */
       "by_horizon" /* fName */
   };
   static rtEqualityCheckInfo e_emlrtECI = {
       -1,          /* nDims */
-      370,         /* lineNo */
+      288,         /* lineNo */
       "by_horizon" /* fName */
   };
   static rtEqualityCheckInfo f_emlrtECI = {
       -1,          /* nDims */
-      371,         /* lineNo */
+      289,         /* lineNo */
       "by_horizon" /* fName */
   };
   emxArray_int32_T *r1;
@@ -420,6 +425,90 @@ static void d_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
   abort();
 }
 
+static double mean_omitnan(const emxArray_real_T *X)
+{
+  static rtBoundsCheckInfo m_emlrtBCI = {
+      268,           /* lineNo */
+      "x",           /* aName */
+      "mean_omitnan" /* fName */
+  };
+  emxArray_boolean_T *b;
+  emxArray_int32_T *r;
+  emxArray_real_T *b_X;
+  const double *X_data;
+  double m;
+  double *b_X_data;
+  int i;
+  int loop_ub;
+  int partialTrueCount;
+  int *r1;
+  bool *b_data;
+  X_data = X->data;
+  /* MEAN_OMITNAN  mean(mean(X)) as before when X has no NaN; otherwise the mean
+   */
+  /*    of the non-NaN entries (e.g., LP-IV, where the h = 0 entry for the */
+  /*    instrumented variable is NaN). NaN if every entry is NaN or X is empty.
+   */
+  emxInit_boolean_T(&b, 1);
+  loop_ub = X->size[0] * X->size[1];
+  partialTrueCount = b->size[0];
+  b->size[0] = loop_ub;
+  emxEnsureCapacity_boolean_T(b, partialTrueCount);
+  b_data = b->data;
+  for (i = 0; i < loop_ub; i++) {
+    b_data[i] = rtIsNaN(X_data[i]);
+  }
+  if (!any(b)) {
+    emxInit_real_T(&b_X, 2);
+    b_mean(X, b_X);
+    m = c_mean(b_X);
+    emxFree_real_T(&b_X);
+  } else {
+    int trueCount;
+    trueCount = 0;
+    for (i = 0; i < loop_ub; i++) {
+      if (!b_data[i]) {
+        trueCount++;
+      }
+    }
+    emxInit_int32_T(&r, 1);
+    partialTrueCount = r->size[0];
+    r->size[0] = trueCount;
+    emxEnsureCapacity_int32_T(r, partialTrueCount);
+    r1 = r->data;
+    partialTrueCount = 0;
+    for (i = 0; i < loop_ub; i++) {
+      if (!b_data[i]) {
+        r1[partialTrueCount] = i;
+        partialTrueCount++;
+      }
+    }
+    trueCount = r->size[0];
+    for (i = 0; i < trueCount; i++) {
+      if (r1[i] > loop_ub - 1) {
+        rtDynamicBoundsError(r1[i], 0, loop_ub - 1, &m_emlrtBCI);
+      }
+    }
+    if (r->size[0] == 0) {
+      m = rtNaN;
+    } else {
+      emxInit_real_T(&b_X, 1);
+      partialTrueCount = b_X->size[0];
+      b_X->size[0] = r->size[0];
+      emxEnsureCapacity_real_T(b_X, partialTrueCount);
+      b_X_data = b_X->data;
+      for (i = 0; i < trueCount; i++) {
+        b_X_data[i] = X_data[r1[i]];
+      }
+      m = mean(b_X);
+      emxFree_real_T(&b_X);
+    }
+    emxFree_int32_T(&r);
+  }
+  emxFree_boolean_T(&b);
+  return m;
+}
+
 static void rtDimSizeGeqError(const int aDim2, const rtEqualityCheckInfo *aInfo)
 {
   fprintf(stderr,
@@ -453,252 +542,256 @@ static void rtSizeEqNDCheck(const int *aDims1, const int *aDims2,
 
 void blp_estimate(const emxArray_real_T *endogenous_variables,
                   const emxArray_real_T *shock, const b_struct_T *opts,
-                  c_struct_T *est)
+                  d_struct_T *est)
 {
   static rtBoundsCheckInfo ab_emlrtBCI = {
-      284,                  /* lineNo */
+      183,                  /* lineNo */
       "normalize_factor_b", /* aName */
       "blp_estimate"        /* fName */
   };
   static rtBoundsCheckInfo bb_emlrtBCI = {
-      289,           /* lineNo */
+      188,           /* lineNo */
       "irfmm",       /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo cb_emlrtBCI = {
-      289,           /* lineNo */
+      188,           /* lineNo */
       "norm_sign",   /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo db_emlrtBCI = {
-      289,                  /* lineNo */
+      188,                  /* lineNo */
       "normalize_factor_b", /* aName */
       "blp_estimate"        /* fName */
   };
   static rtBoundsCheckInfo eb_emlrtBCI = {
-      291,           /* lineNo */
+      190,           /* lineNo */
       "irfdiffmm",   /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo fb_emlrtBCI = {
-      291,           /* lineNo */
+      190,           /* lineNo */
       "norm_sign",   /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo gb_emlrtBCI = {
-      291,                  /* lineNo */
+      190,                  /* lineNo */
       "normalize_factor_b", /* aName */
       "blp_estimate"        /* fName */
   };
   static rtBoundsCheckInfo hb_emlrtBCI = {
-      297,           /* lineNo */
+      196,           /* lineNo */
       "irfmm",       /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo ib_emlrtBCI = {
-      297,           /* lineNo */
+      196,           /* lineNo */
       "norm_sign",   /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo jb_emlrtBCI = {
-      299,           /* lineNo */
+      198,           /* lineNo */
       "irfdiffmm",   /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo kb_emlrtBCI = {
-      335,           /* lineNo */
+      236,           /* lineNo */
       "irfmm",       /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo lb_emlrtBCI = {
-      335,           /* lineNo */
+      236,           /* lineNo */
       "norm_sign",   /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo m_emlrtBCI = {
-      198,           /* lineNo */
+      151,           /* lineNo */
       "irfs",        /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo mb_emlrtBCI = {
-      335,           /* lineNo */
+      236,           /* lineNo */
       "irfmm",       /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo n_emlrtBCI = {
-      198,           /* lineNo */
+      151,           /* lineNo */
       "irfs",        /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo nb_emlrtBCI = {
-      335,             /* lineNo */
+      236,             /* lineNo */
       "irfmm_compare", /* aName */
       "blp_estimate"   /* fName */
   };
   static rtBoundsCheckInfo o_emlrtBCI = {
-      198,                /* lineNo */
+      151,                /* lineNo */
       "normalize_factor", /* aName */
       "blp_estimate"      /* fName */
   };
   static rtBoundsCheckInfo ob_emlrtBCI = {
-      315,           /* lineNo */
+      216,           /* lineNo */
       "corr2mm",     /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo p_emlrtBCI = {
-      202,           /* lineNo */
+      155,           /* lineNo */
       "irfs",        /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo pb_emlrtBCI = {
-      315,           /* lineNo */
+      216,           /* lineNo */
       "corr2mm",     /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo q_emlrtBCI = {
-      202,           /* lineNo */
+      155,           /* lineNo */
       "norm_sign",   /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo r_emlrtBCI = {
-      202,           /* lineNo */
+      155,           /* lineNo */
       "irfs",        /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo s_emlrtBCI = {
-      202,                /* lineNo */
+      155,                /* lineNo */
       "normalize_factor", /* aName */
       "blp_estimate"      /* fName */
   };
   static rtBoundsCheckInfo t_emlrtBCI = {
-      203,           /* lineNo */
+      156,           /* lineNo */
       "ses",         /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo u_emlrtBCI = {
-      203,                /* lineNo */
+      156,                /* lineNo */
       "normalize_factor", /* aName */
       "blp_estimate"      /* fName */
   };
   static rtBoundsCheckInfo v_emlrtBCI = {
-      203,           /* lineNo */
+      156,           /* lineNo */
       "ses",         /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo w_emlrtBCI = {
-      204,           /* lineNo */
+      157,           /* lineNo */
       "ses",         /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo x_emlrtBCI = {
-      204,           /* lineNo */
+      157,           /* lineNo */
       "ses",         /* aName */
       "blp_estimate" /* fName */
   };
   static rtBoundsCheckInfo y_emlrtBCI = {
-      284,           /* lineNo */
+      183,           /* lineNo */
       "irfmm",       /* aName */
       "blp_estimate" /* fName */
   };
   static rtDoubleCheckInfo b_emlrtDCI = {
-      286,           /* lineNo */
+      185,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtDoubleCheckInfo c_emlrtDCI = {
-      324,           /* lineNo */
+      225,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtDoubleCheckInfo d_emlrtDCI = {
-      324,           /* lineNo */
+      225,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtDoubleCheckInfo e_emlrtDCI = {
-      329,           /* lineNo */
+      230,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtDoubleCheckInfo f_emlrtDCI = {
-      329,           /* lineNo */
+      230,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtDoubleCheckInfo g_emlrtDCI = {
-      331,           /* lineNo */
+      232,           /* lineNo */
+      "blp_estimate" /* fName */
+  };
+  static rtDoubleCheckInfo h_emlrtDCI = {
+      216,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtEqualityCheckInfo b_emlrtECI = {
       2,             /* nDims */
-      90,            /* lineNo */
+      83,            /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtEqualityCheckInfo c_emlrtECI = {
       2,             /* nDims */
-      91,            /* lineNo */
+      84,            /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtEqualityCheckInfo d_emlrtECI = {
       2,             /* nDims */
-      153,           /* lineNo */
+      134,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtEqualityCheckInfo e_emlrtECI = {
       -1,            /* nDims */
-      202,           /* lineNo */
+      155,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtEqualityCheckInfo f_emlrtECI = {
       -1,            /* nDims */
-      203,           /* lineNo */
+      156,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtEqualityCheckInfo g_emlrtECI = {
       1,             /* nDims */
-      210,           /* lineNo */
+      163,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtEqualityCheckInfo h_emlrtECI = {
       2,             /* nDims */
-      210,           /* lineNo */
+      163,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtEqualityCheckInfo i_emlrtECI = {
       1,             /* nDims */
-      211,           /* lineNo */
+      164,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtEqualityCheckInfo j_emlrtECI = {
       2,             /* nDims */
-      211,           /* lineNo */
+      164,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtEqualityCheckInfo k_emlrtECI = {
       -1,            /* nDims */
-      289,           /* lineNo */
+      188,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtEqualityCheckInfo l_emlrtECI = {
       -1,            /* nDims */
-      291,           /* lineNo */
+      190,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtEqualityCheckInfo m_emlrtECI = {
       -1,            /* nDims */
-      297,           /* lineNo */
+      196,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtEqualityCheckInfo n_emlrtECI = {
       -1,            /* nDims */
-      299,           /* lineNo */
+      198,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtEqualityCheckInfo o_emlrtECI = {
       -1,            /* nDims */
-      335,           /* lineNo */
+      236,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtRunTimeErrorInfo n_emlrtRTEI = {
       13,              /* lineNo */
       "toLogicalCheck" /* fName */
   };
-  d_struct_T expl_temp;
+  e_struct_T expl_temp;
   emxArray_boolean_T *r;
   emxArray_boolean_T *r2;
   emxArray_real_T *a__1;
@@ -707,19 +800,17 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   emxArray_real_T *b_b;
   emxArray_real_T *irfmm_compare;
   emxArray_real_T *posterior_moments_compare;
-  emxArray_real_T *r4;
   emxArray_real_T *sc_lower;
   emxArray_real_T *sc_pe;
   emxArray_real_T *sc_sd;
   emxArray_real_T *sc_upper;
   emxArray_real_T *shock_series;
+  f_struct_T copts;
   struct_T b_expl_temp;
   double normalize_factor_b_data[2];
   double normalize_factor_data[2];
   const double *shock_data;
-  double c_level;
-  double copts_gamma_lr;
-  double copts_peak;
+  double expl_temp_tmp;
   double smoothing;
   double y;
   double *irfmm_compare_data;
@@ -772,34 +863,11 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   /*                            negative parts are split here when */
   /*                            opts.sign_asymmetry is true) */
   /*      opts                  struct of settings. Every field is optional; */
-  /*                            an omitted field takes the default below (the */
-  /*                            values of BLP_Gibbs_linear_NZ_run.m). */
-  /*  */
-  /*    Settings (opts fields) and defaults -- see BLP_Gibbs_linear_NZ_run.m for
-   */
-  /*    what each one does */
-  /*      Data:      controls 0, block_exogenous_controls 0, dummies1 / dummies2
-   */
-  /*                 zeros(T,1), sign_asymmetry false, monthly 0, proxy_first 1
-   */
-  /*      Global:    iv 0, p 4, h_max 20 (60 if monthly), normalize 0, c_level
-   * 0.68 */
-  /*                 (0.99 if prior_only), ld 0, ps 0, trend 1, prior_only 0 */
-  /*      Serial correlation: neweywest 1, ac 1, scc_origin 'same', */
-  /*                 control_truncation 1, leads 1 */
-  /*      Priors:    minnesota_lr 0, lambda_irf 30, smoothing 1, lambda_smooth
-   * 8, */
-  /*                 gamma_lr 0.99 / peak 6 / base 12 (monthly: 0.999 / 18 /
-   * 20), */
-  /*                 minnesota_lags 0, lambda_lags 1, minnesota_variance 1, */
-  /*                 lambda_var 50, horizon_expand 0, minnesota_controls 1, */
-  /*                 lambda_controls 1/3, mean_decay 0.75, prior_iv 1, */
-  /*                 iv_prior_mean 1, iv_prior_var 0.25, impact_prior 1, */
-  /*                 lambda_impact 0.5, lambda_impact_others 15, sign_lag -1, */
-  /*                 sign_restrictions [] (legacy restrictions in GEN_BETA.m) */
-  /*      Sampler:   N0 500 burn-in, MM 1500 retained draws, seed (if given, */
-  /*                 rng(seed) first), verbose true, show_progress true, */
-  /*                 print_every 500 */
+  /*                            an omitted field takes its default. All */
+  /*                            settings and defaults are listed in */
+  /*                            blp_defaults.m; see BLP_Gibbs_linear_NZ_run.m */
+  /*                            for what each one does. A misspelled option */
+  /*                            name stops with an error. */
   /*  */
   /*    Output (struct est) */
   /*      irfs, ses, irfs_lower, irfs_upper    classical LP, (h_max+1) x (l*N)
@@ -812,10 +880,17 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
    */
   /*                                           smoothing), as in results.txt */
   /*      avg_corrhmm, avg_corrmm, avg_corr2mm summary serial correlations */
-  /*      sc_pe, sc_sd, sc_lower, sc_upper     1st-order serial correlation of
+  /*      sc_pe, sc_sd, sc_lower, sc_upper     serial correlation of residuals
    */
-  /*      sc2_pe, sc2_lower, sc2_upper         residuals (95%), 2nd order and */
-  /*      sc5_pe, sc5_sd, sc5_lower, sc5_upper 5th order, (h_max+1) x N */
+  /*      sc2_pe, sc2_lower, sc2_upper         (95%) of orders sc_orders(1), */
+  /*      sc5_pe, sc5_sd, sc5_lower, sc5_upper sc_orders(2) and sc_orders(3), */
+  /*                                           (h_max+1) x N; NaN where
+   * undefined */
+  /*      sc_orders                            [1, L+1, L+4] for L lagged */
+  /*                                           previous-horizon disturbances */
+  /*                                           ([1 2 5] in the baseline; the */
+  /*                                           field names keep the baseline */
+  /*                                           orders) */
   /*      Bayes_irfs_compare, Bayes_ses_compare, Bayes_irfs_lower_compare, */
   /*      Bayes_irfs_upper_compare             with l > 1: first side minus the
    */
@@ -825,6 +900,8 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
    */
   /*      N, k, l, h_max, c_level, norm_sign, iv, prior_only, smoothing */
   /*                                           settings the plots/report need */
+  /*      opts                                 every setting used, including */
+  /*                                           defaults (from blp_defaults.m) */
   emxInit_real_T(&shock_series, 2);
   loop_ub = shock->size[0];
   b_loop_ub = shock_series->size[0] * shock_series->size[1];
@@ -838,54 +915,11 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   /* the shock/instrument series used below (split by sign under sign_asymmetry)
    */
   /* MATLAB Coder (no effect in MATLAB) */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  rng(opts->seed);
+  blp_defaults(opts, &est->opts);
+  /* every setting, with the defaults for any not given (see blp_defaults.m) */
+  rng(est->opts.seed);
   /* fix seed for replicability */
   /*  DATA */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  emxInitStruct_struct_T2(&expl_temp);
   expl_temp.norm_sign.size[0] = 1;
   expl_temp.norm_sign.data[0] = 1.0;
   /* 1 normalizes as a contractionary monetary policy shock */
@@ -917,19 +951,8 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   if (shock->size[0] != r2->size[0]) {
     rtSizeEqNDCheck(&b_shock[0], &r2->size[0], &c_emlrtECI);
   }
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  emxInitStruct_struct_T3(&b_expl_temp);
-  if (opts->sign_asymmetry) {
+  emxInitStruct_struct_T4(&b_expl_temp);
+  if (est->opts.sign_asymmetry) {
     signed char input_sizes_idx_1;
     signed char sizes_idx_1;
     expl_temp.norm_sign.size[0] = 2;
@@ -949,9 +972,9 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
       b_expl_temp.irfdiffmm->data[i] = -(shock_data[i] * (double)r3[i]);
     }
     if (b_expl_temp.irfmm->size[0] != 0) {
-      loop_ub = shock->size[0];
+      loop_ub = b_expl_temp.irfmm->size[0];
     } else if (b_expl_temp.irfdiffmm->size[0] != 0) {
-      loop_ub = shock->size[0];
+      loop_ub = b_expl_temp.irfdiffmm->size[0];
     } else {
       loop_ub = 0;
     }
@@ -995,56 +1018,23 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   }
   emxFree_boolean_T(&r2);
   emxFree_boolean_T(&r);
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
   N = endogenous_variables->size[1];
   /* number of endogenous variables */
   k = shock_series->size[1];
   /* number of shocks series */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  if (rtIsNaN(opts->iv)) {
+  if (rtIsNaN(est->opts.iv)) {
     d_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
-  if (opts->iv != 0.0) {
-    if (rtIsNaN(opts->proxy_first)) {
+  if (est->opts.iv != 0.0) {
+    if (rtIsNaN(est->opts.proxy_first)) {
       d_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
-    if (!(opts->proxy_first != 0.0)) {
+    if (!(est->opts.proxy_first != 0.0)) {
       c_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
     }
   }
-  if (opts->iv != 0.0) {
-    if (opts->sign_asymmetry) {
+  if (est->opts.iv != 0.0) {
+    if (est->opts.sign_asymmetry) {
       l = 2;
     } else {
       l = 1;
@@ -1055,117 +1045,27 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
      * variable in the non-IV case) */
   }
   /*  GLOBAL SETTINGS */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  if (rtIsNaN(opts->normalize)) {
+  /* default 20 quarters, or 60 months when monthly=1 */
+  if (rtIsNaN(est->opts.normalize)) {
     d_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
-  if (opts->normalize != 0.0) {
-    if (rtIsNaN(opts->proxy_first)) {
+  if (est->opts.normalize != 0.0) {
+    if (rtIsNaN(est->opts.proxy_first)) {
       d_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
-    if (!(opts->proxy_first != 0.0)) {
+    if (!(est->opts.proxy_first != 0.0)) {
       c_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
     }
   }
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  if ((opts->ps == 1.0) && ((opts->ld != 1.0) || (opts->iv != 0.0))) {
+  if ((est->opts.ps == 1.0) &&
+      ((est->opts.ld != 1.0) || (est->opts.iv != 0.0))) {
     c_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
   }
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  if (opts->prior_only) {
-    c_level = 0.99;
-  } else {
-    c_level = 0.68;
-  }
+  /* default 0.68, or 0.99 when prior_only=1 */
   /*  AUTOCORRELATION CORRECTION */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  if (opts->leads == -1.0) {
+  if (est->opts.leads == -1.0) {
     emxInit_real_T(&a__1, 2);
-    ARp_fcn(shock_series, opts->p, a__1, b_expl_temp.irfmm);
+    ARp_fcn(shock_series, est->opts.p, a__1, b_expl_temp.irfmm);
     emxFree_real_T(&a__1);
     if (b_expl_temp.irfmm->size[1] > 2) {
       rtDimSizeGeqError(b_expl_temp.irfmm->size[1], &d_emlrtECI);
@@ -1176,109 +1076,23 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
     emxEnsureCapacity_real_T(shock_series, b_loop_ub);
     shock_series_data = shock_series->data;
     b_loop_ub = b_expl_temp.irfmm->size[0] * b_expl_temp.irfmm->size[1];
-    for (i = 0; i < b_loop_ub; i++) {
-      shock_series_data[i] = b_expl_temp.irfmm->data[i];
+    for (b_i = 0; b_i < b_loop_ub; b_i++) {
+      shock_series_data[b_i] = b_expl_temp.irfmm->data[b_i];
     }
   }
-  /*  INFORMATIVE PRIORS FOR BLP ANALYSIS */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  smoothing = opts->smoothing;
-  if (opts->monthly) {
-    copts_gamma_lr = 0.999;
-    /* GETOPT  Return opts.(field) if present, else default. */
-    /*  */
-    /* Small shared option-parsing helper used throughout both codebases (the */
-    /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and
-     */
-    /* the replication driver/wrapper BLP_replication_run.m/ */
-    /* run_one_replication_case.m) to read a case_opts/opts field with a */
-    /* fallback default. Lives here in _func/ (on the path via each top-level */
-    /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-    /* addpath for the driver and its wrapper) rather than duplicated as a */
-    /* local function in multiple files, so there is exactly one copy to */
-    /* maintain. */
-    copts_peak = opts->peak;
-    b_sizes_idx_1 = 20;
-  } else {
-    copts_gamma_lr = 0.99;
-    /* GETOPT  Return opts.(field) if present, else default. */
-    /*  */
-    /* Small shared option-parsing helper used throughout both codebases (the */
-    /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and
-     */
-    /* the replication driver/wrapper BLP_replication_run.m/ */
-    /* run_one_replication_case.m) to read a case_opts/opts field with a */
-    /* fallback default. Lives here in _func/ (on the path via each top-level */
-    /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-    /* addpath for the driver and its wrapper) rather than duplicated as a */
-    /* local function in multiple files, so there is exactly one copy to */
-    /* maintain. */
-    copts_peak = opts->peak;
-    b_sizes_idx_1 = 12;
-  }
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
+  /*  PRIORS (only the smoothing switch is needed here; the core reads the rest)
+   */
+  smoothing = est->opts.smoothing;
   /*  Internal/derived settings */
   /*  Classical LP using OLS or IV */
-  CLP_fcn(endogenous_variables, opts->block_exogenous_controls, shock_series, l,
-          opts->dummies1, opts->dummies2, expl_temp.norm_sign.data,
-          expl_temp.norm_sign.size[0], opts->iv, opts->h_max, opts->p, opts->ld,
-          opts->leads, opts->ps, opts->trend, est->irfs, est->ses,
-          b_expl_temp.irfmm, b_expl_temp.irfdiffmm);
+  CLP_fcn(endogenous_variables, est->opts.block_exogenous_controls,
+          shock_series, l, est->opts.dummies1, est->opts.dummies2,
+          expl_temp.norm_sign.data, expl_temp.norm_sign.size[0], est->opts.iv,
+          est->opts.h_max, est->opts.p, est->opts.ld, est->opts.leads,
+          est->opts.ps, est->opts.trend, est->irfs, est->ses, b_expl_temp.irfmm,
+          b_expl_temp.irfdiffmm);
   emxInit_real_T(&b, 1);
-  if (opts->normalize == 1.0) {
+  if (est->opts.normalize == 1.0) {
     /* rescale irfs to be for unit shock in terms of impact on OCR */
     for (i = 0; i < l; i++) {
       if (est->irfs->size[0] < 1) {
@@ -1371,7 +1185,7 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
     }
   }
   /* Construct confidence bands */
-  y = norminv(1.0 - (1.0 - c_level) / 2.0);
+  y = norminv(1.0 - (1.0 - est->opts.c_level) / 2.0);
   b_loop_ub = b_expl_temp.irfmm->size[0] * b_expl_temp.irfmm->size[1];
   b_expl_temp.irfmm->size[0] = est->ses->size[0];
   b_expl_temp.irfmm->size[1] = est->ses->size[1];
@@ -1380,14 +1194,14 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   for (b_i = 0; b_i < b_loop_ub; b_i++) {
     b_expl_temp.irfmm->data[b_i] = y * est->ses->data[b_i];
   }
-  if ((est->irfs->size[0] != est->ses->size[0]) &&
-      ((est->irfs->size[0] != 1) && (est->ses->size[0] != 1))) {
-    emlrtDimSizeImpxCheckR2021b(est->irfs->size[0], est->ses->size[0],
+  if ((est->irfs->size[0] != b_expl_temp.irfmm->size[0]) &&
+      ((est->irfs->size[0] != 1) && (b_expl_temp.irfmm->size[0] != 1))) {
+    emlrtDimSizeImpxCheckR2021b(est->irfs->size[0], b_expl_temp.irfmm->size[0],
                                 &g_emlrtECI);
   }
-  if ((est->irfs->size[1] != est->ses->size[1]) &&
-      ((est->irfs->size[1] != 1) && (est->ses->size[1] != 1))) {
-    emlrtDimSizeImpxCheckR2021b(est->irfs->size[1], est->ses->size[1],
+  if ((est->irfs->size[1] != b_expl_temp.irfmm->size[1]) &&
+      ((est->irfs->size[1] != 1) && (b_expl_temp.irfmm->size[1] != 1))) {
+    emlrtDimSizeImpxCheckR2021b(est->irfs->size[1], b_expl_temp.irfmm->size[1],
                                 &h_emlrtECI);
   }
   if ((est->irfs->size[0] == b_expl_temp.irfmm->size[0]) &&
@@ -1429,103 +1243,16 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
     binary_expand_op(est, &b_expl_temp);
   }
   /*  Bayesian LP using Gibbs -- via BLP_gibbs_linear_core.m */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  /* GETOPT  Return opts.(field) if present, else default. */
-  /*  */
-  /* Small shared option-parsing helper used throughout both codebases (the */
-  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
-  /* the replication driver/wrapper BLP_replication_run.m/ */
-  /* run_one_replication_case.m) to read a case_opts/opts field with a */
-  /* fallback default. Lives here in _func/ (on the path via each top-level */
-  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
-  /* addpath for the driver and its wrapper) rather than duplicated as a */
-  /* local function in multiple files, so there is exactly one copy to */
-  /* maintain. */
-  expl_temp.print_every = opts->print_every;
-  expl_temp.MM = opts->MM;
-  expl_temp.N0 = opts->N0;
-  expl_temp.prior_only = opts->prior_only;
-  b_loop_ub = opts->sign_restrictions.size[0];
-  expl_temp.sign_restrictions.size[0] = opts->sign_restrictions.size[0];
-  if (b_loop_ub - 1 >= 0) {
-    memcpy(&expl_temp.sign_restrictions.data[0],
-           &opts->sign_restrictions.data[0],
-           (unsigned int)b_loop_ub * sizeof(double));
-  }
-  expl_temp.sign_lag = opts->sign_lag;
-  expl_temp.impact_prior = opts->impact_prior;
-  expl_temp.proxy_first = opts->proxy_first;
-  expl_temp.prior_iv = opts->prior_iv;
-  expl_temp.base = b_sizes_idx_1;
-  expl_temp.peak = copts_peak;
-  expl_temp.gamma_lr = copts_gamma_lr;
-  expl_temp.smoothing = opts->smoothing;
-  expl_temp.leads = opts->leads;
-  expl_temp.scc_origin[0] = 's';
-  expl_temp.scc_origin[1] = 'a';
-  expl_temp.scc_origin[2] = 'm';
-  expl_temp.scc_origin[3] = 'e';
-  expl_temp.trend = opts->trend;
-  expl_temp.ps = opts->ps;
-  expl_temp.ld = opts->ld;
-  expl_temp.c_level = c_level;
-  expl_temp.iv = opts->iv;
-  expl_temp.h_max = opts->h_max;
-  expl_temp.p = opts->p;
-  loop_ub = opts->dummies2->size[0];
-  b_loop_ub = expl_temp.dummies2->size[0];
-  expl_temp.dummies2->size[0] = opts->dummies2->size[0];
-  emxEnsureCapacity_real_T(expl_temp.dummies2, b_loop_ub);
-  for (b_i = 0; b_i < loop_ub; b_i++) {
-    expl_temp.dummies2->data[b_i] = 0.0;
-  }
-  loop_ub = opts->dummies1->size[0];
-  b_loop_ub = expl_temp.dummies1->size[0];
-  expl_temp.dummies1->size[0] = opts->dummies1->size[0];
-  emxEnsureCapacity_real_T(expl_temp.dummies1, b_loop_ub);
-  for (b_i = 0; b_i < loop_ub; b_i++) {
-    expl_temp.dummies1->data[b_i] = opts->dummies1->data[b_i];
-  }
-  b_loop_ub = expl_temp.block_exogenous_controls->size[0] *
-              expl_temp.block_exogenous_controls->size[1];
-  expl_temp.block_exogenous_controls->size[0] =
-      opts->block_exogenous_controls->size[0];
-  expl_temp.block_exogenous_controls->size[1] =
-      opts->block_exogenous_controls->size[1];
-  emxEnsureCapacity_real_T(expl_temp.block_exogenous_controls, b_loop_ub);
-  b_loop_ub = opts->block_exogenous_controls->size[0] *
-              opts->block_exogenous_controls->size[1];
-  for (b_i = 0; b_i < b_loop_ub; b_i++) {
-    expl_temp.block_exogenous_controls->data[b_i] =
-        opts->block_exogenous_controls->data[b_i];
-  }
-  copts_gamma_lr = l;
+  /* Every setting goes to the core, plus the internal ones derived above */
+  expl_temp_tmp = l;
   expl_temp.l = l;
-  BLP_gibbs_linear_core(endogenous_variables, shock_series, &expl_temp,
+  emxInitStruct_struct_T3(&copts);
+  b_blp_defaults(opts, expl_temp, &copts);
+  BLP_gibbs_linear_core(endogenous_variables, shock_series, &copts,
                         &b_expl_temp);
+  emxFreeStruct_struct_T3(&copts);
   emxFree_real_T(&shock_series);
-  if (opts->normalize == 1.0) {
+  if (est->opts.normalize == 1.0) {
     /* rescale irfs to be for unit shock in terms of impact on OCR */
     for (i = 0; i < l; i++) {
       if (i + 1 > b_expl_temp.irfmm->size[1]) {
@@ -1547,9 +1274,9 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
       /* normalize with posterior mean to get identical results to OLS given
        * diffuse/improper priors */
     }
-    b_input_sizes_idx_1 = (int)(opts->h_max + 1.0);
-    if (opts->h_max != opts->h_max) {
-      rtIntegerError(opts->h_max, &b_emlrtDCI);
+    b_input_sizes_idx_1 = (int)(est->opts.h_max + 1.0);
+    if (est->opts.h_max != est->opts.h_max) {
+      rtIntegerError(est->opts.h_max, &b_emlrtDCI);
     }
     for (i = 0; i < b_input_sizes_idx_1; i++) {
       for (c_i = 0; c_i < N; c_i++) {
@@ -1664,7 +1391,7 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
     }
   }
   emxInit_real_T(&irfmm_compare, 2);
-  if (opts->smoothing == 1.0) {
+  if (est->opts.smoothing == 1.0) {
     bool b_empty_non_axis_sizes;
     empty_non_axis_sizes = ((b_expl_temp.irfmm->size[0] != 0) &&
                             (b_expl_temp.irfmm->size[1] != 0));
@@ -1719,33 +1446,36 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
             b_expl_temp.irfdiffmm->data[i + loop_ub * b_i];
       }
     }
-    moments_fcn(irfmm_compare, c_level, est->posterior_moments);
+    moments_fcn(irfmm_compare, est->opts.c_level, est->posterior_moments);
   } else {
-    moments_fcn(b_expl_temp.irfmm, c_level, est->posterior_moments);
+    moments_fcn(b_expl_temp.irfmm, est->opts.c_level, est->posterior_moments);
   }
   /* Store BLP results in same format as CLP */
   by_horizon(est->posterior_moments, l * endogenous_variables->size[1],
-             opts->h_max, est->Bayes_irfs, est->Bayes_ses,
+             est->opts.h_max, est->Bayes_irfs, est->Bayes_ses,
              est->Bayes_irfs_median, est->Bayes_irfs_lower,
              est->Bayes_irfs_upper);
-  emxInit_real_T(&r4, 2);
-  b_mean(b_expl_temp.corrhmm, r4);
-  est->avg_corrhmm = c_mean(r4);
+  /* number of lagged previous-horizon disturbances used */
+  est->avg_corrhmm = mean_omitnan(b_expl_temp.corrhmm);
   /* average absolute value of sample correlations of errors across variables
    * for each horizon */
-  b_mean(b_expl_temp.corrmm, r4);
-  est->avg_corrmm = c_mean(r4);
+  est->avg_corrmm = mean_omitnan(b_expl_temp.corrmm);
   /* average first-order serial correlation across all variables and horizon */
-  b_loop_ub = (endogenous_variables->size[1] << 1) + 1;
-  if (b_loop_ub > b_expl_temp.corr2mm->size[1]) {
+  y = ((b_expl_temp.sc_orders[1] - 1.0) + 1.0) *
+          (double)endogenous_variables->size[1] +
+      1.0;
+  if (y > b_expl_temp.corr2mm->size[1]) {
     b_input_sizes_idx_1 = 0;
     b_loop_ub = 0;
   } else {
-    if (b_loop_ub > b_expl_temp.corr2mm->size[1]) {
-      rtDynamicBoundsError(b_loop_ub, 1, b_expl_temp.corr2mm->size[1],
+    if (y != (int)floor(y)) {
+      rtIntegerError(y, &h_emlrtDCI);
+    }
+    if (((int)y < 1) || ((int)y > b_expl_temp.corr2mm->size[1])) {
+      rtDynamicBoundsError((int)y, 1, b_expl_temp.corr2mm->size[1],
                            &ob_emlrtBCI);
     }
-    b_input_sizes_idx_1 = b_loop_ub - 1;
+    b_input_sizes_idx_1 = (int)y - 1;
     if (b_expl_temp.corr2mm->size[1] < 1) {
       rtDynamicBoundsError(b_expl_temp.corr2mm->size[1], 1,
                            b_expl_temp.corr2mm->size[1], &pb_emlrtBCI);
@@ -1766,11 +1496,9 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
                                             (b_input_sizes_idx_1 + b_i)];
     }
   }
-  b_mean(irfmm_compare, r4);
-  est->avg_corr2mm = c_mean(r4);
-  emxFree_real_T(&r4);
-  /* second-order serial correlation averaged over all variables and horizons
-   * h>=2 */
+  est->avg_corr2mm = mean_omitnan(irfmm_compare);
+  /* order-(L+1) serial correlation averaged over all variables and horizons
+   * h>=L+1 (second order, h>=2, in the baseline) */
   /* Serial correlation of residuals (95% bands) */
   emxInit_real_T(&posterior_moments_compare, 2);
   b_moments_fcn(b_expl_temp.corrmm, posterior_moments_compare);
@@ -1780,7 +1508,7 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   emxInit_real_T(&sc_lower, 2);
   emxInit_real_T(&sc_upper, 2);
   by_horizon(posterior_moments_compare, endogenous_variables->size[1],
-             opts->h_max, sc_pe, sc_sd, a__4, sc_lower, sc_upper);
+             est->opts.h_max, sc_pe, sc_sd, a__4, sc_lower, sc_upper);
   shock_series_data = sc_upper->data;
   irfmm_compare_data = sc_lower->data;
   sc_sd_data = sc_sd->data;
@@ -1819,7 +1547,7 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   }
   b_moments_fcn(b_expl_temp.corr2mm, posterior_moments_compare);
   by_horizon(posterior_moments_compare, endogenous_variables->size[1],
-             opts->h_max, sc_pe, sc_sd, a__4, sc_lower, sc_upper);
+             est->opts.h_max, sc_pe, sc_sd, a__4, sc_lower, sc_upper);
   shock_series_data = sc_upper->data;
   irfmm_compare_data = sc_lower->data;
   sc_pe_data = sc_pe->data;
@@ -1849,7 +1577,7 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   }
   b_moments_fcn(b_expl_temp.corr5mm, posterior_moments_compare);
   by_horizon(posterior_moments_compare, endogenous_variables->size[1],
-             opts->h_max, sc_pe, sc_sd, a__4, sc_lower, sc_upper);
+             est->opts.h_max, sc_pe, sc_sd, a__4, sc_lower, sc_upper);
   shock_series_data = sc_upper->data;
   irfmm_compare_data = sc_lower->data;
   sc_sd_data = sc_sd->data;
@@ -1888,31 +1616,30 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   }
   /*  For multiple shocks, calculate difference in IRFs for same unit shock */
   /* normalized to be positive and comparison to first shock */
-  if (!(opts->h_max + 1.0 >= 0.0)) {
-    rtNonNegativeError(opts->h_max + 1.0, &c_emlrtDCI);
+  if (!(est->opts.h_max + 1.0 >= 0.0)) {
+    rtNonNegativeError(est->opts.h_max + 1.0, &c_emlrtDCI);
   }
-  if (opts->h_max + 1.0 != (int)floor(opts->h_max + 1.0)) {
-    rtIntegerError(opts->h_max + 1.0, &d_emlrtDCI);
+  if (est->opts.h_max + 1.0 != (int)floor(est->opts.h_max + 1.0)) {
+    rtIntegerError(est->opts.h_max + 1.0, &d_emlrtDCI);
   }
-  b_sizes_idx_1 = (int)(opts->h_max + 1.0);
-  est->Bayes_irfs_compare->size[0] = (int)(opts->h_max + 1.0);
+  est->Bayes_irfs_compare->size[0] = (int)(est->opts.h_max + 1.0);
   est->Bayes_irfs_compare->size[1] = 0;
-  est->Bayes_ses_compare->size[0] = (int)(opts->h_max + 1.0);
+  est->Bayes_ses_compare->size[0] = (int)(est->opts.h_max + 1.0);
   est->Bayes_ses_compare->size[1] = 0;
-  est->Bayes_irfs_lower_compare->size[0] = (int)(opts->h_max + 1.0);
+  est->Bayes_irfs_lower_compare->size[0] = (int)(est->opts.h_max + 1.0);
   est->Bayes_irfs_lower_compare->size[1] = 0;
-  est->Bayes_irfs_upper_compare->size[0] = (int)(opts->h_max + 1.0);
+  est->Bayes_irfs_upper_compare->size[0] = (int)(est->opts.h_max + 1.0);
   est->Bayes_irfs_upper_compare->size[1] = 0;
   if (l > 1) {
     unsigned int col;
-    y = (double)endogenous_variables->size[1] * (opts->h_max + 1.0);
+    y = (double)endogenous_variables->size[1] * (est->opts.h_max + 1.0);
     if (!(y >= 0.0)) {
       rtNonNegativeError(y, &e_emlrtDCI);
     }
     if (y != (int)floor(y)) {
       rtIntegerError(y, &f_emlrtDCI);
     }
-    b_input_sizes_idx_1 = b_expl_temp.irfmm->size[0];
+    b_sizes_idx_1 = b_expl_temp.irfmm->size[0];
     b_loop_ub = irfmm_compare->size[0] * irfmm_compare->size[1];
     irfmm_compare->size[0] = b_expl_temp.irfmm->size[0];
     irfmm_compare->size[1] = (int)y;
@@ -1923,11 +1650,12 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
       irfmm_compare_data[b_i] = 0.0;
     }
     col = 0U;
-    if (opts->h_max != opts->h_max) {
-      rtIntegerError(opts->h_max, &g_emlrtDCI);
+    b_input_sizes_idx_1 = (int)(est->opts.h_max + 1.0);
+    if (est->opts.h_max != est->opts.h_max) {
+      rtIntegerError(est->opts.h_max, &g_emlrtDCI);
     }
     emxInit_real_T(&b_b, 1);
-    for (i = 0; i < b_sizes_idx_1; i++) {
+    for (i = 0; i < b_input_sizes_idx_1; i++) {
       for (c_i = 0; c_i < N; c_i++) {
         col++;
         loop_ub = (i * N + c_i) << 1;
@@ -1936,10 +1664,10 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
                                &kb_emlrtBCI);
         }
         b_loop_ub = b->size[0];
-        b->size[0] = b_input_sizes_idx_1;
+        b->size[0] = b_sizes_idx_1;
         emxEnsureCapacity_real_T(b, b_loop_ub);
         shock_series_data = b->data;
-        for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
+        for (b_i = 0; b_i < b_sizes_idx_1; b_i++) {
           shock_series_data[b_i] =
               b_expl_temp.irfmm
                   ->data[b_i + b_expl_temp.irfmm->size[0] * loop_ub];
@@ -1952,32 +1680,31 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
                                &mb_emlrtBCI);
         }
         b_loop_ub = b_b->size[0];
-        b_b->size[0] = b_input_sizes_idx_1;
+        b_b->size[0] = b_sizes_idx_1;
         emxEnsureCapacity_real_T(b_b, b_loop_ub);
         sc_sd_data = b_b->data;
-        for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
+        for (b_i = 0; b_i < b_sizes_idx_1; b_i++) {
           sc_sd_data[b_i] =
               b_expl_temp.irfmm
                   ->data[b_i + b_expl_temp.irfmm->size[0] * (loop_ub + 1)];
         }
-        for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
-          sc_sd_data[b_i] *= expl_temp.norm_sign.data[1];
+        for (b_i = 0; b_i < b_sizes_idx_1; b_i++) {
+          sc_sd_data[b_i] = -sc_sd_data[b_i];
         }
         if (((int)col < 1) || ((int)col > (int)y)) {
           rtDynamicBoundsError((int)col, 1, (int)y, &nb_emlrtBCI);
         }
-        rtSubAssignSizeCheck(&b_input_sizes_idx_1, 1, &b->size[0], 1,
-                             &o_emlrtECI);
-        for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
+        rtSubAssignSizeCheck(&b_sizes_idx_1, 1, &b->size[0], 1, &o_emlrtECI);
+        for (b_i = 0; b_i < b_sizes_idx_1; b_i++) {
           irfmm_compare_data[b_i + irfmm_compare->size[0] * ((int)col - 1)] =
               shock_series_data[b_i] - sc_sd_data[b_i];
         }
       }
     }
     emxFree_real_T(&b_b);
-    moments_fcn(irfmm_compare, c_level, posterior_moments_compare);
+    moments_fcn(irfmm_compare, est->opts.c_level, posterior_moments_compare);
     by_horizon(posterior_moments_compare, endogenous_variables->size[1],
-               opts->h_max, sc_pe, sc_sd, a__4, sc_lower, sc_upper);
+               est->opts.h_max, sc_pe, sc_sd, a__4, sc_lower, sc_upper);
     shock_series_data = sc_upper->data;
     irfmm_compare_data = sc_lower->data;
     sc_sd_data = sc_sd->data;
@@ -2043,14 +1770,16 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   for (i = 0; i < b_loop_ub; i++) {
     est->irfdiffmm->data[i] = b_expl_temp.irfdiffmm->data[i];
   }
-  emxFreeStruct_struct_T3(&b_expl_temp);
   est->k = k;
-  est->l = copts_gamma_lr;
+  est->l = expl_temp_tmp;
   b_loop_ub = expl_temp.norm_sign.size[0];
   est->norm_sign.size[0] = expl_temp.norm_sign.size[0];
   memcpy(&est->norm_sign.data[0], &expl_temp.norm_sign.data[0],
          (unsigned int)b_loop_ub * sizeof(double));
-  emxFreeStruct_struct_T2(&expl_temp);
+  est->sc_orders[0] = 1.0;
+  est->sc_orders[1] = b_expl_temp.sc_orders[1];
+  est->sc_orders[2] = b_expl_temp.sc_orders[2];
+  emxFreeStruct_struct_T4(&b_expl_temp);
 }
 
 /* End of code generation (blp_estimate.c) */
