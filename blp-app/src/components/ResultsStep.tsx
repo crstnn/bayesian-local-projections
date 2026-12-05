@@ -8,7 +8,7 @@ import { runEstimation, type RunPayload } from '../api';
 import { downloadText, irfRows, serialCorrelationRows, toCsv } from '../model/exports';
 import { chartTokens } from '../theme';
 import type { BlpResult } from '../types';
-import { bandTraces, PLOT_CONFIG, panelLayout, type BandSeries } from './charts';
+import { bandTraces, ordinal, PLOT_CONFIG, panelLayout, type BandSeries } from './charts';
 import { LoadBoundary } from './LoadBoundary';
 import { DrawsInfo } from './OptionControls';
 import { FadeIn } from './Motion';
@@ -123,6 +123,7 @@ function Results({ result }: { result: BlpResult }) {
           <Chip label={{ raw: 'Raw responses', normalize: 'Unit-normalized', iv: 'LP-IV' }[opts.identification]} />
           {opts.piger_stockwell && <Chip label="Long differences (Piger-Stockwell)" />}
           {opts.sign_asymmetry && <Chip label="Sign asymmetry" />}
+          {opts.scc_lags > 1 && <Chip label={`${opts.scc_lags} serial correlation control lags`} />}
           {opts.prior_only && <Chip color="warning" label="Simulated from the prior" />}
           <Chip variant="outlined" label={<>{meta.draws.keep} draws after {meta.draws.burn_in} burn-in · {meta.seconds}s<DrawsInfo /></>} />
         </Stack>
@@ -194,7 +195,9 @@ function Results({ result }: { result: BlpResult }) {
 function SerialCorrelation({ result, x, unit, t }: {
   result: BlpResult; x: number[]; unit: string; t: ReturnType<typeof chartTokens>;
 }) {
-    const orders = [['order1', '1st'], ['order2', '2nd'], ['order5', '5th']] as const;
+    const next = result.serial_correlation[1].order;
+    const show = (v: number | null) => (v === null ? 'n/a' : v.toFixed(4));
+    const iv = result.meta.options.identification === 'iv';
     return (
       <Stack spacing={2}>
         <Typography variant="h6">Serial correlation of the projection errors</Typography>
@@ -202,30 +205,34 @@ function SerialCorrelation({ result, x, unit, t }: {
           <Table size="small">
             <TableBody>
               <TableRow><TableCell>Average absolute correlation of errors across variables, per horizon</TableCell>
-                <TableCell align="right">{result.summary.avg_abs_cross_correlation.toFixed(4)}</TableCell></TableRow>
+                <TableCell align="right">{show(result.summary.avg_abs_cross_correlation)}</TableCell></TableRow>
               <TableRow><TableCell>Average first-order serial correlation (all variables and horizons)</TableCell>
-                <TableCell align="right">{result.summary.avg_first_order_serial_correlation.toFixed(4)}</TableCell></TableRow>
-              <TableRow><TableCell>Average second-order serial correlation (horizons h ≥ 2)</TableCell>
-                <TableCell align="right">{result.summary.avg_second_order_serial_correlation.toFixed(4)}</TableCell></TableRow>
+                <TableCell align="right">{show(result.summary.avg_first_order_serial_correlation)}</TableCell></TableRow>
+              <TableRow><TableCell>Average {ordinal(next)}-order serial correlation (horizons h ≥ {next})</TableCell>
+                <TableCell align="right">{show(result.summary.avg_next_order_serial_correlation)}</TableCell></TableRow>
             </TableBody>
           </Table>
         </Paper>
-        {orders.map(([key, label]) => (
-          <Grid key={key}>
+        {result.serial_correlation.map((sc) => (
+          <Grid key={sc.order}>
             {result.labels.responses.map((name, j) => (
               <Paper key={name} variant="outlined" sx={{ p: 1 }}>
                 <Plot config={PLOT_CONFIG} useResizeHandler style={{ width: '100%' }}
-                      data={bandTraces(x, [{ name: `${label}-order`, center: result.serial_correlation[key].mean[j],
-                                            lower: result.serial_correlation[key].lower[j],
-                                            upper: result.serial_correlation[key].upper[j], color: t.series[0] }], false)}
-                      layout={panelLayout(t, { title: `${label}-order serial correlation · ${name}`,
+                      data={bandTraces(x, [{ name: `${ordinal(sc.order)}-order`, center: sc.mean[j],
+                                            lower: sc.lower[j], upper: sc.upper[j], color: t.series[0] }], false)}
+                      layout={panelLayout(t, { title: `${ordinal(sc.order)}-order serial correlation · ${name}`,
                                                xTitle: `Horizon (${unit})`, yTitle: '', yRange: [-1, 1],
                                                showLegend: false, height: 240 })} />
               </Paper>
             ))}
           </Grid>
         ))}
-        <Typography variant="body2" color="text.secondary">Posterior means with 95% credible intervals.</Typography>
+        <Typography variant="body2" color="text.secondary">
+          Posterior means with 95% credible intervals. The {ordinal(next)} order is the lowest that
+          {next === 2 ? ' the control (one lag of the previous-horizon disturbance) leaves' : ` the ${next - 1} control lags leave`},
+          so it shows whether enough lags were included.
+          {iv && ` With LP-IV nothing is estimated for ${result.labels.responses[0]} at horizon 0, so no statistic is shown there.`}
+        </Typography>
       </Stack>
     );
 }

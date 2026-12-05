@@ -14,7 +14,7 @@ import { PriorsStep, SpecificationStep } from './components/OptionControls';
 import Logo from './components/Logo';
 import { FadeIn } from './components/Motion';
 import ResultsStep from './components/ResultsStep';
-import { applyGating, defaultOptions, DEFAULT_H_MAX, DEFAULT_PEAK } from './model/options';
+import { applyGating, defaultOptions, DEFAULT_H_MAX, DEFAULT_P, DEFAULT_PEAK, SCC_LAGS_LIMIT } from './model/options';
 import { buildRunPayload } from './model/payload';
 import type { ModelOptions } from './types';
 
@@ -37,7 +37,9 @@ export default function App() {
 
   const setDataPatch = (patch: Partial<DataState>) => {
     if (patch.frequency && patch.frequency !== data.frequency) {
-      setOptions((o) => ({ ...o, h_max: DEFAULT_H_MAX[patch.frequency!], peak: DEFAULT_PEAK[patch.frequency!] }));
+      const f = patch.frequency;
+      setOptions((o) => ({ ...o, p: DEFAULT_P[f], h_max: DEFAULT_H_MAX[f], peak: DEFAULT_PEAK[f],
+                           scc_lags: Math.min(o.scc_lags, SCC_LAGS_LIMIT[f]) }));
     }
     setData(patch);
   };

@@ -3,9 +3,10 @@ import { withAlpha } from '../theme';
 
 export interface BandSeries {
   name: string;
-  center: number[];
-  lower: number[];
-  upper: number[];
+  /** null where there is no value: the line and band leave a gap there */
+  center: (number | null)[];
+  lower: (number | null)[];
+  upper: (number | null)[];
   color: string;
   dashed?: boolean;
   bandAlpha?: number;
@@ -13,6 +14,13 @@ export interface BandSeries {
 
 /** Traces for one panel: a shaded credible/confidence band plus its center
  * line for each series. Bands are drawn first so lines sit on top. */
+/** 1 → '1st', 2 → '2nd', 3 → '3rd', 11 → '11th', 22 → '22nd'. */
+export function ordinal(n: number): string {
+  const tens = n % 100;
+  const suffix = tens >= 11 && tens <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+  return `${n}${suffix}`;
+}
+
 export function bandTraces(x: number[], series: BandSeries[], showLegend: boolean): object[] {
   const bands = series.map((s) => ({
     type: 'scatter',
