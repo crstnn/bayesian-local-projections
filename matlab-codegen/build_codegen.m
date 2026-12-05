@@ -52,6 +52,10 @@ if any(strcmp(target, {'lib', 'all'}))
     % index stops the run (the backend isolates each run in its own process)
     % instead of silently writing past an array.
     cfg.RuntimeChecks = true;
+    % Matrix products, Cholesky and LU go to OpenBLAS: forming X'X in each
+    % coefficient draw is half the run time in Coder's own loops.
+    cfg.CustomBLASCallback = 'openblas_blas';
+    cfg.CustomLAPACKCallback = 'openblas_lapack';
     out = fullfile(here, 'build', 'lib');
     fprintf('Generating C source in %s\n', out);
     codegen('-config', cfg, 'blp_webtool_entry', '-args', args, '-d', out, '-report');
@@ -71,7 +75,8 @@ if any(strcmp(target, {'lib', 'all'}))
     % are not part of the library.
     junk = [dir(fullfile(dest, '*.mat')); dir(fullfile(dest, 'main.*')); ...
             dir(fullfile(dest, '*.mk')); dir(fullfile(dest, '*.bat')); ...
-            dir(fullfile(dest, '*.def')); dir(fullfile(dest, '*.tmw'))];
+            dir(fullfile(dest, '*.def')); dir(fullfile(dest, '*.tmw')); ...
+            dir(fullfile(dest, 'lapacke.h'))];  % MATLAB's copy: the build uses OpenBLAS's own
     for f = junk'
         delete(fullfile(f.folder, f.name));
     end
