@@ -76,9 +76,10 @@ variable, or in the usual install folder) and the backend set up as above.
 
 1. Put the new files in `linear-blp-matlab-code/`. If anything fails to compile,
    see the rules in `docs/MATLAB_CODER_CHANGES.md`. The estimation is in
-   `blp_estimate.m`, which both the NZ run script and the web tool call, so
-   nothing needs mirroring; only a new setting the web tool should expose needs
-   adding to `matlab-codegen/blp_webtool_entry.m`.
+   `blp_estimate.m`, which both run scripts and the web tool call, with every
+   default in `blp_defaults.m`, so nothing needs mirroring; only a new setting
+   the web tool should expose needs adding to `matlab-codegen/blp_webtool_entry.m`
+   (and to `server/blp_api/options.py` and the web app's Specification step).
 2. From the top level:
    ```bash
    npm run codegen
