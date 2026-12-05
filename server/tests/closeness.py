@@ -26,11 +26,13 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 # Agreement to ~5 significant digits of each block's magnitude. Real logic
 # errors move results by O(magnitude), so this is far from both.
 EXACT_RTOL_OF_SCALE = 1e-5
+STATISTICAL_BAND_FRACTION = 0.25
 
 IRF_BLOCKS = ("lp_point", "lp_lower", "lp_upper", "blp_mean", "blp_median", "blp_lower", "blp_upper")
+# sc1/sc2/sc5: orders 1, L+1 and L+4, named after the baseline (L = 1)
 VAR_BLOCKS = ("sc1_mean", "sc1_lower", "sc1_upper", "sc2_mean", "sc2_lower", "sc2_upper",
               "sc5_mean", "sc5_lower", "sc5_upper", "cmp_mean", "cmp_lower", "cmp_upper")
-SUMMARY = ("avg_abs_cross_corr", "avg_first_order", "avg_second_order")
+SUMMARY = ("avg_abs_cross_corr", "avg_first_order", "avg_next_order", "sc_orders")
 
 
 def decode(m: dict) -> np.ndarray:
@@ -73,7 +75,8 @@ def split_blocks(R: np.ndarray, S: np.ndarray) -> dict[str, np.ndarray]:
     blocks = {name: R[:, i * w:(i + 1) * w] for i, name in enumerate(IRF_BLOCKS)}
     base = 7 * w
     blocks.update({name: R[:, base + i * N:base + (i + 1) * N] for i, name in enumerate(VAR_BLOCKS)})
-    blocks.update({name: np.array([S[i]]) for i, name in enumerate(SUMMARY)})
+    blocks.update({name: np.array([S[i]]) for i, name in enumerate(SUMMARY[:3])})
+    blocks["sc_orders"] = S[7:10]
     return blocks
 
 
@@ -91,6 +94,12 @@ def compare_exact(actual: np.ndarray, expected: np.ndarray) -> tuple[float, floa
         return float("inf"), float("inf"), False
     if not expected.size:
         return 0.0, 0.0, True
+    undefined = np.isnan(expected)
+    if not np.array_equal(np.isnan(actual), undefined):
+        return float("inf"), float("inf"), False
+    if undefined.all():
+        return 0.0, 0.0, True
+    actual, expected = actual[~undefined], expected[~undefined]
     diff = np.abs(actual - expected)
     scale = float(np.max(np.abs(expected)))
     if scale == 0.0:
@@ -98,6 +107,18 @@ def compare_exact(actual: np.ndarray, expected: np.ndarray) -> tuple[float, floa
     max_diff = float(np.max(diff))
     return max_diff, max_diff / scale, bool(max_diff <= EXACT_RTOL_OF_SCALE * scale + 1e-12)
 
+
+
+def statistically_close(actual_mean: np.ndarray, expected_mean: np.ndarray,
+                        expected_lower: np.ndarray, expected_upper: np.ndarray) -> np.ndarray:
+    """Elementwise: is the posterior mean within a quarter of MATLAB's band
+    width of MATLAB's? NaN in both counts as close."""
+    width = expected_upper - expected_lower
+    floor = 1e-6 * max(1.0, float(np.nanmax(np.abs(expected_mean), initial=0.0)))
+    both_undefined = np.isnan(actual_mean) & np.isnan(expected_mean)
+    with np.errstate(invalid="ignore"):
+        close = np.abs(actual_mean - expected_mean) <= STATISTICAL_BAND_FRACTION * width + floor
+    return close | both_undefined
 
 
 def compare_fixture(fx: Fixture, R: np.ndarray, S: np.ndarray) -> list[BlockReport]:
@@ -120,7 +141,7 @@ def compare_fixture(fx: Fixture, R: np.ndarray, S: np.ndarray) -> list[BlockRepo
             prefix = r.block.split("_")[0]
             if prefix in stat and not r.block.startswith("lp_"):
                 r.passed, r.mode = stat[prefix], "statistical"
-            elif r.block in SUMMARY:
+            elif r.block in SUMMARY[:3]:
                 r.mode = "statistical"
                 r.passed = r.max_abs_diff < 0.05  # averages of correlations, bounded by 1
     return reports
