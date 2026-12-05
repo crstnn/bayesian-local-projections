@@ -18,6 +18,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 server/blp_c/build/
+server/blp_c/openblas/
 server/test-report/
 .env
 # Secrets and personal overrides (see server/.env.example and blp-app/.env.example)

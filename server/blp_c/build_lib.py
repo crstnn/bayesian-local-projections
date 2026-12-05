@@ -3,8 +3,14 @@
     python server/blp_c/build_lib.py            -> server/blp_c/build/libblp.so (Linux, macOS)
                                                    server/blp_c/build/blp.dll   (Windows)
 
-Used by the Dockerfile, CI and local development. Needs only a C compiler
-(gcc, cc or clang; CC overrides); no MATLAB.
+Used by the Dockerfile, CI and local development. Needs a C compiler (gcc, cc
+or clang; CC overrides) and OpenBLAS with its LAPACKE interface; no MATLAB.
+
+    Linux    apt-get install libopenblas-dev liblapacke-dev
+    macOS    brew install openblas
+    Windows  python server/blp_c/fetch_openblas.py
+
+OPENBLAS_DIR points at another OpenBLAS (a folder with include/ and lib/).
 """
 
 from __future__ import annotations
@@ -18,10 +24,27 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 GENERATED = HERE / "generated"
 BUILD = HERE / "build"
+OPENBLAS = HERE / "openblas"
 
 
 def library_path() -> Path:
     return BUILD / ("blp.dll" if sys.platform == "win32" else "libblp.so")
+
+
+def openblas_flags() -> tuple[list[str], list[str], Path | None]:
+    """Compiler flags, linker flags and (Windows) the DLL to place beside ours."""
+    root = os.environ.get("OPENBLAS_DIR")
+    if not root and sys.platform == "win32":
+        root = str(OPENBLAS)
+    if not root and sys.platform == "darwin" and shutil.which("brew"):
+        root = subprocess.run(["brew", "--prefix", "openblas"], capture_output=True, text=True).stdout.strip()
+    if not root:
+        return [], ["-llapacke", "-lopenblas"], None  # system packages; Debian ships LAPACKE separately
+    base = Path(root)
+    if not (base / "include" / "cblas.h").exists():
+        raise SystemExit(f"OpenBLAS not found in {base}: see the top of {Path(__file__).name} for how to install it.")
+    dll = base / "bin" / "libopenblas.dll"
+    return ["-I", str(base / "include")], ["-L", str(base / "lib"), "-lopenblas"], dll if dll.exists() else None
 
 
 def build(compiler: str | None = None, extra_flags: list[str] | None = None) -> Path:
@@ -40,9 +63,12 @@ def build(compiler: str | None = None, extra_flags: list[str] | None = None) -> 
     else:
         flags += ["-fPIC"]
     flags += extra_flags or []
-    cmd = [cc, *flags, *sources, "-o", str(out), "-lm"]
+    include, link, dll = openblas_flags()
+    cmd = [cc, *flags, *include, *sources, "-o", str(out), *link, "-lm"]
     print(" ".join(cmd[:8]), f"... ({len(sources)} files) -o {out}")
     subprocess.run(cmd, check=True)
+    if dll:
+        shutil.copy2(dll, BUILD / dll.name)  # Windows looks for it beside blp.dll
     return out
 
 

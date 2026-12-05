@@ -59,6 +59,8 @@ class BLPLibrary:
         self.path = Path(path or default_library_path())
         if not self.path.exists():
             raise FileNotFoundError(f"BLP library not found at {self.path}; run server/blp_c/build_lib.py")
+        # One run has one core, and OpenBLAS reads this once, when it loads.
+        os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
         lib = ctypes.CDLL(str(self.path))
 
         lib.blp_webtool_entry_initialize.restype = None
