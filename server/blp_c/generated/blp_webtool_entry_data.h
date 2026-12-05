@@ -24,9 +24,11 @@
 extern unsigned int state[625];
 extern rtRunTimeErrorInfo emlrtRTEI;
 extern rtRunTimeErrorInfo c_emlrtRTEI;
-extern rtRunTimeErrorInfo f_emlrtRTEI;
+extern rtRunTimeErrorInfo g_emlrtRTEI;
+extern rtRunTimeErrorInfo h_emlrtRTEI;
 extern rtRunTimeErrorInfo j_emlrtRTEI;
 extern const char cv[11];
+extern const char cv1[19];
 extern bool isInitialized_blp_webtool_entry;
 
 #endif

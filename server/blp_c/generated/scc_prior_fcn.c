@@ -27,15 +27,15 @@ void scc_prior_fcn(double h, double scc_lags, double mean_decay,
       "m",            /* aName */
       "scc_prior_fcn" /* fName */
   };
-  static rtDoubleCheckInfo b_emlrtDCI = {
-      27,             /* lineNo */
-      "scc_prior_fcn" /* fName */
-  };
-  static rtDoubleCheckInfo c_emlrtDCI = {
-      27,             /* lineNo */
-      "scc_prior_fcn" /* fName */
-  };
   static rtDoubleCheckInfo d_emlrtDCI = {
+      27,             /* lineNo */
+      "scc_prior_fcn" /* fName */
+  };
+  static rtDoubleCheckInfo e_emlrtDCI = {
+      27,             /* lineNo */
+      "scc_prior_fcn" /* fName */
+  };
+  static rtDoubleCheckInfo f_emlrtDCI = {
       28,             /* lineNo */
       "scc_prior_fcn" /* fName */
   };
@@ -78,11 +78,11 @@ void scc_prior_fcn(double h, double scc_lags, double mean_decay,
   n = h - first;
   /*  number of lagged disturbances */
   if (!(n >= 0.0)) {
-    rtNonNegativeError(n, &b_emlrtDCI);
+    rtNonNegativeError(n, &d_emlrtDCI);
   }
   i = (int)floor(n);
   if (n != i) {
-    rtIntegerError(n, &c_emlrtDCI);
+    rtIntegerError(n, &e_emlrtDCI);
   }
   i1 = (int)n;
   i2 = m->size[0];
@@ -90,7 +90,7 @@ void scc_prior_fcn(double h, double scc_lags, double mean_decay,
   emxEnsureCapacity_real_T(m, i2);
   m_data = m->data;
   if (i1 != i) {
-    rtIntegerError(n, &d_emlrtDCI);
+    rtIntegerError(n, &f_emlrtDCI);
   }
   i = sd->size[0];
   sd->size[0] = i1;

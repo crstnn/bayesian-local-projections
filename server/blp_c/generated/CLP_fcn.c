@@ -32,11 +32,11 @@
 #include <string.h>
 
 /* Function Declarations */
-static void binary_expand_op_36(emxArray_real_T *in1, const emxArray_real_T *in2,
+static void binary_expand_op_38(emxArray_real_T *in1, const emxArray_real_T *in2,
   int in3, int in4, int in5, int in6, int in7);
 
 /* Function Definitions */
-static void binary_expand_op_36(emxArray_real_T *in1, const emxArray_real_T *in2,
+static void binary_expand_op_38(emxArray_real_T *in1, const emxArray_real_T *in2,
   int in3, int in4, int in5, int in6, int in7)
 {
   const double *in2_data;
@@ -624,195 +624,195 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo ab_emlrtDCI = { 161,/* lineNo */
+  static rtDoubleCheckInfo ab_emlrtDCI = { 168,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo b_emlrtDCI = { 76,/* lineNo */
+  static rtDoubleCheckInfo ac_emlrtDCI = { 65,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo bb_emlrtDCI = { 161,/* lineNo */
+  static rtDoubleCheckInfo bb_emlrtDCI = { 159,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo c_emlrtDCI = { 80,/* lineNo */
+  static rtDoubleCheckInfo cb_emlrtDCI = { 161,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo cb_emlrtDCI = { 155,/* lineNo */
+  static rtDoubleCheckInfo d_emlrtDCI = { 76,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo d_emlrtDCI = { 80,/* lineNo */
+  static rtDoubleCheckInfo db_emlrtDCI = { 161,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo db_emlrtDCI = { 155,/* lineNo */
+  static rtDoubleCheckInfo e_emlrtDCI = { 80,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo e_emlrtDCI = { 102,/* lineNo */
+  static rtDoubleCheckInfo eb_emlrtDCI = { 155,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo eb_emlrtDCI = { 217,/* lineNo */
+  static rtDoubleCheckInfo f_emlrtDCI = { 80,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo f_emlrtDCI = { 102,/* lineNo */
+  static rtDoubleCheckInfo fb_emlrtDCI = { 155,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo fb_emlrtDCI = { 217,/* lineNo */
+  static rtDoubleCheckInfo g_emlrtDCI = { 102,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo g_emlrtDCI = { 100,/* lineNo */
+  static rtDoubleCheckInfo gb_emlrtDCI = { 217,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo gb_emlrtDCI = { 149,/* lineNo */
+  static rtDoubleCheckInfo h_emlrtDCI = { 102,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo h_emlrtDCI = { 91,/* lineNo */
+  static rtDoubleCheckInfo hb_emlrtDCI = { 217,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo hb_emlrtDCI = { 146,/* lineNo */
+  static rtDoubleCheckInfo i_emlrtDCI = { 100,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo i_emlrtDCI = { 91,/* lineNo */
+  static rtDoubleCheckInfo ib_emlrtDCI = { 149,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo ib_emlrtDCI = { 181,/* lineNo */
+  static rtDoubleCheckInfo j_emlrtDCI = { 91,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo j_emlrtDCI = { 89,/* lineNo */
+  static rtDoubleCheckInfo jb_emlrtDCI = { 146,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo jb_emlrtDCI = { 181,/* lineNo */
+  static rtDoubleCheckInfo k_emlrtDCI = { 91,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo k_emlrtDCI = { 118,/* lineNo */
+  static rtDoubleCheckInfo kb_emlrtDCI = { 181,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo kb_emlrtDCI = { 207,/* lineNo */
+  static rtDoubleCheckInfo l_emlrtDCI = { 89,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo l_emlrtDCI = { 118,/* lineNo */
+  static rtDoubleCheckInfo lb_emlrtDCI = { 181,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo lb_emlrtDCI = { 203,/* lineNo */
+  static rtDoubleCheckInfo m_emlrtDCI = { 118,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo m_emlrtDCI = { 255,/* lineNo */
+  static rtDoubleCheckInfo mb_emlrtDCI = { 207,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo mb_emlrtDCI = { 203,/* lineNo */
+  static rtDoubleCheckInfo n_emlrtDCI = { 118,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo n_emlrtDCI = { 254,/* lineNo */
+  static rtDoubleCheckInfo nb_emlrtDCI = { 203,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo nb_emlrtDCI = { 201,/* lineNo */
+  static rtDoubleCheckInfo o_emlrtDCI = { 255,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo o_emlrtDCI = { 108,/* lineNo */
+  static rtDoubleCheckInfo ob_emlrtDCI = { 203,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo ob_emlrtDCI = { 192,/* lineNo */
+  static rtDoubleCheckInfo p_emlrtDCI = { 254,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo p_emlrtDCI = { 84,/* lineNo */
+  static rtDoubleCheckInfo pb_emlrtDCI = { 201,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo pb_emlrtDCI = { 192,/* lineNo */
+  static rtDoubleCheckInfo q_emlrtDCI = { 108,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo q_emlrtDCI = { 84,/* lineNo */
+  static rtDoubleCheckInfo qb_emlrtDCI = { 192,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo qb_emlrtDCI = { 190,/* lineNo */
+  static rtDoubleCheckInfo r_emlrtDCI = { 84,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo r_emlrtDCI = { 82,/* lineNo */
+  static rtDoubleCheckInfo rb_emlrtDCI = { 192,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo rb_emlrtDCI = { 185,/* lineNo */
+  static rtDoubleCheckInfo s_emlrtDCI = { 84,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo s_emlrtDCI = { 80,/* lineNo */
+  static rtDoubleCheckInfo sb_emlrtDCI = { 190,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo sb_emlrtDCI = { 185,/* lineNo */
+  static rtDoubleCheckInfo t_emlrtDCI = { 82,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo t_emlrtDCI = { 80,/* lineNo */
+  static rtDoubleCheckInfo tb_emlrtDCI = { 185,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo tb_emlrtDCI = { 183,/* lineNo */
+  static rtDoubleCheckInfo u_emlrtDCI = { 80,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo u_emlrtDCI = { 146,/* lineNo */
+  static rtDoubleCheckInfo ub_emlrtDCI = { 185,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo ub_emlrtDCI = { 181,/* lineNo */
+  static rtDoubleCheckInfo v_emlrtDCI = { 80,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo v_emlrtDCI = { 146,/* lineNo */
+  static rtDoubleCheckInfo vb_emlrtDCI = { 183,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo vb_emlrtDCI = { 63,/* lineNo */
+  static rtDoubleCheckInfo w_emlrtDCI = { 146,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo w_emlrtDCI = { 171,/* lineNo */
+  static rtDoubleCheckInfo wb_emlrtDCI = { 181,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo wb_emlrtDCI = { 63,/* lineNo */
+  static rtDoubleCheckInfo x_emlrtDCI = { 146,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo x_emlrtDCI = { 168,/* lineNo */
+  static rtDoubleCheckInfo xb_emlrtDCI = { 63,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo xb_emlrtDCI = { 65,/* lineNo */
+  static rtDoubleCheckInfo y_emlrtDCI = { 171,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
-  static rtDoubleCheckInfo y_emlrtDCI = { 159,/* lineNo */
+  static rtDoubleCheckInfo yb_emlrtDCI = { 63,/* lineNo */
     "CLP_fcn"                          /* fName */
   };
 
@@ -1063,7 +1063,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           b_loop_ub = 0;
         } else {
           if (a != (int)floor(a)) {
-            rtIntegerError(a, &wb_emlrtDCI);
+            rtIntegerError(a, &yb_emlrtDCI);
           }
 
           if (((int)a < 1) || ((int)a > endogenous_variables->size[0])) {
@@ -1087,7 +1087,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
         } else {
           if (((p_max + 1.0) + 1.0) - 1.0 != (int)floor(((p_max + 1.0) + 1.0) -
                1.0)) {
-            rtIntegerError(((p_max + 1.0) + 1.0) - 1.0, &vb_emlrtDCI);
+            rtIntegerError(((p_max + 1.0) + 1.0) - 1.0, &xb_emlrtDCI);
           }
 
           if (((int)(((p_max + 1.0) + 1.0) - 1.0) < 1) || ((int)(((p_max + 1.0)
@@ -1139,7 +1139,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           b_loop_ub = 0;
         } else {
           if (a != (int)floor(a)) {
-            rtIntegerError(a, &xb_emlrtDCI);
+            rtIntegerError(a, &ac_emlrtDCI);
           }
 
           if (((int)a < 1) || ((int)a > endogenous_variables->size[0])) {
@@ -1262,7 +1262,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
             for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
               for (i1 = 0; i1 < d_input_sizes_idx_1; i1++) {
                 if (grp_data[b_i] != (int)floor(grp_data[b_i])) {
-                  rtIntegerError(grp_data[b_i], &b_emlrtDCI);
+                  rtIntegerError(grp_data[b_i], &d_emlrtDCI);
                 }
 
                 b_loop_ub = (int)grp_data[b_i];
@@ -1366,7 +1366,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           loop_ub = 0;
         } else {
           if (p + 1.0 != (int)floor(p + 1.0)) {
-            rtIntegerError(p + 1.0, &t_emlrtDCI);
+            rtIntegerError(p + 1.0, &v_emlrtDCI);
           }
 
           if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) >
@@ -1389,7 +1389,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           d_input_sizes_idx_1 = 0;
         } else {
           if (p != (int)floor(p)) {
-            rtIntegerError(p, &s_emlrtDCI);
+            rtIntegerError(p, &u_emlrtDCI);
           }
 
           if (((int)p < 1) || ((int)p > instrumented_variables->size[0])) {
@@ -1454,11 +1454,11 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
         }
 
         if (!(a >= 0.0)) {
-          rtNonNegativeError(a, &c_emlrtDCI);
+          rtNonNegativeError(a, &e_emlrtDCI);
         }
 
         if (a != (int)floor(a)) {
-          rtIntegerError(a, &d_emlrtDCI);
+          rtIntegerError(a, &f_emlrtDCI);
         }
 
         d_input_sizes_idx_1 = grp->size[1];
@@ -1560,7 +1560,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
             b_loop_ub = 0;
           } else {
             if (p + 1.0 != (int)floor(p + 1.0)) {
-              rtIntegerError(p + 1.0, &r_emlrtDCI);
+              rtIntegerError(p + 1.0, &t_emlrtDCI);
             }
 
             if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) >
@@ -1672,7 +1672,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               loop_ub = 0;
             } else {
               if (p + 1.0 != (int)floor(p + 1.0)) {
-                rtIntegerError(p + 1.0, &q_emlrtDCI);
+                rtIntegerError(p + 1.0, &s_emlrtDCI);
               }
 
               if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) >
@@ -1697,7 +1697,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               c_input_sizes_idx_1 = 0;
             } else {
               if (p != (int)floor(p)) {
-                rtIntegerError(p, &p_emlrtDCI);
+                rtIntegerError(p, &r_emlrtDCI);
               }
 
               if (((int)p < 1) || ((int)p > block_exogenous_controls->size[0]))
@@ -1785,7 +1785,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
             b_loop_ub = 0;
           } else {
             if (a != (int)floor(a)) {
-              rtIntegerError(a, &j_emlrtDCI);
+              rtIntegerError(a, &l_emlrtDCI);
             }
 
             if (((int)a < 1) || ((int)a > c_loop_ub)) {
@@ -1895,7 +1895,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               loop_ub = 0;
             } else {
               if (a != (int)floor(a)) {
-                rtIntegerError(a, &i_emlrtDCI);
+                rtIntegerError(a, &k_emlrtDCI);
               }
 
               if (((int)a < 1) || ((int)a > c_loop_ub)) {
@@ -1917,7 +1917,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               d_input_sizes_idx_1 = 0;
             } else {
               if (d1 != (int)floor(d1)) {
-                rtIntegerError(d1, &h_emlrtDCI);
+                rtIntegerError(d1, &j_emlrtDCI);
               }
 
               if (((int)d1 < 1) || ((int)d1 > c_loop_ub)) {
@@ -1998,7 +1998,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               b_loop_ub = 0;
             } else {
               if (a != (int)floor(a)) {
-                rtIntegerError(a, &g_emlrtDCI);
+                rtIntegerError(a, &i_emlrtDCI);
               }
 
               if (((int)a < 1) || ((int)a > block_exogenous_controls->size[0]))
@@ -2111,7 +2111,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 loop_ub = 0;
               } else {
                 if (a != (int)floor(a)) {
-                  rtIntegerError(a, &f_emlrtDCI);
+                  rtIntegerError(a, &h_emlrtDCI);
                 }
 
                 if (((int)a < 1) || ((int)a > block_exogenous_controls->size[0]))
@@ -2138,7 +2138,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 c_input_sizes_idx_1 = 0;
               } else {
                 if (a != (int)floor(a)) {
-                  rtIntegerError(a, &e_emlrtDCI);
+                  rtIntegerError(a, &g_emlrtDCI);
                 }
 
                 if (((int)a < 1) || ((int)a > block_exogenous_controls->size[0]))
@@ -2228,7 +2228,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           b_loop_ub = 0;
         } else {
           if (p + 1.0 != (int)floor(p + 1.0)) {
-            rtIntegerError(p + 1.0, &o_emlrtDCI);
+            rtIntegerError(p + 1.0, &q_emlrtDCI);
           }
 
           if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) > shock_series->size[0]))
@@ -2358,7 +2358,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               b_loop_ub = 0;
             } else {
               if (a != (int)floor(a)) {
-                rtIntegerError(a, &k_emlrtDCI);
+                rtIntegerError(a, &m_emlrtDCI);
               }
 
               if (((int)a < 1) || ((int)a > shock_series->size[0])) {
@@ -2368,7 +2368,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
               loop_ub = (int)a - 1;
               if (c_b != (int)c_b) {
-                rtIntegerError(c_b, &l_emlrtDCI);
+                rtIntegerError(c_b, &n_emlrtDCI);
               }
 
               if (((int)c_b < 1) || ((int)c_b > shock_series->size[0])) {
@@ -2495,7 +2495,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
             loop_ub = 0;
           } else {
             if (p + 1.0 != (int)floor(p + 1.0)) {
-              rtIntegerError(p + 1.0, &hb_emlrtDCI);
+              rtIntegerError(p + 1.0, &jb_emlrtDCI);
             }
 
             if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) > shock_series->size[0]))
@@ -2537,11 +2537,11 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           }
 
           if (!(a >= 0.0)) {
-            rtNonNegativeError(a, &u_emlrtDCI);
+            rtNonNegativeError(a, &w_emlrtDCI);
           }
 
           if (a != (int)floor(a)) {
-            rtIntegerError(a, &v_emlrtDCI);
+            rtIntegerError(a, &x_emlrtDCI);
           }
 
           d_input_sizes_idx_1 = grp->size[1];
@@ -2663,7 +2663,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               b_loop_ub = 0;
             } else {
               if (p + 1.0 != (int)floor(p + 1.0)) {
-                rtIntegerError(p + 1.0, &gb_emlrtDCI);
+                rtIntegerError(p + 1.0, &ib_emlrtDCI);
               }
 
               if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) >
@@ -2784,7 +2784,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 b_loop_ub = 0;
               } else {
                 if (a != (int)floor(a)) {
-                  rtIntegerError(a, &db_emlrtDCI);
+                  rtIntegerError(a, &fb_emlrtDCI);
                 }
 
                 if (((int)a < 1) || ((int)a > endogenous_variables->size[0])) {
@@ -2809,7 +2809,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 d_input_sizes_idx_1 = 0;
               } else {
                 if (a != (int)floor(a)) {
-                  rtIntegerError(a, &cb_emlrtDCI);
+                  rtIntegerError(a, &eb_emlrtDCI);
                 }
 
                 if (((int)a < 1) || ((int)a > endogenous_variables->size[0])) {
@@ -2926,7 +2926,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 b_loop_ub = 0;
               } else {
                 if (a != (int)floor(a)) {
-                  rtIntegerError(a, &y_emlrtDCI);
+                  rtIntegerError(a, &bb_emlrtDCI);
                 }
 
                 if (((int)a < 1) || ((int)a > endogenous_variables->size[0])) {
@@ -3051,7 +3051,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 b_loop_ub = 0;
               } else {
                 if (a != (int)floor(a)) {
-                  rtIntegerError(a, &bb_emlrtDCI);
+                  rtIntegerError(a, &db_emlrtDCI);
                 }
 
                 if (((int)a < 1) || ((int)a > endogenous_variables->size[0])) {
@@ -3082,7 +3082,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 input_sizes_idx_1 = 0;
               } else {
                 if (a != (int)floor(a)) {
-                  rtIntegerError(a, &ab_emlrtDCI);
+                  rtIntegerError(a, &cb_emlrtDCI);
                 }
 
                 if (((int)a < 1) || ((int)a > endogenous_variables->size[0])) {
@@ -3252,7 +3252,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 b_loop_ub = 0;
               } else {
                 if (a != (int)floor(a)) {
-                  rtIntegerError(a, &x_emlrtDCI);
+                  rtIntegerError(a, &ab_emlrtDCI);
                 }
 
                 if (((int)a < 1) || ((int)a > block_exogenous_controls->size[0]))
@@ -3370,7 +3370,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 b_loop_ub = 0;
               } else {
                 if (a != (int)floor(a)) {
-                  rtIntegerError(a, &w_emlrtDCI);
+                  rtIntegerError(a, &y_emlrtDCI);
                 }
 
                 if (((int)a < 1) || ((int)a > shock_series->size[0])) {
@@ -3555,7 +3555,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
             loop_ub = 0;
           } else {
             if (p + 1.0 != (int)floor(p + 1.0)) {
-              rtIntegerError(p + 1.0, &ub_emlrtDCI);
+              rtIntegerError(p + 1.0, &wb_emlrtDCI);
             }
 
             if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) > shock_series->size[0]))
@@ -3597,11 +3597,11 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           }
 
           if (!(a >= 0.0)) {
-            rtNonNegativeError(a, &ib_emlrtDCI);
+            rtNonNegativeError(a, &kb_emlrtDCI);
           }
 
           if (a != (int)floor(a)) {
-            rtIntegerError(a, &jb_emlrtDCI);
+            rtIntegerError(a, &lb_emlrtDCI);
           }
 
           d_input_sizes_idx_1 = grp->size[1];
@@ -3724,7 +3724,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               b_loop_ub = 0;
             } else {
               if (p + 1.0 != (int)floor(p + 1.0)) {
-                rtIntegerError(p + 1.0, &tb_emlrtDCI);
+                rtIntegerError(p + 1.0, &vb_emlrtDCI);
               }
 
               if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) >
@@ -3840,7 +3840,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 loop_ub = 0;
               } else {
                 if (p + 1.0 != (int)floor(p + 1.0)) {
-                  rtIntegerError(p + 1.0, &sb_emlrtDCI);
+                  rtIntegerError(p + 1.0, &ub_emlrtDCI);
                 }
 
                 if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) >
@@ -3865,7 +3865,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 d_input_sizes_idx_1 = 0;
               } else {
                 if (p != (int)floor(p)) {
-                  rtIntegerError(p, &rb_emlrtDCI);
+                  rtIntegerError(p, &tb_emlrtDCI);
                 }
 
                 if (((int)p < 1) || ((int)p > block_exogenous_controls->size[0]))
@@ -3956,7 +3956,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               b_loop_ub = 0;
             } else {
               if (d1 != (int)floor(d1)) {
-                rtIntegerError(d1, &qb_emlrtDCI);
+                rtIntegerError(d1, &sb_emlrtDCI);
               }
 
               if (((int)d1 < 1) || ((int)d1 > endogenous_variables->size[0])) {
@@ -4065,7 +4065,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 loop_ub = 0;
               } else {
                 if (d1 != (int)floor(d1)) {
-                  rtIntegerError(d1, &pb_emlrtDCI);
+                  rtIntegerError(d1, &rb_emlrtDCI);
                 }
 
                 if (((int)d1 < 1) || ((int)d1 > endogenous_variables->size[0]))
@@ -4091,7 +4091,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 d_input_sizes_idx_1 = 0;
               } else {
                 if (a != (int)floor(a)) {
-                  rtIntegerError(a, &ob_emlrtDCI);
+                  rtIntegerError(a, &qb_emlrtDCI);
                 }
 
                 if (((int)a < 1) || ((int)a > endogenous_variables->size[0])) {
@@ -4149,7 +4149,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                   }
                 }
               } else {
-                binary_expand_op_36(instrumented_variables, endogenous_variables,
+                binary_expand_op_38(instrumented_variables, endogenous_variables,
                                     c_input_sizes_idx_1, loop_ub, N,
                                     b_input_sizes_idx_1, d_input_sizes_idx_1);
                 y_data = instrumented_variables->data;
@@ -4175,7 +4175,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 b_loop_ub = 0;
               } else {
                 if (d1 != (int)floor(d1)) {
-                  rtIntegerError(d1, &nb_emlrtDCI);
+                  rtIntegerError(d1, &pb_emlrtDCI);
                 }
 
                 if (((int)d1 < 1) || ((int)d1 > block_exogenous_controls->size[0]))
@@ -4290,7 +4290,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                   loop_ub = 0;
                 } else {
                   if (d1 != (int)floor(d1)) {
-                    rtIntegerError(d1, &mb_emlrtDCI);
+                    rtIntegerError(d1, &ob_emlrtDCI);
                   }
 
                   if (((int)d1 < 1) || ((int)d1 > block_exogenous_controls->
@@ -4318,7 +4318,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                   d_input_sizes_idx_1 = 0;
                 } else {
                   if (a != (int)floor(a)) {
-                    rtIntegerError(a, &lb_emlrtDCI);
+                    rtIntegerError(a, &nb_emlrtDCI);
                   }
 
                   if (((int)a < 1) || ((int)a > block_exogenous_controls->size[0]))
@@ -4411,7 +4411,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
                 b_loop_ub = 0;
               } else {
                 if (d1 != (int)floor(d1)) {
-                  rtIntegerError(d1, &kb_emlrtDCI);
+                  rtIntegerError(d1, &mb_emlrtDCI);
                 }
 
                 if (((int)d1 < 1) || ((int)d1 > shock_series->size[0])) {
@@ -4525,7 +4525,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
               b_loop_ub = 0;
             } else {
               if (a != (int)floor(a)) {
-                rtIntegerError(a, &eb_emlrtDCI);
+                rtIntegerError(a, &gb_emlrtDCI);
               }
 
               if (((int)a < 1) || ((int)a > shock_series->size[0])) {
@@ -4535,7 +4535,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
 
               loop_ub = (int)a - 1;
               if (c_b != (int)c_b) {
-                rtIntegerError(c_b, &fb_emlrtDCI);
+                rtIntegerError(c_b, &hb_emlrtDCI);
               }
 
               if (((int)c_b < 1) || ((int)c_b > shock_series->size[0])) {
@@ -4699,7 +4699,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           }
 
           if (c_b != (int)floor(c_b)) {
-            rtIntegerError(c_b, &n_emlrtDCI);
+            rtIntegerError(c_b, &p_emlrtDCI);
           }
 
           if (((int)c_b < 1) || ((int)c_b > b->size[0])) {
@@ -4724,7 +4724,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables, const emxArray_real_T 
           }
 
           if (a != (int)floor(a)) {
-            rtIntegerError(a, &m_emlrtDCI);
+            rtIntegerError(a, &o_emlrtDCI);
           }
 
           if (((int)a < 1) || ((int)a > se->size[0])) {

@@ -179,19 +179,19 @@ static void by_horizon(const emxArray_real_T *moments, double w, double h_max,
       "moments",   /* aName */
       "by_horizon" /* fName */
   };
-  static rtDoubleCheckInfo b_emlrtDCI = {
-      281,         /* lineNo */
-      "by_horizon" /* fName */
-  };
-  static rtDoubleCheckInfo c_emlrtDCI = {
-      281,         /* lineNo */
-      "by_horizon" /* fName */
-  };
   static rtDoubleCheckInfo d_emlrtDCI = {
-      283,         /* lineNo */
+      281,         /* lineNo */
       "by_horizon" /* fName */
   };
   static rtDoubleCheckInfo e_emlrtDCI = {
+      281,         /* lineNo */
+      "by_horizon" /* fName */
+  };
+  static rtDoubleCheckInfo f_emlrtDCI = {
+      283,         /* lineNo */
+      "by_horizon" /* fName */
+  };
+  static rtDoubleCheckInfo g_emlrtDCI = {
       285,         /* lineNo */
       "by_horizon" /* fName */
   };
@@ -246,10 +246,10 @@ static void by_horizon(const emxArray_real_T *moments, double w, double h_max,
   /*    matrices of mean, std dev, median, lower and upper percentile, as the */
   /*    run script's "Store ... in same format as CLP" loops did. */
   if (!(h_max + 1.0 >= 0.0)) {
-    rtNonNegativeError(h_max + 1.0, &b_emlrtDCI);
+    rtNonNegativeError(h_max + 1.0, &d_emlrtDCI);
   }
   if (h_max + 1.0 != (int)floor(h_max + 1.0)) {
-    rtIntegerError(h_max + 1.0, &c_emlrtDCI);
+    rtIntegerError(h_max + 1.0, &e_emlrtDCI);
   }
   i = (int)(h_max + 1.0);
   i1 = pe->size[0] * pe->size[1];
@@ -295,7 +295,7 @@ static void by_horizon(const emxArray_real_T *moments, double w, double h_max,
     upper_data[i2] = 0.0;
   }
   if (h_max != h_max) {
-    rtIntegerError(h_max, &d_emlrtDCI);
+    rtIntegerError(h_max, &f_emlrtDCI);
   }
   emxInit_real_T(&rows, 2);
   rows_data = rows->data;
@@ -334,7 +334,7 @@ static void by_horizon(const emxArray_real_T *moments, double w, double h_max,
     r2 = r->data;
     for (i2 = 0; i2 < b_loop_ub; i2++) {
       if (rows_data[i2] != (int)floor(rows_data[i2])) {
-        rtIntegerError(rows_data[i2], &e_emlrtDCI);
+        rtIntegerError(rows_data[i2], &g_emlrtDCI);
       }
       i1 = (int)rows_data[i2];
       if ((i1 < 1) || (i1 > moments->size[0])) {
@@ -689,31 +689,31 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
       "irfmm",       /* aName */
       "blp_estimate" /* fName */
   };
-  static rtDoubleCheckInfo b_emlrtDCI = {
+  static rtDoubleCheckInfo d_emlrtDCI = {
       185,           /* lineNo */
       "blp_estimate" /* fName */
   };
-  static rtDoubleCheckInfo c_emlrtDCI = {
-      225,           /* lineNo */
-      "blp_estimate" /* fName */
-  };
-  static rtDoubleCheckInfo d_emlrtDCI = {
-      225,           /* lineNo */
-      "blp_estimate" /* fName */
-  };
   static rtDoubleCheckInfo e_emlrtDCI = {
-      230,           /* lineNo */
+      225,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtDoubleCheckInfo f_emlrtDCI = {
-      230,           /* lineNo */
+      225,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtDoubleCheckInfo g_emlrtDCI = {
-      232,           /* lineNo */
+      230,           /* lineNo */
       "blp_estimate" /* fName */
   };
   static rtDoubleCheckInfo h_emlrtDCI = {
+      230,           /* lineNo */
+      "blp_estimate" /* fName */
+  };
+  static rtDoubleCheckInfo i_emlrtDCI = {
+      232,           /* lineNo */
+      "blp_estimate" /* fName */
+  };
+  static rtDoubleCheckInfo j_emlrtDCI = {
       216,           /* lineNo */
       "blp_estimate" /* fName */
   };
@@ -1276,7 +1276,7 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
     }
     b_input_sizes_idx_1 = (int)(est->opts.h_max + 1.0);
     if (est->opts.h_max != est->opts.h_max) {
-      rtIntegerError(est->opts.h_max, &b_emlrtDCI);
+      rtIntegerError(est->opts.h_max, &d_emlrtDCI);
     }
     for (i = 0; i < b_input_sizes_idx_1; i++) {
       for (c_i = 0; c_i < N; c_i++) {
@@ -1469,7 +1469,7 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
     b_loop_ub = 0;
   } else {
     if (y != (int)floor(y)) {
-      rtIntegerError(y, &h_emlrtDCI);
+      rtIntegerError(y, &j_emlrtDCI);
     }
     if (((int)y < 1) || ((int)y > b_expl_temp.corr2mm->size[1])) {
       rtDynamicBoundsError((int)y, 1, b_expl_temp.corr2mm->size[1],
@@ -1617,10 +1617,10 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
   /*  For multiple shocks, calculate difference in IRFs for same unit shock */
   /* normalized to be positive and comparison to first shock */
   if (!(est->opts.h_max + 1.0 >= 0.0)) {
-    rtNonNegativeError(est->opts.h_max + 1.0, &c_emlrtDCI);
+    rtNonNegativeError(est->opts.h_max + 1.0, &e_emlrtDCI);
   }
   if (est->opts.h_max + 1.0 != (int)floor(est->opts.h_max + 1.0)) {
-    rtIntegerError(est->opts.h_max + 1.0, &d_emlrtDCI);
+    rtIntegerError(est->opts.h_max + 1.0, &f_emlrtDCI);
   }
   est->Bayes_irfs_compare->size[0] = (int)(est->opts.h_max + 1.0);
   est->Bayes_irfs_compare->size[1] = 0;
@@ -1634,10 +1634,10 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
     unsigned int col;
     y = (double)endogenous_variables->size[1] * (est->opts.h_max + 1.0);
     if (!(y >= 0.0)) {
-      rtNonNegativeError(y, &e_emlrtDCI);
+      rtNonNegativeError(y, &g_emlrtDCI);
     }
     if (y != (int)floor(y)) {
-      rtIntegerError(y, &f_emlrtDCI);
+      rtIntegerError(y, &h_emlrtDCI);
     }
     b_sizes_idx_1 = b_expl_temp.irfmm->size[0];
     b_loop_ub = irfmm_compare->size[0] * irfmm_compare->size[1];
@@ -1652,7 +1652,7 @@ void blp_estimate(const emxArray_real_T *endogenous_variables,
     col = 0U;
     b_input_sizes_idx_1 = (int)(est->opts.h_max + 1.0);
     if (est->opts.h_max != est->opts.h_max) {
-      rtIntegerError(est->opts.h_max, &g_emlrtDCI);
+      rtIntegerError(est->opts.h_max, &i_emlrtDCI);
     }
     emxInit_real_T(&b_b, 1);
     for (i = 0; i < b_input_sizes_idx_1; i++) {

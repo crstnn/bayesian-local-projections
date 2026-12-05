@@ -20,6 +20,7 @@
 #include "indexShapeCheck.h"
 #include "inv.h"
 #include "mldivide.h"
+#include "mtimes.h"
 #include "randn.h"
 #include "rt_nonfinite.h"
 #include "sqrt.h"
@@ -34,7 +35,7 @@ static bool warned_fallback_not_empty;
 /* Function Declarations */
 static void b_plus(emxArray_real_T *in1, const emxArray_real_T *in2);
 
-static void binary_expand_op_54(emxArray_real_T *in1,
+static void binary_expand_op_56(emxArray_real_T *in1,
                                 const emxArray_real_T *in2, int in3, int in4,
                                 const emxArray_real_T *in5);
 
@@ -46,7 +47,7 @@ static void rtDivisionByZeroErrorN(void);
 
 static void times(emxArray_real_T *in1, const emxArray_real_T *in2);
 
-static void v_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void x_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
 static void b_plus(emxArray_real_T *in1, const emxArray_real_T *in2)
@@ -86,7 +87,7 @@ static void b_plus(emxArray_real_T *in1, const emxArray_real_T *in2)
   emxFree_real_T(&b_in2);
 }
 
-static void binary_expand_op_54(emxArray_real_T *in1,
+static void binary_expand_op_56(emxArray_real_T *in1,
                                 const emxArray_real_T *in2, int in3, int in4,
                                 const emxArray_real_T *in5)
 {
@@ -232,7 +233,7 @@ static void times(emxArray_real_T *in1, const emxArray_real_T *in2)
   emxFree_real_T(&b_in1);
 }
 
-static void v_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void x_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Assertion failed.");
   fprintf(stderr, "\n");
@@ -279,11 +280,11 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
       "beta_draw", /* aName */
       "GEN_BETA"   /* fName */
   };
-  static rtDoubleCheckInfo b_emlrtDCI = {
+  static rtDoubleCheckInfo d_emlrtDCI = {
       95,        /* lineNo */
       "GEN_BETA" /* fName */
   };
-  static rtDoubleCheckInfo c_emlrtDCI = {
+  static rtDoubleCheckInfo e_emlrtDCI = {
       95,        /* lineNo */
       "GEN_BETA" /* fName */
   };
@@ -321,7 +322,9 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
   emxArray_real_T *b0_v_diag_inv;
   emxArray_real_T *b1_m;
   emxArray_real_T *b1_v;
+  emxArray_real_T *b_xstar;
   emxArray_real_T *r;
+  emxArray_real_T *r1;
   emxArray_real_T *xstar;
   emxArray_real_T *ystar;
   const double *b0_m_data;
@@ -333,12 +336,8 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
   double *b1_m_data;
   double *b1_v_data;
   double *beta_draw_data;
-  double *xstar_data;
-  double *ystar_data;
   int accept;
-  int b_loop_ub;
   int b_n;
-  int i1;
   int i2;
   int j;
   int loop_ub;
@@ -414,8 +413,8 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
   b1_v->size[1] = x->size[1];
   emxEnsureCapacity_real_T(b1_v, loop_ub);
   b1_v_data = b1_v->data;
-  b_loop_ub = x->size[1] * x->size[1];
-  for (j = 0; j < b_loop_ub; j++) {
+  loop_ub = x->size[1] * x->size[1];
+  for (j = 0; j < loop_ub; j++) {
     b1_v_data[j] = 0.0;
   }
   /*  MATLAB Coder: defined on every path (only used by the fallback) */
@@ -430,6 +429,8 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
   emxInit_real_T(&R, 2);
   emxInit_real_T(&b1_m, 1);
   emxInit_real_T(&ystar, 1);
+  emxInit_real_T(&r, 1);
+  emxInit_real_T(&xstar, 2);
   if (prior_only) {
     /*  Simulate from the prior: skip the data (y,x,sig2g go unused */
     /*  below) and just use the prior mean/precision directly. b0_v is */
@@ -449,97 +450,102 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
   } else {
     int iv[2];
     int b_i;
-    int i3;
+    int i1;
     d = sig2g;
     b_sqrt(&d);
     accept = y->size[0];
     loop_ub = ystar->size[0];
     ystar->size[0] = y->size[0];
     emxEnsureCapacity_real_T(ystar, loop_ub);
-    ystar_data = ystar->data;
+    beta_draw_data = ystar->data;
     for (j = 0; j < accept; j++) {
-      ystar_data[j] = y_data[j] / d;
+      beta_draw_data[j] = y_data[j] / d;
     }
     d = sig2g;
     b_sqrt(&d);
-    emxInit_real_T(&xstar, 2);
-    b_i = x->size[0];
-    loop_ub = xstar->size[0] * xstar->size[1];
-    xstar->size[0] = x->size[0];
-    xstar->size[1] = x->size[1];
-    emxEnsureCapacity_real_T(xstar, loop_ub);
-    xstar_data = xstar->data;
+    emxInit_real_T(&b_xstar, 2);
+    loop_ub = b_xstar->size[0] * b_xstar->size[1];
+    b_xstar->size[0] = x->size[0];
+    b_xstar->size[1] = x->size[1];
+    emxEnsureCapacity_real_T(b_xstar, loop_ub);
+    b1_m_data = b_xstar->data;
     loop_ub = x->size[0] * x->size[1];
     for (j = 0; j < loop_ub; j++) {
-      xstar_data[j] = x_data[j] / d;
+      b1_m_data[j] = x_data[j] / d;
     }
-    dynamic_size_checks(xstar, xstar, xstar->size[0], xstar->size[0]);
+    dynamic_size_checks(b_xstar, b_xstar, b_xstar->size[0], b_xstar->size[0]);
+    loop_ub = xstar->size[0] * xstar->size[1];
+    xstar->size[0] = b_xstar->size[0];
+    xstar->size[1] = b_xstar->size[1];
+    emxEnsureCapacity_real_T(xstar, loop_ub);
+    beta_draw_data = xstar->data;
+    loop_ub = b_xstar->size[0] * b_xstar->size[1] - 1;
+    for (j = 0; j <= loop_ub; j++) {
+      beta_draw_data[j] = b1_m_data[j];
+    }
+    loop_ub = R->size[0] * R->size[1];
+    R->size[0] = b_xstar->size[0];
+    R->size[1] = b_xstar->size[1];
+    emxEnsureCapacity_real_T(R, loop_ub);
+    beta_draw_data = R->data;
+    loop_ub = b_xstar->size[0] * b_xstar->size[1] - 1;
+    for (j = 0; j <= loop_ub; j++) {
+      beta_draw_data[j] = b1_m_data[j];
+    }
     emxInit_real_T(&A, 2);
-    loop_ub = A->size[0] * A->size[1];
-    A->size[0] = x->size[1];
-    A->size[1] = x->size[1];
-    emxEnsureCapacity_real_T(A, loop_ub);
+    mtimes(xstar, R, A);
     A_data = A->data;
-    for (j = 0; j < n; j++) {
-      for (i1 = 0; i1 < n; i1++) {
-        d = 0.0;
-        for (i2 = 0; i2 < b_i; i2++) {
-          d += xstar_data[i2 + xstar->size[0] * i1] *
-               xstar_data[i2 + xstar->size[0] * j];
-        }
-        A_data[i1 + A->size[0] * j] = d;
-      }
-    }
-    if (b_loop_ub < 1) {
-      b_n = 1;
+    b_n = A->size[0] * A->size[1];
+    if (b_n < 1) {
+      b_i = 1;
       accept = -1;
     } else {
       if ((double)x->size[1] + 1.0 != x->size[1] + 1) {
-        rtIntegerError((double)x->size[1] + 1.0, &b_emlrtDCI);
+        rtIntegerError((double)x->size[1] + 1.0, &d_emlrtDCI);
       }
-      b_n = x->size[1] + 1;
-      accept = b_loop_ub - 1;
+      b_i = x->size[1] + 1;
+      accept = b_n - 1;
     }
-    iv[1] = div_s32(accept, b_n) + 1;
+    iv[1] = div_s32(accept, b_i) + 1;
     b_indexShapeCheck(A->size, iv);
-    loop_ub = div_s32(accept, b_n) + 1;
+    loop_ub = div_s32(accept, b_i) + 1;
     if ((loop_ub != b0_v_diag_inv->size[0]) &&
         ((loop_ub != 1) && (b0_v_diag_inv->size[0] != 1))) {
       emlrtDimSizeImpxCheckR2021b(loop_ub, b0_v_diag_inv->size[0], &d_emlrtECI);
     }
-    if (b_loop_ub < 1) {
-      i3 = 1;
-      b_loop_ub = 0;
+    if (b_n < 1) {
+      i1 = 1;
+      b_n = 0;
     } else {
       if ((double)x->size[1] + 1.0 != x->size[1] + 1) {
-        rtIntegerError((double)x->size[1] + 1.0, &c_emlrtDCI);
+        rtIntegerError((double)x->size[1] + 1.0, &e_emlrtDCI);
       }
-      i3 = x->size[1] + 1;
+      i1 = x->size[1] + 1;
     }
-    emxInit_real_T(&r, 2);
-    if (div_s32(accept, b_n) + 1 == b0_v_diag_inv->size[0]) {
-      loop_ub = r->size[0] * r->size[1];
-      r->size[0] = 1;
-      r->size[1] = div_s32(accept, b_n) + 1;
-      emxEnsureCapacity_real_T(r, loop_ub);
-      beta_draw_data = r->data;
-      loop_ub = div_s32(accept, b_n);
+    emxInit_real_T(&r1, 2);
+    if (div_s32(accept, b_i) + 1 == b0_v_diag_inv->size[0]) {
+      loop_ub = r1->size[0] * r1->size[1];
+      r1->size[0] = 1;
+      r1->size[1] = div_s32(accept, b_i) + 1;
+      emxEnsureCapacity_real_T(r1, loop_ub);
+      beta_draw_data = r1->data;
+      loop_ub = div_s32(accept, b_i);
       for (j = 0; j <= loop_ub; j++) {
-        beta_draw_data[j] = A_data[b_n * j] + b0_v_diag_inv_data[j];
+        beta_draw_data[j] = A_data[b_i * j] + b0_v_diag_inv_data[j];
       }
     } else {
-      binary_expand_op_54(r, A, b_n, accept, b0_v_diag_inv);
-      beta_draw_data = r->data;
+      binary_expand_op_56(r1, A, b_i, accept, b0_v_diag_inv);
+      beta_draw_data = r1->data;
     }
-    loop_ub = div_s32(b_loop_ub - 1, i3) + 1;
-    accept = r->size[1];
-    if (loop_ub != r->size[1]) {
-      rtSizeEq1DError(loop_ub, r->size[1], &e_emlrtECI);
+    loop_ub = div_s32(b_n - 1, i1) + 1;
+    accept = r1->size[1];
+    if (loop_ub != r1->size[1]) {
+      rtSizeEq1DError(loop_ub, r1->size[1], &e_emlrtECI);
     }
     for (j = 0; j < accept; j++) {
-      A_data[i3 * j] = beta_draw_data[j];
+      A_data[i1 * j] = beta_draw_data[j];
     }
-    emxFree_real_T(&r);
+    emxFree_real_T(&r1);
     /*  posterior precision */
     loop_ub = b0_v_diag_inv->size[0];
     if ((b0_v_diag_inv->size[0] != b0_m->size[0]) &&
@@ -555,45 +561,35 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
       times(b0_v_diag_inv, b0_m);
       b0_v_diag_inv_data = b0_v_diag_inv->data;
     }
-    b_dynamic_size_checks(xstar, ystar, xstar->size[0], ystar->size[0]);
-    loop_ub = b1_m->size[0];
-    b1_m->size[0] = x->size[1];
-    emxEnsureCapacity_real_T(b1_m, loop_ub);
-    b1_m_data = b1_m->data;
-    for (j = 0; j < n; j++) {
-      d = 0.0;
-      for (i1 = 0; i1 < b_i; i1++) {
-        d += xstar_data[i1 + xstar->size[0] * j] * ystar_data[i1];
-      }
-      b1_m_data[j] = d;
-    }
+    b_dynamic_size_checks(b_xstar, ystar, b_xstar->size[0], ystar->size[0]);
+    b_mtimes(b_xstar, ystar, r);
+    beta_draw_data = r->data;
     loop_ub = b0_v_diag_inv->size[0];
-    if ((b0_v_diag_inv->size[0] != x->size[1]) &&
-        ((b0_v_diag_inv->size[0] != 1) && (x->size[1] != 1))) {
-      emlrtDimSizeImpxCheckR2021b(b0_v_diag_inv->size[0], x->size[1],
+    if ((b0_v_diag_inv->size[0] != r->size[0]) &&
+        ((b0_v_diag_inv->size[0] != 1) && (r->size[0] != 1))) {
+      emlrtDimSizeImpxCheckR2021b(b0_v_diag_inv->size[0], r->size[0],
                                   &f_emlrtECI);
     }
-    if (b0_v_diag_inv->size[0] == b1_m->size[0]) {
+    if (b0_v_diag_inv->size[0] == r->size[0]) {
       for (j = 0; j < loop_ub; j++) {
-        b0_v_diag_inv_data[j] += b1_m_data[j];
+        b0_v_diag_inv_data[j] += beta_draw_data[j];
       }
     } else {
-      c_plus(b0_v_diag_inv, b1_m);
-      b0_v_diag_inv_data = b0_v_diag_inv->data;
+      c_plus(b0_v_diag_inv, r);
     }
-    loop_ub = xstar->size[0] * xstar->size[1];
-    xstar->size[0] = A->size[0];
-    xstar->size[1] = A->size[1];
-    emxEnsureCapacity_real_T(xstar, loop_ub);
-    xstar_data = xstar->data;
+    loop_ub = b_xstar->size[0] * b_xstar->size[1];
+    b_xstar->size[0] = A->size[0];
+    b_xstar->size[1] = A->size[1];
+    emxEnsureCapacity_real_T(b_xstar, loop_ub);
+    b1_m_data = b_xstar->data;
     loop_ub = A->size[0] * A->size[1];
     for (j = 0; j < loop_ub; j++) {
-      xstar_data[j] = A_data[j];
+      b1_m_data[j] = A_data[j];
     }
-    accept = chol(xstar, &b_n);
-    xstar_data = xstar->data;
-    if ((b_n > xstar->size[0]) || (b_n > xstar->size[1])) {
-      v_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    accept = chol(b_xstar, &b_n);
+    b1_m_data = b_xstar->data;
+    if ((b_n > b_xstar->size[0]) || (b_n > b_xstar->size[1])) {
+      x_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     if (b_n < 1) {
       b_n = 0;
@@ -604,9 +600,9 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
     emxEnsureCapacity_real_T(R, loop_ub);
     beta_draw_data = R->data;
     for (j = 0; j < b_n; j++) {
-      for (i1 = 0; i1 < b_n; i1++) {
-        beta_draw_data[i1 + R->size[0] * j] =
-            xstar_data[i1 + xstar->size[0] * j];
+      for (i2 = 0; i2 < b_n; i2++) {
+        beta_draw_data[i2 + R->size[0] * j] =
+            b1_m_data[i2 + b_xstar->size[0] * j];
       }
     }
     /*  A = R'*R, R upper triangular. MATLAB Coder: flag form replaces
@@ -618,21 +614,12 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
       emxEnsureCapacity_real_T(A, loop_ub);
       A_data = A->data;
       for (j = 0; j < b_n; j++) {
-        for (i1 = 0; i1 < b_n; i1++) {
-          A_data[i1 + A->size[0] * j] = xstar_data[j + xstar->size[0] * i1];
+        for (i2 = 0; i2 < b_n; i2++) {
+          A_data[i2 + A->size[0] * j] = b1_m_data[j + b_xstar->size[0] * i2];
         }
       }
-      b_mldivide(A, b0_v_diag_inv);
-      b0_v_diag_inv_data = b0_v_diag_inv->data;
-      accept = b0_v_diag_inv->size[0];
-      loop_ub = b1_m->size[0];
-      b1_m->size[0] = b0_v_diag_inv->size[0];
-      emxEnsureCapacity_real_T(b1_m, loop_ub);
-      b1_m_data = b1_m->data;
-      for (j = 0; j < accept; j++) {
-        b1_m_data[j] = b0_v_diag_inv_data[j];
-      }
-      b_mldivide(R, b1_m);
+      mldivide(A, b0_v_diag_inv, r);
+      mldivide(R, r, b1_m);
       b1_m_data = b1_m->data;
     } else {
       /*  A was not numerically positive definite (near-degenerate */
@@ -647,33 +634,29 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
       b1_v_data = b1_v->data;
       b_dynamic_size_checks(b1_v, b0_v_diag_inv, b1_v->size[1],
                             b0_v_diag_inv->size[0]);
-      accept = b1_v->size[0];
-      b_n = b1_v->size[1];
-      loop_ub = b1_m->size[0];
-      b1_m->size[0] = b1_v->size[0];
-      emxEnsureCapacity_real_T(b1_m, loop_ub);
+      loop_ub = xstar->size[0] * xstar->size[1];
+      xstar->size[0] = b1_v->size[0];
+      xstar->size[1] = b1_v->size[1];
+      emxEnsureCapacity_real_T(xstar, loop_ub);
+      beta_draw_data = xstar->data;
+      loop_ub = b1_v->size[0] * b1_v->size[1] - 1;
+      for (j = 0; j <= loop_ub; j++) {
+        beta_draw_data[j] = b1_v_data[j];
+      }
+      c_mtimes(xstar, b0_v_diag_inv, b1_m);
       b1_m_data = b1_m->data;
-      for (j = 0; j < accept; j++) {
-        b1_m_data[j] = 0.0;
-      }
-      for (j = 0; j < b_n; j++) {
-        for (i1 = 0; i1 < accept; i1++) {
-          b1_m_data[i1] +=
-              b1_v_data[i1 + b1_v->size[0] * j] * b0_v_diag_inv_data[j];
-        }
-      }
       b_chol(b1_v);
       b1_v_data = b1_v->data;
     }
     emxFree_real_T(&A);
-    emxFree_real_T(&xstar);
+    emxFree_real_T(&b_xstar);
   }
   emxFree_real_T(&b0_v_diag_inv);
   accept = 0;
   while (accept == 0) {
     if (draw_precision) {
-      randn(n, beta_draw);
-      b_mldivide(R, beta_draw);
+      randn(n, r);
+      mldivide(R, r, beta_draw);
       accept = b1_m->size[0];
       if ((b1_m->size[0] != beta_draw->size[0]) &&
           ((b1_m->size[0] != 1) && (beta_draw->size[0] != 1))) {
@@ -694,25 +677,22 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
       }
     } else {
       randn(n, ystar);
-      ystar_data = ystar->data;
       b_dynamic_size_checks(b1_v, ystar, b1_v->size[0], ystar->size[0]);
-      accept = b1_v->size[1];
-      b_n = b1_v->size[0];
-      loop_ub = beta_draw->size[0];
-      beta_draw->size[0] = b1_v->size[1];
-      emxEnsureCapacity_real_T(beta_draw, loop_ub);
-      beta_draw_data = beta_draw->data;
-      for (j = 0; j < accept; j++) {
-        d = 0.0;
-        for (i1 = 0; i1 < b_n; i1++) {
-          d += b1_v_data[i1 + b1_v->size[0] * j] * ystar_data[i1];
-        }
-        beta_draw_data[j] = d;
+      loop_ub = xstar->size[0] * xstar->size[1];
+      xstar->size[0] = b1_v->size[0];
+      xstar->size[1] = b1_v->size[1];
+      emxEnsureCapacity_real_T(xstar, loop_ub);
+      beta_draw_data = xstar->data;
+      loop_ub = b1_v->size[0] * b1_v->size[1] - 1;
+      for (j = 0; j <= loop_ub; j++) {
+        beta_draw_data[j] = b1_v_data[j];
       }
+      b_mtimes(xstar, ystar, beta_draw);
       accept = b1_m->size[0];
-      if ((b1_m->size[0] != b1_v->size[1]) &&
-          ((b1_m->size[0] != 1) && (b1_v->size[1] != 1))) {
-        emlrtDimSizeImpxCheckR2021b(b1_m->size[0], b1_v->size[1], &c_emlrtECI);
+      if ((b1_m->size[0] != beta_draw->size[0]) &&
+          ((b1_m->size[0] != 1) && (beta_draw->size[0] != 1))) {
+        emlrtDimSizeImpxCheckR2021b(b1_m->size[0], beta_draw->size[0],
+                                    &c_emlrtECI);
       }
       if (b1_m->size[0] == beta_draw->size[0]) {
         loop_ub = beta_draw->size[0];
@@ -784,6 +764,8 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
       }
     }
   }
+  emxFree_real_T(&xstar);
+  emxFree_real_T(&r);
   emxFree_real_T(&b1_v);
   emxFree_real_T(&ystar);
   emxFree_real_T(&b1_m);

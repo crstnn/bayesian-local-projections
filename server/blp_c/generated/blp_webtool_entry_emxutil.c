@@ -13,6 +13,7 @@
 #include "blp_webtool_entry_emxutil.h"
 #include "blp_webtool_entry_types.h"
 #include "rt_nonfinite.h"
+#include "lapacke.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -88,6 +89,45 @@ void emxEnsureCapacity_int32_T(emxArray_int32_T *emxArray, int oldNumel)
       }
     }
     emxArray->data = (int *)newData;
+    emxArray->allocatedSize = newCapacity;
+    emxArray->canFreeData = true;
+  }
+}
+
+void emxEnsureCapacity_lapack_int(emxArray_lapack_int *emxArray, int oldNumel)
+{
+  int i;
+  int newNumel;
+  void *newData;
+  if (oldNumel < 0) {
+    oldNumel = 0;
+  }
+  newNumel = 1;
+  for (i = 0; i < emxArray->numDimensions; i++) {
+    newNumel *= emxArray->size[i];
+  }
+  if (newNumel > emxArray->allocatedSize) {
+    int newCapacity;
+    newCapacity = emxArray->allocatedSize;
+    if (newCapacity < 16) {
+      newCapacity = 16;
+    }
+    while (newCapacity < newNumel) {
+      if (newCapacity > 1073741823) {
+        newCapacity = MAX_int32_T;
+      } else {
+        newCapacity *= 2;
+      }
+    }
+    newData = malloc((unsigned int)newCapacity * sizeof(lapack_int));
+    if (emxArray->data != NULL) {
+      memcpy(newData, emxArray->data,
+             sizeof(lapack_int) * (unsigned int)oldNumel);
+      if (emxArray->canFreeData) {
+        free(emxArray->data);
+      }
+    }
+    emxArray->data = (lapack_int *)newData;
     emxArray->allocatedSize = newCapacity;
     emxArray->canFreeData = true;
   }
@@ -223,6 +263,19 @@ void emxFree_int32_T(emxArray_int32_T **pEmxArray)
   }
 }
 
+void emxFree_lapack_int(emxArray_lapack_int **pEmxArray)
+{
+  if (*pEmxArray != (emxArray_lapack_int *)NULL) {
+    if (((*pEmxArray)->data != (lapack_int *)NULL) &&
+        (*pEmxArray)->canFreeData) {
+      free((*pEmxArray)->data);
+    }
+    free((*pEmxArray)->size);
+    free(*pEmxArray);
+    *pEmxArray = (emxArray_lapack_int *)NULL;
+  }
+}
+
 void emxFree_real_T(emxArray_real_T **pEmxArray)
 {
   if (*pEmxArray != (emxArray_real_T *)NULL) {
@@ -338,6 +391,19 @@ void emxInit_int32_T(emxArray_int32_T **pEmxArray, int numDimensions)
   for (i = 0; i < numDimensions; i++) {
     emxArray->size[i] = 0;
   }
+}
+
+void emxInit_lapack_int(emxArray_lapack_int **pEmxArray)
+{
+  emxArray_lapack_int *emxArray;
+  *pEmxArray = (emxArray_lapack_int *)malloc(sizeof(emxArray_lapack_int));
+  emxArray = *pEmxArray;
+  emxArray->data = (lapack_int *)NULL;
+  emxArray->numDimensions = 1;
+  emxArray->size = (int *)malloc(sizeof(int));
+  emxArray->allocatedSize = 0;
+  emxArray->canFreeData = true;
+  emxArray->size[0] = 0;
 }
 
 void emxInit_real_T(emxArray_real_T **pEmxArray, int numDimensions)

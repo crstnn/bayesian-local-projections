@@ -11,11 +11,12 @@
 
 /* Include files */
 #include "chol.h"
+#include "blp_webtool_entry_data.h"
 #include "blp_webtool_entry_rtwutil.h"
 #include "blp_webtool_entry_types.h"
 #include "eml_int_forloop_overflow_error.h"
 #include "rt_nonfinite.h"
-#include "xpotrf.h"
+#include "lapacke.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -25,11 +26,14 @@ static rtRunTimeErrorInfo m_emlrtRTEI = {
     "chol" /* fName */
 };
 
+static const char cv2[19] = {'L', 'A', 'P', 'A', 'C', 'K', 'E', '_', 'd', 'p',
+                             'o', 't', 'r', 'f', '_', 'w', 'o', 'r', 'k'};
+
 /* Function Declarations */
-static void x_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void ab_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
-static void x_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void ab_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Matrix must be positive definite.");
   fprintf(stderr, "\n");
@@ -50,8 +54,9 @@ void b_chol(emxArray_real_T *A)
   int j;
   int n;
   int u0;
+  A_data = A->data;
   if (A->size[0] != A->size[1]) {
-    g_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    k_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
   }
   u0 = A->size[0];
   n = A->size[1];
@@ -59,10 +64,19 @@ void b_chol(emxArray_real_T *A)
     n = u0;
   }
   if (n != 0) {
-    u0 = xpotrf(n, A, A->size[0]);
-    A_data = A->data;
-    if (u0 != 0) {
-      n = u0 - 1;
+    lapack_int info_t;
+    info_t = LAPACKE_dpotrf_work(LAPACK_COL_MAJOR, 'U', (lapack_int)n,
+                                 &A_data[0], (lapack_int)A->size[0]);
+    if ((int)info_t < 0) {
+      if ((int)info_t == (int)LAPACK_WORK_MEMORY_ERROR) {
+        h_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
+      } else {
+        i_rtErrorWithMessageID(cv2, (int)info_t, h_emlrtRTEI.fName,
+                               h_emlrtRTEI.lineNo);
+      }
+    }
+    if ((int)info_t != 0) {
+      n = (int)info_t - 1;
     }
     for (j = 0; j <= n - 2; j++) {
       if ((j + 2 <= n) && (n > 2147483646)) {
@@ -72,8 +86,8 @@ void b_chol(emxArray_real_T *A)
         A_data[(i + A->size[0] * j) - 1] = 0.0;
       }
     }
-    if (u0 != 0) {
-      x_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    if ((int)info_t != 0) {
+      ab_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
   }
 }
@@ -85,8 +99,9 @@ int chol(emxArray_real_T *A, int *jmax)
   int i;
   int j;
   int n;
+  A_data = A->data;
   if (A->size[0] != A->size[1]) {
-    g_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    k_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
   }
   flag = A->size[0];
   n = A->size[1];
@@ -96,12 +111,22 @@ int chol(emxArray_real_T *A, int *jmax)
   *jmax = 0;
   flag = 0;
   if (n != 0) {
-    flag = xpotrf(n, A, A->size[0]);
-    A_data = A->data;
-    if (flag == 0) {
+    lapack_int info_t;
+    info_t = LAPACKE_dpotrf_work(LAPACK_COL_MAJOR, 'U', (lapack_int)n,
+                                 &A_data[0], (lapack_int)A->size[0]);
+    if ((int)info_t < 0) {
+      if ((int)info_t == (int)LAPACK_WORK_MEMORY_ERROR) {
+        h_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
+      } else {
+        i_rtErrorWithMessageID(cv2, (int)info_t, h_emlrtRTEI.fName,
+                               h_emlrtRTEI.lineNo);
+      }
+    }
+    flag = (int)info_t;
+    if ((int)info_t == 0) {
       *jmax = n;
     } else {
-      *jmax = flag - 1;
+      *jmax = (int)info_t - 1;
     }
     for (j = 0; j <= *jmax - 2; j++) {
       if ((j + 2 <= *jmax) && (*jmax > 2147483646)) {

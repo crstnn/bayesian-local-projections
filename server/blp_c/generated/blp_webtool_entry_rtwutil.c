@@ -60,27 +60,55 @@ void emlrtDimSizeImpxCheckR2021b(const int aDim1, const int aDim2,
 
 void g_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
+  fprintf(stderr, "Matrix dimensions must agree.");
+  fprintf(stderr, "\n");
+  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
+  fprintf(stderr, "\n");
+  fflush(stderr);
+  abort();
+}
+
+void h_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+{
+  fprintf(stderr, "Out of memory.");
+  fprintf(stderr, "\n");
+  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
+  fprintf(stderr, "\n");
+  fflush(stderr);
+  abort();
+}
+
+void i_rtErrorWithMessageID(const char *r, const int i, const char *aFcnName,
+                            int aLineNum)
+{
+  fprintf(stderr,
+          "The LAPACK call to \'%.*s\' failed with info %d. Please contact "
+          "MathWorks Technical Support if you can reproduce this error.",
+          19, r, i);
+  fprintf(stderr, "\n");
+  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
+  fprintf(stderr, "\n");
+  fflush(stderr);
+  abort();
+}
+
+void j_rtErrorWithMessageID(const char *r, const int i, const char *aFcnName,
+                            int aLineNum)
+{
+  fprintf(stderr,
+          "The LAPACK call to \'%.*s\' failed with info %d. Please contact "
+          "MathWorks Technical Support if you can reproduce this error.",
+          14, r, i);
+  fprintf(stderr, "\n");
+  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
+  fprintf(stderr, "\n");
+  fflush(stderr);
+  abort();
+}
+
+void k_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+{
   fprintf(stderr, "Matrix must be square.");
-  fprintf(stderr, "\n");
-  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
-  fprintf(stderr, "\n");
-  fflush(stderr);
-  abort();
-}
-
-void i_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
-{
-  fprintf(stderr, "Maximum variable size allowed by the program is exceeded.");
-  fprintf(stderr, "\n");
-  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
-  fprintf(stderr, "\n");
-  fflush(stderr);
-  abort();
-}
-
-void j_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
-{
-  fprintf(stderr, "Vector expression with zero stride is not supported.");
   fprintf(stderr, "\n");
   fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
   fprintf(stderr, "\n");
@@ -90,20 +118,7 @@ void j_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 
 void m_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
-  fprintf(stderr, "Matrix dimensions must agree.");
-  fprintf(stderr, "\n");
-  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
-  fprintf(stderr, "\n");
-  fflush(stderr);
-  abort();
-}
-
-void r_rtErrorWithMessageID(const char *r, const char *aFcnName, int aLineNum)
-{
-  fprintf(stderr,
-          "Domain error. To compute complex results from real x, use "
-          "\'%.*s(complex(x))\'.",
-          4, r);
+  fprintf(stderr, "Maximum variable size allowed by the program is exceeded.");
   fprintf(stderr, "\n");
   fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
   fprintf(stderr, "\n");
@@ -292,7 +307,20 @@ double rt_powd_snf(double u0, double u1)
   return y;
 }
 
-void s_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+void t_rtErrorWithMessageID(const char *r, const char *aFcnName, int aLineNum)
+{
+  fprintf(stderr,
+          "Domain error. To compute complex results from real x, use "
+          "\'%.*s(complex(x))\'.",
+          4, r);
+  fprintf(stderr, "\n");
+  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
+  fprintf(stderr, "\n");
+  fflush(stderr);
+  abort();
+}
+
+void u_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "If the input is a variable-size array, it cannot be 0-by-0 "
                   "at run time.");

@@ -16,17 +16,19 @@
 #include "blp_webtool_entry_types.h"
 #include "eml_int_forloop_overflow_error.h"
 #include "rt_nonfinite.h"
+#include "cblas.h"
+#include "lapacke.h"
 #include "rt_nonfinite.h"
 #include <math.h>
 #include <string.h>
 
 /* Function Definitions */
-double b_std(const emxArray_real_T *x)
+double b_std(emxArray_real_T *x)
 {
   emxArray_real_T *absdiff;
-  const double *x_data;
   double y;
   double *absdiff_data;
+  double *x_data;
   int b_k;
   int n;
   x_data = x->data;
@@ -40,11 +42,9 @@ double b_std(const emxArray_real_T *x)
       y = rtNaN;
     }
   } else {
-    double scale;
-    double xbar;
     int k;
     bool b;
-    xbar = blockedSummation(x, x->size[0]) / (double)x->size[0];
+    y = blockedSummation(x, x->size[0]) / (double)x->size[0];
     emxInit_real_T(&absdiff, 1);
     k = absdiff->size[0];
     absdiff->size[0] = x->size[0];
@@ -53,24 +53,10 @@ double b_std(const emxArray_real_T *x)
     if (x->size[0] > 2147483646) {
       eml_int_forloop_overflow_error();
     }
-    y = 0.0;
-    scale = 3.312168642111238E-170;
     for (b_k = 0; b_k < n; b_k++) {
-      double d;
-      d = fabs(x_data[b_k] - xbar);
-      absdiff_data[b_k] = d;
-      if (d > scale) {
-        double t;
-        t = scale / d;
-        y = y * t * t + 1.0;
-        scale = d;
-      } else {
-        double t;
-        t = d / scale;
-        y += t * t;
-      }
+      absdiff_data[b_k] = fabs(x_data[b_k] - y);
     }
-    y = scale * sqrt(y);
+    y = cblas_dnrm2((int)x->size[0], &absdiff_data[0], (int)1);
     b = rtIsNaN(y);
     if (b) {
       if (n > 2147483646) {
@@ -80,7 +66,7 @@ double b_std(const emxArray_real_T *x)
       int exitg1;
       do {
         exitg1 = 0;
-        if (k <= x->size[0] - 1) {
+        if (k <= n - 1) {
           if (rtIsNaN(absdiff_data[k])) {
             exitg1 = 1;
           } else {

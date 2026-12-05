@@ -11,15 +11,27 @@
 
 /* Include files */
 #include "any.h"
-#include "blp_webtool_entry_data.h"
 #include "blp_webtool_entry_emxutil.h"
-#include "blp_webtool_entry_rtwutil.h"
 #include "blp_webtool_entry_types.h"
 #include "eml_int_forloop_overflow_error.h"
 #include "rt_nonfinite.h"
+#include <stdio.h>
 #include <string.h>
 
+/* Function Declarations */
+static void n_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+
 /* Function Definitions */
+static void n_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+{
+  fprintf(stderr, "Vector expression with zero stride is not supported.");
+  fprintf(stderr, "\n");
+  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
+  fprintf(stderr, "\n");
+  fflush(stderr);
+  abort();
+}
+
 bool any(const emxArray_boolean_T *x)
 {
   int ix;
@@ -46,6 +58,10 @@ bool any(const emxArray_boolean_T *x)
 
 void b_any(const emxArray_boolean_T *x, emxArray_boolean_T *y)
 {
+  static rtRunTimeErrorInfo n_emlrtRTEI = {
+      19,                              /* lineNo */
+      "eml_int_forloop_overflow_check" /* fName */
+  };
   int i1;
   int i2;
   int j;
@@ -81,7 +97,7 @@ void b_any(const emxArray_boolean_T *x, emxArray_boolean_T *y)
       overflow = (i2 > MAX_int32_T - vstride);
     }
     if (vstride == 0) {
-      j_rtErrorWithMessageID(f_emlrtRTEI.fName, f_emlrtRTEI.lineNo);
+      n_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     if (overflow) {
       eml_int_forloop_overflow_error();

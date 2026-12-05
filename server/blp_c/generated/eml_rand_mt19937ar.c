@@ -17,10 +17,10 @@
 #include <string.h>
 
 /* Function Declarations */
-static void w_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void y_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
-static void w_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void y_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr,
           "State must be a scalar double or the output of RAND(\'twister\').");
@@ -150,7 +150,7 @@ double genrandu(unsigned int mt[625])
         }
       }
       if (!isvalid) {
-        w_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+        y_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
       }
     } else {
       exitg1 = 1;

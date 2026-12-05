@@ -3,17 +3,16 @@
  * course requirements at degree granting institutions only.  Not for
  * government, commercial, or other organizational use.
  *
- * xzgetrf.h
+ * infocheck.h
  *
- * Code generation for function 'xzgetrf'
+ * Code generation for function 'infocheck'
  *
  */
 
-#ifndef XZGETRF_H
-#define XZGETRF_H
+#ifndef INFOCHECK_H
+#define INFOCHECK_H
 
 /* Include files */
-#include "blp_webtool_entry_types.h"
 #include "rtwtypes.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -26,11 +25,11 @@ extern "C" {
 #endif
 
 /* Function Declarations */
-int xzgetrf(int m, int n, emxArray_real_T *A, int lda, emxArray_int32_T *ipiv);
+bool infocheck(int info);
 
 #ifdef __cplusplus
 }
 #endif
 
 #endif
-/* End of code generation (xzgetrf.h) */
+/* End of code generation (infocheck.h) */

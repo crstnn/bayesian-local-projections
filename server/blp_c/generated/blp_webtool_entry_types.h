@@ -14,6 +14,7 @@
 
 /* Include files */
 #include "rtwtypes.h"
+#include "lapacke.h"
 
 /* Custom Header Code */
 #include "blp_progress.h"
@@ -104,6 +105,21 @@ struct emxArray_int32_T {
 #define typedef_emxArray_int32_T
 typedef struct emxArray_int32_T emxArray_int32_T;
 #endif /* typedef_emxArray_int32_T */
+
+#ifndef struct_emxArray_lapack_int
+#define struct_emxArray_lapack_int
+struct emxArray_lapack_int {
+  lapack_int *data;
+  int *size;
+  int allocatedSize;
+  int numDimensions;
+  bool canFreeData;
+};
+#endif /* struct_emxArray_lapack_int */
+#ifndef typedef_emxArray_lapack_int
+#define typedef_emxArray_lapack_int
+typedef struct emxArray_lapack_int emxArray_lapack_int;
+#endif /* typedef_emxArray_lapack_int */
 
 #ifndef typedef_b_struct_T
 #define typedef_b_struct_T
