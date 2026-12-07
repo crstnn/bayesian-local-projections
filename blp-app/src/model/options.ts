@@ -1,11 +1,15 @@
 import type { Frequency, Identification, ModelOptions } from '../types';
 
+// The limits and defaults below mirror server/blp_api/options.py; a backend test compares the two files.
 export const DEFAULT_H_MAX: Record<Frequency, number> = { q: 20, m: 60 };
 export const H_MAX_LIMIT: Record<Frequency, number> = { q: 40, m: 120 };
 /** Lags of the responses and controls (p): up to a year, which is the default. */
 export const DEFAULT_P: Record<Frequency, number> = { q: 4, m: 12 };
+/** Series per role. */
+export const MAX_RESPONSES = 4;
+export const MAX_CONTROLS = 5;
 export const P_LIMIT: Record<Frequency, number> = { q: 4, m: 12 };
-/** Lagged previous-horizon disturbances (K): mirrors SCC_LAGS_LIMIT in server/blp_api/options.py. */
+/** Lagged previous-horizon disturbances (K). */
 export const SCC_LAGS_LIMIT: Record<Frequency, number> = { q: 9, m: 24 };
 /** Shape-prior peak horizon from the paper: 6 quarters, 18 months. */
 export const DEFAULT_PEAK: Record<Frequency, number> = { q: 6, m: 18 };

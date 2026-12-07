@@ -1,4 +1,5 @@
 import type { Table } from './csv';
+import { MAX_CONTROLS, MAX_RESPONSES } from './options';
 import type { Role, SeriesSpec, Source, Transform } from '../types';
 
 /** A pasted column's role, or 'unused' when it isn't part of the model. */
@@ -13,12 +14,12 @@ export function newSpec(source: Source, name: string, column = '', role: Role = 
     transform: { ...NO_TRANSFORM }, impactSign: 0 };
 }
 
-/** Roles for a first paste: the first column is the shock, the next four
- * responses, the rest controls (at most five, so later columns start unused). */
+/** Roles for a first paste: the first column is the shock, then responses
+ * up to their limit, then controls up to theirs; later columns start unused. */
 export function defaultColumnRole(index: number): ColumnRole {
   if (index === 0) return 'shock';
-  if (index <= 4) return 'response';
-  return index <= 9 ? 'control' : 'unused';
+  if (index <= MAX_RESPONSES) return 'response';
+  return index <= MAX_RESPONSES + MAX_CONTROLS ? 'control' : 'unused';
 }
 
 /** The role of each pasted column, from the series that use it. */
