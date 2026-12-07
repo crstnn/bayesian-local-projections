@@ -46,6 +46,18 @@ struct emxArray_real_T_5 {
 typedef struct emxArray_real_T_5 emxArray_real_T_5;
 #endif /* typedef_emxArray_real_T_5 */
 
+#ifndef struct_emxArray_real_T_5x12
+#define struct_emxArray_real_T_5x12
+struct emxArray_real_T_5x12 {
+  double data[60];
+  int size[2];
+};
+#endif /* struct_emxArray_real_T_5x12 */
+#ifndef typedef_emxArray_real_T_5x12
+#define typedef_emxArray_real_T_5x12
+typedef struct emxArray_real_T_5x12 emxArray_real_T_5x12;
+#endif /* typedef_emxArray_real_T_5x12 */
+
 #ifndef struct_emxArray_real_T_2
 #define struct_emxArray_real_T_2
 struct emxArray_real_T_2 {
@@ -145,8 +157,8 @@ typedef struct {
   double print_every;
   double scc_lags;
   double peak;
-  emxArray_real_T *dummies1;
-  emxArray_real_T *dummies2;
+  emxArray_real_T *dummies;
+  emxArray_real_T_5x12 dummy_equations;
   emxArray_real_T *block_exogenous_controls;
   emxArray_real_T_5 sign_restrictions;
   double sign_lag;
@@ -157,6 +169,8 @@ typedef struct {
 #define typedef_c_struct_T
 typedef struct {
   emxArray_real_T *block_exogenous_controls;
+  emxArray_real_T *dummies;
+  emxArray_real_T_5x12 dummy_equations;
   emxArray_real_T *dummies1;
   emxArray_real_T *dummies2;
   bool sign_asymmetry;
@@ -270,6 +284,8 @@ typedef struct {
 #define typedef_f_struct_T
 typedef struct {
   emxArray_real_T *block_exogenous_controls;
+  emxArray_real_T *dummies;
+  emxArray_real_T_5x12 dummy_equations;
   emxArray_real_T *dummies1;
   emxArray_real_T *dummies2;
   bool sign_asymmetry;

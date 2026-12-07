@@ -28,9 +28,11 @@ extern "C" {
 /* Function Declarations */
 bool any(const emxArray_boolean_T *x);
 
-void b_any(const emxArray_boolean_T *x, emxArray_boolean_T *y);
+void b_any(const emxArray_boolean_T *x, bool y_data[], int y_size[2]);
 
-bool c_any(const bool x[2]);
+void c_any(const emxArray_boolean_T *x, emxArray_boolean_T *y);
+
+bool d_any(const bool x[2]);
 
 #ifdef __cplusplus
 }

@@ -21,7 +21,7 @@
 #include <string.h>
 
 /* Function Definitions */
-void b_blp_defaults(const b_struct_T *opts, const e_struct_T internal,
+void b_blp_defaults(const b_struct_T *opts, double T, const e_struct_T internal,
                     f_struct_T *o)
 {
   int b_loop_ub;
@@ -31,11 +31,14 @@ void b_blp_defaults(const b_struct_T *opts, const e_struct_T internal,
   /*  */
   /*    o = BLP_DEFAULTS(opts, T) */
   /*    o = BLP_DEFAULTS(opts, T, internal) */
+  /*    o = BLP_DEFAULTS(opts, T, [], 'regimes') */
   /*  */
   /*    Returns a struct with every setting of blp_estimate.m and */
-  /*    BLP_gibbs_linear_core.m: the value in opts where it is given, and the */
-  /*    default below otherwise. T is the number of observations (for the
-   * default */
+  /*    BLP_gibbs_linear_core.m (model 'linear', the default) or of */
+  /*    blp_regimes_estimate.m and BLP_gibbs_regimes_core.m (model 'regimes'):
+   */
+  /*    the value in opts where it is given, and the default below otherwise. T
+   * is the number of observations (for the default */
   /*    dummies). Frequency-dependent defaults follow opts.monthly. */
   /*  */
   /*    An option name that is not in the list below (e.g., a typo such as */
@@ -60,9 +63,16 @@ void b_blp_defaults(const b_struct_T *opts, const e_struct_T internal,
   /*    See BLP_Gibbs_linear_NZ_run.m for what each one does. */
   /*  */
   /*    Data and specification */
-  /*      controls 0, block_exogenous_controls 0, dummies1 zeros(T,1), */
-  /*      dummies2 zeros(T,1), sign_asymmetry false, monthly 0, proxy_first 1,
+  /*      controls 0, block_exogenous_controls 0, dummies [] (T x d dummies, */
+  /*      e.g. one per outlier date from dummies_from_dates_fcn.m), */
+  /*      dummy_equations [] (N x d 0/1: which response variables' equations */
+  /*      each dummy enters, or a vector of one equation number per dummy; [] =
    */
+  /*      all), dummies1 zeros(T,1) and dummies2 zeros(T,1) (legacy: dummies */
+  /*      for the first and the second variable's equation only, as for the ZLB
+   */
+  /*      and Covid dummies in the NZ application), sign_asymmetry false,
+   * monthly 0, proxy_first 1, */
   /*      iv 0, p 4, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if */
   /*      prior_only), ld 0, ps 0, trend 1, prior_only 0, leads 1 */
   /*    Serial correlation control */
@@ -88,7 +98,76 @@ void b_blp_defaults(const b_struct_T *opts, const e_struct_T internal,
   /*    Sampler and output */
   /*      N0 25, MM 475, seed [] (none), verbose true, show_progress true, */
   /*      print_every 500 */
+  /*    Defaults that differ for the regimes model (smooth-transition regime */
+  /*    switching), matching the paper's nonlinear baseline (except where the */
+  /*    threshold prior is centred: the median by default, the percentile of */
+  /*    zero in the paper and the NZ run script) */
+  /*      ld 1, ps 1, normalize 1, sign_lag 0, N0 1000, MM 3000 */
+  /*    Regimes model only. Values are in the transition variable's original */
+  /*    units and percentiles in percent (e.g. 50 for the median) */
+  /*      estimate_threshold true, logistic_gamma 3 (transition smoothness, on
+   */
+  /*      the transition variable divided by its standard deviation), */
+  /*      threshold_level [] (imposed threshold as a value) or */
+  /*      threshold_level_pct [] (as a percentile); used as the threshold when
+   */
+  /*      estimate_threshold is false, for the classical LP comparison, and as
+   */
+  /*      the starting value when estimated. An imposed threshold must be */
+  /*      between the 10th and 90th percentiles. If neither is set: the median
+   */
+  /*      (imposed) or the prior's centre (estimated). The NZ run script sets */
+  /*      threshold_level 0. */
+  /*      threshold_prior 'informative' (Beta prior on the threshold's */
+  /*      percentile with concentration a0_beta+b0_beta = 200, which avoids */
+  /*      estimates piling up at the edges in small samples) or 'flat' (flat */
+  /*      prior on the threshold's percentile between trimming bounds), */
+  /*      threshold_prior_center_pct [] or threshold_prior_center_value [] (for
+   */
+  /*      'informative': the prior's centre as a percentile, e.g. 50, or as a */
+  /*      value; it must be between the 10th and 90th percentiles. If neither is
+   */
+  /*      set, beta_center_zero 1 centres it at the percentile where the */
+  /*      transition variable is 0; otherwise (beta_center_zero 0, the default)
+   */
+  /*      at a0_beta/(a0_beta+b0_beta), i.e., the median; the NZ run script sets
+   */
+  /*      threshold_prior_center_value 0), threshold_trim [] (percent of */
+  /*      observations trimmed at each end of the threshold's range: 10 for */
+  /*      'flat', 0 for 'informative'), threshold_prior_space 'percentile' (the
+   */
+  /*      Beta or flat prior is literally on the threshold's percentile, */
+  /*      interpolating between the sorted data; 'level' is the version behind
+   */
+  /*      the paper's results before December 2026, which used the Beta density
+   */
+  /*      at the empirical percentile as a density over the threshold's value),
+   */
+  /*      threshold_flat_fallback false (true: with 'flat', if the posterior */
+  /*      piles up at an end of the range, re-estimate with the informative */
+  /*      prior and report that instead, keeping the flat-prior results in */
+  /*      est.flat; false reports the flat-prior results with a warning), */
+  /*      a0_beta 100, b0_beta 100, beta_center_zero 0, threshold_sampler */
+  /*      'collapsed' (partially collapsed Griddy Gibbs; 'griddy' and 'mh' are
+   */
+  /*      alternatives), collapsed_ngrid 150, griddy_ngrid 2000, grid_spacing ''
+   */
+  /*      ('percentile' for 'collapsed', 'level' for 'griddy'), */
+  /*      threshold_loglik_horizons 0 (impact regressions only; 0:h_max uses */
+  /*      every horizon), threshold_loglik_weight 1, threshold_lower [] and */
+  /*      threshold_upper [] (limits of the threshold's range, original units;
+   */
+  /*      [] = the threshold_trim and 100-threshold_trim percentiles of the */
+  /*      transition variable, i.e., its min and max with no trimming),
+   * lambda_regime_diff 4 (prior SD of the */
+  /*      difference between regimes' coefficients on non-shock regressors other
+   */
+  /*      than the intercept; Inf = off), regime_diff_intercept false, */
+  /*      proposal_scale 0.00025 and t_nu 3 (for 'mh') */
   /*    Advanced / legacy (not needed for the paper's specifications) */
+  /*      sc_orders [] (orders of the three serial correlation diagnostics; */
+  /*      [] = [1, L+1, L+4] for L lagged previous-horizon disturbances, e.g. */
+  /*      [1 2 5] with one lag; set [1 2 5] to compare runs with more lags), */
   /*      scc_origin 'same' ('next' reproduces the pre-November-2026 control */
   /*      with long differences), scc_control 'disturbance' ('projection_error'
    */
@@ -147,6 +226,7 @@ void b_blp_defaults(const b_struct_T *opts, const e_struct_T internal,
     o->mean_decay = 0.75;
     o->scc_offset = 0.0;
   }
+  /*  Model-dependent defaults */
   if (opts->prior_only) {
     o->c_level = 0.99;
   } else {
@@ -190,12 +270,13 @@ void b_blp_defaults(const b_struct_T *opts, const e_struct_T internal,
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
-  b_loop_ub = opts->dummies1->size[0];
-  loop_ub = o->dummies1->size[0];
-  o->dummies1->size[0] = opts->dummies1->size[0];
-  emxEnsureCapacity_real_T(o->dummies1, loop_ub);
-  for (i = 0; i < b_loop_ub; i++) {
-    o->dummies1->data[i] = opts->dummies1->data[i];
+  loop_ub = o->dummies->size[0] * o->dummies->size[1];
+  o->dummies->size[0] = opts->dummies->size[0];
+  o->dummies->size[1] = opts->dummies->size[1];
+  emxEnsureCapacity_real_T(o->dummies, loop_ub);
+  loop_ub = opts->dummies->size[0] * opts->dummies->size[1];
+  for (i = 0; i < loop_ub; i++) {
+    o->dummies->data[i] = opts->dummies->data[i];
   }
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
@@ -208,13 +289,48 @@ void b_blp_defaults(const b_struct_T *opts, const e_struct_T internal,
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
-  b_loop_ub = opts->dummies2->size[0];
+  o->dummy_equations.size[0] = opts->dummy_equations.size[0];
+  o->dummy_equations.size[1] = opts->dummy_equations.size[1];
+  loop_ub = opts->dummy_equations.size[0] * opts->dummy_equations.size[1];
+  if (loop_ub - 1 >= 0) {
+    memcpy(&o->dummy_equations.data[0], &opts->dummy_equations.data[0],
+           (unsigned int)loop_ub * sizeof(double));
+  }
+  b_loop_ub = (int)T;
+  loop_ub = o->dummies1->size[0];
+  o->dummies1->size[0] = (int)T;
+  emxEnsureCapacity_real_T(o->dummies1, loop_ub);
+  for (i = 0; i < b_loop_ub; i++) {
+    o->dummies1->data[i] = 0.0;
+  }
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
   loop_ub = o->dummies2->size[0];
-  o->dummies2->size[0] = opts->dummies2->size[0];
+  o->dummies2->size[0] = (int)T;
   emxEnsureCapacity_real_T(o->dummies2, loop_ub);
   for (i = 0; i < b_loop_ub; i++) {
     o->dummies2->data[i] = 0.0;
   }
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
   /* Small shared option-parsing helper used throughout both codebases (the */
@@ -525,6 +641,7 @@ void b_blp_defaults(const b_struct_T *opts, const e_struct_T internal,
   for (i = 0; i < 11; i++) {
     o->scc_control[i] = cv[i];
   }
+  /*  Regimes model only */
   /*  Internal settings derived by blp_estimate.m (passed on to the core) */
   loop_ub = internal.norm_sign.size[0];
   o->norm_sign.size[0] = internal.norm_sign.size[0];
@@ -533,7 +650,7 @@ void b_blp_defaults(const b_struct_T *opts, const e_struct_T internal,
   o->l = internal.l;
 }
 
-void blp_defaults(const b_struct_T *opts, c_struct_T *o)
+void blp_defaults(const b_struct_T *opts, double T, c_struct_T *o)
 {
   int b_loop_ub;
   int i;
@@ -542,11 +659,14 @@ void blp_defaults(const b_struct_T *opts, c_struct_T *o)
   /*  */
   /*    o = BLP_DEFAULTS(opts, T) */
   /*    o = BLP_DEFAULTS(opts, T, internal) */
+  /*    o = BLP_DEFAULTS(opts, T, [], 'regimes') */
   /*  */
   /*    Returns a struct with every setting of blp_estimate.m and */
-  /*    BLP_gibbs_linear_core.m: the value in opts where it is given, and the */
-  /*    default below otherwise. T is the number of observations (for the
-   * default */
+  /*    BLP_gibbs_linear_core.m (model 'linear', the default) or of */
+  /*    blp_regimes_estimate.m and BLP_gibbs_regimes_core.m (model 'regimes'):
+   */
+  /*    the value in opts where it is given, and the default below otherwise. T
+   * is the number of observations (for the default */
   /*    dummies). Frequency-dependent defaults follow opts.monthly. */
   /*  */
   /*    An option name that is not in the list below (e.g., a typo such as */
@@ -571,9 +691,16 @@ void blp_defaults(const b_struct_T *opts, c_struct_T *o)
   /*    See BLP_Gibbs_linear_NZ_run.m for what each one does. */
   /*  */
   /*    Data and specification */
-  /*      controls 0, block_exogenous_controls 0, dummies1 zeros(T,1), */
-  /*      dummies2 zeros(T,1), sign_asymmetry false, monthly 0, proxy_first 1,
+  /*      controls 0, block_exogenous_controls 0, dummies [] (T x d dummies, */
+  /*      e.g. one per outlier date from dummies_from_dates_fcn.m), */
+  /*      dummy_equations [] (N x d 0/1: which response variables' equations */
+  /*      each dummy enters, or a vector of one equation number per dummy; [] =
    */
+  /*      all), dummies1 zeros(T,1) and dummies2 zeros(T,1) (legacy: dummies */
+  /*      for the first and the second variable's equation only, as for the ZLB
+   */
+  /*      and Covid dummies in the NZ application), sign_asymmetry false,
+   * monthly 0, proxy_first 1, */
   /*      iv 0, p 4, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if */
   /*      prior_only), ld 0, ps 0, trend 1, prior_only 0, leads 1 */
   /*    Serial correlation control */
@@ -599,7 +726,76 @@ void blp_defaults(const b_struct_T *opts, c_struct_T *o)
   /*    Sampler and output */
   /*      N0 25, MM 475, seed [] (none), verbose true, show_progress true, */
   /*      print_every 500 */
+  /*    Defaults that differ for the regimes model (smooth-transition regime */
+  /*    switching), matching the paper's nonlinear baseline (except where the */
+  /*    threshold prior is centred: the median by default, the percentile of */
+  /*    zero in the paper and the NZ run script) */
+  /*      ld 1, ps 1, normalize 1, sign_lag 0, N0 1000, MM 3000 */
+  /*    Regimes model only. Values are in the transition variable's original */
+  /*    units and percentiles in percent (e.g. 50 for the median) */
+  /*      estimate_threshold true, logistic_gamma 3 (transition smoothness, on
+   */
+  /*      the transition variable divided by its standard deviation), */
+  /*      threshold_level [] (imposed threshold as a value) or */
+  /*      threshold_level_pct [] (as a percentile); used as the threshold when
+   */
+  /*      estimate_threshold is false, for the classical LP comparison, and as
+   */
+  /*      the starting value when estimated. An imposed threshold must be */
+  /*      between the 10th and 90th percentiles. If neither is set: the median
+   */
+  /*      (imposed) or the prior's centre (estimated). The NZ run script sets */
+  /*      threshold_level 0. */
+  /*      threshold_prior 'informative' (Beta prior on the threshold's */
+  /*      percentile with concentration a0_beta+b0_beta = 200, which avoids */
+  /*      estimates piling up at the edges in small samples) or 'flat' (flat */
+  /*      prior on the threshold's percentile between trimming bounds), */
+  /*      threshold_prior_center_pct [] or threshold_prior_center_value [] (for
+   */
+  /*      'informative': the prior's centre as a percentile, e.g. 50, or as a */
+  /*      value; it must be between the 10th and 90th percentiles. If neither is
+   */
+  /*      set, beta_center_zero 1 centres it at the percentile where the */
+  /*      transition variable is 0; otherwise (beta_center_zero 0, the default)
+   */
+  /*      at a0_beta/(a0_beta+b0_beta), i.e., the median; the NZ run script sets
+   */
+  /*      threshold_prior_center_value 0), threshold_trim [] (percent of */
+  /*      observations trimmed at each end of the threshold's range: 10 for */
+  /*      'flat', 0 for 'informative'), threshold_prior_space 'percentile' (the
+   */
+  /*      Beta or flat prior is literally on the threshold's percentile, */
+  /*      interpolating between the sorted data; 'level' is the version behind
+   */
+  /*      the paper's results before December 2026, which used the Beta density
+   */
+  /*      at the empirical percentile as a density over the threshold's value),
+   */
+  /*      threshold_flat_fallback false (true: with 'flat', if the posterior */
+  /*      piles up at an end of the range, re-estimate with the informative */
+  /*      prior and report that instead, keeping the flat-prior results in */
+  /*      est.flat; false reports the flat-prior results with a warning), */
+  /*      a0_beta 100, b0_beta 100, beta_center_zero 0, threshold_sampler */
+  /*      'collapsed' (partially collapsed Griddy Gibbs; 'griddy' and 'mh' are
+   */
+  /*      alternatives), collapsed_ngrid 150, griddy_ngrid 2000, grid_spacing ''
+   */
+  /*      ('percentile' for 'collapsed', 'level' for 'griddy'), */
+  /*      threshold_loglik_horizons 0 (impact regressions only; 0:h_max uses */
+  /*      every horizon), threshold_loglik_weight 1, threshold_lower [] and */
+  /*      threshold_upper [] (limits of the threshold's range, original units;
+   */
+  /*      [] = the threshold_trim and 100-threshold_trim percentiles of the */
+  /*      transition variable, i.e., its min and max with no trimming),
+   * lambda_regime_diff 4 (prior SD of the */
+  /*      difference between regimes' coefficients on non-shock regressors other
+   */
+  /*      than the intercept; Inf = off), regime_diff_intercept false, */
+  /*      proposal_scale 0.00025 and t_nu 3 (for 'mh') */
   /*    Advanced / legacy (not needed for the paper's specifications) */
+  /*      sc_orders [] (orders of the three serial correlation diagnostics; */
+  /*      [] = [1, L+1, L+4] for L lagged previous-horizon disturbances, e.g. */
+  /*      [1 2 5] with one lag; set [1 2 5] to compare runs with more lags), */
   /*      scc_origin 'same' ('next' reproduces the pre-November-2026 control */
   /*      with long differences), scc_control 'disturbance' ('projection_error'
    */
@@ -658,6 +854,7 @@ void blp_defaults(const b_struct_T *opts, c_struct_T *o)
     o->mean_decay = 0.75;
     o->scc_offset = 0.0;
   }
+  /*  Model-dependent defaults */
   if (opts->prior_only) {
     o->c_level = 0.99;
   } else {
@@ -701,12 +898,13 @@ void blp_defaults(const b_struct_T *opts, c_struct_T *o)
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
-  b_loop_ub = opts->dummies1->size[0];
-  loop_ub = o->dummies1->size[0];
-  o->dummies1->size[0] = opts->dummies1->size[0];
-  emxEnsureCapacity_real_T(o->dummies1, loop_ub);
-  for (i = 0; i < b_loop_ub; i++) {
-    o->dummies1->data[i] = opts->dummies1->data[i];
+  loop_ub = o->dummies->size[0] * o->dummies->size[1];
+  o->dummies->size[0] = opts->dummies->size[0];
+  o->dummies->size[1] = opts->dummies->size[1];
+  emxEnsureCapacity_real_T(o->dummies, loop_ub);
+  loop_ub = opts->dummies->size[0] * opts->dummies->size[1];
+  for (i = 0; i < loop_ub; i++) {
+    o->dummies->data[i] = opts->dummies->data[i];
   }
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
@@ -719,13 +917,48 @@ void blp_defaults(const b_struct_T *opts, c_struct_T *o)
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
-  b_loop_ub = opts->dummies2->size[0];
+  o->dummy_equations.size[0] = opts->dummy_equations.size[0];
+  o->dummy_equations.size[1] = opts->dummy_equations.size[1];
+  loop_ub = opts->dummy_equations.size[0] * opts->dummy_equations.size[1];
+  if (loop_ub - 1 >= 0) {
+    memcpy(&o->dummy_equations.data[0], &opts->dummy_equations.data[0],
+           (unsigned int)loop_ub * sizeof(double));
+  }
+  b_loop_ub = (int)T;
+  loop_ub = o->dummies1->size[0];
+  o->dummies1->size[0] = (int)T;
+  emxEnsureCapacity_real_T(o->dummies1, loop_ub);
+  for (i = 0; i < b_loop_ub; i++) {
+    o->dummies1->data[i] = 0.0;
+  }
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
   loop_ub = o->dummies2->size[0];
-  o->dummies2->size[0] = opts->dummies2->size[0];
+  o->dummies2->size[0] = (int)T;
   emxEnsureCapacity_real_T(o->dummies2, loop_ub);
   for (i = 0; i < b_loop_ub; i++) {
     o->dummies2->data[i] = 0.0;
   }
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
   /* Small shared option-parsing helper used throughout both codebases (the */
@@ -1039,6 +1272,7 @@ void blp_defaults(const b_struct_T *opts, c_struct_T *o)
   for (i = 0; i < 11; i++) {
     o->scc_control[i] = cv[i];
   }
+  /*  Regimes model only */
   /*  Internal settings derived by blp_estimate.m (passed on to the core) */
 }
 
@@ -1051,11 +1285,14 @@ void c_blp_defaults(const f_struct_T *opts, c_struct_T *o)
   /*  */
   /*    o = BLP_DEFAULTS(opts, T) */
   /*    o = BLP_DEFAULTS(opts, T, internal) */
+  /*    o = BLP_DEFAULTS(opts, T, [], 'regimes') */
   /*  */
   /*    Returns a struct with every setting of blp_estimate.m and */
-  /*    BLP_gibbs_linear_core.m: the value in opts where it is given, and the */
-  /*    default below otherwise. T is the number of observations (for the
-   * default */
+  /*    BLP_gibbs_linear_core.m (model 'linear', the default) or of */
+  /*    blp_regimes_estimate.m and BLP_gibbs_regimes_core.m (model 'regimes'):
+   */
+  /*    the value in opts where it is given, and the default below otherwise. T
+   * is the number of observations (for the default */
   /*    dummies). Frequency-dependent defaults follow opts.monthly. */
   /*  */
   /*    An option name that is not in the list below (e.g., a typo such as */
@@ -1080,9 +1317,16 @@ void c_blp_defaults(const f_struct_T *opts, c_struct_T *o)
   /*    See BLP_Gibbs_linear_NZ_run.m for what each one does. */
   /*  */
   /*    Data and specification */
-  /*      controls 0, block_exogenous_controls 0, dummies1 zeros(T,1), */
-  /*      dummies2 zeros(T,1), sign_asymmetry false, monthly 0, proxy_first 1,
+  /*      controls 0, block_exogenous_controls 0, dummies [] (T x d dummies, */
+  /*      e.g. one per outlier date from dummies_from_dates_fcn.m), */
+  /*      dummy_equations [] (N x d 0/1: which response variables' equations */
+  /*      each dummy enters, or a vector of one equation number per dummy; [] =
    */
+  /*      all), dummies1 zeros(T,1) and dummies2 zeros(T,1) (legacy: dummies */
+  /*      for the first and the second variable's equation only, as for the ZLB
+   */
+  /*      and Covid dummies in the NZ application), sign_asymmetry false,
+   * monthly 0, proxy_first 1, */
   /*      iv 0, p 4, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if */
   /*      prior_only), ld 0, ps 0, trend 1, prior_only 0, leads 1 */
   /*    Serial correlation control */
@@ -1108,7 +1352,76 @@ void c_blp_defaults(const f_struct_T *opts, c_struct_T *o)
   /*    Sampler and output */
   /*      N0 25, MM 475, seed [] (none), verbose true, show_progress true, */
   /*      print_every 500 */
+  /*    Defaults that differ for the regimes model (smooth-transition regime */
+  /*    switching), matching the paper's nonlinear baseline (except where the */
+  /*    threshold prior is centred: the median by default, the percentile of */
+  /*    zero in the paper and the NZ run script) */
+  /*      ld 1, ps 1, normalize 1, sign_lag 0, N0 1000, MM 3000 */
+  /*    Regimes model only. Values are in the transition variable's original */
+  /*    units and percentiles in percent (e.g. 50 for the median) */
+  /*      estimate_threshold true, logistic_gamma 3 (transition smoothness, on
+   */
+  /*      the transition variable divided by its standard deviation), */
+  /*      threshold_level [] (imposed threshold as a value) or */
+  /*      threshold_level_pct [] (as a percentile); used as the threshold when
+   */
+  /*      estimate_threshold is false, for the classical LP comparison, and as
+   */
+  /*      the starting value when estimated. An imposed threshold must be */
+  /*      between the 10th and 90th percentiles. If neither is set: the median
+   */
+  /*      (imposed) or the prior's centre (estimated). The NZ run script sets */
+  /*      threshold_level 0. */
+  /*      threshold_prior 'informative' (Beta prior on the threshold's */
+  /*      percentile with concentration a0_beta+b0_beta = 200, which avoids */
+  /*      estimates piling up at the edges in small samples) or 'flat' (flat */
+  /*      prior on the threshold's percentile between trimming bounds), */
+  /*      threshold_prior_center_pct [] or threshold_prior_center_value [] (for
+   */
+  /*      'informative': the prior's centre as a percentile, e.g. 50, or as a */
+  /*      value; it must be between the 10th and 90th percentiles. If neither is
+   */
+  /*      set, beta_center_zero 1 centres it at the percentile where the */
+  /*      transition variable is 0; otherwise (beta_center_zero 0, the default)
+   */
+  /*      at a0_beta/(a0_beta+b0_beta), i.e., the median; the NZ run script sets
+   */
+  /*      threshold_prior_center_value 0), threshold_trim [] (percent of */
+  /*      observations trimmed at each end of the threshold's range: 10 for */
+  /*      'flat', 0 for 'informative'), threshold_prior_space 'percentile' (the
+   */
+  /*      Beta or flat prior is literally on the threshold's percentile, */
+  /*      interpolating between the sorted data; 'level' is the version behind
+   */
+  /*      the paper's results before December 2026, which used the Beta density
+   */
+  /*      at the empirical percentile as a density over the threshold's value),
+   */
+  /*      threshold_flat_fallback false (true: with 'flat', if the posterior */
+  /*      piles up at an end of the range, re-estimate with the informative */
+  /*      prior and report that instead, keeping the flat-prior results in */
+  /*      est.flat; false reports the flat-prior results with a warning), */
+  /*      a0_beta 100, b0_beta 100, beta_center_zero 0, threshold_sampler */
+  /*      'collapsed' (partially collapsed Griddy Gibbs; 'griddy' and 'mh' are
+   */
+  /*      alternatives), collapsed_ngrid 150, griddy_ngrid 2000, grid_spacing ''
+   */
+  /*      ('percentile' for 'collapsed', 'level' for 'griddy'), */
+  /*      threshold_loglik_horizons 0 (impact regressions only; 0:h_max uses */
+  /*      every horizon), threshold_loglik_weight 1, threshold_lower [] and */
+  /*      threshold_upper [] (limits of the threshold's range, original units;
+   */
+  /*      [] = the threshold_trim and 100-threshold_trim percentiles of the */
+  /*      transition variable, i.e., its min and max with no trimming),
+   * lambda_regime_diff 4 (prior SD of the */
+  /*      difference between regimes' coefficients on non-shock regressors other
+   */
+  /*      than the intercept; Inf = off), regime_diff_intercept false, */
+  /*      proposal_scale 0.00025 and t_nu 3 (for 'mh') */
   /*    Advanced / legacy (not needed for the paper's specifications) */
+  /*      sc_orders [] (orders of the three serial correlation diagnostics; */
+  /*      [] = [1, L+1, L+4] for L lagged previous-horizon disturbances, e.g. */
+  /*      [1 2 5] with one lag; set [1 2 5] to compare runs with more lags), */
   /*      scc_origin 'same' ('next' reproduces the pre-November-2026 control */
   /*      with long differences), scc_control 'disturbance' ('projection_error'
    */
@@ -1157,6 +1470,7 @@ void c_blp_defaults(const f_struct_T *opts, c_struct_T *o)
     c_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
   }
   /*  Frequency-dependent defaults */
+  /*  Model-dependent defaults */
   /*  Build the full settings struct (fields are only written here, never read)
    */
   /*  Data and specification */
@@ -1195,12 +1509,49 @@ void c_blp_defaults(const f_struct_T *opts, c_struct_T *o)
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
+  loop_ub = o->dummies->size[0] * o->dummies->size[1];
+  o->dummies->size[0] = opts->dummies->size[0];
+  o->dummies->size[1] = opts->dummies->size[1];
+  emxEnsureCapacity_real_T(o->dummies, loop_ub);
+  loop_ub = opts->dummies->size[0] * opts->dummies->size[1];
+  for (i = 0; i < loop_ub; i++) {
+    o->dummies->data[i] = opts->dummies->data[i];
+  }
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
+  o->dummy_equations.size[0] = opts->dummy_equations.size[0];
+  o->dummy_equations.size[1] = opts->dummy_equations.size[1];
+  loop_ub = opts->dummy_equations.size[0] * opts->dummy_equations.size[1];
+  if (loop_ub - 1 >= 0) {
+    memcpy(&o->dummy_equations.data[0], &opts->dummy_equations.data[0],
+           (unsigned int)loop_ub * sizeof(double));
+  }
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
   b_loop_ub = opts->dummies1->size[0];
   loop_ub = o->dummies1->size[0];
   o->dummies1->size[0] = opts->dummies1->size[0];
   emxEnsureCapacity_real_T(o->dummies1, loop_ub);
   for (i = 0; i < b_loop_ub; i++) {
-    o->dummies1->data[i] = opts->dummies1->data[i];
+    o->dummies1->data[i] = 0.0;
   }
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
@@ -1559,6 +1910,7 @@ void c_blp_defaults(const f_struct_T *opts, c_struct_T *o)
   for (i = 0; i < 11; i++) {
     o->scc_control[i] = opts->scc_control[i];
   }
+  /*  Regimes model only */
   /*  Internal settings derived by blp_estimate.m (passed on to the core) */
 }
 

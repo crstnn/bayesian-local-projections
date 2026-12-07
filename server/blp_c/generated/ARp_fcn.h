@@ -30,8 +30,9 @@ void ARp_fcn(const emxArray_real_T *endogenous_variables, double p,
              emxArray_real_T *sige2, emxArray_real_T *resids);
 
 void b_ARp_fcn(const emxArray_real_T *endogenous_variables,
-               const emxArray_real_T *dummies1, const emxArray_real_T *dummies2,
-               double ld, emxArray_real_T *sige2, emxArray_real_T *resids);
+               emxArray_real_T *dummies_all, bool dummy_eq_data[],
+               int dummy_eq_size[2], double ld, emxArray_real_T *sige2,
+               emxArray_real_T *resids);
 
 #ifdef __cplusplus
 }

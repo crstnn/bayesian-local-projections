@@ -38,7 +38,7 @@ void b_mean(const emxArray_real_T *x, emxArray_real_T *y)
     b_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if ((x->size[0] == 0) && (x->size[1] == 0)) {
-    u_rtErrorWithMessageID(o_emlrtRTEI.fName, o_emlrtRTEI.lineNo);
+    v_rtErrorWithMessageID(o_emlrtRTEI.fName, o_emlrtRTEI.lineNo);
   }
   combineVectorElements(x, y);
   loop_ub = y->size[1];

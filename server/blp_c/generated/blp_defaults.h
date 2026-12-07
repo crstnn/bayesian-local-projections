@@ -27,10 +27,10 @@ extern "C" {
 #endif
 
 /* Function Declarations */
-void b_blp_defaults(const b_struct_T *opts, const e_struct_T internal,
+void b_blp_defaults(const b_struct_T *opts, double T, const e_struct_T internal,
                     f_struct_T *o);
 
-void blp_defaults(const b_struct_T *opts, c_struct_T *o);
+void blp_defaults(const b_struct_T *opts, double T, c_struct_T *o);
 
 void c_blp_defaults(const f_struct_T *opts, c_struct_T *o);
 

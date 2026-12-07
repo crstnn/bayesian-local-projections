@@ -47,7 +47,7 @@ static void rtDivisionByZeroErrorN(void);
 
 static void times(emxArray_real_T *in1, const emxArray_real_T *in2);
 
-static void x_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void y_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
 static void b_plus(emxArray_real_T *in1, const emxArray_real_T *in2)
@@ -233,7 +233,7 @@ static void times(emxArray_real_T *in1, const emxArray_real_T *in2)
   emxFree_real_T(&b_in1);
 }
 
-static void x_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void y_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Assertion failed.");
   fprintf(stderr, "\n");
@@ -250,32 +250,32 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
               const double sign_restr_data[], const int sign_restr_size[2],
               emxArray_real_T *beta_draw)
 {
-  static rtBoundsCheckInfo m_emlrtBCI = {
-      135,         /* lineNo */
-      "norm_sign", /* aName */
-      "GEN_BETA"   /* fName */
-  };
   static rtBoundsCheckInfo n_emlrtBCI = {
       135,         /* lineNo */
-      "beta_draw", /* aName */
+      "norm_sign", /* aName */
       "GEN_BETA"   /* fName */
   };
   static rtBoundsCheckInfo o_emlrtBCI = {
-      158,         /* lineNo */
-      "norm_sign", /* aName */
+      135,         /* lineNo */
+      "beta_draw", /* aName */
       "GEN_BETA"   /* fName */
   };
   static rtBoundsCheckInfo p_emlrtBCI = {
       158,         /* lineNo */
-      "beta_draw", /* aName */
+      "norm_sign", /* aName */
       "GEN_BETA"   /* fName */
   };
   static rtBoundsCheckInfo q_emlrtBCI = {
+      158,         /* lineNo */
+      "beta_draw", /* aName */
+      "GEN_BETA"   /* fName */
+  };
+  static rtBoundsCheckInfo r_emlrtBCI = {
       162,         /* lineNo */
       "norm_sign", /* aName */
       "GEN_BETA"   /* fName */
   };
-  static rtBoundsCheckInfo r_emlrtBCI = {
+  static rtBoundsCheckInfo s_emlrtBCI = {
       162,         /* lineNo */
       "beta_draw", /* aName */
       "GEN_BETA"   /* fName */
@@ -589,7 +589,7 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
     accept = chol(b_xstar, &b_n);
     b1_m_data = b_xstar->data;
     if ((b_n > b_xstar->size[0]) || (b_n > b_xstar->size[1])) {
-      x_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+      y_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     if (b_n < 1) {
       b_n = 0;
@@ -716,11 +716,11 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
         for (j = 0; j < loop_ub; j++) {
           if ((int)((unsigned int)j + 1U) > norm_sign_size) {
             rtDynamicBoundsError((int)((unsigned int)j + 1U), 1, norm_sign_size,
-                                 &m_emlrtBCI);
+                                 &n_emlrtBCI);
           }
           if ((int)((unsigned int)j + 1U) > beta_draw->size[0]) {
             rtDynamicBoundsError((int)((unsigned int)j + 1U), 1,
-                                 beta_draw->size[0], &n_emlrtBCI);
+                                 beta_draw->size[0], &o_emlrtBCI);
           }
           if (sign_restr_data[0] * norm_sign_data[j] * beta_draw_data[j] <
               0.0) {
@@ -736,11 +736,11 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
         if ((i == 2.0) || (i == 3.0)) {
           if ((int)((unsigned int)j + 1U) > norm_sign_size) {
             rtDynamicBoundsError((int)((unsigned int)j + 1U), 1, norm_sign_size,
-                                 &o_emlrtBCI);
+                                 &p_emlrtBCI);
           }
           if ((int)((unsigned int)j + 1U) > beta_draw->size[0]) {
             rtDynamicBoundsError((int)((unsigned int)j + 1U), 1,
-                                 beta_draw->size[0], &p_emlrtBCI);
+                                 beta_draw->size[0], &q_emlrtBCI);
           }
           if (norm_sign_data[j] * beta_draw_data[j] > 0.0) {
             /* sign restriction that GDP and inflation falls */
@@ -750,11 +750,11 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
         if (i == 4.0) {
           if ((int)((unsigned int)j + 1U) > norm_sign_size) {
             rtDynamicBoundsError((int)((unsigned int)j + 1U), 1, norm_sign_size,
-                                 &q_emlrtBCI);
+                                 &r_emlrtBCI);
           }
           if ((int)((unsigned int)j + 1U) > beta_draw->size[0]) {
             rtDynamicBoundsError((int)((unsigned int)j + 1U), 1,
-                                 beta_draw->size[0], &r_emlrtBCI);
+                                 beta_draw->size[0], &s_emlrtBCI);
           }
           if (norm_sign_data[j] * beta_draw_data[j] < 0.0) {
             /* sign restriction to remove exchange rate puzzle */

@@ -116,7 +116,7 @@ void k_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
   abort();
 }
 
-void m_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+void n_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Maximum variable size allowed by the program is exceeded.");
   fprintf(stderr, "\n");
@@ -228,6 +228,25 @@ void rtSizeEq1DError(const int aDim1, const int aDim2,
   abort();
 }
 
+void rtSizeEqNDCheck(const int *aDims1, const int *aDims2,
+                     const rtEqualityCheckInfo *aInfo)
+{
+  int i;
+  char dims1Str[1024];
+  char dims2Str[1024];
+  for (i = 0; i < aInfo->nDims; i++) {
+    if (aDims1[i] != aDims2[i]) {
+      rtGenSizeString(aInfo->nDims, aDims1, dims1Str);
+      rtGenSizeString(aInfo->nDims, aDims2, dims2Str);
+      fprintf(stderr, "Sizes mismatch: %s ~= %s.", dims1Str, dims2Str);
+      fprintf(stderr, "\n");
+      rtReportErrorLocation(aInfo->fName, aInfo->lineNo);
+      fflush(stderr);
+      abort();
+    }
+  }
+}
+
 void rtSubAssignSizeCheck(const int *aDims1, const int aNDims1,
                           const int *aDims2, const int aNDims2,
                           const rtEqualityCheckInfo *aInfo)
@@ -307,7 +326,7 @@ double rt_powd_snf(double u0, double u1)
   return y;
 }
 
-void t_rtErrorWithMessageID(const char *r, const char *aFcnName, int aLineNum)
+void u_rtErrorWithMessageID(const char *r, const char *aFcnName, int aLineNum)
 {
   fprintf(stderr,
           "Domain error. To compute complex results from real x, use "
@@ -320,7 +339,7 @@ void t_rtErrorWithMessageID(const char *r, const char *aFcnName, int aLineNum)
   abort();
 }
 
-void u_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+void v_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "If the input is a variable-size array, it cannot be 0-by-0 "
                   "at run time.");

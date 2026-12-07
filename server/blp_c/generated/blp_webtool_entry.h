@@ -30,7 +30,8 @@ extern void
 blp_webtool_entry(const emxArray_real_T *endog, const emxArray_real_T *shock,
                   const emxArray_real_T *bx, const double sign_restr_data[],
                   const int sign_restr_size[1], const double settings[19],
-                  emxArray_real_T *R, double S[10]);
+                  const emxArray_real_T *dummies, const double dummy_eq_data[],
+                  const int dummy_eq_size[2], emxArray_real_T *R, double S[10]);
 
 #ifdef __cplusplus
 }

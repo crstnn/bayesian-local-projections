@@ -27,14 +27,16 @@ void blp_webtool_entry(const emxArray_real_T *endog,
                        const emxArray_real_T *shock, const emxArray_real_T *bx,
                        const double sign_restr_data[],
                        const int sign_restr_size[1], const double settings[19],
+                       const emxArray_real_T *dummies,
+                       const double dummy_eq_data[], const int dummy_eq_size[2],
                        emxArray_real_T *R, double S[10])
 {
   static rtDoubleCheckInfo d_emlrtDCI = {
-      94,                 /* lineNo */
+      96,                 /* lineNo */
       "blp_webtool_entry" /* fName */
   };
   static rtDoubleCheckInfo e_emlrtDCI = {
-      94,                 /* lineNo */
+      96,                 /* lineNo */
       "blp_webtool_entry" /* fName */
   };
   b_struct_T expl_temp;
@@ -42,11 +44,12 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   emxArray_boolean_T c_sign_restr_data;
   emxArray_real_T *compare;
   const double *bx_data;
+  const double *dummies_data;
   double opts_peak;
   double *R_data;
   double *compare_data;
-  int b_input_sizes_idx_1;
   int b_sign_restr_size;
+  int d_input_sizes_idx_1;
   int e_input_sizes_idx_1;
   int i;
   int i1;
@@ -65,9 +68,9 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   int input_sizes_idx_1;
   int opts_sign_lag;
   int result;
+  signed char b_input_sizes_idx_1;
   signed char b_sizes_idx_1;
   signed char c_input_sizes_idx_1;
-  signed char d_input_sizes_idx_1;
   signed char f_input_sizes_idx_1;
   signed char g_input_sizes_idx_1;
   signed char h_input_sizes_idx_1;
@@ -85,10 +88,12 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   if (!isInitialized_blp_webtool_entry) {
     blp_webtool_entry_initialize();
   }
+  dummies_data = dummies->data;
   bx_data = bx->data;
   /* BLP_WEBTOOL_ENTRY  MATLAB Coder entry point for the BLP web tool. */
   /*  */
-  /*    [R, S] = BLP_WEBTOOL_ENTRY(endog, shock, bx, sign_restr, settings) */
+  /*    [R, S] = BLP_WEBTOOL_ENTRY(endog, shock, bx, sign_restr, settings,
+   * dummies, dummy_eq) */
   /*  */
   /*    Turns the web tool's numeric settings into options for blp_estimate.m */
   /*    (in ../linear-blp-matlab-code, the single source of truth for the */
@@ -103,6 +108,10 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   /*      bx         T x nbx block exogenous controls (0 <= nbx <= 5) */
   /*      sign_restr N x 1   impact sign restriction per response (+1, -1, 0) */
   /*      settings   1 x 19  see the SETTINGS table below */
+  /*      dummies    T x d   one impulse dummy per outlier date (0 <= d <= 12)
+   */
+  /*      dummy_eq   N x d   1 where a dummy enters a response's equation, else
+   * 0 */
   /*  */
   /*    Outputs */
   /*      R  (h_max+1) x (7*l*N + 12*N) result blocks, see RESULT LAYOUT below
@@ -154,12 +163,11 @@ void blp_webtool_entry(const emxArray_real_T *endog,
     opts_peak = 6.0;
     /*  the quarterly default in blp_defaults.m */
   }
-  input_sizes_idx_1 = endog->size[0];
   /*  No controls arrive as a T x 0 matrix: the code's `~isequal(bx, 0)` test */
   /*  then adds zero columns, the same as the run script's `= 0`. */
-  b_input_sizes_idx_1 = sign_restr_size[0];
+  input_sizes_idx_1 = sign_restr_size[0];
   b_sign_restr_size = sign_restr_size[0];
-  for (i = 0; i < b_input_sizes_idx_1; i++) {
+  for (i = 0; i < input_sizes_idx_1; i++) {
     b_sign_restr_data[i] = (sign_restr_data[i] != 0.0);
   }
   c_sign_restr_data.data = &b_sign_restr_data[0];
@@ -176,29 +184,33 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   emxInitStruct_struct_T(&expl_temp);
   expl_temp.sign_lag = opts_sign_lag;
   expl_temp.sign_restrictions.size[0] = sign_restr_size[0];
-  if (b_input_sizes_idx_1 - 1 >= 0) {
+  if (input_sizes_idx_1 - 1 >= 0) {
     memcpy(&expl_temp.sign_restrictions.data[0], &sign_restr_data[0],
-           (unsigned int)b_input_sizes_idx_1 * sizeof(double));
+           (unsigned int)input_sizes_idx_1 * sizeof(double));
   }
-  b_input_sizes_idx_1 = expl_temp.block_exogenous_controls->size[0] *
-                        expl_temp.block_exogenous_controls->size[1];
+  opts_sign_lag = expl_temp.block_exogenous_controls->size[0] *
+                  expl_temp.block_exogenous_controls->size[1];
   expl_temp.block_exogenous_controls->size[0] = bx->size[0];
   expl_temp.block_exogenous_controls->size[1] = bx->size[1];
-  emxEnsureCapacity_real_T(expl_temp.block_exogenous_controls,
-                           b_input_sizes_idx_1);
-  b_input_sizes_idx_1 = bx->size[0] * bx->size[1];
-  for (i = 0; i < b_input_sizes_idx_1; i++) {
+  emxEnsureCapacity_real_T(expl_temp.block_exogenous_controls, opts_sign_lag);
+  opts_sign_lag = bx->size[0] * bx->size[1];
+  for (i = 0; i < opts_sign_lag; i++) {
     expl_temp.block_exogenous_controls->data[i] = bx_data[i];
   }
-  b_input_sizes_idx_1 = expl_temp.dummies2->size[0];
-  expl_temp.dummies2->size[0] = endog->size[0];
-  emxEnsureCapacity_real_T(expl_temp.dummies2, b_input_sizes_idx_1);
-  b_input_sizes_idx_1 = expl_temp.dummies1->size[0];
-  expl_temp.dummies1->size[0] = endog->size[0];
-  emxEnsureCapacity_real_T(expl_temp.dummies1, b_input_sizes_idx_1);
-  for (i = 0; i < input_sizes_idx_1; i++) {
-    expl_temp.dummies2->data[i] = 0.0;
-    expl_temp.dummies1->data[i] = 0.0;
+  expl_temp.dummy_equations.size[0] = dummy_eq_size[0];
+  expl_temp.dummy_equations.size[1] = dummy_eq_size[1];
+  opts_sign_lag = dummy_eq_size[0] * dummy_eq_size[1];
+  if (opts_sign_lag - 1 >= 0) {
+    memcpy(&expl_temp.dummy_equations.data[0], &dummy_eq_data[0],
+           (unsigned int)opts_sign_lag * sizeof(double));
+  }
+  opts_sign_lag = expl_temp.dummies->size[0] * expl_temp.dummies->size[1];
+  expl_temp.dummies->size[0] = dummies->size[0];
+  expl_temp.dummies->size[1] = dummies->size[1];
+  emxEnsureCapacity_real_T(expl_temp.dummies, opts_sign_lag);
+  opts_sign_lag = dummies->size[0] * dummies->size[1];
+  for (i = 0; i < opts_sign_lag; i++) {
+    expl_temp.dummies->data[i] = dummies_data[i];
   }
   expl_temp.peak = opts_peak;
   expl_temp.scc_lags = settings[18];
@@ -231,14 +243,14 @@ void blp_webtool_entry(const emxArray_real_T *endog,
     rtIntegerError(settings[1] + 1.0, &e_emlrtDCI);
   }
   emxInit_real_T(&compare, 2);
-  b_input_sizes_idx_1 = compare->size[0] * compare->size[1];
+  opts_sign_lag = compare->size[0] * compare->size[1];
   compare->size[0] = (int)(settings[1] + 1.0);
-  opts_sign_lag = 3 * endog->size[1];
-  compare->size[1] = opts_sign_lag;
-  emxEnsureCapacity_real_T(compare, b_input_sizes_idx_1);
+  input_sizes_idx_1 = 3 * endog->size[1];
+  compare->size[1] = input_sizes_idx_1;
+  emxEnsureCapacity_real_T(compare, opts_sign_lag);
   compare_data = compare->data;
-  b_input_sizes_idx_1 = (int)(settings[1] + 1.0) * opts_sign_lag;
-  for (i = 0; i < b_input_sizes_idx_1; i++) {
+  opts_sign_lag = (int)(settings[1] + 1.0) * input_sizes_idx_1;
+  for (i = 0; i < opts_sign_lag; i++) {
     compare_data[i] = 0.0;
   }
   /*  positive vs negative shock (l = 2 only) */
@@ -246,54 +258,52 @@ void blp_webtool_entry(const emxArray_real_T *endog,
     b = ((b_expl_temp.Bayes_irfs_compare->size[0] != 0) &&
          (b_expl_temp.Bayes_irfs_compare->size[1] != 0));
     if (b) {
-      b_input_sizes_idx_1 = b_expl_temp.Bayes_irfs_compare->size[0];
+      input_sizes_idx_1 = b_expl_temp.Bayes_irfs_compare->size[0];
     } else if ((b_expl_temp.Bayes_irfs_lower_compare->size[0] != 0) &&
                (b_expl_temp.Bayes_irfs_lower_compare->size[1] != 0)) {
-      b_input_sizes_idx_1 = b_expl_temp.Bayes_irfs_lower_compare->size[0];
+      input_sizes_idx_1 = b_expl_temp.Bayes_irfs_lower_compare->size[0];
     } else if ((b_expl_temp.Bayes_irfs_upper_compare->size[0] != 0) &&
                (b_expl_temp.Bayes_irfs_upper_compare->size[1] != 0)) {
-      b_input_sizes_idx_1 = b_expl_temp.Bayes_irfs_upper_compare->size[0];
+      input_sizes_idx_1 = b_expl_temp.Bayes_irfs_upper_compare->size[0];
     } else {
-      b_input_sizes_idx_1 = b_expl_temp.Bayes_irfs_compare->size[0];
+      input_sizes_idx_1 = b_expl_temp.Bayes_irfs_compare->size[0];
       if (b_expl_temp.Bayes_irfs_lower_compare->size[0] >
           b_expl_temp.Bayes_irfs_compare->size[0]) {
-        b_input_sizes_idx_1 = b_expl_temp.Bayes_irfs_lower_compare->size[0];
+        input_sizes_idx_1 = b_expl_temp.Bayes_irfs_lower_compare->size[0];
       }
-      if (b_expl_temp.Bayes_irfs_upper_compare->size[0] > b_input_sizes_idx_1) {
-        b_input_sizes_idx_1 = b_expl_temp.Bayes_irfs_upper_compare->size[0];
+      if (b_expl_temp.Bayes_irfs_upper_compare->size[0] > input_sizes_idx_1) {
+        input_sizes_idx_1 = b_expl_temp.Bayes_irfs_upper_compare->size[0];
       }
     }
-    if ((b_expl_temp.Bayes_irfs_compare->size[0] != b_input_sizes_idx_1) &&
+    if ((b_expl_temp.Bayes_irfs_compare->size[0] != input_sizes_idx_1) &&
         ((b_expl_temp.Bayes_irfs_compare->size[0] != 0) &&
          (b_expl_temp.Bayes_irfs_compare->size[1] != 0))) {
       rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
     }
-    if ((b_expl_temp.Bayes_irfs_lower_compare->size[0] !=
-         b_input_sizes_idx_1) &&
+    if ((b_expl_temp.Bayes_irfs_lower_compare->size[0] != input_sizes_idx_1) &&
         ((b_expl_temp.Bayes_irfs_lower_compare->size[0] != 0) &&
          (b_expl_temp.Bayes_irfs_lower_compare->size[1] != 0))) {
       rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
     }
-    if ((b_expl_temp.Bayes_irfs_upper_compare->size[0] !=
-         b_input_sizes_idx_1) &&
+    if ((b_expl_temp.Bayes_irfs_upper_compare->size[0] != input_sizes_idx_1) &&
         ((b_expl_temp.Bayes_irfs_upper_compare->size[0] != 0) &&
          (b_expl_temp.Bayes_irfs_upper_compare->size[1] != 0))) {
       rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
     }
-    empty_non_axis_sizes = (b_input_sizes_idx_1 == 0);
+    empty_non_axis_sizes = (input_sizes_idx_1 == 0);
     if (empty_non_axis_sizes || b) {
-      c_input_sizes_idx_1 =
+      b_input_sizes_idx_1 =
           (signed char)b_expl_temp.Bayes_irfs_compare->size[1];
     } else {
-      c_input_sizes_idx_1 = 0;
+      b_input_sizes_idx_1 = 0;
     }
     if (empty_non_axis_sizes ||
         ((b_expl_temp.Bayes_irfs_lower_compare->size[0] != 0) &&
          (b_expl_temp.Bayes_irfs_lower_compare->size[1] != 0))) {
-      d_input_sizes_idx_1 =
+      c_input_sizes_idx_1 =
           (signed char)b_expl_temp.Bayes_irfs_lower_compare->size[1];
     } else {
-      d_input_sizes_idx_1 = 0;
+      c_input_sizes_idx_1 = 0;
     }
     if (empty_non_axis_sizes ||
         ((b_expl_temp.Bayes_irfs_upper_compare->size[0] != 0) &&
@@ -303,33 +313,33 @@ void blp_webtool_entry(const emxArray_real_T *endog,
       sizes_idx_1 = 0;
     }
     opts_sign_lag = compare->size[0] * compare->size[1];
-    compare->size[0] = b_input_sizes_idx_1;
+    compare->size[0] = input_sizes_idx_1;
     compare->size[1] =
-        (c_input_sizes_idx_1 + d_input_sizes_idx_1) + sizes_idx_1;
+        (b_input_sizes_idx_1 + c_input_sizes_idx_1) + sizes_idx_1;
     emxEnsureCapacity_real_T(compare, opts_sign_lag);
     compare_data = compare->data;
-    opts_sign_lag = c_input_sizes_idx_1;
+    opts_sign_lag = b_input_sizes_idx_1;
     for (i = 0; i < opts_sign_lag; i++) {
-      for (i1 = 0; i1 < b_input_sizes_idx_1; i1++) {
+      for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
         compare_data[i1 + compare->size[0] * i] =
-            b_expl_temp.Bayes_irfs_compare->data[i1 + b_input_sizes_idx_1 * i];
+            b_expl_temp.Bayes_irfs_compare->data[i1 + input_sizes_idx_1 * i];
       }
     }
-    opts_sign_lag = d_input_sizes_idx_1;
+    opts_sign_lag = c_input_sizes_idx_1;
     for (i = 0; i < opts_sign_lag; i++) {
-      for (i1 = 0; i1 < b_input_sizes_idx_1; i1++) {
-        compare_data[i1 + compare->size[0] * (i + c_input_sizes_idx_1)] =
+      for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
+        compare_data[i1 + compare->size[0] * (i + b_input_sizes_idx_1)] =
             b_expl_temp.Bayes_irfs_lower_compare
-                ->data[i1 + b_input_sizes_idx_1 * i];
+                ->data[i1 + input_sizes_idx_1 * i];
       }
     }
     opts_sign_lag = sizes_idx_1;
     for (i = 0; i < opts_sign_lag; i++) {
-      for (i1 = 0; i1 < b_input_sizes_idx_1; i1++) {
-        compare_data[i1 + compare->size[0] * ((i + c_input_sizes_idx_1) +
-                                              d_input_sizes_idx_1)] =
+      for (i1 = 0; i1 < input_sizes_idx_1; i1++) {
+        compare_data[i1 + compare->size[0] * ((i + b_input_sizes_idx_1) +
+                                              c_input_sizes_idx_1)] =
             b_expl_temp.Bayes_irfs_upper_compare
-                ->data[i1 + b_input_sizes_idx_1 * i];
+                ->data[i1 + input_sizes_idx_1 * i];
       }
     }
   }
@@ -519,15 +529,15 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   }
   empty_non_axis_sizes = (result == 0);
   if (empty_non_axis_sizes || b) {
-    b_input_sizes_idx_1 = b_expl_temp.irfs->size[1];
+    input_sizes_idx_1 = b_expl_temp.irfs->size[1];
   } else {
-    b_input_sizes_idx_1 = 0;
+    input_sizes_idx_1 = 0;
   }
   if (empty_non_axis_sizes || ((b_expl_temp.irfs_lower->size[0] != 0) &&
                                (b_expl_temp.irfs_lower->size[1] != 0))) {
-    input_sizes_idx_1 = b_expl_temp.irfs_lower->size[1];
+    d_input_sizes_idx_1 = b_expl_temp.irfs_lower->size[1];
   } else {
-    input_sizes_idx_1 = 0;
+    d_input_sizes_idx_1 = 0;
   }
   if (empty_non_axis_sizes || ((b_expl_temp.irfs_upper->size[0] != 0) &&
                                (b_expl_temp.irfs_upper->size[1] != 0))) {
@@ -537,15 +547,15 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   }
   if (empty_non_axis_sizes || ((b_expl_temp.Bayes_irfs->size[0] != 0) &&
                                (b_expl_temp.Bayes_irfs->size[1] != 0))) {
-    c_input_sizes_idx_1 = (signed char)b_expl_temp.Bayes_irfs->size[1];
+    b_input_sizes_idx_1 = (signed char)b_expl_temp.Bayes_irfs->size[1];
   } else {
-    c_input_sizes_idx_1 = 0;
+    b_input_sizes_idx_1 = 0;
   }
   if (empty_non_axis_sizes || ((b_expl_temp.Bayes_irfs_median->size[0] != 0) &&
                                (b_expl_temp.Bayes_irfs_median->size[1] != 0))) {
-    d_input_sizes_idx_1 = (signed char)b_expl_temp.Bayes_irfs_median->size[1];
+    c_input_sizes_idx_1 = (signed char)b_expl_temp.Bayes_irfs_median->size[1];
   } else {
-    d_input_sizes_idx_1 = 0;
+    c_input_sizes_idx_1 = 0;
   }
   if (empty_non_axis_sizes || ((b_expl_temp.Bayes_irfs_lower->size[0] != 0) &&
                                (b_expl_temp.Bayes_irfs_lower->size[1] != 0))) {
@@ -621,10 +631,10 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   }
   opts_sign_lag = R->size[0] * R->size[1];
   R->size[0] = result;
-  i2 = b_input_sizes_idx_1 + input_sizes_idx_1;
+  i2 = input_sizes_idx_1 + d_input_sizes_idx_1;
   i3 = i2 + e_input_sizes_idx_1;
-  i4 = i3 + c_input_sizes_idx_1;
-  i5 = i4 + d_input_sizes_idx_1;
+  i4 = i3 + b_input_sizes_idx_1;
+  i5 = i4 + c_input_sizes_idx_1;
   i6 = i5 + sizes_idx_1;
   i7 = i6 + f_input_sizes_idx_1;
   i8 = i7 + g_input_sizes_idx_1;
@@ -638,40 +648,40 @@ void blp_webtool_entry(const emxArray_real_T *endog,
                b_sizes_idx_1;
   emxEnsureCapacity_real_T(R, opts_sign_lag);
   R_data = R->data;
-  for (i = 0; i < b_input_sizes_idx_1; i++) {
+  for (i = 0; i < input_sizes_idx_1; i++) {
     for (i1 = 0; i1 < result; i1++) {
       R_data[i1 + R->size[0] * i] = b_expl_temp.irfs->data[i1 + result * i];
     }
   }
-  for (i = 0; i < input_sizes_idx_1; i++) {
+  for (i = 0; i < d_input_sizes_idx_1; i++) {
     for (i1 = 0; i1 < result; i1++) {
-      R_data[i1 + R->size[0] * (i + b_input_sizes_idx_1)] =
+      R_data[i1 + R->size[0] * (i + input_sizes_idx_1)] =
           b_expl_temp.irfs_lower->data[i1 + result * i];
     }
   }
   for (i = 0; i < e_input_sizes_idx_1; i++) {
     for (i1 = 0; i1 < result; i1++) {
       R_data[i1 +
-             R->size[0] * ((i + b_input_sizes_idx_1) + input_sizes_idx_1)] =
+             R->size[0] * ((i + input_sizes_idx_1) + d_input_sizes_idx_1)] =
           b_expl_temp.irfs_upper->data[i1 + result * i];
+    }
+  }
+  opts_sign_lag = b_input_sizes_idx_1;
+  for (i = 0; i < opts_sign_lag; i++) {
+    for (i1 = 0; i1 < result; i1++) {
+      R_data[i1 +
+             R->size[0] * (((i + input_sizes_idx_1) + d_input_sizes_idx_1) +
+                           e_input_sizes_idx_1)] =
+          b_expl_temp.Bayes_irfs->data[i1 + result * i];
     }
   }
   opts_sign_lag = c_input_sizes_idx_1;
   for (i = 0; i < opts_sign_lag; i++) {
     for (i1 = 0; i1 < result; i1++) {
       R_data[i1 +
-             R->size[0] * (((i + b_input_sizes_idx_1) + input_sizes_idx_1) +
-                           e_input_sizes_idx_1)] =
-          b_expl_temp.Bayes_irfs->data[i1 + result * i];
-    }
-  }
-  opts_sign_lag = d_input_sizes_idx_1;
-  for (i = 0; i < opts_sign_lag; i++) {
-    for (i1 = 0; i1 < result; i1++) {
-      R_data[i1 +
-             R->size[0] * ((((i + b_input_sizes_idx_1) + input_sizes_idx_1) +
+             R->size[0] * ((((i + input_sizes_idx_1) + d_input_sizes_idx_1) +
                             e_input_sizes_idx_1) +
-                           c_input_sizes_idx_1)] =
+                           b_input_sizes_idx_1)] =
           b_expl_temp.Bayes_irfs_median->data[i1 + result * i];
     }
   }
@@ -679,16 +689,16 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   for (i = 0; i < opts_sign_lag; i++) {
     for (i1 = 0; i1 < result; i1++) {
       R_data[i1 + R->size[0] * ((((i + i2) + e_input_sizes_idx_1) +
-                                 c_input_sizes_idx_1) +
-                                d_input_sizes_idx_1)] =
+                                 b_input_sizes_idx_1) +
+                                c_input_sizes_idx_1)] =
           b_expl_temp.Bayes_irfs_lower->data[i1 + result * i];
     }
   }
   opts_sign_lag = f_input_sizes_idx_1;
   for (i = 0; i < opts_sign_lag; i++) {
     for (i1 = 0; i1 < result; i1++) {
-      R_data[i1 + R->size[0] * ((((i + i3) + c_input_sizes_idx_1) +
-                                 d_input_sizes_idx_1) +
+      R_data[i1 + R->size[0] * ((((i + i3) + b_input_sizes_idx_1) +
+                                 c_input_sizes_idx_1) +
                                 sizes_idx_1)] =
           b_expl_temp.Bayes_irfs_upper->data[i1 + result * i];
     }
@@ -697,7 +707,7 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   for (i = 0; i < opts_sign_lag; i++) {
     for (i1 = 0; i1 < result; i1++) {
       R_data[i1 +
-             R->size[0] * ((((i + i4) + d_input_sizes_idx_1) + sizes_idx_1) +
+             R->size[0] * ((((i + i4) + c_input_sizes_idx_1) + sizes_idx_1) +
                            f_input_sizes_idx_1)] =
           b_expl_temp.sc_pe->data[i1 + result * i];
     }

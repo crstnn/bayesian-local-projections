@@ -173,8 +173,7 @@ void emxEnsureCapacity_real_T(emxArray_real_T *emxArray, int oldNumel)
 
 void emxFreeStruct_struct_T(b_struct_T *pStruct)
 {
-  emxFree_real_T(&pStruct->dummies1);
-  emxFree_real_T(&pStruct->dummies2);
+  emxFree_real_T(&pStruct->dummies);
   emxFree_real_T(&pStruct->block_exogenous_controls);
 }
 
@@ -213,6 +212,7 @@ void emxFreeStruct_struct_T1(d_struct_T *pStruct)
 void emxFreeStruct_struct_T2(c_struct_T *pStruct)
 {
   emxFree_real_T(&pStruct->block_exogenous_controls);
+  emxFree_real_T(&pStruct->dummies);
   emxFree_real_T(&pStruct->dummies1);
   emxFree_real_T(&pStruct->dummies2);
 }
@@ -220,6 +220,7 @@ void emxFreeStruct_struct_T2(c_struct_T *pStruct)
 void emxFreeStruct_struct_T3(f_struct_T *pStruct)
 {
   emxFree_real_T(&pStruct->block_exogenous_controls);
+  emxFree_real_T(&pStruct->dummies);
   emxFree_real_T(&pStruct->dummies1);
   emxFree_real_T(&pStruct->dummies2);
 }
@@ -290,8 +291,9 @@ void emxFree_real_T(emxArray_real_T **pEmxArray)
 
 void emxInitStruct_struct_T(b_struct_T *pStruct)
 {
-  emxInit_real_T(&pStruct->dummies1, 1);
-  emxInit_real_T(&pStruct->dummies2, 1);
+  emxInit_real_T(&pStruct->dummies, 2);
+  pStruct->dummy_equations.size[0] = 0;
+  pStruct->dummy_equations.size[1] = 0;
   emxInit_real_T(&pStruct->block_exogenous_controls, 2);
   pStruct->sign_restrictions.size[0] = 0;
 }
@@ -332,6 +334,9 @@ void emxInitStruct_struct_T1(d_struct_T *pStruct)
 void emxInitStruct_struct_T2(c_struct_T *pStruct)
 {
   emxInit_real_T(&pStruct->block_exogenous_controls, 2);
+  emxInit_real_T(&pStruct->dummies, 2);
+  pStruct->dummy_equations.size[0] = 0;
+  pStruct->dummy_equations.size[1] = 0;
   emxInit_real_T(&pStruct->dummies1, 1);
   emxInit_real_T(&pStruct->dummies2, 1);
   pStruct->sign_restrictions.size[0] = 0;
@@ -340,6 +345,9 @@ void emxInitStruct_struct_T2(c_struct_T *pStruct)
 void emxInitStruct_struct_T3(f_struct_T *pStruct)
 {
   emxInit_real_T(&pStruct->block_exogenous_controls, 2);
+  emxInit_real_T(&pStruct->dummies, 2);
+  pStruct->dummy_equations.size[0] = 0;
+  pStruct->dummy_equations.size[1] = 0;
   emxInit_real_T(&pStruct->dummies1, 1);
   emxInit_real_T(&pStruct->dummies2, 1);
   pStruct->sign_restrictions.size[0] = 0;

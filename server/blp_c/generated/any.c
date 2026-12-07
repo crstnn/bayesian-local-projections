@@ -19,10 +19,10 @@
 #include <string.h>
 
 /* Function Declarations */
-static void n_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void m_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
-static void n_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void m_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Vector expression with zero stride is not supported.");
   fprintf(stderr, "\n");
@@ -56,7 +56,42 @@ bool any(const emxArray_boolean_T *x)
   return y;
 }
 
-void b_any(const emxArray_boolean_T *x, emxArray_boolean_T *y)
+void b_any(const emxArray_boolean_T *x, bool y_data[], int y_size[2])
+{
+  int i;
+  int i2;
+  int loop_ub;
+  const bool *x_data;
+  x_data = x->data;
+  y_size[0] = 1;
+  y_size[1] = x->size[1];
+  loop_ub = x->size[1];
+  memset(&y_data[0], 0, (unsigned int)loop_ub * sizeof(bool));
+  loop_ub = x->size[1];
+  i2 = 0;
+  for (i = 0; i < loop_ub; i++) {
+    int a;
+    int i1;
+    bool exitg1;
+    a = i2 + x->size[0];
+    i1 = i2 + 1;
+    i2 = a;
+    if ((i1 <= a) && (a > 2147483646)) {
+      eml_int_forloop_overflow_error();
+    }
+    exitg1 = false;
+    while (!exitg1 && (i1 <= a)) {
+      if (x_data[i1 - 1]) {
+        y_data[i] = true;
+        exitg1 = true;
+      } else {
+        i1++;
+      }
+    }
+  }
+}
+
+void c_any(const emxArray_boolean_T *x, emxArray_boolean_T *y)
 {
   static rtRunTimeErrorInfo n_emlrtRTEI = {
       19,                              /* lineNo */
@@ -97,7 +132,7 @@ void b_any(const emxArray_boolean_T *x, emxArray_boolean_T *y)
       overflow = (i2 > MAX_int32_T - vstride);
     }
     if (vstride == 0) {
-      n_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+      m_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     if (overflow) {
       eml_int_forloop_overflow_error();
@@ -115,7 +150,7 @@ void b_any(const emxArray_boolean_T *x, emxArray_boolean_T *y)
   }
 }
 
-bool c_any(const bool x[2])
+bool d_any(const bool x[2])
 {
   int k;
   bool exitg1;

@@ -30,10 +30,10 @@ static const char cv2[19] = {'L', 'A', 'P', 'A', 'C', 'K', 'E', '_', 'd', 'p',
                              'o', 't', 'r', 'f', '_', 'w', 'o', 'r', 'k'};
 
 /* Function Declarations */
-static void ab_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void bb_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
-static void ab_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void bb_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Matrix must be positive definite.");
   fprintf(stderr, "\n");
@@ -87,7 +87,7 @@ void b_chol(emxArray_real_T *A)
       }
     }
     if ((int)info_t != 0) {
-      ab_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+      bb_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
   }
 }

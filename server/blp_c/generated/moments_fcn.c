@@ -24,28 +24,22 @@
 #include <string.h>
 
 /* Variable Definitions */
-static rtBoundsCheckInfo g_emlrtBCI = {
+static rtBoundsCheckInfo h_emlrtBCI = {
     22,           /* lineNo */
     "fnl_mat",    /* aName */
     "moments_fcn" /* fName */
 };
 
-static rtBoundsCheckInfo h_emlrtBCI = {
+static rtBoundsCheckInfo i_emlrtBCI = {
     33,           /* lineNo */
     "tmpm2",      /* aName */
     "moments_fcn" /* fName */
 };
 
-static rtBoundsCheckInfo i_emlrtBCI = {
+static rtBoundsCheckInfo j_emlrtBCI = {
     34,           /* lineNo */
     "tmpm2",      /* aName */
     "moments_fcn" /* fName */
-};
-
-static rtBoundsCheckInfo j_emlrtBCI = {
-    22,                      /* lineNo */
-    "tmpm1",                 /* aName */
-    "serial_correlation_fcn" /* fName */
 };
 
 static rtBoundsCheckInfo k_emlrtBCI = {
@@ -55,6 +49,12 @@ static rtBoundsCheckInfo k_emlrtBCI = {
 };
 
 static rtBoundsCheckInfo l_emlrtBCI = {
+    22,                      /* lineNo */
+    "tmpm1",                 /* aName */
+    "serial_correlation_fcn" /* fName */
+};
+
+static rtBoundsCheckInfo m_emlrtBCI = {
     23,                      /* lineNo */
     "tmpm1",                 /* aName */
     "serial_correlation_fcn" /* fName */
@@ -118,7 +118,7 @@ void b_moments_fcn(const emxArray_real_T *fnl_mat, emxArray_real_T *sort_out)
     int b_loop_ub;
     int input_sizes_idx_0_tmp;
     if ((int)i_ndx > fnl_mat->size[1]) {
-      rtDynamicBoundsError((int)i_ndx, 1, fnl_mat->size[1], &g_emlrtBCI);
+      rtDynamicBoundsError((int)i_ndx, 1, fnl_mat->size[1], &h_emlrtBCI);
     }
     input_sizes_idx_0_tmp = fnl_mat->size[0];
     b_loop_ub = tmpm1->size[0];
@@ -156,11 +156,11 @@ void b_moments_fcn(const emxArray_real_T *fnl_mat, emxArray_real_T *sort_out)
     cov_out = 0.0;
     for (jjj = 2U; jjj <= (unsigned int)fnl_mat->size[0]; jjj++) {
       if ((int)jjj > input_sizes_idx_0_tmp) {
-        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &j_emlrtBCI);
+        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &k_emlrtBCI);
       }
       if ((int)jjj - 1 > input_sizes_idx_0_tmp) {
         rtDynamicBoundsError((int)jjj - 1, 1, input_sizes_idx_0_tmp,
-                             &k_emlrtBCI);
+                             &l_emlrtBCI);
       }
       b_var_out =
           fnl_mat_data[((int)jjj + fnl_mat->size[0] * ((int)i_ndx - 1)) - 1] -
@@ -170,7 +170,7 @@ void b_moments_fcn(const emxArray_real_T *fnl_mat, emxArray_real_T *sort_out)
           (fnl_mat_data[((int)jjj + fnl_mat->size[0] * ((int)i_ndx - 1)) - 2] -
            mn_out);
       if ((int)jjj > input_sizes_idx_0_tmp) {
-        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &l_emlrtBCI);
+        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &m_emlrtBCI);
       }
       var_out += b_var_out * b_var_out;
     }
@@ -192,11 +192,11 @@ void b_moments_fcn(const emxArray_real_T *fnl_mat, emxArray_real_T *sort_out)
     b_cov_out = 0.0;
     for (jjj = 6U; jjj <= (unsigned int)fnl_mat->size[0]; jjj++) {
       if ((int)jjj > input_sizes_idx_0_tmp) {
-        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &j_emlrtBCI);
+        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &k_emlrtBCI);
       }
       if ((int)jjj - 5 > input_sizes_idx_0_tmp) {
         rtDynamicBoundsError((int)jjj - 5, 1, input_sizes_idx_0_tmp,
-                             &k_emlrtBCI);
+                             &l_emlrtBCI);
       }
       b_var_out =
           fnl_mat_data[((int)jjj + fnl_mat->size[0] * ((int)i_ndx - 1)) - 1] -
@@ -206,7 +206,7 @@ void b_moments_fcn(const emxArray_real_T *fnl_mat, emxArray_real_T *sort_out)
           (fnl_mat_data[((int)jjj + fnl_mat->size[0] * ((int)i_ndx - 1)) - 6] -
            mn_out);
       if ((int)jjj > input_sizes_idx_0_tmp) {
-        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &l_emlrtBCI);
+        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &m_emlrtBCI);
       }
       c_var_out += b_var_out * b_var_out;
     }
@@ -228,11 +228,11 @@ void b_moments_fcn(const emxArray_real_T *fnl_mat, emxArray_real_T *sort_out)
     c_cov_out = 0.0;
     for (jjj = 11U; jjj <= (unsigned int)fnl_mat->size[0]; jjj++) {
       if ((int)jjj > input_sizes_idx_0_tmp) {
-        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &j_emlrtBCI);
+        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &k_emlrtBCI);
       }
       if ((int)jjj - 10 > input_sizes_idx_0_tmp) {
         rtDynamicBoundsError((int)jjj - 10, 1, input_sizes_idx_0_tmp,
-                             &k_emlrtBCI);
+                             &l_emlrtBCI);
       }
       b_var_out =
           fnl_mat_data[((int)jjj + fnl_mat->size[0] * ((int)i_ndx - 1)) - 1] -
@@ -242,7 +242,7 @@ void b_moments_fcn(const emxArray_real_T *fnl_mat, emxArray_real_T *sort_out)
           (fnl_mat_data[((int)jjj + fnl_mat->size[0] * ((int)i_ndx - 1)) - 11] -
            mn_out);
       if ((int)jjj > input_sizes_idx_0_tmp) {
-        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &l_emlrtBCI);
+        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &m_emlrtBCI);
       }
       d_var_out += b_var_out * b_var_out;
     }
@@ -265,11 +265,11 @@ void b_moments_fcn(const emxArray_real_T *fnl_mat, emxArray_real_T *sort_out)
     for (jjj = 21U; jjj <= (unsigned int)fnl_mat->size[0]; jjj++) {
       double cov_out_tmp;
       if ((int)jjj > input_sizes_idx_0_tmp) {
-        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &j_emlrtBCI);
+        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &k_emlrtBCI);
       }
       if ((int)jjj - 20 > input_sizes_idx_0_tmp) {
         rtDynamicBoundsError((int)jjj - 20, 1, input_sizes_idx_0_tmp,
-                             &k_emlrtBCI);
+                             &l_emlrtBCI);
       }
       cov_out_tmp =
           fnl_mat_data[((int)jjj + fnl_mat->size[0] * ((int)i_ndx - 1)) - 1] -
@@ -279,7 +279,7 @@ void b_moments_fcn(const emxArray_real_T *fnl_mat, emxArray_real_T *sort_out)
           (fnl_mat_data[((int)jjj + fnl_mat->size[0] * ((int)i_ndx - 1)) - 21] -
            mn_out);
       if ((int)jjj > input_sizes_idx_0_tmp) {
-        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &l_emlrtBCI);
+        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &m_emlrtBCI);
       }
       b_var_out += cov_out_tmp * cov_out_tmp;
     }
@@ -288,11 +288,11 @@ void b_moments_fcn(const emxArray_real_T *fnl_mat, emxArray_real_T *sort_out)
     tmpm1_data = tmpm1->data;
     b_loop_ub = (int)ceil(0.975 * (double)fnl_mat->size[0]);
     if ((b_loop_ub < 1) || (b_loop_ub > tmpm1->size[0])) {
-      rtDynamicBoundsError(b_loop_ub, 1, tmpm1->size[0], &h_emlrtBCI);
+      rtDynamicBoundsError(b_loop_ub, 1, tmpm1->size[0], &i_emlrtBCI);
     }
     b_loop_ub = (int)ceil(0.025000000000000022 * (double)fnl_mat->size[0]);
     if ((b_loop_ub < 1) || (b_loop_ub > tmpm1->size[0])) {
-      rtDynamicBoundsError(b_loop_ub, 1, tmpm1->size[0], &i_emlrtBCI);
+      rtDynamicBoundsError(b_loop_ub, 1, tmpm1->size[0], &j_emlrtBCI);
     }
     if ((sort_out->size[1] != 9) &&
         ((sort_out->size[0] != 0) && (sort_out->size[1] != 0))) {
@@ -405,7 +405,7 @@ void moments_fcn(const emxArray_real_T *fnl_mat, double c_level,
     int b_loop_ub;
     int input_sizes_idx_0_tmp;
     if ((int)i_ndx > fnl_mat->size[1]) {
-      rtDynamicBoundsError((int)i_ndx, 1, fnl_mat->size[1], &g_emlrtBCI);
+      rtDynamicBoundsError((int)i_ndx, 1, fnl_mat->size[1], &h_emlrtBCI);
     }
     input_sizes_idx_0_tmp = fnl_mat->size[0];
     b_loop_ub = tmpm1->size[0];
@@ -443,11 +443,11 @@ void moments_fcn(const emxArray_real_T *fnl_mat, double c_level,
     cov_out = 0.0;
     for (jjj = 2U; jjj <= (unsigned int)fnl_mat->size[0]; jjj++) {
       if ((int)jjj > input_sizes_idx_0_tmp) {
-        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &j_emlrtBCI);
+        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &k_emlrtBCI);
       }
       if ((int)jjj - 1 > input_sizes_idx_0_tmp) {
         rtDynamicBoundsError((int)jjj - 1, 1, input_sizes_idx_0_tmp,
-                             &k_emlrtBCI);
+                             &l_emlrtBCI);
       }
       cov_out_tmp =
           fnl_mat_data[((int)jjj + fnl_mat->size[0] * ((int)i_ndx - 1)) - 1] -
@@ -457,7 +457,7 @@ void moments_fcn(const emxArray_real_T *fnl_mat, double c_level,
           (fnl_mat_data[((int)jjj + fnl_mat->size[0] * ((int)i_ndx - 1)) - 2] -
            mn_out);
       if ((int)jjj > input_sizes_idx_0_tmp) {
-        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &l_emlrtBCI);
+        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &m_emlrtBCI);
       }
       var_out += cov_out_tmp * cov_out_tmp;
     }
@@ -479,11 +479,11 @@ void moments_fcn(const emxArray_real_T *fnl_mat, double c_level,
     b_cov_out = 0.0;
     for (jjj = 6U; jjj <= (unsigned int)fnl_mat->size[0]; jjj++) {
       if ((int)jjj > input_sizes_idx_0_tmp) {
-        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &j_emlrtBCI);
+        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &k_emlrtBCI);
       }
       if ((int)jjj - 5 > input_sizes_idx_0_tmp) {
         rtDynamicBoundsError((int)jjj - 5, 1, input_sizes_idx_0_tmp,
-                             &k_emlrtBCI);
+                             &l_emlrtBCI);
       }
       cov_out_tmp =
           fnl_mat_data[((int)jjj + fnl_mat->size[0] * ((int)i_ndx - 1)) - 1] -
@@ -493,7 +493,7 @@ void moments_fcn(const emxArray_real_T *fnl_mat, double c_level,
           (fnl_mat_data[((int)jjj + fnl_mat->size[0] * ((int)i_ndx - 1)) - 6] -
            mn_out);
       if ((int)jjj > input_sizes_idx_0_tmp) {
-        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &l_emlrtBCI);
+        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &m_emlrtBCI);
       }
       b_var_out += cov_out_tmp * cov_out_tmp;
     }
@@ -515,11 +515,11 @@ void moments_fcn(const emxArray_real_T *fnl_mat, double c_level,
     c_cov_out = 0.0;
     for (jjj = 11U; jjj <= (unsigned int)fnl_mat->size[0]; jjj++) {
       if ((int)jjj > input_sizes_idx_0_tmp) {
-        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &j_emlrtBCI);
+        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &k_emlrtBCI);
       }
       if ((int)jjj - 10 > input_sizes_idx_0_tmp) {
         rtDynamicBoundsError((int)jjj - 10, 1, input_sizes_idx_0_tmp,
-                             &k_emlrtBCI);
+                             &l_emlrtBCI);
       }
       cov_out_tmp =
           fnl_mat_data[((int)jjj + fnl_mat->size[0] * ((int)i_ndx - 1)) - 1] -
@@ -529,7 +529,7 @@ void moments_fcn(const emxArray_real_T *fnl_mat, double c_level,
           (fnl_mat_data[((int)jjj + fnl_mat->size[0] * ((int)i_ndx - 1)) - 11] -
            mn_out);
       if ((int)jjj > input_sizes_idx_0_tmp) {
-        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &l_emlrtBCI);
+        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &m_emlrtBCI);
       }
       c_var_out += cov_out_tmp * cov_out_tmp;
     }
@@ -551,11 +551,11 @@ void moments_fcn(const emxArray_real_T *fnl_mat, double c_level,
     d_cov_out = 0.0;
     for (jjj = 21U; jjj <= (unsigned int)fnl_mat->size[0]; jjj++) {
       if ((int)jjj > input_sizes_idx_0_tmp) {
-        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &j_emlrtBCI);
+        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &k_emlrtBCI);
       }
       if ((int)jjj - 20 > input_sizes_idx_0_tmp) {
         rtDynamicBoundsError((int)jjj - 20, 1, input_sizes_idx_0_tmp,
-                             &k_emlrtBCI);
+                             &l_emlrtBCI);
       }
       cov_out_tmp =
           fnl_mat_data[((int)jjj + fnl_mat->size[0] * ((int)i_ndx - 1)) - 1] -
@@ -565,7 +565,7 @@ void moments_fcn(const emxArray_real_T *fnl_mat, double c_level,
           (fnl_mat_data[((int)jjj + fnl_mat->size[0] * ((int)i_ndx - 1)) - 21] -
            mn_out);
       if ((int)jjj > input_sizes_idx_0_tmp) {
-        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &l_emlrtBCI);
+        rtDynamicBoundsError((int)jjj, 1, input_sizes_idx_0_tmp, &m_emlrtBCI);
       }
       d_var_out += cov_out_tmp * cov_out_tmp;
     }
@@ -575,11 +575,11 @@ void moments_fcn(const emxArray_real_T *fnl_mat, double c_level,
     cov_out_tmp = (1.0 - c_level) / 2.0;
     b_loop_ub = (int)ceil((1.0 - cov_out_tmp) * (double)fnl_mat->size[0]);
     if ((b_loop_ub < 1) || (b_loop_ub > tmpm1->size[0])) {
-      rtDynamicBoundsError(b_loop_ub, 1, tmpm1->size[0], &h_emlrtBCI);
+      rtDynamicBoundsError(b_loop_ub, 1, tmpm1->size[0], &i_emlrtBCI);
     }
     b_loop_ub = (int)ceil(cov_out_tmp * (double)fnl_mat->size[0]);
     if ((b_loop_ub < 1) || (b_loop_ub > tmpm1->size[0])) {
-      rtDynamicBoundsError(b_loop_ub, 1, tmpm1->size[0], &i_emlrtBCI);
+      rtDynamicBoundsError(b_loop_ub, 1, tmpm1->size[0], &j_emlrtBCI);
     }
     if ((sort_out->size[1] != 9) &&
         ((sort_out->size[0] != 0) && (sort_out->size[1] != 0))) {

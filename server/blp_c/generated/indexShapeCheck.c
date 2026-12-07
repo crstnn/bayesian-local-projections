@@ -25,7 +25,7 @@ static rtRunTimeErrorInfo i_emlrtRTEI = {
 /* Function Declarations */
 static void p_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
-static void r_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void s_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
 static void p_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
@@ -44,7 +44,7 @@ static void p_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
   abort();
 }
 
-static void r_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void s_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(
       stderr,
@@ -77,7 +77,7 @@ void b_indexShapeCheck(const int matrixSize[2], const int indexSize[2])
       nonSingletonDimFound = true;
     }
     if (nonSingletonDimFound) {
-      r_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
+      s_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
     }
   }
 }
