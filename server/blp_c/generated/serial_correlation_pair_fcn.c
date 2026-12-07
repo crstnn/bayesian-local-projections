@@ -26,17 +26,17 @@
 void serial_correlation_pair_fcn(const emxArray_real_T *tmpm1,
                                  const double orders[3], double corr_out[3])
 {
-  static rtBoundsCheckInfo m_emlrtBCI = {
-      41,                           /* lineNo */
-      "dev",                        /* aName */
-      "serial_correlation_pair_fcn" /* fName */
-  };
   static rtBoundsCheckInfo n_emlrtBCI = {
       41,                           /* lineNo */
       "dev",                        /* aName */
       "serial_correlation_pair_fcn" /* fName */
   };
   static rtBoundsCheckInfo o_emlrtBCI = {
+      41,                           /* lineNo */
+      "dev",                        /* aName */
+      "serial_correlation_pair_fcn" /* fName */
+  };
+  static rtBoundsCheckInfo p_emlrtBCI = {
       42,                           /* lineNo */
       "dev",                        /* aName */
       "serial_correlation_pair_fcn" /* fName */
@@ -139,7 +139,7 @@ void serial_correlation_pair_fcn(const emxArray_real_T *tmpm1,
       }
       i = (int)idx_now_data[i1];
       if ((i < 1) || (i > nnn)) {
-        rtDynamicBoundsError(i, 1, nnn, &m_emlrtBCI);
+        rtDynamicBoundsError(i, 1, nnn, &n_emlrtBCI);
       }
     }
     for (i1 = 0; i1 < loop_ub; i1++) {
@@ -148,7 +148,7 @@ void serial_correlation_pair_fcn(const emxArray_real_T *tmpm1,
       }
       i = (int)idx_lag_data[i1];
       if ((i < 1) || (i > nnn)) {
-        rtDynamicBoundsError(i, 1, nnn, &n_emlrtBCI);
+        rtDynamicBoundsError(i, 1, nnn, &o_emlrtBCI);
       }
     }
     i = b_tmpm1->size[0];
@@ -169,7 +169,7 @@ void serial_correlation_pair_fcn(const emxArray_real_T *tmpm1,
     for (i1 = 0; i1 < loop_ub; i1++) {
       i = (int)idx_now_data[i1];
       if ((i < 1) || (i > nnn)) {
-        rtDynamicBoundsError(i, 1, nnn, &o_emlrtBCI);
+        rtDynamicBoundsError(i, 1, nnn, &p_emlrtBCI);
       }
       b_tmpm1_data[i1] = tmpm1_data[i - 1];
     }

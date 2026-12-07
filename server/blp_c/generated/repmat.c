@@ -69,7 +69,7 @@ void repmat(const emxArray_real_T *a, double varargin_2, emxArray_real_T *b)
     d = varargin_2;
   }
   if (!(d <= 2.147483647E+9)) {
-    m_rtErrorWithMessageID(o_emlrtRTEI.fName, o_emlrtRTEI.lineNo);
+    n_rtErrorWithMessageID(o_emlrtRTEI.fName, o_emlrtRTEI.lineNo);
   }
   if (!(varargin_2 >= 0.0)) {
     rtNonNegativeError(varargin_2, &d_emlrtDCI);

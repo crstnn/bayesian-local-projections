@@ -225,14 +225,9 @@ static void plus(emxArray_real_T *in1, const emxArray_real_T *in2)
 void neweywest_fcn(const emxArray_real_T *x, const emxArray_real_T *b,
                    const emxArray_real_T *u, double h, emxArray_real_T *se_nw)
 {
-  static rtBoundsCheckInfo m_emlrtBCI = {
+  static rtBoundsCheckInfo n_emlrtBCI = {
       32,             /* lineNo */
       "w",            /* aName */
-      "neweywest_fcn" /* fName */
-  };
-  static rtBoundsCheckInfo n_emlrtBCI = {
-      33,             /* lineNo */
-      "hhat",         /* aName */
       "neweywest_fcn" /* fName */
   };
   static rtBoundsCheckInfo o_emlrtBCI = {
@@ -246,6 +241,11 @@ void neweywest_fcn(const emxArray_real_T *x, const emxArray_real_T *b,
       "neweywest_fcn" /* fName */
   };
   static rtBoundsCheckInfo q_emlrtBCI = {
+      33,             /* lineNo */
+      "hhat",         /* aName */
+      "neweywest_fcn" /* fName */
+  };
+  static rtBoundsCheckInfo r_emlrtBCI = {
       33,             /* lineNo */
       "hhat",         /* aName */
       "neweywest_fcn" /* fName */
@@ -477,7 +477,7 @@ void neweywest_fcn(const emxArray_real_T *x, const emxArray_real_T *b,
     int i3;
     i3 = (int)(((h + 1.0) + 1.0) + a);
     if ((i3 < 1) || (i3 > (int)d)) {
-      rtDynamicBoundsError(i3, 1, (int)d, &m_emlrtBCI);
+      rtDynamicBoundsError(i3, 1, (int)d, &n_emlrtBCI);
     }
     w_data[i3 - 1] = (((h + 1.0) + 1.0) - a) / ((h + 1.0) + 1.0);
     if (a + 1.0 > u->size[0]) {
@@ -485,11 +485,11 @@ void neweywest_fcn(const emxArray_real_T *x, const emxArray_real_T *b,
       result = 0;
     } else {
       if (((int)(a + 1.0) < 1) || ((int)(a + 1.0) > hhat->size[1])) {
-        rtDynamicBoundsError((int)(a + 1.0), 1, hhat->size[1], &p_emlrtBCI);
+        rtDynamicBoundsError((int)(a + 1.0), 1, hhat->size[1], &q_emlrtBCI);
       }
       b_loop_ub = (int)(a + 1.0) - 1;
       if (u->size[0] > hhat->size[1]) {
-        rtDynamicBoundsError(u->size[0], 1, hhat->size[1], &q_emlrtBCI);
+        rtDynamicBoundsError(u->size[0], 1, hhat->size[1], &r_emlrtBCI);
       }
       result = u->size[0];
     }
@@ -498,11 +498,11 @@ void neweywest_fcn(const emxArray_real_T *x, const emxArray_real_T *b,
       input_sizes_idx_0 = 0;
     } else {
       if (hhat->size[1] < 1) {
-        rtDynamicBoundsError(1, 1, hhat->size[1], &n_emlrtBCI);
+        rtDynamicBoundsError(1, 1, hhat->size[1], &o_emlrtBCI);
       }
       input_sizes_idx_0 = (int)b_a;
       if (input_sizes_idx_0 > hhat->size[1]) {
-        rtDynamicBoundsError(input_sizes_idx_0, 1, hhat->size[1], &o_emlrtBCI);
+        rtDynamicBoundsError(input_sizes_idx_0, 1, hhat->size[1], &p_emlrtBCI);
       }
     }
     d_loop_ub = hhat->size[0];

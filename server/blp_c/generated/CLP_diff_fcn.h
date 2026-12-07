@@ -29,13 +29,12 @@ extern "C" {
 void CLP_diff_fcn(const emxArray_real_T *endogenous_variables,
                   const emxArray_real_T *block_exogenous_controls,
                   const emxArray_real_T *shock_series, double l,
-                  const emxArray_real_T *dummies1,
-                  const emxArray_real_T *dummies2,
-                  const double norm_sign_data[], int norm_sign_size, double iv,
-                  double h_max, double p, double ld, double leads, double ps,
-                  double trend, emxArray_real_T *irf_diff_store,
-                  emxArray_real_T *se_store, emxArray_real_T *prmtr_point_store,
-                  emxArray_real_T *b1);
+                  emxArray_real_T *dummies_all, bool dummy_eq_data[],
+                  int dummy_eq_size[2], const double norm_sign_data[],
+                  int norm_sign_size, double iv, double h_max, double p,
+                  double ld, double leads, double ps, double trend,
+                  emxArray_real_T *irf_diff_store, emxArray_real_T *se_store,
+                  emxArray_real_T *prmtr_point_store, emxArray_real_T *b1);
 
 #ifdef __cplusplus
 }

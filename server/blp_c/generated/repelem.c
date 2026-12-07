@@ -20,10 +20,10 @@
 #include <string.h>
 
 /* Function Declarations */
-static void q_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void r_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
-static void q_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void r_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Replication factors must be nonnegative integer-valued "
                   "scalars or vectors.");
@@ -46,7 +46,7 @@ void repelem(const double x_data[], double varargin_1, emxArray_real_T *y)
   int rowreps;
   int sz_idx_0;
   if (!(floor(varargin_1) == varargin_1)) {
-    q_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   sz_idx_0 = (int)varargin_1 << 1;
   rowreps = y->size[0];

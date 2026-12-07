@@ -16,26 +16,26 @@
 #include <string.h>
 
 /* Type Definitions */
-#ifndef typedef_cell_wrap_6
-#define typedef_cell_wrap_6
+#ifndef typedef_cell_wrap_7
+#define typedef_cell_wrap_7
 typedef struct {
   char f1[4];
-} cell_wrap_6;
-#endif /* typedef_cell_wrap_6 */
+} cell_wrap_7;
+#endif /* typedef_cell_wrap_7 */
 
-#ifndef typedef_cell_wrap_8
-#define typedef_cell_wrap_8
+#ifndef typedef_cell_wrap_9
+#define typedef_cell_wrap_9
 typedef struct {
   char f1[11];
-} cell_wrap_8;
-#endif /* typedef_cell_wrap_8 */
+} cell_wrap_9;
+#endif /* typedef_cell_wrap_9 */
 
 /* Function Definitions */
 void b_strcmp(bool b_bool[2])
 {
   static const char b[4] = {'s', 'a', 'm', 'e'};
   static const char b_b[4] = {'n', 'e', 'x', 't'};
-  cell_wrap_6 r;
+  cell_wrap_7 r;
   int ret;
   r.f1[0] = 's';
   r.f1[1] = 'a';
@@ -57,7 +57,7 @@ bool c_strcmp(const char a[4])
 
 void d_strcmp(const char a[11], bool b_bool[2])
 {
-  cell_wrap_8 r;
+  cell_wrap_9 r;
   int i;
   for (i = 0; i < 11; i++) {
     r.f1[i] = a[i];

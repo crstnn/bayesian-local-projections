@@ -80,22 +80,22 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
 {
   static rtBoundsCheckInfo ab_emlrtBCI = {
       59,          /* lineNo */
-      "bs1",       /* aName */
+      "x",         /* aName */
       "tslscf_fcn" /* fName */
   };
   static rtBoundsCheckInfo bb_emlrtBCI = {
-      61,          /* lineNo */
-      "x",         /* aName */
+      59,          /* lineNo */
+      "bs1",       /* aName */
       "tslscf_fcn" /* fName */
   };
   static rtBoundsCheckInfo cb_emlrtBCI = {
       61,          /* lineNo */
-      "bs1",       /* aName */
+      "x",         /* aName */
       "tslscf_fcn" /* fName */
   };
   static rtBoundsCheckInfo db_emlrtBCI = {
-      62,          /* lineNo */
-      "v",         /* aName */
+      61,          /* lineNo */
+      "bs1",       /* aName */
       "tslscf_fcn" /* fName */
   };
   static rtBoundsCheckInfo eb_emlrtBCI = {
@@ -104,28 +104,28 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
       "tslscf_fcn" /* fName */
   };
   static rtBoundsCheckInfo fb_emlrtBCI = {
-      65,          /* lineNo */
+      62,          /* lineNo */
       "v",         /* aName */
       "tslscf_fcn" /* fName */
   };
   static rtBoundsCheckInfo gb_emlrtBCI = {
+      65,          /* lineNo */
+      "v",         /* aName */
+      "tslscf_fcn" /* fName */
+  };
+  static rtBoundsCheckInfo hb_emlrtBCI = {
       37,          /* lineNo */
       "z",         /* aName */
       "tslscf_fcn" /* fName */
   };
-  static rtBoundsCheckInfo m_emlrtBCI = {
+  static rtBoundsCheckInfo n_emlrtBCI = {
       36,          /* lineNo */
       "x",         /* aName */
       "tslscf_fcn" /* fName */
   };
-  static rtBoundsCheckInfo n_emlrtBCI = {
+  static rtBoundsCheckInfo o_emlrtBCI = {
       37,          /* lineNo */
       "z",         /* aName */
-      "tslscf_fcn" /* fName */
-  };
-  static rtBoundsCheckInfo o_emlrtBCI = {
-      38,          /* lineNo */
-      "zj",        /* aName */
       "tslscf_fcn" /* fName */
   };
   static rtBoundsCheckInfo p_emlrtBCI = {
@@ -140,42 +140,42 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
   };
   static rtBoundsCheckInfo r_emlrtBCI = {
       38,          /* lineNo */
-      "xj",        /* aName */
+      "zj",        /* aName */
       "tslscf_fcn" /* fName */
   };
   static rtBoundsCheckInfo s_emlrtBCI = {
-      40,          /* lineNo */
-      "bs1j",      /* aName */
+      38,          /* lineNo */
+      "xj",        /* aName */
       "tslscf_fcn" /* fName */
   };
   static rtBoundsCheckInfo t_emlrtBCI = {
-      41,          /* lineNo */
+      40,          /* lineNo */
       "bs1j",      /* aName */
       "tslscf_fcn" /* fName */
   };
   static rtBoundsCheckInfo u_emlrtBCI = {
       41,          /* lineNo */
-      "bsj",       /* aName */
+      "bs1j",      /* aName */
       "tslscf_fcn" /* fName */
   };
   static rtBoundsCheckInfo v_emlrtBCI = {
-      40,          /* lineNo */
+      41,          /* lineNo */
       "bsj",       /* aName */
       "tslscf_fcn" /* fName */
   };
   static rtBoundsCheckInfo w_emlrtBCI = {
-      57,          /* lineNo */
-      "x",         /* aName */
+      40,          /* lineNo */
+      "bsj",       /* aName */
       "tslscf_fcn" /* fName */
   };
   static rtBoundsCheckInfo x_emlrtBCI = {
       57,          /* lineNo */
-      "bs1",       /* aName */
+      "x",         /* aName */
       "tslscf_fcn" /* fName */
   };
   static rtBoundsCheckInfo y_emlrtBCI = {
-      59,          /* lineNo */
-      "x",         /* aName */
+      57,          /* lineNo */
+      "bs1",       /* aName */
       "tslscf_fcn" /* fName */
   };
   static rtDoubleCheckInfo d_emlrtDCI = {
@@ -368,7 +368,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
         loop_ub = 0;
       } else {
         if ((int)(k + 1.0) > z->size[1]) {
-          rtDynamicBoundsError((int)(k + 1.0), 1, z->size[1], &gb_emlrtBCI);
+          rtDynamicBoundsError((int)(k + 1.0), 1, z->size[1], &hb_emlrtBCI);
         }
         c_i = (int)(k + 1.0) - 1;
         loop_ub = z->size[1];
@@ -401,7 +401,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
         }
         /* side j's own group of instrument columns */
         if (j + 1 > x->size[1]) {
-          rtDynamicBoundsError(j + 1, 1, x->size[1], &m_emlrtBCI);
+          rtDynamicBoundsError(j + 1, 1, x->size[1], &n_emlrtBCI);
         }
         loop_ub = c_y->size[0] * c_y->size[1];
         c_y->size[0] = b_loop_ub;
@@ -416,7 +416,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
             }
             loop_ub = (int)x_hat_data[b_i];
             if ((loop_ub < 1) || (loop_ub > d_loop_ub)) {
-              rtDynamicBoundsError(loop_ub, 1, d_loop_ub, &n_emlrtBCI);
+              rtDynamicBoundsError(loop_ub, 1, d_loop_ub, &o_emlrtBCI);
             }
             bsj_data[d_i + c_y->size[0] * b_i] =
                 z_data[d_i + z->size[0] * (loop_ub - 1)];
@@ -497,7 +497,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
         for (b_i = 0; b_i < c_loop_ub; b_i++) {
           for (d_i = 0; d_i < input_sizes_idx_1; d_i++) {
             if (r5[d_i] > zj->size[0] - 1) {
-              rtDynamicBoundsError(r5[d_i], 0, zj->size[0] - 1, &o_emlrtBCI);
+              rtDynamicBoundsError(r5[d_i], 0, zj->size[0] - 1, &p_emlrtBCI);
             }
             bsj_data[d_i + c_y->size[0] * b_i] =
                 zj_data[r5[d_i] + zj->size[0] * b_i];
@@ -511,7 +511,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
         for (b_i = 0; b_i < c_loop_ub; b_i++) {
           for (d_i = 0; d_i < input_sizes_idx_1; d_i++) {
             if (r5[d_i] > zj->size[0] - 1) {
-              rtDynamicBoundsError(r5[d_i], 0, zj->size[0] - 1, &p_emlrtBCI);
+              rtDynamicBoundsError(r5[d_i], 0, zj->size[0] - 1, &q_emlrtBCI);
             }
             b_data[d_i + b_z->size[0] * b_i] =
                 zj_data[r5[d_i] + zj->size[0] * b_i];
@@ -525,7 +525,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
         for (b_i = 0; b_i < c_loop_ub; b_i++) {
           for (d_i = 0; d_i < input_sizes_idx_1; d_i++) {
             if (r5[d_i] > zj->size[0] - 1) {
-              rtDynamicBoundsError(r5[d_i], 0, zj->size[0] - 1, &q_emlrtBCI);
+              rtDynamicBoundsError(r5[d_i], 0, zj->size[0] - 1, &r_emlrtBCI);
             }
             bsj_data[d_i + c_z->size[0] * b_i] =
                 zj_data[r5[d_i] + zj->size[0] * b_i];
@@ -539,7 +539,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
         b_data = b->data;
         for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
           if (r5[b_i] > x->size[0] - 1) {
-            rtDynamicBoundsError(r5[b_i], 0, x->size[0] - 1, &r_emlrtBCI);
+            rtDynamicBoundsError(r5[b_i], 0, x->size[0] - 1, &s_emlrtBCI);
           }
           b_data[b_i] = x_data[r5[b_i] + x->size[0] * j];
         }
@@ -566,14 +566,14 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
           input_sizes_idx_1 = 0;
         } else {
           if (bsj->size[0] < 1) {
-            rtDynamicBoundsError(1, 1, bsj->size[0], &v_emlrtBCI);
+            rtDynamicBoundsError(1, 1, bsj->size[0], &w_emlrtBCI);
           }
           input_sizes_idx_1 = 1;
         }
         for (b_i = 0; b_i < g_loop_ub; b_i++) {
           loop_ub = (int)x_hat_data[b_i];
           if ((loop_ub < 1) || (loop_ub > d_loop_ub)) {
-            rtDynamicBoundsError(loop_ub, 1, d_loop_ub, &s_emlrtBCI);
+            rtDynamicBoundsError(loop_ub, 1, d_loop_ub, &t_emlrtBCI);
           }
           tmp_data[b_i] = loop_ub;
         }
@@ -591,7 +591,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
             rtIntegerError(sigu2 + 1.0, &e_emlrtDCI);
           }
           if ((int)(sigu2 + 1.0) > bsj->size[0]) {
-            rtDynamicBoundsError(2, 1, bsj->size[0], &u_emlrtBCI);
+            rtDynamicBoundsError(2, 1, bsj->size[0], &v_emlrtBCI);
           }
           sizes_idx_1 = (int)(sigu2 + 1.0);
           input_sizes_idx_1 = bsj->size[0];
@@ -601,7 +601,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
           loop_ub = 0;
         } else {
           if ((int)(k + 1.0) > d_loop_ub) {
-            rtDynamicBoundsError((int)(k + 1.0), 1, d_loop_ub, &t_emlrtBCI);
+            rtDynamicBoundsError((int)(k + 1.0), 1, d_loop_ub, &u_emlrtBCI);
           }
           c_loop_ub = (int)(k + 1.0) - 1;
           loop_ub = d_loop_ub;
@@ -636,11 +636,11 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
   /* MATLAB Coder: v grows by columns below (no effect in MATLAB) */
   if (l == 1.0) {
     if (x->size[1] < 1) {
-      rtDynamicBoundsError(1, 1, x->size[1], &w_emlrtBCI);
+      rtDynamicBoundsError(1, 1, x->size[1], &x_emlrtBCI);
     }
     loop_ub = b1->size[1];
     if (loop_ub < 1) {
-      rtDynamicBoundsError(1, 1, loop_ub, &x_emlrtBCI);
+      rtDynamicBoundsError(1, 1, loop_ub, &y_emlrtBCI);
     }
     c_loop_ub = b1->size[0];
     loop_ub = b->size[0];
@@ -698,11 +698,11 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
   } else {
     b_loop_ub = x->size[1];
     if (x->size[1] < 1) {
-      rtDynamicBoundsError(1, 1, x->size[1], &y_emlrtBCI);
+      rtDynamicBoundsError(1, 1, x->size[1], &ab_emlrtBCI);
     }
     c_i = b1->size[1];
     if (c_i < 1) {
-      rtDynamicBoundsError(1, 1, c_i, &ab_emlrtBCI);
+      rtDynamicBoundsError(1, 1, c_i, &bb_emlrtBCI);
     }
     d_loop_ub = b1->size[0];
     loop_ub = b->size[0];
@@ -763,10 +763,10 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
     emxInit_real_T(&r3, 2);
     for (j = 0; j < f_loop_ub; j++) {
       if (b_loop_ub < 2) {
-        rtDynamicBoundsError(2, 1, b_loop_ub, &bb_emlrtBCI);
+        rtDynamicBoundsError(2, 1, b_loop_ub, &cb_emlrtBCI);
       }
       if (c_i < 2) {
-        rtDynamicBoundsError(2, 1, 1, &cb_emlrtBCI);
+        rtDynamicBoundsError(2, 1, 1, &db_emlrtBCI);
       }
       loop_ub = b->size[0];
       b->size[0] = d_loop_ub;
@@ -811,7 +811,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
         x_hat_data = vj->data;
       }
       if (zj->size[1] < 1) {
-        rtDynamicBoundsError(1, 1, zj->size[1], &db_emlrtBCI);
+        rtDynamicBoundsError(1, 1, zj->size[1], &eb_emlrtBCI);
       }
       input_sizes_idx_1 = zj->size[0];
       loop_ub = r2->size[0] * r2->size[1];
@@ -823,7 +823,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
         b_data[b_i] = zj_data[b_i];
       }
       if (zj->size[1] < 1) {
-        rtDynamicBoundsError(1, 1, zj->size[1], &eb_emlrtBCI);
+        rtDynamicBoundsError(1, 1, zj->size[1], &fb_emlrtBCI);
       }
       loop_ub = r3->size[0] * r3->size[1];
       r3->size[0] = zj->size[0];
@@ -853,7 +853,7 @@ double tslscf_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
       b_mtimes(r3, bsj, bs1j);
       mldivide(b_y, bs1j, bsj);
       if (zj->size[1] < 1) {
-        rtDynamicBoundsError(1, 1, zj->size[1], &fb_emlrtBCI);
+        rtDynamicBoundsError(1, 1, zj->size[1], &gb_emlrtBCI);
       }
       loop_ub = c_y->size[0] * c_y->size[1];
       c_y->size[0] = zj->size[0];

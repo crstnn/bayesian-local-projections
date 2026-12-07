@@ -22,7 +22,7 @@
 void scc_prior_fcn(double h, double scc_lags, double mean_decay,
                    double scc_offset, emxArray_real_T *m, emxArray_real_T *sd)
 {
-  static rtBoundsCheckInfo m_emlrtBCI = {
+  static rtBoundsCheckInfo n_emlrtBCI = {
       31,             /* lineNo */
       "m",            /* aName */
       "scc_prior_fcn" /* fName */
@@ -100,7 +100,7 @@ void scc_prior_fcn(double h, double scc_lags, double mean_decay,
     n = h - ((first + ((double)c + 1.0)) - 1.0);
     /*  lag of column c (n, ..., 1) */
     if ((int)((unsigned int)c + 1U) > i1) {
-      rtDynamicBoundsError((int)((unsigned int)c + 1U), 1, i1, &m_emlrtBCI);
+      rtDynamicBoundsError((int)((unsigned int)c + 1U), 1, i1, &n_emlrtBCI);
     }
     m_data[c] = rt_powd_snf(mean_decay, n - 1.0);
     sd_data[c] = 0.3333333333333333 * (scc_offset + 1.0) / (n + scc_offset);
