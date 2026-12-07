@@ -13,12 +13,12 @@ export function newSpec(source: Source, name: string, column = '', role: Role = 
     transform: { ...NO_TRANSFORM }, impactSign: 0 };
 }
 
-/** Roles for a first paste: the first column is the shock, the next five
+/** Roles for a first paste: the first column is the shock, the next four
  * responses, the rest controls (at most five, so later columns start unused). */
 export function defaultColumnRole(index: number): ColumnRole {
   if (index === 0) return 'shock';
-  if (index <= 5) return 'response';
-  return index <= 10 ? 'control' : 'unused';
+  if (index <= 4) return 'response';
+  return index <= 9 ? 'control' : 'unused';
 }
 
 /** The role of each pasted column, from the series that use it. */

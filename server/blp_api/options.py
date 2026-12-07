@@ -13,7 +13,7 @@ BURN_IN = 25
 KEEP = 475
 PROGRESS_EVERY = 20
 
-MAX_RESPONSES = 5
+MAX_RESPONSES = 4
 MAX_CONTROLS = 5
 MAX_OBSERVATIONS = 2000  # 500 years quarterly, 166 monthly: bounds memory and run time
 H_MAX_LIMIT = {"q": 40, "m": 120}
