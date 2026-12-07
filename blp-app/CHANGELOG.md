@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.19.0 (2026-12-07)
+
+### Features
+
+- **api:** limit response variables to four (784ae16)
+
+### Refactoring
+
+- **ui:** take series limits from named constants (d007332)
+
 ## 0.18.0 (2026-12-05)
 
 ### Features
