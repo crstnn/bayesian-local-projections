@@ -75,8 +75,6 @@ end
 %% DATA
 controls                 = o.controls;
 block_exogenous_controls = o.block_exogenous_controls;
-dummies1 = o.dummies1;
-dummies2 = o.dummies2;
 
 norm_sign = ones(size(shock_series,2),1); %1 normalizes as a contractionary monetary policy shock
 
@@ -93,6 +91,7 @@ proxy_first = o.proxy_first;
 
 T = length(endogenous_variables); %#ok<NASGU>
 N = size(endogenous_variables,2); %number of endogenous variables
+[dummies_all, dummy_eq] = dummy_setup_fcn(o.dummies, o.dummy_equations, o.dummies1, o.dummies2, T, N); %dummies and the equations they enter (see dummy_setup_fcn.m)
 k = size(shock_series,2); %number of shocks series
 
 iv = o.iv;
@@ -112,6 +111,11 @@ end
 %% GLOBAL SETTINGS
 p = o.p;
 h_max = o.h_max; %default 20 quarters, or 60 months when monthly=1
+%Each dummy must be nonzero in the sample of every horizon's regression
+%(observations p+1+h to T); otherwise its column is all zeros there
+if ~isempty(dummies_all) && T >= p+1+h_max && ~all(any(dummies_all(p+1+h_max:T,:) ~= 0, 1))
+    error('Each dummy (outlier date) must fall in the sample used at every horizon: at least p+h_max+1 = %d observations after the start of the sample.', p+h_max+1);
+end
 normalize = o.normalize;
 if normalize && ~proxy_first
     error('normalize=1 requires proxy_first=1 (IRFs are normalized by the impact on the first, proxied response variable).');
@@ -130,7 +134,7 @@ c_level = o.c_level; %default 0.68, or 0.99 when prior_only=1
 neweywest = o.neweywest;
 leads = o.leads;
 if leads==-1
-    [~,shock_series_resids]=ARp_fcn(shock_series,p,0,0,0);
+    [~,shock_series_resids]=ARp_fcn(shock_series,p,zeros(T,0),false(size(shock_series,2),0),0); %no dummies (empty arrays rather than 0, 0 so MATLAB Coder sees consistent types)
     shock_series=shock_series_resids;
 end
 
@@ -143,7 +147,7 @@ orthogonalize = 1;
 p_max = p;
 
 %% Classical LP using OLS or IV
-[irfs, ses, ~, ~] = CLP_fcn(endogenous_variables,controls,block_exogenous_controls,shock_series,l,orthogonalize,dummies1,dummies2,norm_sign,iv,h_max,p_max,neweywest,ld,leads,ps,trend);
+[irfs, ses, ~, ~] = CLP_fcn(endogenous_variables,controls,block_exogenous_controls,shock_series,l,orthogonalize,dummies_all,dummy_eq,norm_sign,iv,h_max,p_max,neweywest,ld,leads,ps,trend);
 
 if normalize == 1  %rescale irfs to be for unit shock in terms of impact on OCR
 normalize_factor = zeros(l,1);

@@ -1,4 +1,4 @@
-function [sige2,resids] = ARp_fcn(endogenous_variables,p,dummies1,dummies2,ld)
+function [sige2,resids] = ARp_fcn(endogenous_variables,p,dummies_all,dummy_eq,ld)
 % James Morley
 % Updated 25 July 2026
 % AR(p) estimation of sig_ei^2 for Minnesota priors on lagged coefficients
@@ -16,6 +16,17 @@ function [sige2,resids] = ARp_fcn(endogenous_variables,p,dummies1,dummies2,ld)
 coder.varsize('sige2','resids',[Inf Inf]); %MATLAB Coder: arrays grown in a loop (no effect in MATLAB)
 T = length(endogenous_variables);
 N = size(endogenous_variables,2); %number of endogenous variables
+%Dummies (see dummy_setup_fcn.m): dummies_all is T x d and dummy_eq N x d
+%(which equations each dummy enters); 0 or all-zero dummies = none
+if numel(dummies_all) <= 1 || ~any(dummies_all(:) ~= 0)
+    dummies_all = zeros(T,0); dummy_eq = false(N,0);
+else
+    if size(dummy_eq,1) ~= N || size(dummy_eq,2) ~= size(dummies_all,2)
+        error('The dummies must come with an N x d map of the equations they enter: see dummy_setup_fcn.m (opts.dummies1/dummies2 are converted there).');
+    end
+    dummy_eq = dummy_eq ~= 0;
+end
+has_dummies = any(dummy_eq,2);
 p_max=p;
 
 sige2=[];
@@ -43,12 +54,8 @@ x=ones(T-p,1);   %constant
     j=j+1;
     end    
 
-if sum(sum(dummies1))>0 && i==1
-    x=[x,dummies1(p+1:T,:)];
-end
-
-if sum(sum(dummies2))>0 && i==2
-    x=[x,dummies2(p+1:T,:)];
+if has_dummies(i)
+    x=[x,dummies_all(p+1:T,dummy_eq(i,:))];
 end
 
 [~,u,sigei2,~] = ols_fcn(y,x);  

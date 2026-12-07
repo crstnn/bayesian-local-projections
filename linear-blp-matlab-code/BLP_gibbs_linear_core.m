@@ -75,8 +75,6 @@ coder.varsize('betag1','vjb','instrumented_variables','instrumented_variables_iv
 o = blp_defaults(opts, size(endogenous_variables,1));
 controls                  = o.controls;
 block_exogenous_controls  = o.block_exogenous_controls;
-dummies1                  = o.dummies1;
-dummies2                  = o.dummies2;
 norm_sign                 = getopt(opts,'norm_sign',ones(size(shock_series,2),1));
 n_x                       = getopt(opts,'n_x',0);
 
@@ -170,25 +168,26 @@ else
 end
 
 %MATLAB Coder: define arrays that are only assigned under option-dependent branches below (no effect in MATLAB)
-coder.varsize('prmtr1_point_store','prmtr1_lag_store','prmtr_level_store','leads_lag_store','dummies1_lag_store','dummies2_lag_store','betagl1','irfdiffg','errors_g','z','z11','x_hat','b0s1_v',[Inf Inf]);
+coder.varsize('prmtr1_point_store','prmtr1_lag_store','prmtr_level_store','leads_lag_store','betagl1','irfdiffg','errors_g','z','z11','x_hat','b0s1_v',[Inf Inf]);
 coder.varsize('b0s1_m',[Inf 1],[1 0]);
-prmtr1_point_store=[]; prmtr1_lag_store=[]; prmtr_level_store=[]; leads_lag_store=[]; dummies1_lag_store=[]; dummies2_lag_store=[];
+prmtr1_point_store=[]; prmtr1_lag_store=[]; prmtr_level_store=[]; leads_lag_store=[];
 irfdiffmm=[]; irfdiffg=[]; errors_g=[]; betag1=[]; betagl1=[]; vjb=[];
 z=[]; z11=[]; x_hat=[]; b0s1_m=[]; b0s1_v=[]; instrumented_variables=[]; v=[];
 
 %% Classical LP for initial values (unnormalized point estimates only)
-[~, ~, prmtr_point_store, ~] = CLP_fcn(endogenous_variables,controls,block_exogenous_controls,shock_series,l,orthogonalize,dummies1,dummies2,norm_sign,iv,h_max,p_max,neweywest,ld,leads,ps,trend);
+[dummies_all, dummy_eq] = dummy_setup_fcn(o.dummies, o.dummy_equations, o.dummies1, o.dummies2, T, N); %dummies and which equations they enter
+[~, ~, prmtr_point_store, ~] = CLP_fcn(endogenous_variables,controls,block_exogenous_controls,shock_series,l,orthogonalize,dummies_all,dummy_eq,norm_sign,iv,h_max,p_max,neweywest,ld,leads,ps,trend);
 
 if smoothing == 1
-    [~, ~, prmtr_point_store, ~] = CLP_diff_fcn(endogenous_variables,controls,block_exogenous_controls,shock_series,l,orthogonalize,dummies1,dummies2,norm_sign,iv,h_max,p_max,neweywest,ld,leads,ps,trend);
+    [~, ~, prmtr_point_store, ~] = CLP_diff_fcn(endogenous_variables,controls,block_exogenous_controls,shock_series,l,orthogonalize,dummies_all,dummy_eq,norm_sign,iv,h_max,p_max,neweywest,ld,leads,ps,trend);
 end
 
 if iv == 1
-    [~, ~, ~, b1] = CLP_fcn(endogenous_variables,controls,block_exogenous_controls,shock_series,l,orthogonalize,dummies1,dummies2,norm_sign,iv,h_max,p_max,neweywest,ld,leads,ps,trend); %ps only affects the iv==0 branch of CLP_fcn, so this call's result (used only for the iv==1 first-stage seed b1) is unaffected by which ps is passed here
+    [~, ~, ~, b1] = CLP_fcn(endogenous_variables,controls,block_exogenous_controls,shock_series,l,orthogonalize,dummies_all,dummy_eq,norm_sign,iv,h_max,p_max,neweywest,ld,leads,ps,trend); %ps only affects the iv==0 branch of CLP_fcn, so this call's result (used only for the iv==1 first-stage seed b1) is unaffected by which ps is passed here
     prmtr1_point_store = b1(:,1:l)';
 end
 
-[sige2,~] = ARp_fcn(endogenous_variables,4,dummies1,dummies2,ld);
+[sige2,~] = ARp_fcn(endogenous_variables,4,dummies_all,dummy_eq,ld);
 
 %% Storage
 p = p_max;
@@ -207,15 +206,11 @@ end
 if leads==1
     leads_lag_store = zeros(N*(h_max+1)*k,k*p);
 end
-has_dummies1 = sum(sum(dummies1))>0;
-has_dummies2 = sum(sum(dummies2))>0;
-
-if has_dummies1
-    dummies1_lag_store = zeros(h_max+1,size(dummies1,2));
-end
-if has_dummies2
-    dummies2_lag_store = zeros(h_max+1,size(dummies2,2));
-end
+%Dummies: dummies_all (T x d) and dummy_eq (N x d logical, which equations
+%each dummy enters) from dummy_setup_fcn.m above; draws of their
+%coefficients are kept by horizon and equation for the next sweep
+has_dummies = any(dummy_eq,2); %N x 1
+dummies_lag_store = zeros(h_max+1,size(dummies_all,2),N);
 
 irfmm   = zeros(MM, l*N*(h_max+1));
 %Orders of serial correlation reported: 1st, plus L+1 and L+4 for L lagged
@@ -226,6 +221,9 @@ else
     L_sc = 1;
 end
 sc_orders = [1, L_sc+1, L_sc+4];
+if ~isempty(o.sc_orders) %diagnostic orders set by the user (e.g., [1 2 5] to compare runs with different numbers of lags)
+    sc_orders = o.sc_orders(:)';
+end
 coder.varsize('eh', [Inf Inf]); %MATLAB Coder (no effect in MATLAB)
 
 corrmm  = zeros(MM, N*(h_max+1));
@@ -353,11 +351,8 @@ if precompute_x
                     jj=jj+1;
                 end
             end
-            if has_dummies1 && ii==1
-                xt=[xt,dummies1(pp+1+hh:T,:)];
-            end
-            if has_dummies2 && ii==2
-                xt=[xt,dummies2(pp+1+hh:T,:)];
+            if has_dummies(ii)
+                xt=[xt,dummies_all(pp+1+hh:T,dummy_eq(ii,:))];
             end
             x_tail{hh+1,ii} = xt;
 
@@ -530,8 +525,8 @@ if precompute_x_iv
             b_precomp_iv(hh+1,ii) = size(xb,2);
 
             z11_base_iv{hh+1,ii} = z_base_iv{hh+1,ii};
-            if has_dummies1
-                z11_base_iv{hh+1,ii} = [z11_base_iv{hh+1,ii}, dummies1(pp+1+hh:T,:)];
+            if has_dummies(1)
+                z11_base_iv{hh+1,ii} = [z11_base_iv{hh+1,ii}, dummies_all(pp+1+hh:T,dummy_eq(1,:))];
             end
 
             xt=[];
@@ -543,13 +538,9 @@ if precompute_x_iv
                 end
             end
             zt=[];
-            if has_dummies1 && ii==1
-                xt=[xt,dummies1(pp+1+hh:T,:)];
-                zt=[zt,dummies1(pp+1+hh:T,:)];
-            end
-            if has_dummies2 && ii==2
-                xt=[xt,dummies2(pp+1+hh:T,:)];
-                zt=[zt,dummies2(pp+1+hh:T,:)];
+            if has_dummies(ii)
+                xt=[xt,dummies_all(pp+1+hh:T,dummy_eq(ii,:))];
+                zt=[zt,dummies_all(pp+1+hh:T,dummy_eq(ii,:))];
             end
             x_tail_iv{hh+1,ii} = xt;
             z_tail_iv{hh+1,ii} = zt;
@@ -699,11 +690,8 @@ if precompute_x_ps
                     jj=jj+1;
                 end
             end
-            if has_dummies1 && ii==1
-                xt=[xt,dummies1(pp+1+hh:T,:)];
-            end
-            if has_dummies2 && ii==2
-                xt=[xt,dummies2(pp+1+hh:T,:)];
+            if has_dummies(ii)
+                xt=[xt,dummies_all(pp+1+hh:T,dummy_eq(ii,:))];
             end
             x_tail_ps{hh+1,ii} = xt;
 
@@ -958,8 +946,8 @@ while g <= CAPN
                 n_xnd=size(x_hat,2);
 
                 z11=z;
-                if has_dummies1
-                    z11=[z11,dummies1(p+1+h:T,:)];
+                if has_dummies(1)
+                    z11=[z11,dummies_all(p+1+h:T,dummy_eq(1,:))];
                 end
 
                 if leads==1
@@ -970,14 +958,9 @@ while g <= CAPN
                     end
                 end
 
-                if has_dummies1 && i==1
-                    x_hat=[x_hat,dummies1(p+1+h:T,:)];
-                    z=[z,dummies1(p+1+h:T,:)];
-                end
-
-                if has_dummies2 && i==2
-                    x_hat=[x_hat,dummies2(p+1+h:T,:)];
-                    z=[z,dummies2(p+1+h:T,:)];
+                if has_dummies(i)
+                    x_hat=[x_hat,dummies_all(p+1+h:T,dummy_eq(i,:))];
+                    z=[z,dummies_all(p+1+h:T,dummy_eq(i,:))];
                 end
 
                 if smoothing == 1
@@ -1122,12 +1105,8 @@ while g <= CAPN
                     end
                 end
 
-                if has_dummies1 && i==1
-                    x=[x,dummies1(p+1+h:T,:)];
-                end
-
-                if has_dummies2 && i==2
-                    x=[x,dummies2(p+1+h:T,:)];
+                if has_dummies(i)
+                    x=[x,dummies_all(p+1+h:T,dummy_eq(i,:))];
                 end
 
                 if smoothing == 1
@@ -1287,11 +1266,8 @@ while g <= CAPN
                 if leads==1 && h>0
                     betagl=[betagl;zeros(k*min(h,p),1)];
                 end
-                if has_dummies1 && i==1
-                    betagl=[betagl;zeros(size(dummies1,2),1)];
-                end
-                if has_dummies2 && i==2
-                    betagl=[betagl;zeros(size(dummies2,2),1)];
+                if has_dummies(i)
+                    betagl=[betagl;zeros(nnz(dummy_eq(i,:)),1)];
                 end
             else
                 if iv ==1
@@ -1303,11 +1279,8 @@ while g <= CAPN
                 if leads==1 && h>0
                     betagl=[betagl;leads_lag_store(N*h*k+i,1:k*min(p,h))'];
                 end
-                if has_dummies1 && i==1
-                    betagl=[betagl;dummies1_lag_store(h+1,:)'];
-                end
-                if has_dummies2 && i==2
-                    betagl=[betagl;dummies2_lag_store(h+1,:)'];
+                if has_dummies(i)
+                    betagl=[betagl;reshape(dummies_lag_store(h+1,dummy_eq(i,:),i),[],1)];
                 end
             end
 
@@ -1407,14 +1380,9 @@ while g <= CAPN
                 errors_g(:,N*h+i) = [zeros(p+h+scc_shift,1);stored];
             end
 
-            if has_dummies2 && i==2
-                dummies2_lag_store(h+1,:)=betag(length(betag)-size(dummies2,2)+1:length(betag))';
-                betag=betag(1:length(betag)-size(dummies2,2));
-            end
-
-            if has_dummies1 && i==1
-                dummies1_lag_store(h+1,:)=betag(length(betag)-size(dummies1,2)+1:length(betag))';
-                betag=betag(1:length(betag)-size(dummies1,2));
+            if has_dummies(i)
+                dummies_lag_store(h+1,dummy_eq(i,:),i)=betag(length(betag)-nnz(dummy_eq(i,:))+1:length(betag))';
+                betag=betag(1:length(betag)-nnz(dummy_eq(i,:)));
             end
 
             if leads==1 && h>0

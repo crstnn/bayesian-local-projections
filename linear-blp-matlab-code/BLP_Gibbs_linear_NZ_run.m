@@ -31,10 +31,10 @@
 %application and calls them. Every setting below is a field of opts; any left
 %out takes its default, and all settings and defaults are listed in
 %blp_defaults.m. A misspelled option name stops with an error. results.txt
-%ends with every setting used. BLP_Gibbs_linear_run.m is a monthly example
+%ends with the settings that matter for the run. BLP_Gibbs_linear_run.m is a monthly example
 %(U.S. industrial production and trade policy uncertainty).
 %
-% Code last updated by James Morley on 3 December 2026 
+% Code last updated by James Morley on 5 December 2026 
 
 clear all
 close all
@@ -71,10 +71,18 @@ shock_series = data(:,8); %Augmented RR shock -- our baseline Romer-Romer type m
 %shock_series = shock_series.*(shock_series>0); %uncomment to use positive shocks only
 %shock_series = shock_series.*(shock_series<0); %uncomment to use negative shocks only
 
-opts.dummies1 = data(:,17:22); %separate dummies for 2020Q2 to 2021Q3 for ZLB
-opts.dummies1 = zeros(length(data),6); %uncomment to remove ZLB dummies
-opts.dummies2 = data(:,13:14); %separate dummies for 2020Q2 and 2020Q3 for Covid
-opts.dummies2 = zeros(length(data),2); %uncomment to remove Covid dummies
+%Outlier dummies: one per date (dummies_from_dates_fcn.m), with
+%dummy_equations saying which response variables' equations each enters
+%(one row per variable, in the column order of endogenous_variables; one
+%column per dummy; [] = every equation). Each dummy is dated at the outcome
+%date t+h in every horizon's regression, so it suits brief outliers
+opts.dummies = dummies_from_dates_fcn(data(:,1), [2020.25 2020.5]); %Covid: 2020Q2 and 2020Q3
+opts.dummy_equations = [0 0; 1 1; 0 0; 0 0]; %GDP equation only
+%ZLB dummies for 2020Q2-2021Q3 in the OCR equation too (robustness check):
+%opts.dummies = dummies_from_dates_fcn(data(:,1), [2020.25 2020.5, 2020.25:0.25:2021.5]);
+%opts.dummy_equations = [zeros(1,2), ones(1,6); ones(1,2), zeros(1,6); zeros(2,8)];
+%opts.dummies = []; %uncomment to remove all dummies
+%(opts.dummies1 and opts.dummies2, for the first and the second variable's equation only, still work)
 
 opts.sign_asymmetry = false; %set to true to select the two-shock (expansionary vs contractionary) case; false keeps the single symmetric shock series -- matches the toggle in BLP_Gibbs_regimes_NZ_run.m. The shock is then split into its positive (contractionary) and negative (expansionary, normalized by -1) parts inside blp_estimate.m
 

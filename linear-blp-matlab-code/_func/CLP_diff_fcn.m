@@ -1,4 +1,4 @@
-function [irf_diff_store,se_store,prmtr_point_store,b1] = CLP_diff_fcn(endogenous_variables,controls,block_exogenous_controls,shock_series,l,orthogonalize,dummies1,dummies2,norm_sign,iv,h_max,p,neweywest,ld,leads,ps,trend)
+function [irf_diff_store,se_store,prmtr_point_store,b1] = CLP_diff_fcn(endogenous_variables,controls,block_exogenous_controls,shock_series,l,orthogonalize,dummies_all,dummy_eq,norm_sign,iv,h_max,p,neweywest,ld,leads,ps,trend)
 % James Morley
 % Updated 29 September 2026
 % Calculates classical local projection estimates of changes in IRFs
@@ -10,8 +10,8 @@ function [irf_diff_store,se_store,prmtr_point_store,b1] = CLP_diff_fcn(endogenou
 %block_exogenous_controls Other variables to include as controls, including contemporaneous
 %shock_series             Shock or instrument
 %l                        Number of shocks or instrumented series
-%dummies1                 Dummy variables for ZLB
-%dummies2                 Dummy variables for Covid
+%dummies_all              T x d dummies (see dummy_setup_fcn.m; 0 for none)
+%dummy_eq                 N x d 0/1: which equations each dummy enters
 %norm_sign                Normalization of sign of shock(s)
 %iv                       iv=1 means conduct IV instead of OLS
 %h_max                    maximum horizon to consider for IRFs
@@ -34,6 +34,17 @@ if nargin < 17 || isempty(trend), trend = 1; end
 
 T = length(endogenous_variables);
 N = size(endogenous_variables,2); %number of endogenous variables
+%Dummies (see dummy_setup_fcn.m): dummies_all is T x d and dummy_eq N x d
+%(which equations each dummy enters); 0 or all-zero dummies = none
+if numel(dummies_all) <= 1 || ~any(dummies_all(:) ~= 0)
+    dummies_all = zeros(T,0); dummy_eq = false(N,0);
+else
+    if size(dummy_eq,1) ~= N || size(dummy_eq,2) ~= size(dummies_all,2)
+        error('The dummies must come with an N x d map of the equations they enter: see dummy_setup_fcn.m (opts.dummies1/dummies2 are converted there).');
+    end
+    dummy_eq = dummy_eq ~= 0;
+end
+has_dummies = any(dummy_eq,2);
 k=size(shock_series,2); %number of shocks series
 group_size = k/l; %number of instrument columns grouped per instrumented variable/side -- 1 unless l is set below k (e.g. l=2 with several instruments per sign); see the matching definition in BLP_gibbs_linear_core.m
 p_max=p;
@@ -108,8 +119,8 @@ end
 z=[shock_series(p+1:T-h,:),x(:,l+1:size(x,2))];
 z11=z;
 
-if sum(sum(dummies1))>0
-    z11=[z11,dummies1(p+1+h:T,:)];
+if has_dummies(1)
+    z11=[z11,dummies_all(p+1+h:T,dummy_eq(1,:))];
 end
 
 if leads==1
@@ -120,14 +131,13 @@ if leads==1
     end
 end
 
-if sum(sum(dummies1))>0 && i==1
-    x=[x,dummies1(p+1+h:T,:)];
-    z=[z,dummies1(p+1+h:T,:)];
-end
-
-if sum(sum(dummies2))>0 && i==2
-    x=[x,dummies2(p+1+h:T,:)];
-    z=[z11,dummies2(p+1+h:T,:)]; %was z=[z,dummies2(...)], which dropped dummies1 from the instruments for i==2 when both dummy sets were present; z11 already includes dummies1, as in CLP_fcn.m
+if has_dummies(i)
+    x=[x,dummies_all(p+1+h:T,dummy_eq(i,:))];
+    if i==1
+        z=[z,dummies_all(p+1+h:T,dummy_eq(1,:))];
+    else
+        z=[z11,dummies_all(p+1+h:T,dummy_eq(i,:) & ~dummy_eq(1,:))]; %z11 already includes the first equation's dummies
+    end
 end
 
 if h > 0
@@ -223,12 +233,8 @@ if leads==1
     end
 end
 
-if sum(sum(dummies1))>0 && i==1
-    x=[x,dummies1(p+1+h:T,:)];
-end
-
-if sum(sum(dummies2))>0 && i==2
-    x=[x,dummies2(p+1+h:T,:)];
+if has_dummies(i)
+    x=[x,dummies_all(p+1+h:T,dummy_eq(i,:))];
 end
 
 if h > 0
@@ -248,14 +254,9 @@ if iv==1 && iv_approach==3
     se = se(1:length(se)-l);
 end
 
-if sum(sum(dummies2))>0 && i==2
-    b = b(1:length(b)-size(dummies2,2));
-    se = se(1:length(se)-size(dummies2,2));
-end
-
-if sum(sum(dummies1))>0 && i==1
-    b = b(1:length(b)-size(dummies1,2));
-    se = se(1:length(se)-size(dummies1,2));
+if has_dummies(i)
+    b = b(1:length(b)-nnz(dummy_eq(i,:)));
+    se = se(1:length(se)-nnz(dummy_eq(i,:)));
 end
 
 if leads==1 && h>0
