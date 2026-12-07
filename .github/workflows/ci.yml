@@ -74,6 +74,24 @@ jobs:
               assert os.path.exists(pyc), f'no bytecode for {mod}'
           t = time.perf_counter(); import wsgi
           print(f'app import: {time.perf_counter() - t:.2f} s', file=sys.stderr)"
+      # The estimation library loads on the first run, so the health check below
+      # would not notice a missing OpenBLAS in the runtime image.
+      - name: Estimation runs in the image on OpenBLAS's AVX2 kernel
+        run: |
+          docker run --rm blp-api:ci python -c "
+          import ctypes, sys, time, numpy as np
+          from blp_api.native import BLPLibrary
+          from blp_api.options import parse_options, settings_vector
+          rng = np.random.default_rng(0); T, N = 200, 3
+          shock = rng.standard_normal(T)
+          y = np.cumsum(0.01 * rng.standard_normal((T, N)) - 0.002 * shock[:, None], axis=0)
+          opts = parse_options({'proxied': False, 'impact_prior': False})
+          t = time.perf_counter()
+          R, S = BLPLibrary().run(y, shock, np.zeros((T, 0)), np.zeros(N), settings_vector(opts))
+          blas = ctypes.CDLL('libopenblas.so.0'); blas.openblas_get_corename.restype = ctypes.c_char_p
+          core = blas.openblas_get_corename().decode()
+          print(f'OpenBLAS kernel {core}, run {time.perf_counter() - t:.1f} s', file=sys.stderr)
+          assert core == 'Haswell' and np.isfinite(S).all() and np.isfinite(R).all(), core"
       # Start the real image (gunicorn.conf.py, ASGI worker) without the Cloud
       # Run bucket: it must fall back to memory, and answer over HTTP/1.1 and
       # the cleartext HTTP/2 that Cloud Run sends with --use-http2.
