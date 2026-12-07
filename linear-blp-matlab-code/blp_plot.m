@@ -27,7 +27,7 @@ if isfield(est, 'sc_orders')
 end
 ord_lbl = cell(1,3);
 for q = 1:3
-    ord_lbl{q} = ordinal_label(sc_orders(q));
+    ord_lbl{q} = ordinal_fcn(sc_orders(q));
 end
 Bayes_irfs_compare = est.Bayes_irfs_compare;
 Bayes_irfs_lower_compare = est.Bayes_irfs_lower_compare;
@@ -278,17 +278,4 @@ fig_cmp_handle.SizeChangedFcn = @(~,~) place_legend_below_row(lgd_cmp, ax_cmp, 0
 
 hold off
 end
-end
-
-function s = ordinal_label(n)
-%ORDINAL_LABEL  1 -> '1st', 2 -> '2nd', 3 -> '3rd', 5 -> '5th', 13 -> '13th', 22 -> '22nd'
-suffix = 'th';
-if mod(n,100) < 11 || mod(n,100) > 13
-    switch mod(n,10)
-        case 1, suffix = 'st';
-        case 2, suffix = 'nd';
-        case 3, suffix = 'rd';
-    end
-end
-s = sprintf('%d%s', n, suffix);
 end

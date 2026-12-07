@@ -34,9 +34,9 @@
 %application, with comments on every setting. Every setting below is a field of opts; any left
 %out takes its default, and all settings and defaults are listed in
 %blp_defaults.m. A misspelled option name stops with an error. results.txt
-%ends with every setting used.
+%ends with the settings that matter for the run.
 %
-% Code last updated by James Morley on 3 December 2026
+% Code last updated by James Morley on 5 December 2026
 
 clear all
 close all

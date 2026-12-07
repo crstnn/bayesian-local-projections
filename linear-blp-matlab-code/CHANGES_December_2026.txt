@@ -17,6 +17,9 @@ NEW FILES
                         inline path used by generated code).
   BLP_Gibbs_linear_run.m  Monthly example (U.S. industrial production, TPU
                         shocks; data in indpro_tpu.xlsx).
+  _func/print_settings_fcn.m, _func/ordinal_fcn.m  Small helpers for
+                        results.txt and the plot labels (not compiled), shared
+                        with the regimes code.
 
 CHANGED FILES
   blp_estimate.m        Reads every setting from blp_defaults.m instead of its
@@ -34,7 +37,13 @@ CHANGED FILES
                         always passed these, so web tool results are
                         unaffected. Prior on lagged disturbances via
                         scc_prior_fcn.m.
-  blp_report.m          results.txt ends with every setting used (est.opts).
+  blp_report.m          results.txt ends with the settings that matter for the
+                        run (est.opts, less those that cannot affect results:
+                        _func/relevant_settings_fcn.m).
+  blp_defaults.m        Takes an optional fourth input, model ('linear', the
+                        default, or 'regimes'), so the regime-switching code
+                        uses the same file; the linear defaults are unchanged
+                        and the regimes branch is not used by the web tool.
   BLP_Gibbs_linear_NZ_run.m  control_truncation -> scc_lags; legacy and
                         advanced options (scc_origin, scc_control,
                         minnesota_lr, lambda_irf, minnesota_lags, lambda_lags,
@@ -109,3 +118,106 @@ CHECKS (Octave 8, against the repo version, same seed; IRFs and draws, plus
   12 lagged disturbances and scc_offset = 0. The NZ, four-lag and IV three-lag
   cases are also identical on the generated-code (inline) path, i.e., with
   coder.target('MATLAB') false.
+
+REGIME-SWITCHING CODE (not in the web tool yet; same structure, for later)
+  BLP_Gibbs_regimes_NZ_run.m now sets options and calls blp_regimes_estimate.m,
+  blp_regimes_report.m and blp_regimes_plot.m, as for the linear code.
+  BLP_gibbs_regimes_core.m reads its settings from blp_defaults.m (model
+  'regimes'), uses scc_prior_fcn.m and reports serial correlation of orders
+  [1, L+1, L+4]. Its defaults are now the paper's nonlinear baseline
+  (estimate_threshold true, collapsed sampler with 150 grid points, impact
+  regressions only for the threshold, Beta prior with concentration 200,
+  lambda_regime_diff 4). Results are identical to the previous run script and
+  core (Octave, same seed: estimated and fixed threshold, sign asymmetry, both
+  debt measures; and the Monte Carlo samplers). The regimes core still uses
+  cell arrays, so it would need the same kind of Coder edits as the linear core
+  before it could be compiled.
+
+
+THRESHOLD OPTIONS (regime-switching code, for the web tool later)
+  Fixed threshold: estimate_threshold false, with threshold_level (standard
+  deviations) or threshold_level_pct (a percentile).
+  Estimated threshold, new settings (all in blp_defaults.m):
+    threshold_prior  'informative' (default; Beta prior on the threshold's
+                     percentile, concentration a0_beta+b0_beta = 200) or
+                     'flat' (flat between trimming bounds)
+    threshold_prior_center_pct / threshold_prior_center_value   centre of the
+                     informative prior at a percentile (e.g. 0.5, 0.2) or at
+                     the percentile of a value of the transition variable
+                     (original units); must be between 0.1 and 0.9.
+                     Default: the percentile of zero (beta_center_zero = 1)
+    threshold_trim   share trimmed at each end of the threshold's range
+                     (default 0.10 for 'flat', 0 for 'informative')
+    threshold_flat_fallback   default true: if the flat prior's posterior
+                     piles up at an end of its range (more than 25% of the
+                     posterior within 2.5 percentile points of an end, or the
+                     posterior mean that close), re-estimate with the
+                     informative prior; est.flat keeps the flat-prior result
+  New outputs: est.threshold_grid (original units), threshold_grid_prctile,
+  threshold_post_density, threshold_prior_density (for the posterior-vs-prior
+  figure; the flat prior is a flat line), threshold_bound_mass,
+  threshold_at_bound, threshold_few_obs (estimate leaves fewer than 10% of
+  observations in one regime: warning), threshold_fallback, flat.
+  The paper's baseline results are unchanged (identical in Octave, same seed).
+  threshold_prior_space  'percentile' (default from December 2026): the Beta
+                     prior (Beta(1,1) for 'flat') is literally on the
+                     threshold's percentile in the transition variable,
+                     interpolating linearly between the sorted data
+                     (_func/prctile_interp_fcn.m), as the paper describes.
+                     'level' reproduces the earlier results: the Beta
+                     density at the empirical percentile was used as a
+                     density over the threshold's value, which leans
+                     towards sparse regions of the data and made the flat
+                     prior uniform over the value. Works with every
+                     sampler ('collapsed', 'griddy', 'mh'). The baseline
+                     threshold moves from the 15.5th to about the 16.5th
+                     percentile (Octave, short run). The threshold figure is
+                     now over percentiles, against the smooth Beta (or flat)
+                     prior.
+  Units and defaults (for the web tool):
+    - values in the transition variable's original units: threshold_level,
+      threshold_prior_center_value, threshold_lower, threshold_upper (the
+      sampler still works with the transition variable divided by its SD);
+    - percentiles in percent: threshold_level_pct, threshold_prior_center_pct
+      (e.g. 50), threshold_trim (e.g. 10);
+    - an imposed threshold, like the prior's centre, must be between the
+      10th and 90th percentiles (error otherwise);
+    - defaults: imposed threshold and prior centre at the median
+      (beta_center_zero now 0; the NZ run script sets threshold_level = 0
+      and threshold_prior_center_value = 0, as in the paper);
+    - threshold_flat_fallback now false: a flat prior that piles up is
+      reported with a warning suggesting the informative prior.
+  New outputs: irfs_diff_regimes(_lower/_upper/_ses) (BLP IRF differences
+  across regimes, regime 0 minus regime 1, (h_max+1) x (k*N)),
+  regime_weights_bayes and regime_weights (weight on regime 0 over time),
+  threshold_sd_original, threshold_level_fixed_original.
+
+DUMMIES FOR ANY EQUATIONS (both models)
+  New settings: opts.dummies (T x d) and opts.dummy_equations (N x d 0/1:
+  which response variables' equations each dummy enters; or one equation
+  number per dummy; [] = all equations). New helpers:
+  _func/dummy_setup_fcn.m combines these with the legacy opts.dummies1
+  (first equation only) and opts.dummies2 (second equation only) into one
+  T x d matrix and an N x d logical map; _func/dummies_from_dates_fcn.m makes
+  one impulse dummy per date. The cores, blp_estimate.m,
+  blp_regimes_estimate.m and the classical LP / AR helpers (CLP_fcn,
+  CLP_diff_fcn, CLP_logistic_smoothing(_diff)_fcn, ARp_fcn) now take
+  (dummies_all, dummy_eq) in place of (dummies1, dummies2); a 0 or all-zero
+  dummies_all still means none. Dummy coefficient draws are kept in one
+  (h_max+1) x d x N array. With IV, the first equation's dummies enter the
+  first-stage instruments, as before. Results are identical to before for
+  dummies1/dummies2 and for the same dummies given through the new settings
+  (Octave, same seed: linear on both the precompute and generated-code
+  paths, with and without IV and long differences; regime-switching
+  baseline and ZLB case).
+  For the web tool: build opts.dummies from user-entered dates and
+  opts.dummy_equations from checkboxes (see the spec), replacing the zeros
+  for dummies1/dummies2 in blp_webtool_entry.m.
+
+- MATLAB Coder (December 2026, from Cristian): blp_estimate.m (and, for
+  consistency, blp_regimes_estimate.m) now passes empty arrays
+  zeros(T,0), false(size(shock_series,2),0) to ARp_fcn for "no dummies" when
+  residualizing the shock (leads = -1), instead of 0, 0, so the arguments have
+  consistent types for MATLAB Coder. ARp_fcn treats both as no dummies, so
+  results are unchanged (checked: identical residuals and variances, levels
+  and long differences).
