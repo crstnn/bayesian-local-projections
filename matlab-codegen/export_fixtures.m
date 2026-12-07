@@ -27,7 +27,7 @@ src_hash = strtrim(src_hash);
 report = struct('name', {}, 'max_abs_diff', {}, 'max_rel_diff', {}, 'matlab_s', {}, 'mex_s', {});
 for c = cases
     in = fixture_inputs(c, root);
-    args = {in.endog, in.shock, in.bx, in.sign_restr, in.settings};
+    args = {in.endog, in.shock, in.bx, in.sign_restr, in.settings, in.dummies, in.dummy_eq};
 
     tic; [R, S] = blp_webtool_entry(args{:}); t_ml = toc;
     tic; [R2, S2] = blp_webtool_entry_mex(args{:}); t_mex = toc;
@@ -50,7 +50,8 @@ for c = cases
         'generated', char(datetime('now', 'TimeZone', 'UTC', 'Format', 'yyyy-MM-dd''T''HH:mm:ss''Z''')), ...
         'matlab_seconds', t_ml, 'mex_seconds', t_mex, 'mex_max_abs_diff', r.max_abs_diff);
     fx.inputs = struct('dates', mat(in.dates), 'endog', mat(in.endog), 'shock', mat(in.shock), ...
-        'bx', mat(in.bx), 'sign_restr', mat(in.sign_restr), 'settings', mat(in.settings));
+        'bx', mat(in.bx), 'sign_restr', mat(in.sign_restr), 'settings', mat(in.settings), ...
+        'dummies', mat(in.dummies), 'dummy_eq', mat(in.dummy_eq));
     fx.outputs = struct('R', mat(R), 'S', mat(S));
     fid = fopen(fullfile(out_dir, [c.name '.json']), 'w');
     fprintf(fid, '%s', jsonencode(fx, 'PrettyPrint', true));

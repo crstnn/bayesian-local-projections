@@ -41,4 +41,6 @@ switch c.data
 end
 in.sign_restr = c.sign_restr(:);
 in.settings = c.settings;
+in.dummies = dummies_from_dates_fcn(in.dates, c.outliers);
+in.dummy_eq = c.outlier_eq(1:c.n_resp, :);
 end

@@ -35,6 +35,8 @@ def payload_from_fixture(fx: Fixture) -> dict:
         "responses": [{"name": f"y{j + 1}", "values": fx.endog[:, j].tolist(),
                        "impact_sign": int(fx.sign_restr[j])} for j in range(fx.endog.shape[1])],
         "controls": [{"name": f"x{j + 1}", "values": fx.bx[:, j].tolist()} for j in range(fx.bx.shape[1])],
+        "outliers": [{"index": int(np.argmax(fx.dummies[:, j])), "responses": np.flatnonzero(fx.dummy_eq[:, j]).tolist()}
+                     for j in range(fx.dummies.shape[1])],
     }
 
 

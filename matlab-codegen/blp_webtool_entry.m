@@ -1,7 +1,7 @@
-function [R, S] = blp_webtool_entry(endog, shock, bx, sign_restr, settings) %#codegen
+function [R, S] = blp_webtool_entry(endog, shock, bx, sign_restr, settings, dummies, dummy_eq) %#codegen
 %BLP_WEBTOOL_ENTRY  MATLAB Coder entry point for the BLP web tool.
 %
-%   [R, S] = BLP_WEBTOOL_ENTRY(endog, shock, bx, sign_restr, settings)
+%   [R, S] = BLP_WEBTOOL_ENTRY(endog, shock, bx, sign_restr, settings, dummies, dummy_eq)
 %
 %   Turns the web tool's numeric settings into options for blp_estimate.m
 %   (in ../linear-blp-matlab-code, the single source of truth for the
@@ -15,6 +15,8 @@ function [R, S] = blp_webtool_entry(endog, shock, bx, sign_restr, settings) %#co
 %     bx         T x nbx block exogenous controls (0 <= nbx <= 5)
 %     sign_restr N x 1   impact sign restriction per response (+1, -1, 0)
 %     settings   1 x 19  see the SETTINGS table below
+%     dummies    T x d   one impulse dummy per outlier date (0 <= d <= 12)
+%     dummy_eq   N x d   1 where a dummy enters a response's equation, else 0
 %
 %   Outputs
 %     R  (h_max+1) x (7*l*N + 12*N) result blocks, see RESULT LAYOUT below
@@ -76,8 +78,8 @@ else
     opts.peak = 6;                   % the quarterly default in blp_defaults.m
 end
 opts.controls = 0;
-opts.dummies1 = zeros(T, 1);
-opts.dummies2 = zeros(T, 1);
+opts.dummies = dummies;
+opts.dummy_equations = dummy_eq;
 % No controls arrive as a T x 0 matrix: the code's `~isequal(bx, 0)` test
 % then adds zero columns, the same as the run script's `= 0`.
 opts.block_exogenous_controls = bx;

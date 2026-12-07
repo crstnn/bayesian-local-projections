@@ -23,12 +23,12 @@ cd(old);
 close all force;
 
 % Same configuration as the run script (unit-normalized responses, impact
-% sign restrictions, 25/475 draws, seed 9999).
+% sign restrictions, Covid dummies in the GDP equation, 25/475 draws, seed 9999).
 addpath(here, fullfile(src, '_func'), src);
 c = fixture_cases();
 c = c(strcmp({c.name}, 'nz_run_script'));
 in = fixture_inputs(c, root);
-[R, S] = blp_webtool_entry(in.endog, in.shock, in.bx, in.sign_restr, in.settings);
+[R, S] = blp_webtool_entry(in.endog, in.shock, in.bx, in.sign_restr, in.settings, in.dummies, in.dummy_eq);
 
 w = size(ref.irfs, 2); N = size(ref.sc_pe, 2);
 blk = @(i, width, offset) R(:, offset + (i-1)*width + (1:width));

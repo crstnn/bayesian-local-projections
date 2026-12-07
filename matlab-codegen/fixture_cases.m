@@ -3,8 +3,10 @@ function cases = fixture_cases()
 %
 %   Each case has: name, data ('nz' or 'synthetic_monthly'), settings (see
 %   blp_webtool_entry), sign_restr, n_resp (number of NZ responses used),
-%   use_bx, bx_zeros and restricted (true when sign restrictions make the
-%   chain path-dependent, so only statistical closeness is expected).
+%   use_bx, bx_zeros, restricted (true when sign restrictions make the
+%   chain path-dependent, so only statistical closeness is expected),
+%   outliers (dates with an impulse dummy) and outlier_eq (responses x
+%   dates, 1 where a dummy enters that response's equation).
 
 % settings: p h_max monthly proxy_first trend ps_ld leads sign_asym normalize
 %           iv smoothing impact_prior prior_only seed N0 MM progress_every peak
@@ -14,11 +16,12 @@ base = [4 20 0 1 1 0 1 0 0 0 1 1 0 9999 25 475 50 0 1];
 fast = base;
 
 cases = struct('name', {}, 'data', {}, 'settings', {}, 'sign_restr', {}, ...
-    'n_resp', {}, 'use_bx', {}, 'bx_zeros', {}, 'restricted', {});
+    'n_resp', {}, 'use_bx', {}, 'bx_zeros', {}, 'restricted', {}, 'outliers', {}, 'outlier_eq', {});
 
 cases(end+1) = mk('nz_baseline', base);
 % The settings of BLP_Gibbs_linear_NZ_run.m (check_reference.m compares the two)
 c = mk('nz_run_script', set(base, 9, 1)); c.sign_restr = [1; -1; -1; 1]; c.restricted = true;
+c.outliers = [2020.25 2020.5]; c.outlier_eq = [0 0; 1 1; 0 0; 0 0];   % Covid, GDP equation
 cases(end+1) = c;
 cases(end+1) = mk('nz_normalize', set(fast, 9, 1));
 cases(end+1) = mk('nz_iv', set(fast, 10, 1));
@@ -33,6 +36,11 @@ cases(end+1) = mk('nz_scc_lags_10', set(fast, 19, 10));
 cases(end+1) = mk('nz_iv_scc_lags_3', set(set(fast, 10, 1), 19, 3));
 cases(end+1) = mk('nz_piger_stockwell_scc_lags_4', set(set(fast, 6, 1), 19, 4));
 cases(end+1) = mk('nz_prior_only', set(fast, 13, 1));
+c = mk('nz_outliers', fast); c.outliers = [2020.25 2020.5 2009]; c.outlier_eq = [0 0 1; 1 1 1; 0 0 1; 0 1 1];
+cases(end+1) = c;
+% With LP-IV the first equation's dummies also enter the first stage
+c = mk('nz_iv_outliers', set(fast, 10, 1)); c.outliers = [2020.25 2020.5]; c.outlier_eq = ones(4, 2);
+cases(end+1) = c;
 c = mk('nz_sign_restrictions', fast); c.sign_restr = [1; -1; -1; 1]; c.restricted = true;
 cases(end+1) = c;
 cases(end+1) = mk('nz_no_proxy', set(set(fast, 4, 0), 12, 0));
@@ -51,7 +59,8 @@ end
 
 function c = mk(name, settings)
 c = struct('name', name, 'data', 'nz', 'settings', settings, 'sign_restr', [0; 0; 0; 0], ...
-    'n_resp', 4, 'use_bx', true, 'bx_zeros', false, 'restricted', false);
+    'n_resp', 4, 'use_bx', true, 'bx_zeros', false, 'restricted', false, ...
+    'outliers', zeros(1, 0), 'outlier_eq', zeros(4, 0));
 end
 
 function s = set(s, idx, val)

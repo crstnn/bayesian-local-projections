@@ -188,7 +188,8 @@ def test_a_diverged_sign_restricted_run_is_judged_statistically():
         R[:, base + N:base + 2 * N], R[:, base + 2 * N:base + 3 * N] = R[:, base:base + N] - 1, R[:, base:base + N] + 1
     R[:, 7 * w + 9 * N:] = 0
     S = np.array([0.1, 0.2, 0.3, l, 1, N, H - 1, 1, 2, 5])
-    fx = Fixture("case", True, {}, np.zeros((1, N)), np.zeros(1), np.zeros((1, 0)), np.zeros(N), [], R, S)
+    fx = Fixture("case", True, {}, np.zeros((1, N)), np.zeros(1), np.zeros((1, 0)), np.zeros(N), [],
+                 np.zeros((1, 0)), np.zeros((N, 0)), R, S)
     other = R.copy()
     other[:, 3 * w:7 * w] += 0.05
     reports = {r.block: r for r in compare_fixture(fx, other, S)}
@@ -232,6 +233,33 @@ def test_more_than_four_responses_are_rejected():
         parse_run_request(payload)
     payload["responses"].pop()
     assert len(parse_run_request(payload).response_names) == 4
+
+
+def test_outlier_dates_become_dummies_in_the_chosen_equations():
+    payload = run_payload()
+    payload["outliers"] = [{"index": 60, "responses": [0]}, {"index": 61, "responses": [0, 1]}]
+    inputs = parse_run_request(payload)
+    assert inputs.dummies.shape == (103, 2) and inputs.dummies[60, 0] == 1 and inputs.dummies.sum() == 2
+    # GDP is sent first but OCR is proxied, so GDP is the second equation
+    assert inputs.dummy_eq.tolist() == [[0, 1], [1, 1]]
+    assert parse_run_request(run_payload()).dummies.shape == (103, 0)
+
+
+@pytest.mark.parametrize("outliers, match", [
+    ([{"index": 10, "responses": [0]}], "after its first 24"),
+    ([{"index": 103, "responses": [0]}], "after its first 24"),
+    ([{"index": True, "responses": [0]}], "after its first 24"),
+    ([{"index": 60, "responses": []}], "at least one response"),
+    ([{"index": 60, "responses": [2]}], "at least one response"),
+    ([{"index": 60, "responses": [0]}, {"index": 60, "responses": [1]}], "only once"),
+    ([{"index": 30 + i, "responses": [0]} for i in range(13)], "at most 12"),
+    ("2020Q2", "at most 12"),
+])
+def test_invalid_outlier_dates_are_rejected(outliers, match):
+    payload = run_payload()
+    payload["outliers"] = outliers
+    with pytest.raises(RequestError, match=match):
+        parse_run_request(payload)
 
 
 def test_samples_longer_than_the_limit_are_rejected():
