@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.1 (2026-12-07)
+
+### Performance
+
+- **codegen:** call OpenBLAS for matrix products and factorisations (e5413c0)
+
+### Build
+
+- **ci:** install OpenBLAS in the image and the checks (5d52571)
+- **codegen:** regenerate C and fixtures (0cc8f9b)
+
 ## 0.5.0 (2026-12-05)
 
 ### Features
