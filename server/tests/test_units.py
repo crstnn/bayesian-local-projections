@@ -221,8 +221,8 @@ def test_the_app_and_the_server_share_limits_and_defaults():
     app = {}
     for name, value in re.findall(r"^export const ([A-Z_]+)[^=]*= ([^;]+);", source, re.M):
         app[name] = json.loads(re.sub(r"(\w+):", r'"\1":', value)) if "{" in value else int(value)
-    names = ("MAX_RESPONSES", "MAX_CONTROLS", "H_MAX_LIMIT", "DEFAULT_H_MAX", "DEFAULT_P", "P_LIMIT", "SCC_LAGS_LIMIT",
-             "DEFAULT_PEAK")
+    names = ("MAX_RESPONSES", "MAX_CONTROLS", "MAX_OUTLIERS", "H_MAX_LIMIT", "DEFAULT_H_MAX", "DEFAULT_P", "P_LIMIT",
+             "SCC_LAGS_LIMIT", "DEFAULT_PEAK")
     assert app == {name: getattr(options, name) for name in names}
 
 

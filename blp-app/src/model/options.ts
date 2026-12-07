@@ -8,6 +8,8 @@ export const DEFAULT_P: Record<Frequency, number> = { q: 4, m: 12 };
 /** Series per role. */
 export const MAX_RESPONSES = 4;
 export const MAX_CONTROLS = 5;
+/** Outlier dates, each with its own dummy. */
+export const MAX_OUTLIERS = 12;
 export const P_LIMIT: Record<Frequency, number> = { q: 4, m: 12 };
 /** Lagged previous-horizon disturbances (K). */
 export const SCC_LAGS_LIMIT: Record<Frequency, number> = { q: 9, m: 24 };

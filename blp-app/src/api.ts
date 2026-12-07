@@ -50,6 +50,8 @@ export interface RunPayload {
   shock: { name: string; values: number[] };
   responses: { name: string; units: string; values: number[]; impact_sign: number }[];
   controls: { name: string; values: number[] }[];
+  /** Rows of the sample and response numbers, both from 0 */
+  outliers: { index: number; responses: number[] }[];
 }
 
 /** Waits between retries when every server instance is busy (seconds). */
