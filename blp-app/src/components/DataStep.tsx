@@ -15,11 +15,12 @@ import { AnimatedList, FadeIn } from './Motion';
 import { parseTable, type Table } from '../model/csv';
 import { gridRows } from '../model/gridRows';
 import { MAX_CONTROLS, MAX_RESPONSES } from '../model/options';
+import type { Outlier } from '../model/outliers';
 import { parsePeriod } from '../model/periods';
 import {
   columnRoles, newSpec, orderedSpecs, renameColumn, setColumnRole, sourceLabel, syncSpecsToTable, type ColumnRole,
 } from '../model/sources';
-import type { Dataset, Frequency, ImpactSign, Role, SeriesSpec, Transform } from '../types';
+import type { Dataset, Frequency, Identification, ImpactSign, Role, SeriesSpec, Transform } from '../types';
 import FredDialog, { type FredChoice } from './FredDialog';
 import { LoadBoundary, lazyWithRetry } from './LoadBoundary';
 import type { FredGridColumn, GridActions } from './InputGrid';
@@ -42,6 +43,7 @@ export interface DataState {
   /** True once the user picks a Start or End; until then the sample follows
    * the data's full range as series come and go. */
   sampleChosen: boolean;
+  outliers: Outlier[];
 }
 
 
@@ -54,6 +56,9 @@ const NZ_EXAMPLE = {
   units: { OCR: 'ppts', GDP: 'log', Inflation: 'ppts', TWI: 'log' } as Record<string, string>,
   signs: { OCR: 1, GDP: -1, Inflation: -1, TWI: 1 } as Record<string, ImpactSign>,
   proxied: 'OCR',
+  // As in the run script: unit-normalized, with Covid dummies in the GDP equation
+  identification: 'normalize' as Identification,
+  outliers: [{ period: '2020Q2', responses: ['GDP'] }, { period: '2020Q3', responses: ['GDP'] }],
 };
 
 export function roleProblems(specs: SeriesSpec[], proxiedKey: string | null): string[] {
@@ -82,8 +87,10 @@ function nameProblem(name: string, table: Table | null, specs: SeriesSpec[], exc
   return taken ? `There is already a series called '${n}'.` : null;
 }
 
-export default function DataStep({ state, setState }: {
+export default function DataStep({ state, setState, setIdentification }: {
   state: DataState; setState: (patch: Partial<DataState>) => void;
+  /** Loading the example or a file sets the response scale to go with it. */
+  setIdentification: (v: Identification) => void;
 }) {
   const [parseError, setParseError] = useState<string | null>(null);
   const [view, setView] = useState<'input' | 'model'>('input');
@@ -217,8 +224,10 @@ export default function DataStep({ state, setState }: {
         ...newSpec('upload', c, c, NZ_EXAMPLE.roles[c] ?? 'response'), units: NZ_EXAMPLE.units[c] ?? '',
         impactSign: NZ_EXAMPLE.signs[c] ?? 0,
       }));
-      setState({ frequency: 'q', table: example, specs: fresh,
-                 proxiedKey: fresh.find((s) => s.name === NZ_EXAMPLE.proxied)?.key ?? null });
+      const keyOf = (name: string) => fresh.find((s) => s.name === name)?.key ?? '';
+      setState({ frequency: 'q', table: example, specs: fresh, proxiedKey: keyOf(NZ_EXAMPLE.proxied) || null,
+                 outliers: NZ_EXAMPLE.outliers.map((o) => ({ period: o.period, responses: o.responses.map(keyOf) })) });
+      setIdentification(NZ_EXAMPLE.identification);
       setParseError(null);
       setView('input');
     } catch (e) {
@@ -234,6 +243,8 @@ export default function DataStep({ state, setState }: {
     }
     try {
       setTable(parseTable(await file.text()));
+      setState({ outliers: [] });
+      setIdentification('raw');
       setParseError(null);
     } catch (e) {
       setParseError((e as Error).message);

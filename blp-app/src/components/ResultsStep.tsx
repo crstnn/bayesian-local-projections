@@ -208,8 +208,11 @@ function SerialCorrelation({ result, x, unit, t }: {
                 <TableCell align="right">{show(result.summary.avg_abs_cross_correlation)}</TableCell></TableRow>
               <TableRow><TableCell>Average first-order serial correlation (all variables and horizons)</TableCell>
                 <TableCell align="right">{show(result.summary.avg_first_order_serial_correlation)}</TableCell></TableRow>
-              <TableRow><TableCell>Average {ordinal(next)}-order serial correlation (horizons h ≥ {next})</TableCell>
-                <TableCell align="right">{show(result.summary.avg_next_order_serial_correlation)}</TableCell></TableRow>
+              {next > result.h_max
+                ? <TableRow><TableCell colSpan={2}>No average {ordinal(next)}-order serial correlation: it is taken over
+                    horizons h ≥ {next}, and the maximum horizon is {result.h_max}.</TableCell></TableRow>
+                : <TableRow><TableCell>Average {ordinal(next)}-order serial correlation (horizons h ≥ {next})</TableCell>
+                    <TableCell align="right">{show(result.summary.avg_next_order_serial_correlation)}</TableCell></TableRow>}
             </TableBody>
           </Table>
         </Paper>

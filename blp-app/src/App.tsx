@@ -13,6 +13,7 @@ import DataStep, { roleProblems, type DataState } from './components/DataStep';
 import { PriorsStep, SpecificationStep } from './components/OptionControls';
 import Logo from './components/Logo';
 import { FadeIn } from './components/Motion';
+import OutlierDates from './components/OutlierDates';
 import ResultsStep from './components/ResultsStep';
 import { applyGating, defaultOptions, DEFAULT_H_MAX, DEFAULT_P, DEFAULT_PEAK, SCC_LAGS_LIMIT } from './model/options';
 import { buildRunPayload } from './model/payload';
@@ -26,7 +27,7 @@ const STEPS = [
 ];
 
 const initialData: DataState = {
-  frequency: 'q', table: null, specs: [], proxiedKey: null, dataset: null, sampleStart: '', sampleEnd: '', sampleChosen: false,
+  frequency: 'q', table: null, specs: [], proxiedKey: null, dataset: null, sampleStart: '', sampleEnd: '', sampleChosen: false, outliers: [],
 };
 
 export default function App() {
@@ -55,11 +56,18 @@ export default function App() {
     if (!dataReady || !data.dataset) return null;
     try {
       return buildRunPayload(data.dataset, data.specs, data.proxiedKey, data.sampleStart, data.sampleEnd,
-                             effectiveOptions);
+                             effectiveOptions, data.outliers);
     } catch {
       return null;
     }
   }, [dataReady, data, effectiveOptions]);
+
+  const samplePeriods = useMemo(() => {
+    const all = data.dataset?.periods ?? [];
+    return all.slice(Math.max(0, all.indexOf(data.sampleStart)), all.indexOf(data.sampleEnd) + 1 || undefined);
+  }, [data.dataset, data.sampleStart, data.sampleEnd]);
+  const responses = useMemo(() => data.specs.filter((s) => s.role === 'response').map(({ key, name }) => ({ key, name })),
+                            [data.specs]);
 
   const canOpen = (i: number) => i === 0 || (i < 3 ? dataReady : !!payload);
 
@@ -112,8 +120,15 @@ export default function App() {
         </Paper>
 
         <FadeIn id={step}>
-          {step === 0 && <DataStep state={data} setState={setDataPatch} />}
-          {step === 1 && <SpecificationStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions} />}
+          {step === 0 && <DataStep state={data} setState={setDataPatch}
+                                   setIdentification={(v) => changeOptions({ identification: v })} />}
+          {step === 1 && (
+            <Stack spacing={3}>
+              <SpecificationStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions} />
+              <OutlierDates outliers={data.outliers} onChange={(next) => setData({ outliers: next })}
+                            periods={samplePeriods} responses={responses} options={effectiveOptions} />
+            </Stack>
+          )}
           {step === 2 && <PriorsStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions} />}
           {step === 3 && payload && <ResultsStep key={runId} payload={payload} />}
         </FadeIn>
