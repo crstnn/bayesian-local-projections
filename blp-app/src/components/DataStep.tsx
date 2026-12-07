@@ -14,6 +14,7 @@ import { assembleDataset, GAP_NOTE, seriesFromColumn } from '../model/assemble';
 import { AnimatedList, FadeIn } from './Motion';
 import { parseTable, type Table } from '../model/csv';
 import { gridRows } from '../model/gridRows';
+import { MAX_CONTROLS, MAX_RESPONSES } from '../model/options';
 import { parsePeriod } from '../model/periods';
 import {
   columnRoles, newSpec, orderedSpecs, renameColumn, setColumnRole, sourceLabel, syncSpecsToTable, type ColumnRole,
@@ -59,8 +60,8 @@ export function roleProblems(specs: SeriesSpec[], proxiedKey: string | null): st
   const count = (r: Role) => specs.filter((s) => s.role === r).length;
   const problems: string[] = [];
   if (count('shock') !== 1) problems.push('Mark exactly one series as the shock / proxy.');
-  if (count('response') < 1 || count('response') > 4) problems.push('Choose between one and four response variables.');
-  if (count('control') > 5) problems.push('Choose at most five block exogenous controls.');
+  if (count('response') < 1 || count('response') > MAX_RESPONSES) problems.push(`Choose between 1 and ${MAX_RESPONSES} response variables.`);
+  if (count('control') > MAX_CONTROLS) problems.push(`Choose at most ${MAX_CONTROLS} block exogenous controls.`);
   if (proxiedKey && !specs.some((s) => s.key === proxiedKey && s.role === 'response')) {
     problems.push('The proxied variable must be one of the responses.');
   }
@@ -320,7 +321,7 @@ export default function DataStep({ state, setState }: {
       : dateError ?? assembled.error
         ? 'These series can\'t be combined yet: see the message below.'
         : hasData
-        ? 'Choose a role for each series in the table: one shock, one to four responses, up to five controls.'
+        ? `Choose a role for each series in the table: 1 shock, 1 to ${MAX_RESPONSES} responses, up to ${MAX_CONTROLS} controls.`
         : 'Your own series, FRED series, or both, in one table.';
 
   return (
@@ -458,8 +459,8 @@ export default function DataStep({ state, setState }: {
         </Box>
         <Collapse in={specs.length === 0}>
           <Typography variant="body2" color="text.secondary" sx={{ pb: 1 }}>
-            Choose roles for your columns or add FRED series in the Data panel above. You need one shock series, one
-            to four responses and up to five block exogenous controls.
+            Choose roles for your columns or add FRED series in the Data panel above. You need 1 shock series, 1
+            to {MAX_RESPONSES} responses and up to {MAX_CONTROLS} block exogenous controls.
           </Typography>
         </Collapse>
         <AnimatedList>
@@ -517,7 +518,7 @@ function PeriodSelect({ label, value, periods, onChange }: {
 }
 
 function roleSummary(specs: SeriesSpec[]): string {
-  if (!specs.length) return 'One shock, one to four responses, up to five controls.';
+  if (!specs.length) return `1 shock, 1 to ${MAX_RESPONSES} responses, up to ${MAX_CONTROLS} controls.`;
   const n = (r: Role) => specs.filter((s) => s.role === r).length;
   const plural = (k: number, word: string) => `${k} ${word}${k === 1 ? '' : 's'}`;
   return [plural(n('shock'), 'shock'), plural(n('response'), 'response'), plural(n('control'), 'control')].join(' · ');

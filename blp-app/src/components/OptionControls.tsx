@@ -4,7 +4,7 @@ import {
   Switch, TextField, Tooltip, Typography,
 } from '@mui/material';
 import { useState, type ReactNode } from 'react';
-import { availability, DEFAULT_P, DEFAULT_PEAK, H_MAX_LIMIT, P_LIMIT, SCC_LAGS_LIMIT } from '../model/options';
+import { availability, DEFAULT_H_MAX, DEFAULT_P, DEFAULT_PEAK, H_MAX_LIMIT, P_LIMIT, SCC_LAGS_LIMIT } from '../model/options';
 import type { Frequency, Identification, ModelOptions } from '../types';
 
 interface Props {
@@ -78,7 +78,7 @@ export function SpecificationStep({ options, frequency, onChange }: Props) {
         <Box sx={{ display: 'grid', gap: 2, mb: 3, gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' } }}>
           <WholeNumberField label={`Maximum horizon (${unit})`} value={options.h_max} min={1}
                             max={H_MAX_LIMIT[frequency]} onCommit={(v) => set({ h_max: v })}
-                            helperText={`Default 5 years (${frequency === 'q' ? 20 : 60} ${unit})`} />
+                            helperText={`Default 5 years (${DEFAULT_H_MAX[frequency]} ${unit})`} />
           <WholeNumberField label="Lags of serial correlation controls (K)" value={options.scc_lags} min={1} max={maxK}
                             onCommit={(v) => set({ scc_lags: v })}
                             helperText={<>Maximum lags of previous horizon disturbances to include, or <i>h</i> lags
