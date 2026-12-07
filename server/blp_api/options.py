@@ -15,6 +15,7 @@ PROGRESS_EVERY = 20
 
 MAX_RESPONSES = 4
 MAX_CONTROLS = 5
+MAX_OUTLIERS = 12  # outlier dates, each with its own dummy
 MAX_OBSERVATIONS = 2000  # 500 years quarterly, 166 monthly: bounds memory and run time
 H_MAX_LIMIT = {"q": 40, "m": 120}
 DEFAULT_H_MAX = {"q": 20, "m": 60}
@@ -139,12 +140,12 @@ def settings_vector(opts: ModelOptions) -> list[float]:
     ]
 
 
-def min_observations(opts: ModelOptions, n_resp: int, n_controls: int) -> int:
+def min_observations(opts: ModelOptions, n_resp: int, n_controls: int, n_outliers: int = 0) -> int:
     """Smallest sample length T for which the longest-horizon regression keeps
     at least 10 residual degrees of freedom."""
     k = 2 if opts.sign_asymmetry else 1
     per_lag = n_resp + n_controls + (k if opts.leads else 0)
-    regressors = k + 1 + int(opts.trend) + n_controls + opts.p * per_lag
+    regressors = k + 1 + int(opts.trend) + n_controls + n_outliers + opts.p * per_lag
     regressors += min(opts.scc_lags, opts.h_max)  # serial correlation controls (horizon h has min(h, K))
     if opts.leads:
         regressors += k * min(opts.p, opts.h_max)

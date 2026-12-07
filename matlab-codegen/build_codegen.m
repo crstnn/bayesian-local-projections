@@ -20,12 +20,15 @@ code_dir = fullfile(root, 'linear-blp-matlab-code');
 addpath(code_dir, fullfile(code_dir, '_func'), here);
 csrc = fullfile(here, 'c');
 
-% Upper bounds match the web tool's limits: T unbounded, N <= 5, nbx <= 5.
+% Upper bounds match the web tool's limits: T unbounded, N <= 5, nbx <= 5,
+% at most 12 outlier dates.
 args = {coder.typeof(0, [Inf 5], [1 1]), ...  % endog
         coder.typeof(0, [Inf 1], [1 0]), ...  % shock
         coder.typeof(0, [Inf 5], [1 1]), ...  % bx
         coder.typeof(0, [5 1],   [1 0]), ...  % sign_restr
-        zeros(1, 19)};                        % settings
+        zeros(1, 19), ...                     % settings
+        coder.typeof(0, [Inf 12], [1 1]), ... % dummies
+        coder.typeof(0, [5 12],  [1 1])};     % dummy_eq
 
 if any(strcmp(target, {'mex', 'all'}))
     cfg = coder.config('mex');

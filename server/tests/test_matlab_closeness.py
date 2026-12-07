@@ -43,7 +43,7 @@ def test_fixture_matches_matlab_sources(path: Path):
 @pytest.mark.parametrize("path", FIXTURE_PATHS, ids=lambda p: p.stem)
 def test_backend_matches_matlab(path: Path, lib_path, closeness_results):
     fx = Fixture.load(path)
-    R, S = BLPLibrary(lib_path).run(fx.endog, fx.shock, fx.bx, fx.sign_restr, fx.settings)
+    R, S = BLPLibrary(lib_path).run(fx.endog, fx.shock, fx.bx, fx.sign_restr, fx.settings, fx.dummies, fx.dummy_eq)
     reports = compare_fixture(fx, R, S)
     closeness_results[fx.name] = reports
     failed = [f"{r.block} ({r.mode}): max|diff| {r.max_abs_diff:.3g}, diff/scale {r.max_diff_over_scale:.3g}"

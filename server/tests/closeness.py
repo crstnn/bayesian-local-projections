@@ -53,6 +53,8 @@ class Fixture:
     bx: np.ndarray
     sign_restr: np.ndarray
     settings: list[float]
+    dummies: np.ndarray
+    dummy_eq: np.ndarray
     R: np.ndarray
     S: np.ndarray
 
@@ -62,7 +64,8 @@ class Fixture:
         i, o = fx["inputs"], fx["outputs"]
         return cls(fx["name"], bool(fx["restricted"]), fx["meta"], decode(i["endog"]),
                    decode(i["shock"]).ravel(), decode(i["bx"]), decode(i["sign_restr"]).ravel(),
-                   decode(i["settings"]).ravel().tolist(), decode(o["R"]), decode(o["S"]).ravel())
+                   decode(i["settings"]).ravel().tolist(), decode(i["dummies"]), decode(i["dummy_eq"]),
+                   decode(o["R"]), decode(o["S"]).ravel())
 
 
 def all_fixtures() -> list[Path]:

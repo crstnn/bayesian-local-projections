@@ -11,7 +11,7 @@ from typing import Any
 
 import numpy as np
 
-from .options import MAX_CONTROLS, MAX_OBSERVATIONS, MAX_RESPONSES, ModelOptions, OptionsError, min_observations, parse_options, \
+from .options import MAX_CONTROLS, MAX_OBSERVATIONS, MAX_OUTLIERS, MAX_RESPONSES, ModelOptions, OptionsError, min_observations, parse_options, \
     settings_vector
 
 
@@ -26,6 +26,8 @@ class RunInputs:
     shock: np.ndarray       # T
     bx: np.ndarray          # T x nbx
     sign_restr: np.ndarray  # N
+    dummies: np.ndarray     # T x d, one impulse dummy per outlier date
+    dummy_eq: np.ndarray    # N x d, 1 where a dummy enters a response's equation
     settings: list[float]
     response_names: list[str]
     response_units: list[str]
@@ -35,7 +37,8 @@ class RunInputs:
 
     def cache_key(self) -> str:
         h = hashlib.sha256()
-        for arr in (self.endog, self.shock, self.bx, self.sign_restr, np.asarray(self.settings)):
+        for arr in (self.endog, self.shock, self.bx, self.sign_restr, np.asarray(self.settings), self.dummies,
+                    self.dummy_eq):
             h.update(np.ascontiguousarray(arr, dtype=float).tobytes())
             h.update(str(arr.shape).encode())
         h.update(json.dumps([self.response_names, self.response_units, self.shock_name,
@@ -87,7 +90,14 @@ def parse_run_request(payload: Any) -> RunInputs:
         order.remove(proxied_index)
         order.insert(0, proxied_index)  # the code treats the first response as the proxied one
 
-    need = min_observations(options, len(responses), len(controls))
+    outliers = _outliers(payload.get("outliers"), T, len(responses), options)
+    dummies = np.zeros((T, len(outliers)))
+    dummy_eq = np.zeros((len(responses), len(outliers)))
+    for j, (row, in_responses) in enumerate(outliers):
+        dummies[row, j] = 1
+        dummy_eq[[order.index(i) for i in in_responses], j] = 1
+
+    need = min_observations(options, len(responses), len(controls), len(outliers))
     if T < need:
         raise RequestError(f"The sample has {T} observations; these settings need at least {need}. "
                            "Use a longer sample, a shorter horizon or fewer lags/variables.")
@@ -115,6 +125,8 @@ def parse_run_request(payload: Any) -> RunInputs:
         shock=shock,
         bx=bx,
         sign_restr=np.array([signs[i] for i in order], dtype=float),
+        dummies=dummies,
+        dummy_eq=dummy_eq,
         settings=settings_vector(options),
         response_names=[_name(responses_raw[i], f"response {i + 1}") for i in order],
         response_units=[str(responses_raw[i].get("units") or "")[:40] for i in order],
@@ -122,6 +134,29 @@ def parse_run_request(payload: Any) -> RunInputs:
         control_names=[_name(c, f"control {i + 1}") for i, c in enumerate(controls_raw)],
         periods=[str(p) for p in periods],
     )
+
+
+def _outliers(raw: Any, T: int, n_resp: int, options: ModelOptions) -> list[tuple[int, list[int]]]:
+    """Outlier dates from the request, [{"index": row of the sample, "responses": [response numbers]}, ...]
+    (both counted from 0, responses in the request's order), as (row, responses) pairs."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list) or len(raw) > MAX_OUTLIERS or not all(isinstance(o, dict) for o in raw):
+        raise RequestError(f"Outlier dates must be a list of at most {MAX_OUTLIERS}.")
+    first = options.p + options.h_max  # earlier dates are outside the longest horizon's sample
+    pairs = []
+    for o in raw:
+        row, responses = o.get("index"), o.get("responses")
+        if type(row) is not int or not first <= row < T:
+            raise RequestError(f"Each outlier date must be in the sample, after its first {first} observations "
+                               "(the lags plus the maximum horizon).")
+        if (not isinstance(responses, list) or not responses or len(set(responses)) != len(responses)
+                or not all(type(i) is int and 0 <= i < n_resp for i in responses)):
+            raise RequestError("Choose at least one response variable for each outlier date.")
+        pairs.append((row, responses))
+    if len({row for row, _ in pairs}) != len(pairs):
+        raise RequestError("Each outlier date can be listed only once.")
+    return pairs
 
 
 def _name(raw: dict, default: str) -> str:

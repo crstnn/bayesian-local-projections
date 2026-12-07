@@ -114,7 +114,7 @@ class Executor(Protocol):
                  max_seconds: float) -> tuple[np.ndarray, np.ndarray]: ...
 
 
-def _child(endog, shock, bx, sign_restr, settings, lib_path, out: "mp.Queue") -> None:
+def _child(endog, shock, bx, sign_restr, settings, dummies, dummy_eq, lib_path, out: "mp.Queue") -> None:
     """Child process entry: run the C library, report progress and result."""
     try:
         from .native import BLPLibrary  # imported here so the parent never loads the C library
@@ -128,7 +128,7 @@ def _child(endog, shock, bx, sign_restr, settings, lib_path, out: "mp.Queue") ->
                 out.put(("progress", g, total))
 
         lib = BLPLibrary(lib_path)
-        R, S = lib.run(endog, shock, bx, sign_restr, settings, progress=progress)
+        R, S = lib.run(endog, shock, bx, sign_restr, settings, dummies, dummy_eq, progress=progress)
         out.put(("result", R, S))
     except Exception as exc:  # reported to the user as a failed run
         out.put(("error", f"{type(exc).__name__}: {exc}"))
@@ -145,7 +145,8 @@ class ProcessExecutor:
         ctx = mp.get_context("spawn")
         out: mp.Queue = ctx.Queue()
         proc = ctx.Process(target=_child, args=(inputs.endog, inputs.shock, inputs.bx, inputs.sign_restr,
-                                                inputs.settings, self.lib_path, out), daemon=True)
+                                                inputs.settings, inputs.dummies, inputs.dummy_eq, self.lib_path,
+                                                out), daemon=True)
         started = time.monotonic()
         try:
             proc.start()
