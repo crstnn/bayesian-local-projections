@@ -8,10 +8,10 @@ function table(names: string[]): Table {
 
 describe('pasted columns and series', () => {
   it('gives a first paste default roles: shock, then responses, then controls', () => {
-    const t = table(['shock', 'a', 'b', 'c', 'd', 'e', 'x1', 'x2']);
+    const t = table(['shock', 'a', 'b', 'c', 'd', 'x1', 'x2']);
     const roles = columnRoles(syncSpecsToTable([], t), t);
     expect(roles).toEqual({ shock: 'shock', a: 'response', b: 'response', c: 'response', d: 'response',
-                            e: 'response', x1: 'control', x2: 'control' });
+                            x1: 'control', x2: 'control' });
   });
 
   it('leaves columns beyond the limits unused', () => {

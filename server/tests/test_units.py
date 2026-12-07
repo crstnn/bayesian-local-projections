@@ -213,6 +213,15 @@ def test_rate_limit_cannot_be_dodged_with_a_forged_forwarded_header(monkeypatch)
     assert client.post("/api/run", json=run_payload(), headers={"X-Forwarded-For": "203.0.113.8"}).status_code == 200
 
 
+def test_more_than_four_responses_are_rejected():
+    payload = run_payload()
+    payload["responses"] = [dict(payload["responses"][0], name=f"Y{i}") for i in range(5)]
+    with pytest.raises(RequestError, match="between one and 4"):
+        parse_run_request(payload)
+    payload["responses"].pop()
+    assert len(parse_run_request(payload).response_names) == 4
+
+
 def test_samples_longer_than_the_limit_are_rejected():
     with pytest.raises(RequestError, match="at most 2000"):
         parse_run_request(run_payload(T=2001))
