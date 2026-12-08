@@ -117,10 +117,12 @@ export default function DataStep({ state, setState, setIdentification }: {
     else setState({ specs: next });
   };
 
-  const setTable = (next: Table) => {
+  const setTable = (next: Table, fresh = !table) => {
     // A first paste gives every column a default role (the first column is the
     // shock); later pastes keep the roles of the columns that are still there.
-    setSpecs(syncSpecsToTable(specs, next), { table: next });
+    // New data starts unnormalized and without the example's outlier dates.
+    setSpecs(syncSpecsToTable(specs, next), fresh ? { table: next, outliers: [] } : { table: next });
+    if (fresh) setIdentification('raw');
     setView('input');
   };
 
@@ -242,9 +244,7 @@ export default function DataStep({ state, setState, setIdentification }: {
       return;
     }
     try {
-      setTable(parseTable(await file.text()));
-      setState({ outliers: [] });
-      setIdentification('raw');
+      setTable(parseTable(await file.text()), true);
       setParseError(null);
     } catch (e) {
       setParseError((e as Error).message);
@@ -401,7 +401,8 @@ export default function DataStep({ state, setState, setIdentification }: {
                     </Button>
                   )}
                   <Button size="small" onClick={() => {
-                    setState({ table: null, specs: [], proxiedKey: null, sampleChosen: false });
+                    setState({ table: null, specs: [], proxiedKey: null, sampleChosen: false, outliers: [] });
+                    setIdentification('raw');
                     setParseError(null);
                   }}>
                     Clear all data
