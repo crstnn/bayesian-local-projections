@@ -13,6 +13,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _posix(path: Path) -> str:
+    """Sort key: plain strings, so the order is the same on Windows (whose paths compare without case) and Linux."""
+    return path.as_posix()
+
+
 SOURCES = [
     ROOT / "linear-blp-matlab-code" / "BLP_gibbs_linear_core.m",
     # blp_estimate.m is the compiled estimation (the web tool's entry point calls it)
@@ -21,9 +28,9 @@ SOURCES = [
     # check_reference.m runs the NZ script against the web tool's entry point
     ROOT / "linear-blp-matlab-code" / "BLP_Gibbs_linear_NZ_run.m",
     ROOT / "linear-blp-matlab-code" / "data_NZ.xlsx",
-    *sorted((ROOT / "linear-blp-matlab-code" / "_func").glob("*.m")),
-    *sorted((ROOT / "matlab-codegen").glob("*.m")),
-    *sorted((ROOT / "matlab-codegen" / "c").glob("*.[ch]")),
+    *sorted((ROOT / "linear-blp-matlab-code" / "_func").glob("*.m"), key=_posix),
+    *sorted((ROOT / "matlab-codegen").glob("*.m"), key=_posix),
+    *sorted((ROOT / "matlab-codegen" / "c").glob("*.[ch]"), key=_posix),
 ]
 
 
