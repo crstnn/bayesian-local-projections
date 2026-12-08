@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.0 (2026-12-08)
+
+### Features
+
+- **matlab:** add outlier dummies for any equation and the regime-switching code (0274f12)
+- **api:** accept outlier dates with the responses they apply to (5906e4a)
+- **ui:** outlier dates, NZ example defaults and a note when the K+1 average is undefined (fa7c56d)
+
+### Bug fixes
+
+- **codegen:** order source files the same way on every system for the source hash (a88bcb6)
+
+### Build
+
+- **codegen:** regenerate C and fixtures (26bd3a7)
+
 ## 0.6.0 (2026-12-07)
 
 ### Features

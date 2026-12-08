@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.0 (2026-12-08)
+
+### Features
+
+- **ui:** outlier dates, NZ example defaults and a note when the K+1 average is undefined (fa7c56d)
+
 ## 0.19.0 (2026-12-07)
 
 ### Features
