@@ -4,7 +4,7 @@ import {
   Alert, Autocomplete, Button, Checkbox, FormControlLabel, IconButton, Paper, Stack, TextField, Typography,
 } from '@mui/material';
 import { MAX_OUTLIERS } from '../model/options';
-import { firstOutlierIndex, outlierProblems, type Outlier } from '../model/outliers';
+import { firstOutlierIndex, firstOutlierReason, outlierProblems, type Outlier } from '../model/outliers';
 import type { ModelOptions } from '../types';
 
 /** Dates to treat as outliers: each gets a dummy in the equations of the
@@ -29,7 +29,7 @@ export default function OutlierDates({ outliers, onChange, periods, responses, o
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         Each date adds a dummy variable to the equations of the response variables ticked for it, at every horizon.
         Suited to brief outliers such as the Covid quarters. Up to {MAX_OUTLIERS} dates
-        {allowed.length ? `, from ${allowed[0]} (after the lags and the maximum horizon)` : ''}.
+        {allowed.length ? `, from ${allowed[0]} (after ${firstOutlierReason(options)})` : ''}.
       </Typography>
       <Stack spacing={1.5}>
         {outliers.map((o, i) => (

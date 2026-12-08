@@ -7,16 +7,25 @@ export interface Outlier {
   responses: string[];
 }
 
+type SampleOptions = Pick<ModelOptions, 'p' | 'h_max' | 'piger_stockwell'>;
+
 /** Observations at the start of the sample that an outlier date cannot fall
- * in: the dummy has to be in every horizon's regression. */
-export function firstOutlierIndex(options: Pick<ModelOptions, 'p' | 'h_max'>): number {
-  return options.p + options.h_max;
+ * in: the dummy has to be in every horizon's regression, which with long
+ * differences starts one observation later. */
+export function firstOutlierIndex(options: SampleOptions): number {
+  return options.p + Number(options.piger_stockwell) + options.h_max;
+}
+
+export function firstOutlierReason(options: SampleOptions): string {
+  return options.piger_stockwell
+    ? 'the lags, one more for long differences, and the maximum horizon'
+    : 'the lags and the maximum horizon';
 }
 
 /** Why the outlier dates can't be used as they are (empty when they can).
  * `periods` is the sample; `responseKeys` the responses in the model. */
 export function outlierProblems(outliers: Outlier[], periods: string[], responseKeys: string[],
-                                options: Pick<ModelOptions, 'p' | 'h_max'>): string[] {
+                                options: SampleOptions): string[] {
   const problems: string[] = [];
   const first = firstOutlierIndex(options);
   const seen = new Set<string>();
@@ -31,7 +40,7 @@ export function outlierProblems(outliers: Outlier[], periods: string[], response
     if (index < 0) problems.push(`${o.period} is outside the sample.`);
     else if (index < first) {
       problems.push(`${o.period} is too early: outlier dates start at ${periods[first] ?? 'a later date'}, after the `
-        + `first ${first} observations (the lags plus the maximum horizon).`);
+        + `first ${first} observations (${firstOutlierReason(options)}).`);
     }
     if (!o.responses.some((k) => responseKeys.includes(k))) {
       problems.push(`Choose at least one response variable for ${o.period}.`);
