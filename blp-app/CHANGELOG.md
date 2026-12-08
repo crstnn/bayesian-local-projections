@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.1 (2026-12-08)
+
+### Bug fixes
+
+- **ui:** start unnormalized without outlier dates after clearing or pasting new data (e683c50)
+
 ## 0.20.0 (2026-12-08)
 
 ### Features
