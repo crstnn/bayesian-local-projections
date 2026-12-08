@@ -151,5 +151,10 @@ def min_observations(opts: ModelOptions, n_resp: int, n_controls: int, n_outlier
         regressors += k * min(opts.p, opts.h_max)
     if opts.identification == "iv":
         regressors += 2 if opts.sign_asymmetry else 1
-    lost = opts.p + int(opts.piger_stockwell) + opts.h_max
-    return regressors + 10 + lost
+    return regressors + 10 + lost_observations(opts)
+
+
+def lost_observations(opts: ModelOptions) -> int:
+    """Observations at the start of the sample that the longest horizon's
+    regression cannot use: the lags, one more with long differences, and h_max."""
+    return opts.p + int(opts.piger_stockwell) + opts.h_max
