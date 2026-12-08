@@ -11,7 +11,7 @@ from typing import Any
 
 import numpy as np
 
-from .options import MAX_CONTROLS, MAX_OBSERVATIONS, MAX_OUTLIERS, MAX_RESPONSES, ModelOptions, OptionsError, min_observations, parse_options, \
+from .options import MAX_CONTROLS, MAX_OBSERVATIONS, MAX_OUTLIERS, MAX_RESPONSES, ModelOptions, OptionsError, lost_observations, min_observations, parse_options, \
     settings_vector
 
 
@@ -61,7 +61,7 @@ def parse_run_request(payload: Any) -> RunInputs:
     responses_raw = payload.get("responses") or []
     controls_raw = payload.get("controls") or []
     if not isinstance(responses_raw, list) or not 1 <= len(responses_raw) <= MAX_RESPONSES:
-        raise RequestError(f"Select between one and {MAX_RESPONSES} response variables.")
+        raise RequestError(f"Select between 1 and {MAX_RESPONSES} response variables.")
     if not isinstance(controls_raw, list) or len(controls_raw) > MAX_CONTROLS:
         raise RequestError(f"Select at most {MAX_CONTROLS} block exogenous controls.")
     # Each series is an object with its values (and optionally a name, units and impact sign).
@@ -143,13 +143,13 @@ def _outliers(raw: Any, T: int, n_resp: int, options: ModelOptions) -> list[tupl
         return []
     if not isinstance(raw, list) or len(raw) > MAX_OUTLIERS or not all(isinstance(o, dict) for o in raw):
         raise RequestError(f"Outlier dates must be a list of at most {MAX_OUTLIERS}.")
-    first = options.p + options.h_max  # earlier dates are outside the longest horizon's sample
+    first = lost_observations(options)  # earlier dates are outside the longest horizon's sample
     pairs = []
     for o in raw:
         row, responses = o.get("index"), o.get("responses")
         if type(row) is not int or not first <= row < T:
             raise RequestError(f"Each outlier date must be in the sample, after its first {first} observations "
-                               "(the lags plus the maximum horizon).")
+                               "(the lags and the maximum horizon, and one more with long differences).")
         if (not isinstance(responses, list) or not responses or len(set(responses)) != len(responses)
                 or not all(type(i) is int and 0 <= i < n_resp for i in responses)):
             raise RequestError("Choose at least one response variable for each outlier date.")

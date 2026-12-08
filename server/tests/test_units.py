@@ -229,7 +229,7 @@ def test_the_app_and_the_server_share_limits_and_defaults():
 def test_more_than_four_responses_are_rejected():
     payload = run_payload()
     payload["responses"] = [dict(payload["responses"][0], name=f"Y{i}") for i in range(5)]
-    with pytest.raises(RequestError, match="between one and 4"):
+    with pytest.raises(RequestError, match="between 1 and 4"):
         parse_run_request(payload)
     payload["responses"].pop()
     assert len(parse_run_request(payload).response_names) == 4
@@ -260,6 +260,16 @@ def test_invalid_outlier_dates_are_rejected(outliers, match):
     payload["outliers"] = outliers
     with pytest.raises(RequestError, match=match):
         parse_run_request(payload)
+
+
+def test_outlier_dates_start_one_later_with_long_differences():
+    payload = run_payload()
+    payload["options"] = dict(payload.get("options", {}), piger_stockwell=True)
+    payload["outliers"] = [{"index": 24, "responses": [0]}]
+    with pytest.raises(RequestError, match="after its first 25"):
+        parse_run_request(payload)
+    payload["outliers"] = [{"index": 25, "responses": [0]}]
+    assert parse_run_request(payload).dummies[25, 0] == 1
 
 
 def test_samples_longer_than_the_limit_are_rejected():
