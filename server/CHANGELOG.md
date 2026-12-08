@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1 (2026-12-08)
+
+### Bug fixes
+
+- **api:** outlier dates start one observation later with long differences (8d408af)
+
 ## 0.7.0 (2026-12-08)
 
 ### Features

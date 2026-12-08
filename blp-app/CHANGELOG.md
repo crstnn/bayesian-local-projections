@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.2 (2026-12-08)
+
+### Bug fixes
+
+- **ui:** outlier dates start one observation later with long differences (b221bdb)
+
 ## 0.20.1 (2026-12-08)
 
 ### Bug fixes
