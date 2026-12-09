@@ -225,8 +225,10 @@ def test_the_app_and_the_server_share_limits_and_defaults():
     for name, value in re.findall(r"^export const ([A-Z_]+)[^=]*= ([^;]+);", source, re.M):
         app[name] = json.loads(re.sub(r"(\w+):", r'"\1":', value)) if value[0] in "{[" else int(value)
     names = ("MAX_RESPONSES", "MAX_CONTROLS", "MAX_OUTLIERS", "H_MAX_LIMIT", "DEFAULT_H_MAX", "DEFAULT_P", "P_LIMIT",
-             "SCC_LAGS_LIMIT", "DEFAULT_PEAK", "FLEXIBILITY_CHOICES", "DEFAULT_FLEXIBILITY")
-    assert app == {name: getattr(options, name) for name in names}
+             "SCC_LAGS_LIMIT", "DEFAULT_PEAK", "FLEXIBILITY_CHOICES", "DEFAULT_FLEXIBILITY", "GAMMA_CHOICES",
+             "THRESHOLD_PCT_RANGE")
+    server = {name: getattr(options, name) for name in names}
+    assert app == {k: list(v) if isinstance(v, tuple) else v for k, v in server.items()}
 
 
 def test_more_than_four_responses_are_rejected():

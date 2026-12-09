@@ -111,13 +111,35 @@ def unpack_regimes(R: np.ndarray, W: np.ndarray, G: np.ndarray, S: np.ndarray) -
             "mass_near_ends": [_finite(S[4]), _finite(S[5])] if estimated else None,
             "at_bound": bool(S[6]),
             "few_observations": bool(S[7]),
-            "grid": {
-                "value": [_finite(x) for x in G[:, 0]],
-                "posterior": [_finite(x) for x in G[:, 1]],
-                "prior": [_finite(x) for x in G[:, 2]],
-                "percentile": [_finite(100 * x) for x in G[:, 3]],
-            } if estimated and G.shape[0] else None,
+            "grid": _threshold_grid(G) if estimated and G.shape[0] else None,
         },
+    }
+
+
+def _halfwidth(x: np.ndarray) -> np.ndarray:
+    """Width of the interval each point of an increasing grid stands for (as in blp_regimes_estimate.m)."""
+    w = np.ones_like(x)
+    if x.size >= 2:
+        w[1:-1] = (x[2:] - x[:-2]) / 2
+        w[0], w[-1] = (x[1] - x[0]) / 2, (x[-1] - x[-2]) / 2
+    return w
+
+
+def _threshold_grid(G: np.ndarray) -> dict[str, list]:
+    """The threshold's grid of candidates with its posterior and prior: per
+    unit of the transition variable, and per percentile point (the scale of
+    the threshold figure in blp_regimes_plot.m, which is smooth where the
+    candidates are evenly spaced in percentiles)."""
+    value, post, prior, p = G[:, 0], G[:, 1], G[:, 2], G[:, 3]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        per_point = _halfwidth(value) / _halfwidth(p) / 100  # original units per percentile point
+    return {
+        "value": [_finite(x) for x in value],
+        "posterior": [_finite(x) for x in post],
+        "prior": [_finite(x) for x in prior],
+        "percentile": [_finite(100 * x) for x in p],
+        "posterior_per_percentile": [_finite(x) for x in post * per_point],
+        "prior_per_percentile": [_finite(x) for x in prior * per_point],
     }
 
 
