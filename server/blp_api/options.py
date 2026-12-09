@@ -35,6 +35,12 @@ GAMMA_CHOICES = (0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5)
 DEFAULT_GAMMA = 3.0
 # A threshold or a prior centre must leave at least this share of observations in each regime
 THRESHOLD_PCT_RANGE = (10.0, 90.0)
+# Estimating a threshold needs a transition variable with at least this many distinct
+# values (an indicator such as 0/1 leaves nothing to estimate: fix the threshold instead)
+MIN_TRANSITION_VALUES = 10
+# Working memory the threshold sampler may precompute (see regimes_working_memory_mb):
+# a run has a 2 GiB instance to itself, shared with the server process
+REGIMES_MEMORY_LIMIT_MB = 768
 
 Identification = Literal["raw", "normalize", "iv"]
 Prior = Literal["shape", "uninformative"]
@@ -275,6 +281,27 @@ def min_observations(opts: ModelOptions, n_resp: int, n_controls: int, n_outlier
     if opts.identification == "iv":
         regressors += 2 if opts.sign_asymmetry else 1
     return regressors + 10 + lost_observations(opts)
+
+
+def regimes_working_memory_mb(opts: ModelOptions, T: int, n_resp: int, n_controls: int) -> float:
+    """Megabytes the threshold sampler precomputes (BLP_gibbs_regimes_core.m, U_xb):
+    for every horizon and response, the outer products of each observation's
+    regressors, (observations x regressors^2) doubles. Nothing when the threshold
+    is fixed. Measured peaks are this plus about 100 MB."""
+    r = opts.regimes
+    if r is None or not r.estimate_threshold:
+        return 0.0
+    k = 1
+    n_x = k + 1 + int(opts.trend) + n_controls  # one regime's regressors in the sampler
+    if opts.piger_stockwell:
+        n_x += opts.p * (1 + n_controls) + opts.p * (n_resp - 1)
+    else:
+        n_x += opts.p * (n_resp + n_controls)
+    if opts.leads:
+        n_x += opts.p * k  # lagged shocks
+    lost = opts.p + int(opts.piger_stockwell)
+    rows = sum(max(T - lost - h, 0) for h in range(opts.h_max + 1))
+    return 8 * n_resp * rows * n_x ** 2 / 2 ** 20
 
 
 def _min_observations_regimes(opts: ModelOptions, n_resp: int, n_controls: int, n_outliers: int) -> int:

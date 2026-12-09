@@ -11,7 +11,8 @@ from typing import Any
 
 import numpy as np
 
-from .options import MAX_CONTROLS, MAX_OBSERVATIONS, MAX_OUTLIERS, MAX_RESPONSES, THRESHOLD_PCT_RANGE, ModelOptions, OptionsError, \
+from .options import MAX_CONTROLS, MAX_OBSERVATIONS, MAX_OUTLIERS, MAX_RESPONSES, MIN_TRANSITION_VALUES, REGIMES_MEMORY_LIMIT_MB, THRESHOLD_PCT_RANGE, ModelOptions, \
+    OptionsError, regimes_working_memory_mb, \
     lost_observations, min_observations, parse_options, regimes_settings_vector, settings_vector
 
 
@@ -128,6 +129,13 @@ def parse_run_request(payload: Any) -> RunInputs:
         if np.max(np.abs(transition)) > 1e100:
             raise RequestError("Some values are too large to estimate with. Rescale the series (e.g. to billions).")
         _check_threshold_settings(options, transition, transition_name)
+        memory = regimes_working_memory_mb(options, T, len(responses), len(controls))
+        if memory > REGIMES_MEMORY_LIMIT_MB:
+            raise RequestError(
+                f"This specification is too large to estimate the threshold in the web tool: it needs about "
+                f"{memory:,.0f} MB of working memory (the limit is {REGIMES_MEMORY_LIMIT_MB}). Use a shorter "
+                "horizon or sample, fewer lags, responses or controls, or fix the threshold. The MATLAB code "
+                "has no such limit.")
 
     endog = np.column_stack([responses[i] for i in order])
     bx = np.column_stack(controls) if controls else np.zeros((T, 0))
@@ -156,6 +164,14 @@ def parse_run_request(payload: Any) -> RunInputs:
     )
 
 
+def matlab_prctile(x: np.ndarray, p: float) -> float:
+    """MATLAB's prctile for a vector: the sorted values sit at the percentiles
+    100*(i - 0.5)/n, with linear interpolation between them and the minimum
+    or maximum outside."""
+    s = np.sort(np.asarray(x, dtype=float))
+    return float(np.interp(p, 100 * (np.arange(1, s.size + 1) - 0.5) / s.size, s))
+
+
 def _check_threshold_settings(options: ModelOptions, z: np.ndarray, name: str) -> None:
     """The checks blp_regimes_estimate.m makes with error(): a value (fixed
     threshold, or the informative prior's centre) must lie between the 10th and
@@ -171,12 +187,26 @@ def _check_threshold_settings(options: ModelOptions, z: np.ndarray, name: str) -
     def share_below(value: float) -> float:
         return float(np.sum(z < value)) / z.size
 
-    if not r.estimate_threshold and r.threshold == "value":
-        share = share_below(r.threshold_value)
+    distinct = np.unique(z).size
+    if r.estimate_threshold and distinct < MIN_TRANSITION_VALUES:
+        raise RequestError(f"'{name}' has only {distinct} distinct values, too few to estimate a threshold "
+                           f"(at least {MIN_TRANSITION_VALUES}). Fix the threshold instead, at a value between them.")
+    if not r.estimate_threshold:
+        if r.threshold == "value":
+            level, how = r.threshold_value, f"A fixed threshold of {r.threshold_value:g}"
+        else:
+            # blp_regimes_estimate.m only checks a value; a percentile of a variable with many
+            # equal values (the median of a 0/1 indicator, say) can leave a regime empty too
+            pct = r.threshold_value if r.threshold == "percentile" else 50.0
+            level = matlab_prctile(z, pct)
+            how = f"The {pct:g}th percentile of '{name}' ({level:g}) as the threshold"
+        share = share_below(level)
         if not lo - tol <= share <= hi + tol:
-            raise RequestError(f"A fixed threshold of {r.threshold_value:g} is at the {100 * share:.1f}th percentile "
-                               f"of '{name}'; it must be between the 10th and 90th percentiles, so that each "
-                               "regime has at least 10% of the observations.")
+            hint = ("" if r.threshold == "value"
+                    else " Many of its values are equal: fix the threshold at a value between them instead.")
+            raise RequestError(f"{how} has {100 * share:.1f}% of the observations of '{name}' below it; it must "
+                               "be between 10% and 90%, so that each regime has at least 10% of the observations."
+                               + hint)
     if r.estimate_threshold and r.threshold_prior == "informative" and r.prior_centre == "value":
         share = share_below(r.prior_centre_value)
         if not lo - tol <= share <= hi + tol:

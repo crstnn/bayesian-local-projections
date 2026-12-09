@@ -226,7 +226,7 @@ def test_the_app_and_the_server_share_limits_and_defaults():
         app[name] = json.loads(re.sub(r"(\w+):", r'"\1":', value)) if value[0] in "{[" else int(value)
     names = ("MAX_RESPONSES", "MAX_CONTROLS", "MAX_OUTLIERS", "H_MAX_LIMIT", "DEFAULT_H_MAX", "DEFAULT_P", "P_LIMIT",
              "SCC_LAGS_LIMIT", "DEFAULT_PEAK", "FLEXIBILITY_CHOICES", "DEFAULT_FLEXIBILITY", "GAMMA_CHOICES",
-             "THRESHOLD_PCT_RANGE")
+             "THRESHOLD_PCT_RANGE", "MIN_TRANSITION_VALUES")
     server = {name: getattr(options, name) for name in names}
     assert app == {k: list(v) if isinstance(v, tuple) else v for k, v in server.items()}
 
@@ -330,6 +330,42 @@ def test_a_run_that_dies_suggests_the_usual_causes(monkeypatch):
     sched = Scheduler(1, ResultCache(), ProcessExecutor(None), max_run_seconds=10, queue_wait=300)
     last = list(sched.stream(parse_run_request(run_payload())))[-1]
     assert '"code":"failed"' in last and "move together exactly" in last
+
+
+@pytest.mark.parametrize("limit,stopped", [(100, True), (540, False)])
+def test_a_run_too_slow_to_finish_is_stopped_early(monkeypatch, limit, stopped):
+    """One draw a second, 500 draws: known after two progress reports, not at the limit."""
+    import blp_api.runner as runner
+    from blp_api.runner import ProcessExecutor, ResultCache, Scheduler
+
+    clock = [0.0]
+    events = [(10.0, ("progress", 20, 500)), (30.0, ("progress", 40, 500)), (50.0, ("progress", 60, 500)),
+              (490.0, ("result", ()))]
+
+    class TimedQueue:
+        def get(self, timeout):
+            clock[0], msg = events.pop(0)
+            return msg
+
+    class Proc:
+        def start(self): pass
+        def is_alive(self): return bool(events)
+        def terminate(self): events.clear()
+        def join(self, timeout=None): pass
+
+    class FakeCtx:
+        def Queue(self): return TimedQueue()
+        def Process(self, **kw): return Proc()
+
+    monkeypatch.setattr(runner.mp, "get_context", lambda _: FakeCtx())
+    monkeypatch.setattr(runner.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(runner, "build_result", lambda inputs, outputs, seconds: {})
+    sched = Scheduler(1, ResultCache(), ProcessExecutor(None), max_run_seconds=limit, queue_wait=300)
+    last = json.loads(list(sched.stream(parse_run_request(run_payload())))[-1])
+    if stopped:
+        assert last["code"] == "timeout" and "about 8 minutes" in last["message"] and clock[0] == 30.0
+    else:
+        assert last["type"] == "result"
 
 
 def test_unknown_addresses_and_methods_get_json_errors():
