@@ -1,12 +1,20 @@
 """ctypes binding for the MATLAB Coder generated library (server/blp_c).
 
-C signature (server/blp_c/generated/blp_webtool_entry.h):
+C signatures (server/blp_c/generated/blp_webtool_entry.h, blp_regimes_entry.h):
 
     void blp_webtool_entry(const emxArray_real_T *endog, const emxArray_real_T *shock,
                            const emxArray_real_T *bx, const double sign_restr_data[],
                            const int sign_restr_size[1], const double settings[20],
                            const emxArray_real_T *dummies, const double dummy_eq_data[],
                            const int dummy_eq_size[2], emxArray_real_T *R, double S[10]);
+
+    void blp_regimes_entry(const emxArray_real_T *endog, const emxArray_real_T *shock,
+                           const emxArray_real_T *tv, const emxArray_real_T *bx,
+                           const double sign_restr_data[], const int sign_restr_size[1],
+                           const double settings[21], const emxArray_real_T *dummies,
+                           const double dummy_eq_data[], const int dummy_eq_size[2],
+                           emxArray_real_T *R, emxArray_real_T *W, double G_data[],
+                           int G_size[2], double S[12]);
 
 Arrays are column-major (MATLAB order). The generated emxAPI functions create
 and free emxArrays so ownership stays with the library's own allocator.
@@ -21,13 +29,20 @@ from __future__ import annotations
 import ctypes
 import os
 import sys
+from contextlib import contextmanager
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Callable
 
 import numpy as np
 
 N_SETTINGS = 20
 N_SUMMARY = 10
+N_REGIME_SETTINGS = 21
+N_REGIME_SUMMARY = 12
+# The threshold grid's rows: Coder bounds them by blp_defaults.m's griddy_ngrid (2000),
+# so G is a fixed buffer of that many rows (the collapsed sampler fills 150 at most)
+MAX_GRID = 2000
 MAX_SIGN = 5
 MAX_DUMMIES = 12
 
@@ -83,6 +98,15 @@ class BLPLibrary:
             EmxPtr, ctypes.POINTER(ctypes.c_double),
         ]
         lib.blp_webtool_entry.restype = None
+        lib.blp_regimes_entry.argtypes = [
+            EmxPtr, EmxPtr, EmxPtr, EmxPtr,
+            ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_int),
+            ctypes.POINTER(ctypes.c_double),
+            EmxPtr, ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_int),
+            EmxPtr, EmxPtr, ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_int),
+            ctypes.POINTER(ctypes.c_double),
+        ]
+        lib.blp_regimes_entry.restype = None
         self.lib = lib
         self._initialized = False
 
@@ -91,6 +115,49 @@ class BLPLibrary:
             progress: ProgressCallback | None = None) -> tuple[np.ndarray, np.ndarray]:
         """Run blp_webtool_entry and return (R, S) as NumPy arrays. `dummies` (T x d) has one column per
         outlier date and `dummy_eq` (N x d) is 1 where a dummy enters a response's equation."""
+        if len(settings) != N_SETTINGS:
+            raise ValueError(f"settings must have {N_SETTINGS} entries")
+        with self._inputs(endog, shock, bx, sign_restr, settings, dummies, dummy_eq, progress) as a:
+            summary = (ctypes.c_double * N_SUMMARY)()
+            out = _EmxOut(self.lib)
+            try:
+                self.lib.blp_webtool_entry(a.endog, a.shock, a.bx, a.sign, a.sign_size, a.settings, a.dummies,
+                                           a.eq, a.eq_size, out.ptr, summary)
+                return out.array(), np.array(summary[:], dtype=float)
+            finally:
+                out.free()
+
+    def run_regimes(self, endog: np.ndarray, shock: np.ndarray, transition: np.ndarray, bx: np.ndarray,
+                    sign_restr: np.ndarray, settings: list[float], dummies: np.ndarray | None = None,
+                    dummy_eq: np.ndarray | None = None, progress: ProgressCallback | None = None
+                    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        """Run blp_regimes_entry (the state-dependent model) and return (R, W, G, S)."""
+        if len(settings) != N_REGIME_SETTINGS:
+            raise ValueError(f"settings must have {N_REGIME_SETTINGS} entries")
+        tv = _fortran(np.asarray(transition, dtype=float).reshape(-1, 1), 2)
+        if tv.shape[0] != np.asarray(endog).shape[0]:
+            raise ValueError("the transition variable must have one value per observation")
+        with self._inputs(endog, shock, bx, sign_restr, settings, dummies, dummy_eq, progress) as a:
+            e_tv = self.lib.emxCreateWrapper_real_T(_ptr(tv), tv.shape[0], 1)
+            summary = (ctypes.c_double * N_REGIME_SUMMARY)()
+            grid = (ctypes.c_double * (MAX_GRID * 4))()
+            grid_size = (ctypes.c_int * 2)()
+            outs = [_EmxOut(self.lib) for _ in range(2)]
+            try:
+                self.lib.blp_regimes_entry(a.endog, a.shock, e_tv, a.bx, a.sign, a.sign_size, a.settings, a.dummies,
+                                           a.eq, a.eq_size, outs[0].ptr, outs[1].ptr, grid, grid_size, summary)
+                rows, cols = grid_size[0], grid_size[1]
+                G = np.array(grid[:rows * cols], dtype=float).reshape((rows, cols), order="F")
+                return outs[0].array(), outs[1].array(), G, np.array(summary[:], dtype=float)
+            finally:
+                for o in outs:
+                    o.free()
+                self.lib.emxDestroyArray_real_T(e_tv)
+                del tv
+
+    @contextmanager
+    def _inputs(self, endog, shock, bx, sign_restr, settings, dummies, dummy_eq, progress):
+        """The inputs both entry points share, as C arrays, valid inside the with block."""
         lib = self.lib
         if not self._initialized:
             lib.blp_webtool_entry_initialize()
@@ -106,8 +173,6 @@ class BLPLibrary:
         signs = np.ascontiguousarray(sign_restr, dtype=float).ravel()
         if signs.size != endog.shape[1]:
             raise ValueError("one sign restriction per response")
-        if len(settings) != N_SETTINGS:
-            raise ValueError(f"settings must have {N_SETTINGS} entries")
         T, N = endog.shape
         dummies = _fortran(np.zeros((T, 0)) if dummies is None else dummies, 2)
         dummy_eq = _fortran(np.zeros((N, dummies.shape[1])) if dummy_eq is None else dummy_eq, 2)
@@ -119,31 +184,40 @@ class BLPLibrary:
         e_endog = lib.emxCreateWrapper_real_T(_ptr(endog), endog.shape[0], endog.shape[1])
         e_shock = lib.emxCreateWrapper_real_T(_ptr(shock), shock.shape[0], 1)
         e_bx = lib.emxCreateWrapper_real_T(_ptr(bx), bx.shape[0], bx.shape[1])
-        sign_buf = (ctypes.c_double * MAX_SIGN)(*signs.tolist())
-        sign_size = (ctypes.c_int * 1)(signs.size)
-        settings_buf = (ctypes.c_double * N_SETTINGS)(*[float(x) for x in settings])
         e_dummies = lib.emxCreateWrapper_real_T(_ptr(dummies), T, dummies.shape[1])
-        eq_buf = (ctypes.c_double * (MAX_SIGN * MAX_DUMMIES))(*dummy_eq.ravel(order="F").tolist())
-        eq_size = (ctypes.c_int * 2)(N, dummies.shape[1])
-        summary = (ctypes.c_double * N_SUMMARY)()
-        e_out = EmxPtr()
-        lib.emxInitArray_real_T(ctypes.byref(e_out), 2)
-
         callback = CProgress(progress) if progress else CProgress(lambda g, total: None)
         lib.blp_set_progress_callback(callback)
         try:
-            lib.blp_webtool_entry(e_endog, e_shock, e_bx, sign_buf, sign_size, settings_buf, e_dummies, eq_buf, eq_size,
-                                  e_out, summary)
-            rows, cols = e_out.contents.size[0], e_out.contents.size[1]
-            data = np.ctypeslib.as_array(e_out.contents.data, shape=(rows * cols,)) if rows * cols else np.zeros(0)
-            R = data.reshape((rows, cols), order="F").copy()
-            S = np.array(summary[:], dtype=float)
+            yield SimpleNamespace(
+                endog=e_endog, shock=e_shock, bx=e_bx, dummies=e_dummies,
+                sign=(ctypes.c_double * MAX_SIGN)(*signs.tolist()),
+                sign_size=(ctypes.c_int * 1)(signs.size),
+                settings=(ctypes.c_double * len(settings))(*[float(x) for x in settings]),
+                eq=(ctypes.c_double * (MAX_SIGN * MAX_DUMMIES))(*dummy_eq.ravel(order="F").tolist()),
+                eq_size=(ctypes.c_int * 2)(N, dummies.shape[1]),
+            )
         finally:
             lib.blp_set_progress_callback(CProgress(lambda g, total: None))
-            for e in (e_endog, e_shock, e_bx, e_dummies, e_out):
+            for e in (e_endog, e_shock, e_bx, e_dummies):
                 lib.emxDestroyArray_real_T(e)
             del keep, callback
-        return R, S
+
+
+class _EmxOut:
+    """An output emxArray the library allocates; array() copies it out."""
+
+    def __init__(self, lib):
+        self.lib = lib
+        self.ptr = EmxPtr()
+        lib.emxInitArray_real_T(ctypes.byref(self.ptr), 2)
+
+    def array(self) -> np.ndarray:
+        rows, cols = self.ptr.contents.size[0], self.ptr.contents.size[1]
+        data = np.ctypeslib.as_array(self.ptr.contents.data, shape=(rows * cols,)) if rows * cols else np.zeros(0)
+        return data.reshape((rows, cols), order="F").copy()
+
+    def free(self) -> None:
+        self.lib.emxDestroyArray_real_T(self.ptr)
 
 
 def _fortran(a: np.ndarray, ndim: int) -> np.ndarray:
