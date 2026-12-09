@@ -1,6 +1,7 @@
 import type { RunPayload } from '../api';
 import type { Dataset, ModelOptions, SeriesSpec } from '../types';
 import { outlierPayload, outlierProblems, type Outlier } from './outliers';
+import { thresholdProblems } from './regimes';
 
 /** Build the /api/run request from the aligned dataset, the series roles and
  * the chosen sample window. */
@@ -19,12 +20,21 @@ export function buildRunPayload(dataset: Dataset, specs: SeriesSpec[], proxiedKe
   const proxiedIndex = proxiedKey ? responses.findIndex((s) => s.key === proxiedKey) : -1;
   const periods = dataset.periods.slice(i0, i1 + 1);
   const responseKeys = responses.map((s) => s.key);
-  const problems = outlierProblems(outliers, periods, responseKeys, options);
+  const transition = pick('transition')[0];
+  const transitionValues = transition ? slice(byId.get(transition.key)!.values) : null;
+  const problems = [
+    ...outlierProblems(outliers, periods, responseKeys, options),
+    ...(transition ? thresholdProblems(options.regimes, transitionValues!, transition.name) : []),
+  ];
   if (problems.length) throw new Error(problems[0]);
+  const { regimes, ...linear } = options;
   return {
     frequency: dataset.frequency,
     periods,
-    options: { ...options, proxied: proxiedIndex >= 0 },
+    options: transition
+      ? { ...linear, proxied: proxiedIndex >= 0, model: 'regimes', regimes }
+      : { ...linear, proxied: proxiedIndex >= 0, model: 'linear' },
+    ...(transition ? { transition: { name: transition.name, values: transitionValues! } } : {}),
     proxied_index: proxiedIndex >= 0 ? proxiedIndex : null,
     shock: { name: shock.name, values: slice(byId.get(shock.key)!.values) },
     responses: responses.map((s) => ({ name: s.name, units: byId.get(s.key)!.units || s.units,

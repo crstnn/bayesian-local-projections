@@ -38,6 +38,18 @@ describe('options gating', () => {
     expect(applyGating(opts).identification).toBe('raw');
   });
 
+  it('turns off what the state-dependent model cannot do', () => {
+    const opts = { ...defaultOptions('q'), identification: 'iv' as const, sign_asymmetry: true,
+                   prior: 'uninformative' as const, prior_only: true };
+    const avail = availability(opts, true);
+    expect([avail.identification.iv, avail.signAsymmetry, avail.uninformative, avail.priorOnly])
+      .toEqual(Array(4).fill('Not available for the state-dependent model.'));
+    expect(applyGating(opts, true)).toMatchObject({ identification: 'raw', sign_asymmetry: false, prior: 'shape',
+                                                   prior_only: false });
+    // The linear model keeps them
+    expect(applyGating(opts)).toMatchObject({ identification: 'iv', sign_asymmetry: true, prior: 'uninformative' });
+  });
+
   it('caps the lags by frequency', () => {
     expect(P_LIMIT).toEqual({ q: 4, m: 12 });
     expect(DEFAULT_P).toEqual(P_LIMIT);

@@ -1,5 +1,6 @@
 export type Frequency = 'q' | 'm';
-export type Role = 'shock' | 'response' | 'control';
+/** A transition variable switches to the state-dependent (regime-switching) model. */
+export type Role = 'shock' | 'response' | 'control' | 'transition';
 export type Source = 'upload' | 'fred';
 export type ImpactSign = -1 | 0 | 1;
 export type Identification = 'raw' | 'normalize' | 'iv';
@@ -60,6 +61,70 @@ export interface ModelOptions {
   prior: 'shape' | 'uninformative';
   impact_prior: boolean;
   prior_only: boolean;
+  /** Settings of the state-dependent model (used only with a transition variable) */
+  regimes: RegimeOptions;
+}
+
+export type Placement = 'default' | 'value' | 'percentile';
+
+/** The state-dependent model's settings that users can change (server/blp_api/options.py). */
+export interface RegimeOptions {
+  estimate_threshold: boolean;
+  /** Fixed threshold, or the starting value when estimated. Default: the prior's centre
+   * (estimated) or the median (fixed) */
+  threshold: Placement;
+  threshold_value: number;
+  threshold_prior: 'informative' | 'flat';
+  /** Centre of the informative prior; default the median */
+  prior_centre: Placement;
+  prior_centre_value: number;
+  gamma: number;
+}
+
+/** null where a statistic is not defined */
+type Maybe = number | null;
+type RegimeBands = Maybe[][][]; // [variable][regime][horizon], regime 0 (low transition variable) first
+
+export interface RegimesResult {
+  model: 'regimes';
+  N: number;
+  h_max: number;
+  /** Classical state-dependent LP at the starting/calibrated threshold */
+  lp: { point: RegimeBands; lower: RegimeBands; upper: RegimeBands };
+  /** Classical LP at the estimated threshold */
+  lp_at_estimate: { point: RegimeBands; lower: RegimeBands; upper: RegimeBands };
+  blp: { mean: RegimeBands; lower: RegimeBands; upper: RegimeBands };
+  /** Regime 0 minus regime 1, [variable][horizon] */
+  difference: { mean: Maybe[][]; lower: Maybe[][]; upper: Maybe[][] };
+  /** Weight on regime 0 over the sample */
+  regime_weights: { estimate: Maybe[]; start: Maybe[] };
+  threshold: {
+    estimated: boolean;
+    value: Maybe;
+    /** 0 to 100 */
+    percentile: Maybe;
+    sd: Maybe;
+    start: Maybe;
+    mass_near_ends: [Maybe, Maybe] | null;
+    at_bound: boolean;
+    few_observations: boolean;
+    /** The grid of threshold candidates: densities per unit of the transition
+     * variable, and per percentile point (as in the MATLAB figure) */
+    grid: {
+      value: Maybe[]; posterior: Maybe[]; prior: Maybe[]; percentile: Maybe[];
+      posterior_per_percentile: Maybe[]; prior_per_percentile: Maybe[];
+    } | null;
+  };
+  labels: {
+    responses: string[];
+    units: string[];
+    shock: string;
+    controls: string[];
+    periods: string[];
+    transition: string;
+    regimes: [string, string];
+  };
+  meta: BlpResult['meta'];
 }
 
 type Bands3 = number[][][]; // [variable][side][horizon]
@@ -108,5 +173,5 @@ export type RunEvent =
   | { type: 'retrying'; attempt: number; of: number; in_seconds: number }
   | { type: 'heartbeat' }
   | { type: 'progress'; draw: number; total: number; fraction: number }
-  | { type: 'result'; cached: boolean; result: BlpResult }
+  | { type: 'result'; cached: boolean; result: BlpResult | RegimesResult }
   | { type: 'error'; code: string; message: string };

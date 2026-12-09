@@ -2,13 +2,16 @@ import { Box, MenuItem, Select, type SelectProps } from '@mui/material';
 import type { ColumnRole } from '../model/sources';
 
 export const ROLE_TEXT: Record<ColumnRole, string> = {
-  shock: 'Shock / proxy', response: 'Response', control: 'Control', unused: 'Not used',
+  shock: 'Shock / proxy', response: 'Response', control: 'Control', transition: 'Transition variable', unused: 'Not used',
 };
 
 /** One colour per role, the same in the data grid, the FRED list and the series cards. */
 export const ROLE_COLOR: Record<ColumnRole, string> = {
-  shock: 'primary.main', response: 'success.main', control: 'warning.main', unused: 'text.disabled',
+  shock: 'primary.main', response: 'success.main', control: 'warning.main', transition: 'secondary.main',
+  unused: 'text.disabled',
 };
+
+const ROLES: ColumnRole[] = ['shock', 'response', 'control', 'transition'];
 
 export function RoleDot({ role }: { role: ColumnRole }) {
   return (
@@ -24,7 +27,7 @@ export function RoleDot({ role }: { role: ColumnRole }) {
 export function RolePicker({ value, onChange, allowUnused = false, label, ...rest }: {
   value: ColumnRole; onChange: (role: ColumnRole) => void; allowUnused?: boolean; label: string;
 } & Omit<SelectProps<ColumnRole>, 'value' | 'onChange'>) {
-  const roles: ColumnRole[] = allowUnused ? ['shock', 'response', 'control', 'unused'] : ['shock', 'response', 'control'];
+  const roles: ColumnRole[] = allowUnused ? [...ROLES, 'unused'] : ROLES;
   return (
     <Select<ColumnRole> size="small" variant="standard" disableUnderline value={value}
             onChange={(e) => onChange(e.target.value as ColumnRole)}

@@ -1,4 +1,4 @@
-import type { Frequency, Identification, ModelOptions } from '../types';
+import type { Frequency, Identification, ModelOptions, RegimeOptions } from '../types';
 
 // The limits and defaults below mirror server/blp_api/options.py; a backend test compares the two files.
 export const DEFAULT_H_MAX: Record<Frequency, number> = { q: 20, m: 60 };
@@ -19,6 +19,24 @@ export const DEFAULT_PEAK: Record<Frequency, number> = { q: 6, m: 18 };
 export const FLEXIBILITY_CHOICES = [2, 4, 8, 12];
 export const DEFAULT_FLEXIBILITY = 8;
 
+/** Transition smoothness choices for the state-dependent model. */
+export const GAMMA_CHOICES = [0.5, 1, 1.5, 2, 2.5, 3, 3.5];
+/** A threshold or prior centre must leave at least 10% of the observations in each regime. */
+export const THRESHOLD_PCT_RANGE: [number, number] = [10, 90];
+
+/** The state-dependent model's defaults (blp_defaults.m, model 'regimes'). */
+export function defaultRegimeOptions(): RegimeOptions {
+  return {
+    estimate_threshold: true,
+    threshold: 'default',
+    threshold_value: 0,
+    threshold_prior: 'informative',
+    prior_centre: 'default',
+    prior_centre_value: 0,
+    gamma: 3,
+  };
+}
+
 /** Defaults of the MATLAB code (blp_defaults.m; see server/blp_api/options.py). */
 export function defaultOptions(frequency: Frequency): ModelOptions {
   return {
@@ -36,35 +54,49 @@ export function defaultOptions(frequency: Frequency): ModelOptions {
     prior: 'shape',
     impact_prior: true,
     prior_only: false,
+    regimes: defaultRegimeOptions(),
   };
 }
 
 export interface Availability {
   identification: Record<Identification, string | null>; // null = available, else the reason
   impactPrior: string | null;
+  signAsymmetry: string | null;
+  uninformative: string | null;
+  priorOnly: string | null;
 }
 
+const NOT_FOR_REGIMES = 'Not available for the state-dependent model.';
+
 /** Which options are available, with the reason when they are not. Mirrors
- * the server's gating rules so the UI never sends an invalid combination. */
-export function availability(opts: ModelOptions): Availability {
+ * the server's gating rules so the UI never sends an invalid combination.
+ * `regimes`: a transition variable is chosen (the state-dependent model). */
+export function availability(opts: ModelOptions, regimes = false): Availability {
   const noProxy = opts.proxied ? null : 'Needs a proxied response variable (Data step).';
+  const regimesOnly = regimes ? NOT_FOR_REGIMES : null;
   return {
     identification: {
       raw: null,
       normalize: noProxy,
-      iv: noProxy ?? (opts.piger_stockwell ? 'Not available with the Piger-Stockwell specification.' : null),
+      iv: noProxy ?? regimesOnly ?? (opts.piger_stockwell ? 'Not available with the Piger-Stockwell specification.' : null),
     },
     impactPrior: noProxy,
+    signAsymmetry: regimesOnly,
+    uninformative: regimesOnly,
+    priorOnly: regimesOnly,
   };
 }
 
 /** Bring options back into a valid state after a change elsewhere
  * (e.g. removing the proxied variable or switching on Piger-Stockwell). */
-export function applyGating(opts: ModelOptions): ModelOptions {
+export function applyGating(opts: ModelOptions, regimes = false): ModelOptions {
   const next = { ...opts };
-  const avail = availability(next);
+  const avail = availability(next, regimes);
   if (avail.identification[next.identification]) next.identification = 'raw';
   if (avail.impactPrior) next.impact_prior = false;
+  if (avail.signAsymmetry) next.sign_asymmetry = false;
+  if (avail.uninformative) next.prior = 'shape';
+  if (avail.priorOnly) next.prior_only = false;
   next.peak = Math.min(Math.max(next.peak, 0), next.h_max); // the peak must lie within the horizon
   return next;
 }
