@@ -56,6 +56,7 @@ function beta_draw = GEN_BETA(y,x,sig2g,b0_m,b0_v,i,h,k,n_x,norm_sign,sign_lag,p
     b0_v_diag_inv = 1./diag(b0_v);
 
     use_fusion = nargin>=13 && ~isempty(fus) && any(fus(:)~=0);
+    P0 = zeros(n);             % MATLAB Coder: defined on every path (only used with fusion)
     if use_fusion
         %Full prior precision: the diagonal one plus the regime-difference
         %penalty for each j with fus(j)>0 (see the fus input above)

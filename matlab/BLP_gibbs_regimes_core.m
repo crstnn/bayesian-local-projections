@@ -225,6 +225,9 @@ if isfield(opts,'mh')
     error('opts.mh has been renamed opts.estimate_threshold -- set that instead.');
 end
 o = blp_defaults(opts, size(endogenous_variables,1), [], 'regimes');
+coder.varsize('Bayes_irfs','Bayes_irfs_lower','Bayes_irfs_median','Bayes_irfs_upper','betagl','irfdiffmm','prmtr_lag_store','sr_i','thresholdmm','thresholdmm_all','x','x_other_lags','x_star','xb','xt',[Inf Inf]); %MATLAB Coder: arrays grown in loops (no effect in MATLAB)
+coder.varsize('threshold_grid','threshold_grid_p','threshold_grid_prob','threshold_grid_width',[Inf 1],[1 0]);
+coder.varsize('threshold_sampler','grid_spacing',[1 Inf],[0 1]);
 controls                 = o.controls;
 block_exogenous_controls = o.block_exogenous_controls;
 norm_sign                = getopt(opts,'norm_sign',ones(size(shock_series,2),1));
@@ -299,14 +302,19 @@ logistic_gamma  = o.logistic_gamma;
 % the whole run. estimate_threshold==true -> the threshold used for the
 % classical-LP initial values below, and the starting value of the
 % threshold draws.
-threshold_level = o.threshold_level;
-if isempty(threshold_level), threshold_level = median(regime_indicator); end %direct callers normally pass it (standardized units)
+if isempty(o.threshold_level), threshold_level = median(regime_indicator); else, threshold_level = o.threshold_level(1); end %direct callers normally pass it (standardized units)
 
+%MATLAB Coder: defined on every path (set below when the threshold is estimated)
+threshold_lower = 0; threshold_upper = 0; proposal_scale = 0; t_nu = 0;
+a0_beta = o.a0_beta; b0_beta = o.b0_beta; prior_on_percentile = false;
+threshold_loglik_weight = 1; threshold_loglik_horizons = 0; coder.varsize('threshold_loglik_horizons',[1 Inf],[0 1]);
+threshold_sampler = 'none'; use_grid = false; collapsed = false; griddy_ngrid = 0; grid_spacing = '';
+threshold_grid = zeros(0,1); threshold_grid_p = zeros(0,1); threshold_grid_width = zeros(0,1);
+weight_grid_by_width = false; threshold_grid_prctile = zeros(0,1); griddy_logprior = zeros(0,1); threshold_grid_prob_sum = zeros(0,1);
+coder.varsize('threshold_grid_prctile','griddy_logprior','threshold_grid_prob_sum',[Inf 1],[1 0]);
 if estimate_threshold
-    threshold_lower = o.threshold_lower;
-    if isempty(threshold_lower), threshold_lower = prctile(regime_indicator,0); end
-    threshold_upper = o.threshold_upper;
-    if isempty(threshold_upper), threshold_upper = prctile(regime_indicator,100); end
+    if isempty(o.threshold_lower), threshold_lower = prctile(regime_indicator,0); else, threshold_lower = o.threshold_lower(1); end
+    if isempty(o.threshold_upper), threshold_upper = prctile(regime_indicator,100); else, threshold_upper = o.threshold_upper(1); end
     % The original carries proposal_scale/cov_p as 2-vectors/2x2 matrices
     % to also support the commented-out joint threshold+gamma variant.
     % Since only the single-threshold branch is implemented here,
@@ -460,6 +468,7 @@ prmtr_lag_store = zeros(N*(h_max+1),size(prmtr_point_store,2));
 if ac==1
     prmtr_lag_store = [prmtr_lag_store,zeros(N*(h_max+1),control_truncation)];
 end
+prmtr_level_store = []; leads_lag_store = []; coder.varsize('prmtr_level_store','leads_lag_store',[Inf Inf]); %MATLAB Coder: defined on every path
 if smoothing==1
     prmtr_level_store = prmtr_lag_store;
 end
@@ -495,6 +504,7 @@ else
     irfdiffmm = [];
 end
 
+sig2_store = zeros(N*(h_max+1),1); %MATLAB Coder: defined on every path (used only by the collapsed sampler)
 if estimate_threshold
     thresholdmm     = zeros(MM,1);
     thresholdmm_all = zeros(CAPN,1);
@@ -527,20 +537,18 @@ if ~any(strcmp(scc_origin,{'same','next'})), error('opts.scc_origin must be ''sa
 scc_shift = double(ld==1 && strcmp(scc_origin,'same'));   % extra rows before the stored disturbances
 errors_rows = T - (ld==1) + scc_shift;                    % 'same': T rows; 'next' (legacy): T-(ld==1)
 
-x_raw_base    = cell(h_max+1, N);
-U_xb          = cell(h_max+1, N); %only filled for threshold_sampler=='collapsed'
-fus_base      = cell(h_max+1, N); %regime-difference prior precision per regressor (all zero unless opts.lambda_regime_diff is finite)
-x_tail_regime = cell(h_max+1, N);
-y_base        = cell(h_max+1, N);
+x_raw_base    = repmat({zeros(0,0)}, h_max+1, N);
+U_xb          = repmat({zeros(0,0)}, h_max+1, N); %only filled for threshold_sampler=='collapsed'
+fus_base      = repmat({zeros(0,1)}, h_max+1, N); %regime-difference prior precision per regressor (all zero unless opts.lambda_regime_diff is finite)
+x_tail_regime = repmat({zeros(0,0)}, h_max+1, N);
+y_base        = repmat({zeros(0,1)}, h_max+1, N);
 n_x_precomp   = zeros(h_max+1, N);
-if ~estimate_threshold
-    x_base  = cell(h_max+1, N);
-    F0_base = cell(h_max+1, N);
-    F1_base = cell(h_max+1, N);
-end
+x_base  = repmat({zeros(0,0)}, h_max+1, N); %MATLAB Coder: created on every path, every element defined (filled only when the threshold is fixed)
+F0_base = repmat({zeros(0,1)}, h_max+1, N);
+F1_base = repmat({zeros(0,1)}, h_max+1, N);
 
-b0_v_base = cell(h_max+1, N);
-b0_m_base = cell(h_max+1, N);
+b0_v_base = repmat({zeros(0,0)}, h_max+1, N);
+b0_m_base = repmat({zeros(0,1)}, h_max+1, N);
 
 for hh = 0:h_max
     for ii = 1:N
@@ -721,14 +729,20 @@ for hh = 0:h_max
 end
 
 %% Main sampling loop
-if estimate_threshold
-    threshold_vec = threshold_level; %threshold draws start at threshold_level
-end
+threshold_vec = threshold_level; %threshold draws start at threshold_level (MATLAB Coder: set on every path; unused when the threshold is fixed)
+threshold_vec_star = threshold_level; threshold_level_star = threshold_level; logistic_gamma_star = logistic_gamma; infeasible = 0; %MATLAB Coder: defined on every path
+x_star = []; xb = []; F0_grid = []; F1_grid = []; coder.varsize('F0_grid','F1_grid',[Inf Inf]);
+y_star = zeros(0,1); y_shock0 = zeros(0,1); y_shock1 = zeros(0,1); errors_star = zeros(0,1); coder.varsize('y_star','y_shock0','y_shock1','errors_star',[Inf 1],[1 0]);
+loglik_grid = zeros(griddy_ngrid,1); logliks = zeros(1, N*(h_max+1)); logliks_star = zeros(1, N*(h_max+1));
+irfdiffg = []; errors_g = []; coder.varsize('irfdiffg','errors_g',[Inf Inf]);
 
 g=1;
 while g <= CAPN
 
     if show_progress && mod(g,print_every)==0
+      if ~coder.target('MATLAB') %MATLAB Coder only (web tool progress bar); MATLAB runs the else branch below unchanged
+        coder.ceval('blp_progress', int32(g), int32(CAPN));
+      else
         %Show progress on screen even while BLP_replication_run.m has a
         %diary log open (diary mirrors everything sent to the screen to
         %that file for as long as it's on), without it ending up in
@@ -743,6 +757,7 @@ while g <= CAPN
         if diary_was_on
             diary on
         end
+      end
     end
 
     irfg  = zeros(1, 2*k*N*(h_max+1));
@@ -1056,7 +1071,7 @@ while g <= CAPN
             if isempty(sel) % guards against cumsum(w)'s last entry landing just under 1 by floating-point round-off
                 sel = griddy_ngrid;
             end
-            threshold_vec = threshold_grid(sel);
+            threshold_vec = threshold_grid(sel(1));
             if g>N0
                 threshold_grid_prob_sum = threshold_grid_prob_sum + w;
             end
@@ -1131,10 +1146,10 @@ if use_grid
     out.threshold_grid_width = threshold_grid_width;
     out.threshold_grid_p     = threshold_grid_p;
 else
-    out.threshold_grid_p     = [];
-    out.threshold_grid       = [];
-    out.threshold_grid_prob  = [];
-    out.threshold_grid_width = [];
+    out.threshold_grid       = zeros(0,1); %MATLAB Coder: same field order and type as above
+    out.threshold_grid_prob  = zeros(0,1);
+    out.threshold_grid_width = zeros(0,1);
+    out.threshold_grid_p     = zeros(0,1);
 end
 out.Bayes_irfs        = Bayes_irfs';
 out.Bayes_irfs_median = Bayes_irfs_median';
