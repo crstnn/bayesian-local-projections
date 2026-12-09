@@ -88,7 +88,7 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
         {' '}with all the weight on one regime: {low} (below the threshold) or {high}.
       </Typography>
 
-      <Typography variant="h6">{low} minus {high}</Typography>
+      <Typography variant="h6">Difference: {low} minus {high}</Typography>
       <Grid>
         {labels.responses.map((name, j) => (
           <Paper key={name} variant="outlined" sx={{ p: 1 }}>
@@ -133,10 +133,10 @@ function ThresholdSummary({ result, fmt, t }: {
   const [low, high] = labels.regimes;
   const rows: [string, ReactNode][] = th.estimated
     ? [['Estimate (posterior mean)', fmt(th.value)],
-       ['Percentile of the transition variable', `${fmt(th.percentile, 1)}`],
+       ['Percentile of the transition variable', pctText(th.percentile)],
        ['Posterior standard deviation', fmt(th.sd)],
        ['Starting value', fmt(th.start)]]
-    : [['Fixed threshold', fmt(th.value)], ['Percentile of the transition variable', `${fmt(th.percentile, 1)}`]];
+    : [['Fixed threshold', fmt(th.value)], ['Percentile of the transition variable', pctText(th.percentile)]];
   const grid = th.grid;
   return (
     <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
@@ -183,6 +183,9 @@ function ThresholdSummary({ result, fmt, t }: {
                     ...panelLayout(t, { title: 'Posterior and prior of the threshold',
                                         xTitle: `Percentile of ${labels.transition}`, yTitle: 'density per percentile point',
                                         showLegend: true, height: 280 }),
+                    xaxis: { ...(panelLayout(t, { title: '', xTitle: `Percentile of ${labels.transition}`, yTitle: '',
+                                                  showLegend: false }) as { xaxis: object }).xaxis,
+                             range: massRange(grid.percentile, grid.posterior_per_percentile, grid.prior_per_percentile) },
                     // The posterior mean, as a dotted line (the MATLAB figure's)
                     shapes: th.percentile === null ? [] : [{ type: 'line', x0: th.percentile, x1: th.percentile, yref: 'paper',
                                                              y0: 0, y1: 1, line: { color: t.series[0], width: 1, dash: 'dot' } }],
@@ -203,4 +206,25 @@ function Grid({ children }: { children: ReactNode }) {
       </Box>
     </LoadBoundary>
   );
+}
+
+/** 15.5 -> '15.5th', 21 -> '21st' (the share of the sample below the threshold, in percent) */
+function pctText(p: number | null): string {
+  if (p === null) return 'n/a';
+  const r = Math.round(p * 10) / 10;
+  if (!Number.isInteger(r)) return `${r}th`;
+  const mod = r % 100;
+  return `${r}${mod >= 11 && mod <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[r % 10] ?? 'th'}`;
+}
+
+/** The part of the percentile axis where the posterior or the prior has visible
+ * mass (above 1% of its peak), with a margin: the grid spans 0 to 100, but the
+ * densities usually sit in a narrow stretch of it. */
+function massRange(pct: (number | null)[], ...densities: (number | null)[][]): [number, number] {
+  const keep = pct.flatMap((p, i) => (p !== null && densities.some((d) => {
+    const peak = Math.max(...d.map((v) => v ?? 0));
+    return (d[i] ?? 0) > 0.01 * peak;
+  }) ? [p] : []));
+  if (!keep.length) return [0, 100];
+  return [Math.max(0, Math.min(...keep) - 5), Math.min(100, Math.max(...keep) + 5)];
 }

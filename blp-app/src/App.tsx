@@ -56,13 +56,15 @@ export default function App() {
     () => applyGating({ ...options, proxied: !!data.proxiedKey }, regimes), [options, data.proxiedKey, regimes]);
 
   const dataReady = !!data.dataset && roleProblems(data.specs, data.proxiedKey).length === 0;
-  const payload = useMemo(() => {
-    if (!dataReady || !data.dataset) return null;
+  // The request, or why it can't be built yet (an outlier date or threshold setting
+  // the Specification step flags), shown next to the Estimate button
+  const { payload, payloadError } = useMemo(() => {
+    if (!dataReady || !data.dataset) return { payload: null, payloadError: null };
     try {
-      return buildRunPayload(data.dataset, data.specs, data.proxiedKey, data.sampleStart, data.sampleEnd,
-                             effectiveOptions, data.outliers);
-    } catch {
-      return null;
+      return { payload: buildRunPayload(data.dataset, data.specs, data.proxiedKey, data.sampleStart, data.sampleEnd,
+                                        effectiveOptions, data.outliers), payloadError: null };
+    } catch (e) {
+      return { payload: null, payloadError: (e as Error).message };
     }
   }, [dataReady, data, effectiveOptions]);
 
@@ -125,7 +127,9 @@ export default function App() {
               <Step key={label} completed={i < step && canOpen(i + 1)}>
                 <StepButton disabled={!canOpen(i)} onClick={() => setStep(i)}
                             optional={<Typography variant="caption" color="text.secondary"
-                                                  sx={{ display: { xs: 'none', sm: 'block' } }}>{caption}</Typography>}>
+                                                  sx={{ display: { xs: 'none', sm: 'block' } }}>
+                                        {regimes && i === 1 ? 'Lags, horizon, threshold' : caption}
+                                      </Typography>}>
                   {label}
                 </StepButton>
               </Step>
@@ -163,10 +167,17 @@ export default function App() {
               </Button>
             )}
             {step === 2 && (
-              <Button variant="contained" size="large" disabled={!payload}
-                      onClick={() => { setRunId((r) => r + 1); setStep(3); }}>
-                Estimate
-              </Button>
+              <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+                {payloadError && (
+                  <Typography variant="body2" color="error" sx={{ maxWidth: 520, textAlign: 'right' }}>
+                    {payloadError} (Specification step)
+                  </Typography>
+                )}
+                <Button variant="contained" size="large" disabled={!payload} sx={{ flexShrink: 0 }}
+                        onClick={() => { setRunId((r) => r + 1); setStep(3); }}>
+                  Estimate
+                </Button>
+              </Stack>
             )}
             {step === 3 && <Button variant="outlined" onClick={() => setRunId((r) => r + 1)}>Run again</Button>}
           </Box>

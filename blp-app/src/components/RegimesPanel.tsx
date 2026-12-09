@@ -1,6 +1,6 @@
 import {
-  Alert, Box, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, MenuItem, Paper, Radio, RadioGroup, Stack,
-  TextField, Typography,
+  Alert, Box, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, Link, MenuItem, Paper, Radio, RadioGroup,
+  Stack, TextField, Typography,
 } from '@mui/material';
 import { useState } from 'react';
 import { GAMMA_CHOICES, THRESHOLD_PCT_RANGE } from '../model/options';
@@ -21,6 +21,8 @@ export default function RegimesPanel({ value, transition, frequency, onChange }:
   const name = transition.name;
   const problems = thresholdProblems(r, transition.values, name);
   const informative = r.threshold_prior === 'informative';
+  const [advanced, setAdvanced] = useState(false);
+  const startInUse = r.threshold !== 'default';
 
   return (
     <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
@@ -76,11 +78,29 @@ export default function RegimesPanel({ value, transition, frequency, onChange }:
                               placement={r.prior_centre} value={r.prior_centre_value}
                               onChange={(placement, v) => onChange({ prior_centre: placement, prior_centre_value: v })} />
             </Collapse>
-            <PlacementField label="Starting value" values={transition.values}
-                            defaultText={informative ? "The prior's centre" : 'The median'}
-                            placement={r.threshold} value={r.threshold_value}
-                            help="Where the threshold draws start. Also the threshold of the classical LP comparison."
-                            onChange={(placement, v) => onChange({ threshold: placement, threshold_value: v })} />
+            <Box>
+              {/* A collapsed section may hide the control but never a setting in use */}
+              {startInUse ? (
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                  Advanced: starting value {describePlacement(r.threshold, r.threshold_value)}
+                </Typography>
+              ) : (
+                <Link component="button" type="button" variant="body2" onClick={() => setAdvanced((a) => !a)}
+                      aria-expanded={advanced} sx={{ mb: advanced ? 1.5 : 0 }}>
+                  {advanced ? 'Hide the starting value' : 'Advanced: starting value'}
+                </Link>
+              )}
+              <Collapse in={advanced || startInUse} unmountOnExit>
+                <PlacementField label="Starting value" values={transition.values}
+                                defaultText={informative ? "The prior's centre" : 'The median'}
+                                placement={r.threshold} value={r.threshold_value}
+                                help="Where the threshold draws start, and the threshold of the classical LP comparison."
+                                onChange={(placement, v) => {
+                                  setAdvanced(true);  // stays open if set back to the default
+                                  onChange({ threshold: placement, threshold_value: v });
+                                }} />
+              </Collapse>
+            </Box>
           </Stack>
         </Collapse>
 
@@ -185,4 +205,9 @@ function ordinalPct(p: number): string {
   const mod100 = n % 100;
   const suffix = mod100 >= 11 && mod100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
   return `${n}${suffix}`;
+}
+
+/** 'at 0' or 'at the 20th percentile', for the advanced setting's label */
+function describePlacement(placement: Placement, value: number): string {
+  return placement === 'percentile' ? `at the ${ordinalPct(value)} percentile` : `at ${value}`;
 }
