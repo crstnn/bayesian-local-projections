@@ -67,7 +67,7 @@ def test_a_fixed_threshold_must_leave_ten_percent_in_each_regime():
     # The transition variable runs evenly from -2 to 8 over 103 observations: 97 lie below 7.5 (94.2%)
     ok = {"estimate_threshold": False, "threshold": "value", "threshold_value": 0}
     assert parse_run_request(regimes_payload(regimes=ok)).transition is not None
-    with pytest.raises(RequestError, match=r"94\.2th percentile"):
+    with pytest.raises(RequestError, match=r"94\.2% of the observations"):
         parse_run_request(regimes_payload(regimes={**ok, "threshold_value": 7.5}))
     with pytest.raises(RequestError, match="prior centre"):
         parse_run_request(regimes_payload(regimes={"prior_centre": "value", "prior_centre_value": -1.9}))
@@ -99,6 +99,26 @@ def test_threshold_densities_are_converted_to_percentile_points():
     assert grid["percentile"][-1] == 100
 
 
+def test_models_too_large_to_estimate_the_threshold_are_refused():
+    from blp_api.options import REGIMES_MEMORY_LIMIT_MB, regimes_working_memory_mb
+    nz = parse_options({"model": "regimes", "piger_stockwell": True})
+    monthly = parse_options({"model": "regimes", "frequency": "m", "piger_stockwell": True})
+    # Measured peaks: 164 MB for the NZ example, 929 MB for 360 months with 2 responses and 1 control
+    assert 70 < regimes_working_memory_mb(nz, 103, 4, 3) < 100
+    assert 750 < regimes_working_memory_mb(monthly, 360, 2, 1) < 850 and REGIMES_MEMORY_LIMIT_MB < 850
+    assert regimes_working_memory_mb(monthly, 480, 4, 3) > 8000
+
+    rng = np.random.default_rng(2)
+    payload = regimes_payload(T=480)
+    payload["frequency"] = "m"
+    payload["transition"]["values"] = rng.standard_normal(480).tolist()
+    with pytest.raises(RequestError, match="too large to estimate the threshold.*8,4.. MB"):
+        parse_run_request(payload)
+    # The fixed threshold needs none of that memory
+    payload["options"]["regimes"] = {"estimate_threshold": False}
+    assert parse_run_request(payload).transition is not None
+
+
 def test_the_transition_variable_changes_the_cache_key():
     a = parse_run_request(regimes_payload())
     payload = regimes_payload()
@@ -107,3 +127,23 @@ def test_the_transition_variable_changes_the_cache_key():
     linear = regimes_payload()
     linear["options"] = {"piger_stockwell": True, "identification": "normalize"}
     assert parse_run_request(linear).transition is None
+
+
+def test_matlab_prctile_matches_matlab():
+    from blp_api.run_request import matlab_prctile
+    x = np.array([3.0, 1.0, 4.0, 1.5, 9.0, 2.5])  # prctile(x, [0 10 25 50 90 100]) in MATLAB
+    got = [matlab_prctile(x, p) for p in (0, 10, 25, 50, 90, 100)]
+    assert np.allclose(got, [1.0, 1.05, 1.5, 2.75, 8.5, 9.0])
+
+
+def test_an_indicator_as_transition_variable_needs_a_fixed_threshold_between_its_values():
+    payload = regimes_payload()
+    payload["transition"]["values"] = ([0.0] * 60 + [1.0] * 43)
+    with pytest.raises(RequestError, match="only 2 distinct values"):
+        parse_run_request(payload)
+    # Fixed at the default (the median, which is 0 here): nothing lies below it
+    payload["options"]["regimes"] = {"estimate_threshold": False}
+    with pytest.raises(RequestError, match=r"50th percentile of 'debt' \(0\).*0\.0% of the observations.*between them"):
+        parse_run_request(payload)
+    payload["options"]["regimes"] = {"estimate_threshold": False, "threshold": "value", "threshold_value": 0.5}
+    assert parse_run_request(payload).transition is not None

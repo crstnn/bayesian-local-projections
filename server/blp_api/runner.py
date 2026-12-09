@@ -140,6 +140,10 @@ def _child(endog, shock, bx, sign_restr, settings, dummies, dummy_eq, transition
         out.put(("error", f"{type(exc).__name__}: {exc}"))
 
 
+# Draws between the first progress report and the first projection of the run's length
+PACE_DRAWS = 20
+
+
 class ProcessExecutor:
     """Runs the C library in a fresh child process."""
 
@@ -154,6 +158,7 @@ class ProcessExecutor:
                                                 inputs.settings, inputs.dummies, inputs.dummy_eq, inputs.transition,
                                                 self.lib_path, out), daemon=True)
         started = time.monotonic()
+        first: tuple[float, int] | None = None  # time and draw of the first progress report
         try:
             proc.start()
             while True:
@@ -174,6 +179,19 @@ class ProcessExecutor:
                     continue
                 if msg[0] == "progress":
                     progress(msg[1], msg[2])
+                    # Draws take about the same time each, so the pace between two
+                    # reports gives the total: stop a run that cannot finish in time
+                    # now, not at the limit.
+                    now, draw, total = time.monotonic(), msg[1], msg[2]
+                    if first is None:
+                        first = (now, draw)
+                    elif draw - first[1] >= PACE_DRAWS:
+                        projected = (now - started) + (now - first[0]) / (draw - first[1]) * (total - draw)
+                        if projected > max_seconds:
+                            raise RunFailure("timeout", "At its current pace this estimation would take about "
+                                             f"{max(1, round(projected / 60))} minutes; the web tool allows "
+                                             f"{max(1, round(max_seconds / 60))}. Try a shorter horizon, fewer "
+                                             "variables or lags, or (state-dependent model) a fixed threshold.")
                 elif msg[0] == "result":
                     return msg[1]
                 else:

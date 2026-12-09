@@ -126,7 +126,8 @@ def _close(got, want, path: str) -> None:
     assert ok, f"{path} differs from MATLAB beyond {EXACT_RTOL_OF_SCALE:g} of its scale"
 
 
-@pytest.mark.parametrize("name", ["regimes_nz", "regimes_fixed_value"])
+# Two quick cases: an estimated threshold (with its grid) and a fixed one
+@pytest.mark.parametrize("name", ["regimes_two_responses", "regimes_fixed_value"])
 def test_api_run_matches_matlab(lib_path, name):
     fx = RegimesFixture.load(FIXTURES / f"{name}.json")
     assert fx.settings[9:11] == [BURN_IN, KEEP], f"{name} must use the web tool's draws"
