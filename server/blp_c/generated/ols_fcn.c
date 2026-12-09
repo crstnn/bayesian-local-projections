@@ -64,7 +64,7 @@ void minus(emxArray_real_T *in1, const emxArray_real_T *in2)
 double ols_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
                emxArray_real_T *b, emxArray_real_T *u, emxArray_real_T *se)
 {
-  static rtEqualityCheckInfo b_emlrtECI = {
+  static rtEqualityCheckInfo cb_emlrtECI = {
       1,        /* nDims */
       19,       /* lineNo */
       "ols_fcn" /* fName */
@@ -168,7 +168,7 @@ double ols_fcn(const emxArray_real_T *y, const emxArray_real_T *x,
   c_mtimes(b_x, d_y, u);
   b_loop_ub = y->size[0];
   if ((y->size[0] != u->size[0]) && ((y->size[0] != 1) && (u->size[0] != 1))) {
-    emlrtDimSizeImpxCheckR2021b(y->size[0], u->size[0], &b_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(y->size[0], u->size[0], &cb_emlrtECI);
   }
   if (y->size[0] == u->size[0]) {
     loop_ub = u->size[0];

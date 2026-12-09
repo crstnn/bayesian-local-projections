@@ -17,12 +17,12 @@
 #include <string.h>
 
 /* Function Declarations */
-static void x_rtErrorWithMessageID(const char *r, const char *aFcnName,
-                                   int aLineNum);
+static void nb_rtErrorWithMessageID(const char *r, const char *aFcnName,
+                                    int aLineNum);
 
 /* Function Definitions */
-static void x_rtErrorWithMessageID(const char *r, const char *aFcnName,
-                                   int aLineNum)
+static void nb_rtErrorWithMessageID(const char *r, const char *aFcnName,
+                                    int aLineNum)
 {
   fprintf(stderr,
           "The loop variable of class %.*s might overflow on the last "
@@ -37,11 +37,11 @@ static void x_rtErrorWithMessageID(const char *r, const char *aFcnName,
 
 void eml_int_forloop_overflow_error(void)
 {
-  static rtRunTimeErrorInfo n_emlrtRTEI = {
+  static rtRunTimeErrorInfo fb_emlrtRTEI = {
       11,                              /* lineNo */
       "eml_int_forloop_overflow_error" /* fName */
   };
-  x_rtErrorWithMessageID("int32", n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+  nb_rtErrorWithMessageID("int32", fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
 }
 
 /* End of code generation (eml_int_forloop_overflow_error.c) */

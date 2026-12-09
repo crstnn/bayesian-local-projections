@@ -27,6 +27,8 @@ extern "C" {
 /* Function Declarations */
 void b_indexShapeCheck(const int matrixSize[2], const int indexSize[2]);
 
+void c_indexShapeCheck(const int matrixSize[2], int indexSize);
+
 void indexShapeCheck(int matrixSize, const int indexSize[2]);
 
 #ifdef __cplusplus

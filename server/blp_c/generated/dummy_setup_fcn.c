@@ -29,47 +29,47 @@ void dummy_setup_fcn(const emxArray_real_T *dummies,
                      emxArray_real_T *dummies_all, bool dummy_eq_data[],
                      int dummy_eq_size[2])
 {
-  static rtBoundsCheckInfo n_emlrtBCI = {
+  static rtBoundsCheckInfo oc_emlrtBCI = {
       27,               /* lineNo */
       "m1",             /* aName */
       "dummy_setup_fcn" /* fName */
   };
-  static rtBoundsCheckInfo o_emlrtBCI = {
+  static rtBoundsCheckInfo pc_emlrtBCI = {
       62,               /* lineNo */
       "dummies",        /* aName */
       "dummy_setup_fcn" /* fName */
   };
-  static rtBoundsCheckInfo p_emlrtBCI = {
+  static rtBoundsCheckInfo qc_emlrtBCI = {
       63,               /* lineNo */
       "m",              /* aName */
       "dummy_setup_fcn" /* fName */
   };
-  static rtBoundsCheckInfo q_emlrtBCI = {
+  static rtBoundsCheckInfo rc_emlrtBCI = {
       50,                /* lineNo */
       "dummy_equations", /* aName */
       "dummy_setup_fcn"  /* fName */
   };
-  static rtBoundsCheckInfo r_emlrtBCI = {
+  static rtBoundsCheckInfo sc_emlrtBCI = {
       53,                /* lineNo */
       "dummy_equations", /* aName */
       "dummy_setup_fcn"  /* fName */
   };
-  static rtBoundsCheckInfo s_emlrtBCI = {
+  static rtBoundsCheckInfo tc_emlrtBCI = {
       53,               /* lineNo */
       "m",              /* aName */
       "dummy_setup_fcn" /* fName */
   };
-  static rtBoundsCheckInfo t_emlrtBCI = {
+  static rtBoundsCheckInfo uc_emlrtBCI = {
       53,               /* lineNo */
       "m",              /* aName */
       "dummy_setup_fcn" /* fName */
   };
-  static rtBoundsCheckInfo u_emlrtBCI = {
+  static rtBoundsCheckInfo vc_emlrtBCI = {
       50,                /* lineNo */
       "dummy_equations", /* aName */
       "dummy_setup_fcn"  /* fName */
   };
-  static rtDoubleCheckInfo d_emlrtDCI = {
+  static rtDoubleCheckInfo g_emlrtDCI = {
       53,               /* lineNo */
       "dummy_setup_fcn" /* fName */
   };
@@ -146,7 +146,7 @@ void dummy_setup_fcn(const emxArray_real_T *dummies,
         memset(&m1_data[0], 0, (unsigned int)loop_ub * sizeof(bool));
       }
       if ((int)N < 1) {
-        rtDynamicBoundsError(1, 1, (int)N, &n_emlrtBCI);
+        rtDynamicBoundsError(1, 1, (int)N, &oc_emlrtBCI);
       }
       m1_data[0] = true;
       c_loop_ub = dummies_all->size[0] * dummies_all->size[1];
@@ -289,7 +289,7 @@ void dummy_setup_fcn(const emxArray_real_T *dummies,
             for (i = 0; i < b_loop_ub; i++) {
               double d;
               if (i + 1 > sizes_idx_0) {
-                rtDynamicBoundsError(i + 1, 1, sizes_idx_0, &q_emlrtBCI);
+                rtDynamicBoundsError(i + 1, 1, sizes_idx_0, &rc_emlrtBCI);
               }
               d = dummy_equations_data[i];
               if (d > N) {
@@ -297,7 +297,7 @@ void dummy_setup_fcn(const emxArray_real_T *dummies,
               } else {
                 double y;
                 if (i + 1 > sizes_idx_0) {
-                  rtDynamicBoundsError(i + 1, 1, sizes_idx_0, &u_emlrtBCI);
+                  rtDynamicBoundsError(i + 1, 1, sizes_idx_0, &vc_emlrtBCI);
                 }
                 y = d;
                 if (fabs(d) < 4.503599627370496E+15) {
@@ -314,16 +314,16 @@ void dummy_setup_fcn(const emxArray_real_T *dummies,
                 }
               }
               if (i + 1 > sizes_idx_0) {
-                rtDynamicBoundsError(i + 1, 1, sizes_idx_0, &r_emlrtBCI);
+                rtDynamicBoundsError(i + 1, 1, sizes_idx_0, &sc_emlrtBCI);
               }
               if (d != (int)floor(d)) {
-                rtIntegerError(d, &d_emlrtDCI);
+                rtIntegerError(d, &g_emlrtDCI);
               }
               if (((int)d < 1) || ((int)d > (int)N)) {
-                rtDynamicBoundsError((int)d, 1, (int)N, &s_emlrtBCI);
+                rtDynamicBoundsError((int)d, 1, (int)N, &tc_emlrtBCI);
               }
               if (i + 1 > b_loop_ub) {
-                rtDynamicBoundsError(i + 1, 1, b_loop_ub, &t_emlrtBCI);
+                rtDynamicBoundsError(i + 1, 1, b_loop_ub, &uc_emlrtBCI);
               }
               m_data[((int)d + m_size[0] * i) - 1] = true;
             }
@@ -373,7 +373,7 @@ void dummy_setup_fcn(const emxArray_real_T *dummies,
         for (b_i = 0; b_i < b_loop_ub; b_i++) {
           if (input_sizes_idx_1 > dummies->size[1] - 1) {
             rtDynamicBoundsError(input_sizes_idx_1, 0, dummies->size[1] - 1,
-                                 &o_emlrtBCI);
+                                 &pc_emlrtBCI);
           }
           dummies_all_data[b_i + varargin_2->size[0] * i] =
               dummies_data[b_i + dummies->size[0] * input_sizes_idx_1];
@@ -443,7 +443,7 @@ void dummy_setup_fcn(const emxArray_real_T *dummies,
           input_sizes_idx_1 = b_tmp_data[i];
           if (input_sizes_idx_1 > m_size[1] - 1) {
             rtDynamicBoundsError(input_sizes_idx_1, 0, m_size[1] - 1,
-                                 &p_emlrtBCI);
+                                 &qc_emlrtBCI);
           }
           varargin_2_data[b_i + b_loop_ub * i] =
               m_data[b_i + m_size[0] * input_sizes_idx_1];

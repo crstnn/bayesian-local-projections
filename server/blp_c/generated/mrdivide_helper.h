@@ -25,6 +25,9 @@ extern "C" {
 #endif
 
 /* Function Declarations */
+void b_mrdiv(const double A_data[], int A_size, const double B_data[],
+             int B_size, double Y_data[], int Y_size[2]);
+
 void mrdiv(double A, const double B_data[], const int B_size[2],
            double Y_data[], int Y_size[2]);
 

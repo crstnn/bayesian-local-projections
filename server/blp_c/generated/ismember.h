@@ -13,6 +13,7 @@
 #define ISMEMBER_H
 
 /* Include files */
+#include "blp_webtool_entry_types.h"
 #include "rtwtypes.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -25,6 +26,10 @@ extern "C" {
 #endif
 
 /* Function Declarations */
+bool b_isMember(double a);
+
+void c_isMember(const emxArray_real_T *a, emxArray_boolean_T *tf);
+
 int isMember(const double a_data[], int a_size, bool tf_data[]);
 
 #ifdef __cplusplus

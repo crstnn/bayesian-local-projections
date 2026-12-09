@@ -30,6 +30,8 @@ void merge_block(emxArray_int32_T *idx, emxArray_real_T *x, int offset, int n,
                  int preSortLevel, emxArray_int32_T *iwork,
                  emxArray_real_T *xwork);
 
+void sortIdx(const emxArray_real_T *x, emxArray_int32_T *idx);
+
 #ifdef __cplusplus
 }
 #endif

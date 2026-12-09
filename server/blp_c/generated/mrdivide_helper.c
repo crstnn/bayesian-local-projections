@@ -21,6 +21,24 @@
 #include <string.h>
 
 /* Function Definitions */
+void b_mrdiv(const double A_data[], int A_size, const double B_data[],
+             int B_size, double Y_data[], int Y_size[2])
+{
+  if ((A_size == 0) || (B_size == 0)) {
+    int loop_ub;
+    Y_size[0] = A_size;
+    Y_size[1] = B_size;
+    loop_ub = A_size * B_size;
+    if (loop_ub - 1 >= 0) {
+      Y_data[0] = 0.0;
+    }
+  } else {
+    Y_size[0] = 1;
+    Y_size[1] = 1;
+    Y_data[0] = A_data[0] / B_data[0];
+  }
+}
+
 void mrdiv(double A, const double B_data[], const int B_size[2],
            double Y_data[], int Y_size[2])
 {

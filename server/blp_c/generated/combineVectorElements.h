@@ -28,6 +28,8 @@ extern "C" {
 /* Function Declarations */
 double b_combineVectorElements(const emxArray_real_T *x);
 
+int c_combineVectorElements(const emxArray_boolean_T *x);
+
 void combineVectorElements(const emxArray_real_T *x, emxArray_real_T *y);
 
 #ifdef __cplusplus

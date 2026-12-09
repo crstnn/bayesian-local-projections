@@ -30,6 +30,8 @@ extern void b_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 extern void c_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
+extern void eb_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+
 extern void emlrtDimSizeImpxCheckR2021b(const int aDim1, const int aDim2,
                                         const rtEqualityCheckInfo *aInfo);
 
@@ -47,7 +49,16 @@ extern void k_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 extern void n_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
+extern void o_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+
+extern void q_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+
+extern void r_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+
 extern void rtAddSizeString(char *aBuf, const int aDim);
+
+extern void rtDimSizeGeqError(const int aDim2,
+                              const rtEqualityCheckInfo *aInfo);
 
 extern void rtDynamicBoundsError(int aIndexValue, int aLoBound, int aHiBound,
                                  const rtBoundsCheckInfo *aInfo);
@@ -78,10 +89,14 @@ extern void rtSubAssignSizeCheck(const int *aDims1, const int aNDims1,
 
 extern double rt_powd_snf(double u0, double u1);
 
-extern void u_rtErrorWithMessageID(const char *r, const char *aFcnName,
+extern double rt_roundd_snf(double u);
+
+extern void v_rtErrorWithMessageID(const char *r, const char *aFcnName,
                                    int aLineNum);
 
-extern void v_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+extern void w_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+
+extern void x_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 #ifdef __cplusplus
 }

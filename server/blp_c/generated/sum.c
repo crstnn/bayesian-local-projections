@@ -23,11 +23,11 @@
 void b_sum(const double x_data[], const int x_size[2], double y_data[],
            int y_size[2])
 {
-  static rtRunTimeErrorInfo n_emlrtRTEI = {
+  static rtRunTimeErrorInfo fb_emlrtRTEI = {
       76,       /* lineNo */
       "sumprod" /* fName */
   };
-  static rtRunTimeErrorInfo o_emlrtRTEI = {
+  static rtRunTimeErrorInfo gb_emlrtRTEI = {
       46,       /* lineNo */
       "sumprod" /* fName */
   };
@@ -37,10 +37,10 @@ void b_sum(const double x_data[], const int x_size[2], double y_data[],
   int i;
   int loop_ub;
   if (((x_size[0] != 1) || (x_size[1] != 1)) && (x_size[0] == 1)) {
-    b_rtErrorWithMessageID(o_emlrtRTEI.fName, o_emlrtRTEI.lineNo);
+    b_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
   }
   if ((x_size[0] == 0) && (x_size[1] == 0)) {
-    v_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    w_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
   }
   b_x_data.data = (double *)&x_data[0];
   b_x_data.size = (int *)&x_size[0];
@@ -59,15 +59,73 @@ void b_sum(const double x_data[], const int x_size[2], double y_data[],
   emxFree_real_T(&r);
 }
 
-double c_sum(const double x_data[], const int x_size[2])
+double c_sum(const emxArray_real_T *x)
 {
-  emxArray_real_T b_x_data;
-  b_x_data.data = (double *)&x_data[0];
-  b_x_data.size = (int *)&x_size[0];
-  b_x_data.allocatedSize = -1;
-  b_x_data.numDimensions = 2;
-  b_x_data.canFreeData = false;
-  return b_combineVectorElements(&b_x_data);
+  return b_combineVectorElements(x);
+}
+
+void d_sum(const emxArray_real_T *x, double y_data[], int y_size[2])
+{
+  const double *x_data;
+  int b_k;
+  int k;
+  int xi;
+  x_data = x->data;
+  if ((x->size[0] == 0) || (x->size[1] == 0)) {
+    int xblockoffset;
+    y_size[0] = 1;
+    y_size[1] = x->size[1];
+    xblockoffset = x->size[1];
+    if (xblockoffset - 1 >= 0) {
+      memset(&y_data[0], 0, (unsigned int)xblockoffset * sizeof(double));
+    }
+  } else {
+    int firstBlockLength;
+    int i;
+    int lastBlockLength;
+    int nblocks;
+    i = x->size[1];
+    y_size[0] = 1;
+    y_size[1] = x->size[1];
+    if (x->size[0] <= 1024) {
+      firstBlockLength = x->size[0];
+      lastBlockLength = 0;
+      nblocks = 1;
+    } else {
+      firstBlockLength = 1024;
+      nblocks = (int)((unsigned int)x->size[0] >> 10);
+      lastBlockLength = x->size[0] - (nblocks << 10);
+      if (lastBlockLength > 0) {
+        nblocks++;
+      } else {
+        lastBlockLength = 1024;
+      }
+    }
+    for (xi = 0; xi < i; xi++) {
+      int xpageoffset;
+      xpageoffset = xi * x->size[0];
+      y_data[xi] = x_data[xpageoffset];
+      for (k = 2; k <= firstBlockLength; k++) {
+        y_data[xi] += x_data[(xpageoffset + k) - 1];
+      }
+      for (k = 2; k <= nblocks; k++) {
+        double bsum;
+        int hi;
+        int xblockoffset;
+        xblockoffset = xpageoffset + ((k - 1) << 10);
+        bsum = x_data[xblockoffset];
+        if (k == nblocks) {
+          hi = lastBlockLength;
+        } else {
+          hi = 1024;
+        }
+        for (b_k = 2; b_k <= hi; b_k++) {
+          bsum += x_data[(xblockoffset + b_k) - 1];
+        }
+        y_data[xi] += bsum;
+      }
+    }
+  }
 }
 
 double sum(const emxArray_real_T *x)

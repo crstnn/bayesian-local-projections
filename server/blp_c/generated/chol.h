@@ -28,6 +28,8 @@ extern "C" {
 /* Function Declarations */
 void b_chol(emxArray_real_T *A);
 
+void c_chol(double *A);
+
 int chol(emxArray_real_T *A, int *jmax);
 
 #ifdef __cplusplus

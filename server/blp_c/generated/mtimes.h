@@ -36,8 +36,7 @@ void e_mtimes(emxArray_real_T *A, emxArray_real_T *B, emxArray_real_T *C);
 
 void f_mtimes(emxArray_real_T *A, emxArray_real_T *B, emxArray_real_T *C);
 
-void g_mtimes(emxArray_real_T *A, const double B_data[], const int B_size[2],
-              emxArray_real_T *C);
+void g_mtimes(emxArray_real_T *A, const emxArray_real_T *B, emxArray_real_T *C);
 
 void mtimes(emxArray_real_T *A, emxArray_real_T *B, emxArray_real_T *C);
 

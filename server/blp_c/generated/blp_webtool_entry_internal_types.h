@@ -19,13 +19,13 @@
 /* Custom Header Code */
 #include "blp_progress.h"
 /* Type Definitions */
-#ifndef typedef_e_struct_T
-#define typedef_e_struct_T
+#ifndef typedef_h_struct_T
+#define typedef_h_struct_T
 typedef struct {
   emxArray_real_T_2 norm_sign;
   double l;
-} e_struct_T;
-#endif /* typedef_e_struct_T */
+} h_struct_T;
+#endif /* typedef_h_struct_T */
 
 #endif
 /* End of code generation (blp_webtool_entry_internal_types.h) */

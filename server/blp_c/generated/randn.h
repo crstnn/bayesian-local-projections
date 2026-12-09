@@ -26,6 +26,8 @@ extern "C" {
 #endif
 
 /* Function Declarations */
+double b_randn(void);
+
 void randn(double varargin_1, emxArray_real_T *r);
 
 #ifdef __cplusplus

@@ -62,7 +62,7 @@ void b_diag(const emxArray_real_T *v, emxArray_real_T *d)
 
 void diag(const emxArray_real_T *v, emxArray_real_T *d)
 {
-  static rtRunTimeErrorInfo n_emlrtRTEI = {
+  static rtRunTimeErrorInfo fb_emlrtRTEI = {
       103,   /* lineNo */
       "diag" /* fName */
   };
@@ -81,7 +81,7 @@ void diag(const emxArray_real_T *v, emxArray_real_T *d)
     int u0;
     int u1;
     if ((v->size[0] == 1) || (v->size[1] == 1)) {
-      l_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+      l_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
     }
     u0 = v->size[0];
     u1 = v->size[1];

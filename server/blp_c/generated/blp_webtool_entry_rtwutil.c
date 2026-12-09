@@ -45,6 +45,16 @@ void c_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
   abort();
 }
 
+void eb_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+{
+  fprintf(stderr, "Assertion failed.");
+  fprintf(stderr, "\n");
+  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
+  fprintf(stderr, "\n");
+  fflush(stderr);
+  abort();
+}
+
 void emlrtDimSizeImpxCheckR2021b(const int aDim1, const int aDim2,
                                  const rtEqualityCheckInfo *aInfo)
 {
@@ -126,6 +136,40 @@ void n_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
   abort();
 }
 
+void o_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+{
+  fprintf(stderr, "Size argument must be an integer in the range: %d to %d.",
+          MIN_int32_T, MAX_int32_T);
+  fprintf(stderr, "\n");
+  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
+  fprintf(stderr, "\n");
+  fflush(stderr);
+  abort();
+}
+
+void q_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+{
+  fprintf(stderr, "To RESHAPE the number of elements must not change.");
+  fprintf(stderr, "\n");
+  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
+  fprintf(stderr, "\n");
+  fflush(stderr);
+  abort();
+}
+
+void r_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+{
+  fprintf(stderr,
+          "To RESHAPE the number of elements must not change, and if the input "
+          "is empty, the maximum dimension length cannot be increased u"
+          "nless the output size is fixed.");
+  fprintf(stderr, "\n");
+  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
+  fprintf(stderr, "\n");
+  fflush(stderr);
+  abort();
+}
+
 void rtAddSizeString(char *aBuf, const int aDim)
 {
   char dimStr[1024];
@@ -133,6 +177,18 @@ void rtAddSizeString(char *aBuf, const int aDim)
   if (strlen(&aBuf[0]) + strlen(&dimStr[0]) < 1024) {
     strcat(aBuf, dimStr);
   }
+}
+
+void rtDimSizeGeqError(const int aDim2, const rtEqualityCheckInfo *aInfo)
+{
+  fprintf(stderr,
+          "Size overflow error on dimension %d: upper bound is %d, but actual "
+          "size is %d.",
+          aInfo->nDims, 2, aDim2);
+  fprintf(stderr, "\n");
+  rtReportErrorLocation(aInfo->fName, aInfo->lineNo);
+  fflush(stderr);
+  abort();
 }
 
 void rtDynamicBoundsError(int aIndexValue, int aLoBound, int aHiBound,
@@ -326,7 +382,24 @@ double rt_powd_snf(double u0, double u1)
   return y;
 }
 
-void u_rtErrorWithMessageID(const char *r, const char *aFcnName, int aLineNum)
+double rt_roundd_snf(double u)
+{
+  double y;
+  if (fabs(u) < 4.503599627370496E+15) {
+    if (u >= 0.5) {
+      y = floor(u + 0.5);
+    } else if (u > -0.5) {
+      y = u * 0.0;
+    } else {
+      y = ceil(u - 0.5);
+    }
+  } else {
+    y = u;
+  }
+  return y;
+}
+
+void v_rtErrorWithMessageID(const char *r, const char *aFcnName, int aLineNum)
 {
   fprintf(stderr,
           "Domain error. To compute complex results from real x, use "
@@ -339,10 +412,20 @@ void u_rtErrorWithMessageID(const char *r, const char *aFcnName, int aLineNum)
   abort();
 }
 
-void v_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+void w_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "If the input is a variable-size array, it cannot be 0-by-0 "
                   "at run time.");
+  fprintf(stderr, "\n");
+  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
+  fprintf(stderr, "\n");
+  fflush(stderr);
+  abort();
+}
+
+void x_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+{
+  fprintf(stderr, "Size vector elements should be nonnegative.");
   fprintf(stderr, "\n");
   fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
   fprintf(stderr, "\n");

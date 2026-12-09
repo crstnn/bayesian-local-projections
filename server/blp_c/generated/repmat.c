@@ -11,6 +11,7 @@
 
 /* Include files */
 #include "repmat.h"
+#include "blp_webtool_entry_data.h"
 #include "blp_webtool_entry_emxutil.h"
 #include "blp_webtool_entry_rtwutil.h"
 #include "blp_webtool_entry_types.h"
@@ -18,38 +19,118 @@
 #include "rt_nonfinite.h"
 #include "rt_nonfinite.h"
 #include <math.h>
-#include <stdio.h>
 #include <string.h>
 
-/* Function Declarations */
-static void o_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+/* Variable Definitions */
+static rtDoubleCheckInfo b_emlrtDCI = {
+    37,      /* lineNo */
+    "repmat" /* fName */
+};
 
 /* Function Definitions */
-static void o_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+void b_repmat(double varargin_1, double varargin_2, emxArray_cell_wrap_0 *b)
 {
-  fprintf(stderr, "Size argument must be an integer in the range: %d to %d.",
-          MIN_int32_T, MAX_int32_T);
-  fprintf(stderr, "\n");
-  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
-  fprintf(stderr, "\n");
-  fflush(stderr);
-  abort();
+  cell_wrap_0 *b_data;
+  double d;
+  int i;
+  int i1;
+  int ibtile;
+  int itilerow;
+  int jtilecol;
+  if ((varargin_1 != floor(varargin_1)) || rtIsInf(varargin_1) ||
+      (varargin_1 < -2.147483648E+9) || (varargin_1 > 2.147483647E+9)) {
+    o_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
+  }
+  if (varargin_1 <= 0.0) {
+    d = 0.0;
+  } else {
+    d = varargin_1;
+  }
+  if (varargin_2 <= 0.0) {
+    d = 0.0;
+  } else {
+    d *= varargin_2;
+  }
+  if (!(d <= 2.147483647E+9)) {
+    n_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
+  }
+  if (!(varargin_1 >= 0.0)) {
+    rtNonNegativeError(varargin_1, &b_emlrtDCI);
+  }
+  i = (int)varargin_1;
+  ibtile = b->size[0] * b->size[1];
+  b->size[0] = (int)varargin_1;
+  i1 = (int)varargin_2;
+  b->size[1] = (int)varargin_2;
+  emxEnsureCapacity_cell_wrap_0(b, ibtile);
+  b_data = b->data;
+  if (((int)varargin_1 != 0) && !(varargin_2 == 0.0)) {
+    for (jtilecol = 0; jtilecol < i1; jtilecol++) {
+      ibtile = jtilecol * (int)varargin_1;
+      if ((int)varargin_1 > 2147483646) {
+        eml_int_forloop_overflow_error();
+      }
+      for (itilerow = 0; itilerow < i; itilerow++) {
+        int i2;
+        i2 = ibtile + itilerow;
+        b_data[i2].f1->size[0] = 0;
+        b_data[i2].f1->size[1] = 0;
+      }
+    }
+  }
+}
+
+void c_repmat(double varargin_1, double varargin_2, emxArray_cell_wrap_21 *b)
+{
+  cell_wrap_21 *b_data;
+  double d;
+  int i;
+  int i1;
+  int ibtile;
+  int itilerow;
+  int jtilecol;
+  if ((varargin_1 != floor(varargin_1)) || rtIsInf(varargin_1) ||
+      (varargin_1 < -2.147483648E+9) || (varargin_1 > 2.147483647E+9)) {
+    o_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
+  }
+  if (varargin_1 <= 0.0) {
+    d = 0.0;
+  } else {
+    d = varargin_1;
+  }
+  if (varargin_2 <= 0.0) {
+    d = 0.0;
+  } else {
+    d *= varargin_2;
+  }
+  if (!(d <= 2.147483647E+9)) {
+    n_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
+  }
+  if (!(varargin_1 >= 0.0)) {
+    rtNonNegativeError(varargin_1, &b_emlrtDCI);
+  }
+  i = (int)varargin_1;
+  ibtile = b->size[0] * b->size[1];
+  b->size[0] = (int)varargin_1;
+  i1 = (int)varargin_2;
+  b->size[1] = (int)varargin_2;
+  emxEnsureCapacity_cell_wrap_21(b, ibtile);
+  b_data = b->data;
+  if (((int)varargin_1 != 0) && !(varargin_2 == 0.0)) {
+    for (jtilecol = 0; jtilecol < i1; jtilecol++) {
+      ibtile = jtilecol * (int)varargin_1;
+      if ((int)varargin_1 > 2147483646) {
+        eml_int_forloop_overflow_error();
+      }
+      for (itilerow = 0; itilerow < i; itilerow++) {
+        b_data[ibtile + itilerow].f1->size[0] = 0;
+      }
+    }
+  }
 }
 
 void repmat(const emxArray_real_T *a, double varargin_2, emxArray_real_T *b)
 {
-  static rtDoubleCheckInfo d_emlrtDCI = {
-      37,      /* lineNo */
-      "repmat" /* fName */
-  };
-  static rtRunTimeErrorInfo n_emlrtRTEI = {
-      58,                  /* lineNo */
-      "assertValidSizeArg" /* fName */
-  };
-  static rtRunTimeErrorInfo o_emlrtRTEI = {
-      64,                  /* lineNo */
-      "assertValidSizeArg" /* fName */
-  };
   const double *a_data;
   double d;
   double *b_data;
@@ -61,7 +142,7 @@ void repmat(const emxArray_real_T *a, double varargin_2, emxArray_real_T *b)
   a_data = a->data;
   if ((varargin_2 != floor(varargin_2)) || rtIsInf(varargin_2) ||
       (varargin_2 < -2.147483648E+9) || (varargin_2 > 2.147483647E+9)) {
-    o_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    o_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
   }
   if (varargin_2 <= 0.0) {
     d = 0.0;
@@ -69,10 +150,10 @@ void repmat(const emxArray_real_T *a, double varargin_2, emxArray_real_T *b)
     d = varargin_2;
   }
   if (!(d <= 2.147483647E+9)) {
-    n_rtErrorWithMessageID(o_emlrtRTEI.fName, o_emlrtRTEI.lineNo);
+    n_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
   }
   if (!(varargin_2 >= 0.0)) {
-    rtNonNegativeError(varargin_2, &d_emlrtDCI);
+    rtNonNegativeError(varargin_2, &b_emlrtDCI);
   }
   i = a->size[0];
   ibtile = b->size[0] * b->size[1];
