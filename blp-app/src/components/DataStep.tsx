@@ -14,13 +14,13 @@ import { assembleDataset, GAP_NOTE, seriesFromColumn } from '../model/assemble';
 import { AnimatedList, FadeIn } from './Motion';
 import { parseTable, type Table } from '../model/csv';
 import { gridRows } from '../model/gridRows';
-import { MAX_CONTROLS, MAX_RESPONSES } from '../model/options';
+import { defaultRegimeOptions, MAX_CONTROLS, MAX_RESPONSES } from '../model/options';
 import type { Outlier } from '../model/outliers';
 import { parsePeriod } from '../model/periods';
 import {
   columnRoles, newSpec, orderedSpecs, renameColumn, setColumnRole, sourceLabel, syncSpecsToTable, type ColumnRole,
 } from '../model/sources';
-import type { Dataset, Frequency, Identification, ImpactSign, Role, SeriesSpec, Transform } from '../types';
+import type { Dataset, Frequency, ImpactSign, ModelOptions, Role, SeriesSpec, Transform } from '../types';
 import FredDialog, { type FredChoice } from './FredDialog';
 import { LoadBoundary, lazyWithRetry } from './LoadBoundary';
 import type { FredGridColumn, GridActions } from './InputGrid';
@@ -47,18 +47,29 @@ export interface DataState {
 }
 
 
-/** The New Zealand application in the original run script: the Romer-Romer type
- * shock proxies for the OCR; world variables are block exogenous controls. */
+/** The New Zealand applications in the original run scripts: the Romer-Romer
+ * type shock proxies for the OCR; world variables are block exogenous controls.
+ * The linear example leaves the debt series out; the state-dependent one uses
+ * it as the transition variable (BLP_Gibbs_regimes_NZ_run.m). */
+const NZ_ROLES: Record<string, ColumnRole> = {
+  RR_shock: 'shock', OCR: 'response', GDP: 'response', Inflation: 'response', TWI: 'response',
+  World_IP: 'control', Oil: 'control', Commodities: 'control', Debt: 'unused',
+};
 const NZ_EXAMPLE = {
   url: `${import.meta.env.BASE_URL}examples/nz_quarterly.csv`,
-  roles: { RR_shock: 'shock', OCR: 'response', GDP: 'response', Inflation: 'response', TWI: 'response',
-           World_IP: 'control', Oil: 'control', Commodities: 'control' } as Record<string, Role>,
-  units: { OCR: 'ppts', GDP: 'log', Inflation: 'ppts', TWI: 'log' } as Record<string, string>,
+  units: { OCR: 'ppts', GDP: 'log', Inflation: 'ppts', TWI: 'log', Debt: '% of GDP' } as Record<string, string>,
   signs: { OCR: 1, GDP: -1, Inflation: -1, TWI: 1 } as Record<string, ImpactSign>,
   proxied: 'OCR',
-  // As in the run script: unit-normalized, with Covid dummies in the GDP equation
-  identification: 'normalize' as Identification,
   outliers: [{ period: '2020Q2', responses: ['GDP'] }, { period: '2020Q3', responses: ['GDP'] }],
+};
+// As in the run scripts: unit-normalized, with Covid dummies in the GDP equation
+const NZ_LINEAR = { roles: NZ_ROLES, options: { identification: 'normalize', piger_stockwell: false } as Partial<ModelOptions> };
+const NZ_REGIMES = {
+  roles: { ...NZ_ROLES, Debt: 'transition' } as Record<string, ColumnRole>,
+  // Long differences, and the threshold starting at 0 with the prior centred at 0 (a gap)
+  options: { identification: 'normalize', piger_stockwell: true,
+             regimes: { ...defaultRegimeOptions(), threshold: 'value', threshold_value: 0, prior_centre: 'value',
+                        prior_centre_value: 0 } } as Partial<ModelOptions>,
 };
 
 export function roleProblems(specs: SeriesSpec[], proxiedKey: string | null): string[] {
@@ -67,8 +78,12 @@ export function roleProblems(specs: SeriesSpec[], proxiedKey: string | null): st
   if (count('shock') !== 1) problems.push('Mark exactly one series as the shock / proxy.');
   if (count('response') < 1 || count('response') > MAX_RESPONSES) problems.push(`Choose between 1 and ${MAX_RESPONSES} response variables.`);
   if (count('control') > MAX_CONTROLS) problems.push(`Choose at most ${MAX_CONTROLS} block exogenous controls.`);
+  if (count('transition') > 1) problems.push('Mark at most one series as the transition variable.');
   if (proxiedKey && !specs.some((s) => s.key === proxiedKey && s.role === 'response')) {
     problems.push('The proxied variable must be one of the responses.');
+  }
+  if (count('transition') === 1 && !proxiedKey) {
+    problems.push('The state-dependent model needs a proxied response variable: choose Proxied on one of the responses.');
   }
   const names = specs.map((s) => s.name.trim());
   if (names.some((n) => !n)) problems.push('Give every series a name.');
@@ -87,10 +102,10 @@ function nameProblem(name: string, table: Table | null, specs: SeriesSpec[], exc
   return taken ? `There is already a series called '${n}'.` : null;
 }
 
-export default function DataStep({ state, setState, setIdentification }: {
+export default function DataStep({ state, setState, setOptions }: {
   state: DataState; setState: (patch: Partial<DataState>) => void;
-  /** Loading the example or a file sets the response scale to go with it. */
-  setIdentification: (v: Identification) => void;
+  /** Loading an example or a file sets the options that go with it (response scale, ...). */
+  setOptions: (patch: Partial<ModelOptions>) => void;
 }) {
   const [parseError, setParseError] = useState<string | null>(null);
   const [view, setView] = useState<'input' | 'model'>('input');
@@ -119,7 +134,7 @@ export default function DataStep({ state, setState, setIdentification }: {
     // shock); later pastes keep the roles of the columns that are still there.
     // New data starts unnormalized and without the example's outlier dates.
     setSpecs(syncSpecsToTable(specs, next), fresh ? { table: next, outliers: [] } : { table: next });
-    if (fresh) setIdentification('raw');
+    if (fresh) setOptions({ identification: 'raw' });
     setView('input');
   };
 
@@ -214,19 +229,21 @@ export default function DataStep({ state, setState, setIdentification }: {
     setView('input');
   };
 
-  const loadExample = async () => {
+  const loadExample = async (kind: typeof NZ_LINEAR) => {
     try {
       const resp = await fetch(NZ_EXAMPLE.url);
       if (!resp.ok) throw new Error('Could not load the example data.');
       const example = parseTable(await resp.text());
-      const fresh = example.names.map((c) => ({
-        ...newSpec('upload', c, c, NZ_EXAMPLE.roles[c] ?? 'response'), units: NZ_EXAMPLE.units[c] ?? '',
-        impactSign: NZ_EXAMPLE.signs[c] ?? 0,
-      }));
+      const fresh = example.names.flatMap((c) => {
+        const role = kind.roles[c] ?? 'unused';
+        return role === 'unused' ? [] : [{
+          ...newSpec('upload', c, c, role), units: NZ_EXAMPLE.units[c] ?? '', impactSign: NZ_EXAMPLE.signs[c] ?? 0,
+        }];
+      });
       const keyOf = (name: string) => fresh.find((s) => s.name === name)?.key ?? '';
       setState({ frequency: 'q', table: example, specs: fresh, proxiedKey: keyOf(NZ_EXAMPLE.proxied) || null,
                  outliers: NZ_EXAMPLE.outliers.map((o) => ({ period: o.period, responses: o.responses.map(keyOf) })) });
-      setIdentification(NZ_EXAMPLE.identification);
+      setOptions(kind.options);
       setParseError(null);
       setView('input');
     } catch (e) {
@@ -257,7 +274,10 @@ export default function DataStep({ state, setState, setIdentification }: {
       <Button variant="contained" disableElevation startIcon={<UploadFileIcon />} onClick={() => fileRef.current?.click()}>
         Upload CSV
       </Button>
-      <Button variant="outlined" onClick={() => { void starters.current.loadExample(); }}>Load the NZ example</Button>
+      <Button variant="outlined" onClick={() => { void starters.current.loadExample(NZ_LINEAR); }}>Load the NZ example</Button>
+      <Button variant="outlined" onClick={() => { void starters.current.loadExample(NZ_REGIMES); }}>
+        NZ state-dependent example
+      </Button>
       <Button startIcon={<PublicIcon />} onClick={() => setFredOpen(true)}>Start from FRED</Button>
     </Stack>
   ), []);
@@ -276,6 +296,7 @@ export default function DataStep({ state, setState, setIdentification }: {
 
   const problems = roleProblems(specs, proxiedKey);
   const blocked = problems.length > 0;
+  const transition = specs.find((s) => s.role === 'transition');
 
   // Everything else (transforms, alignment, sample) is recomputed here on
   // every change, so there is no load step.
@@ -329,7 +350,8 @@ export default function DataStep({ state, setState, setIdentification }: {
       : dateError ?? assembled.error
         ? 'These series can\'t be combined yet: see the message below.'
         : hasData
-        ? `Choose a role for each series in the table: 1 shock, 1 to ${MAX_RESPONSES} responses, up to ${MAX_CONTROLS} controls.`
+        ? `Choose a role for each series in the table: 1 shock, 1 to ${MAX_RESPONSES} responses, up to ${MAX_CONTROLS} `
+          + 'controls, and optionally a transition variable for the state-dependent model.'
         : 'Your own series, FRED series, or both, in one table.';
 
   return (
@@ -399,7 +421,7 @@ export default function DataStep({ state, setState, setIdentification }: {
                   )}
                   <Button size="small" onClick={() => {
                     setState({ table: null, specs: [], proxiedKey: null, sampleChosen: false, outliers: [] });
-                    setIdentification('raw');
+                    setOptions({ identification: 'raw' });
                     setParseError(null);
                   }}>
                     Clear all data
@@ -469,7 +491,8 @@ export default function DataStep({ state, setState, setIdentification }: {
         <Collapse in={specs.length === 0}>
           <Typography variant="body2" color="text.secondary" sx={{ pb: 1 }}>
             Choose roles for your columns or add FRED series in the Data panel above. You need 1 shock series, 1
-            to {MAX_RESPONSES} responses and up to {MAX_CONTROLS} block exogenous controls.
+            to {MAX_RESPONSES} responses and up to {MAX_CONTROLS} block exogenous controls. A transition variable
+            (optional) switches to the state-dependent model.
           </Typography>
         </Collapse>
         <AnimatedList>
@@ -497,6 +520,13 @@ export default function DataStep({ state, setState, setIdentification }: {
               Proxied on it for unit-normalized responses, LP-IV and the impact prior.
             </Alert>
           )}
+        </Collapse>
+        <Collapse in={!!transition}>
+          <Alert severity="info" icon={false} sx={{ mt: 1.5 }}>
+            With a transition variable the tool estimates the <b>state-dependent model</b>: responses in two regimes,
+            low and high {transition?.name ?? 'transition variable'}, with a smooth transition between them at a
+            threshold that is estimated or fixed (Specification step). Without one, it estimates the linear model.
+          </Alert>
         </Collapse>
         <AnimatedList gap={1.5} side="top">
           {problems.length > 0 && specs.length > 0 && (
@@ -531,7 +561,9 @@ function roleSummary(specs: SeriesSpec[]): string {
   if (!specs.length) return `1 shock, 1 to ${MAX_RESPONSES} responses, up to ${MAX_CONTROLS} controls.`;
   const n = (r: Role) => specs.filter((s) => s.role === r).length;
   const plural = (k: number, word: string) => `${k} ${word}${k === 1 ? '' : 's'}`;
-  return [plural(n('shock'), 'shock'), plural(n('response'), 'response'), plural(n('control'), 'control')].join(' · ');
+  const parts = [plural(n('shock'), 'shock'), plural(n('response'), 'response'), plural(n('control'), 'control')];
+  if (n('transition')) parts.push('transition variable');
+  return parts.join(' · ');
 }
 
 /** One series in the model: what it is (name, role and source, all set in the

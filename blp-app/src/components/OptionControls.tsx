@@ -18,6 +18,8 @@ interface Props {
    * the gating rules when it uses them, so a temporarily short horizon, say,
    * doesn't overwrite the chosen peak. */
   onChange: (patch: Partial<ModelOptions>) => void;
+  /** A transition variable is chosen: the state-dependent model */
+  regimes?: boolean;
 }
 
 /** A whole-number field that can be edited freely: what's typed stays in the
@@ -61,9 +63,9 @@ function Toggle({ label, help, checked, disabled, onChange }: {
   );
 }
 
-export function SpecificationStep({ options, frequency, onChange }: Props) {
+export function SpecificationStep({ options, frequency, onChange, regimes = false }: Props) {
   const set = onChange;
-  const avail = availability(options);
+  const avail = availability(options, regimes);
   const unit = frequency === 'q' ? 'quarters' : 'months';
   const maxK = SCC_LAGS_LIMIT[frequency];
   const idOptions: { value: Identification; label: string; help: string }[] = [
@@ -101,7 +103,8 @@ export function SpecificationStep({ options, frequency, onChange }: Props) {
                   help="Long-difference responses with Piger-Stockwell controls (first differences of the response). LP-IV is not available with this option." />
           <Toggle label="Leads and lags of the shock" checked={options.leads} onChange={(v) => set({ leads: v })}
                   help="Controls for serial correlation in the shock series. Switch off if the shock is serially uncorrelated." />
-          <Toggle label="Sign asymmetry" checked={options.sign_asymmetry} onChange={(v) => set({ sign_asymmetry: v })}
+          <Toggle label="Sign asymmetry" checked={options.sign_asymmetry} disabled={avail.signAsymmetry}
+                  onChange={(v) => set({ sign_asymmetry: v })}
                   help="Separate responses to positive and negative shocks." />
         </Stack>
       </Paper>
@@ -128,7 +131,7 @@ export function SpecificationStep({ options, frequency, onChange }: Props) {
 export function DrawsInfo() {
   return (
     <Tooltip enterTouchDelay={0} leaveTouchDelay={4000}
-             title="The web tool runs the linear model with a fixed number of Gibbs draws. For more draws, or the threshold estimation in the paper, download the MATLAB code (link at the top of the page).">
+             title="The web tool runs with a fixed number of Gibbs draws. For more draws, download the MATLAB code (link at the top of the page).">
       <Box component="span" tabIndex={0} aria-label="About the number of draws"
            sx={{ display: 'inline-flex', verticalAlign: 'text-bottom', ml: 0.5, cursor: 'help', color: 'text.secondary' }}>
         <InfoOutlinedIcon sx={{ fontSize: 16 }} />
@@ -137,9 +140,9 @@ export function DrawsInfo() {
   );
 }
 
-export function PriorsStep({ options, frequency, onChange }: Props) {
+export function PriorsStep({ options, frequency, onChange, regimes = false }: Props) {
   const set = onChange;
-  const avail = availability(options);
+  const avail = availability(options, regimes);
   const unit = frequency === 'q' ? 'quarters' : 'months';
   const defaultPeak = Math.min(DEFAULT_PEAK[frequency], options.h_max);
   return (
@@ -176,8 +179,8 @@ export function PriorsStep({ options, frequency, onChange }: Props) {
                 How far the response may move from one horizon to the next: a larger value smooths less.
               </FormHelperText>
             </Collapse>
-            <FormControlLabel value="uninformative" control={<Radio />} label="Uninformative" />
-            <FormHelperText sx={{ mt: -1, ml: 4 }}>Remove the shape prior to see what it contributes.</FormHelperText>
+            <FormControlLabel value="uninformative" control={<Radio />} label="Uninformative" disabled={!!avail.uninformative} />
+            <FormHelperText sx={{ mt: -1, ml: 4 }}>{avail.uninformative ?? 'Remove the shape prior to see what it contributes.'}</FormHelperText>
           </RadioGroup>
         </FormControl>
       </Paper>
@@ -186,7 +189,7 @@ export function PriorsStep({ options, frequency, onChange }: Props) {
           <Toggle label="Impact prior" checked={options.impact_prior} disabled={avail.impactPrior}
                   onChange={(v) => set({ impact_prior: v })}
                   help="Prior that the shock series is on the same scale as the proxied variable on impact (also used for the LP-IV first stage)." />
-          <Toggle label="Simulate from the prior only" checked={options.prior_only}
+          <Toggle label="Simulate from the prior only" checked={options.prior_only} disabled={avail.priorOnly}
                   onChange={(v) => set({ prior_only: v })}
                   help="Show what the priors alone imply for the impulse responses (99% bands), instead of the posterior." />
         </Stack>

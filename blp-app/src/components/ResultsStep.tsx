@@ -8,7 +8,8 @@ import { runParams, track } from '../analytics';
 import { runEstimation, type RunPayload } from '../api';
 import { downloadText, irfRows, serialCorrelationRows, toCsv } from '../model/exports';
 import { chartTokens } from '../theme';
-import type { BlpResult } from '../types';
+import type { BlpResult, RegimesResult } from '../types';
+import RegimesResults from './RegimesResults';
 import { bandTraces, ordinal, PLOT_CONFIG, panelLayout, type BandSeries } from './charts';
 import { LoadBoundary } from './LoadBoundary';
 import { DrawsInfo } from './OptionControls';
@@ -29,7 +30,7 @@ interface Running {
 
 type Status =
   | Running
-  | { kind: 'done'; result: BlpResult }
+  | { kind: 'done'; result: BlpResult | RegimesResult }
   | { kind: 'error'; message: string };
 
 /** Identifies this browser tab to the server, so a run that joins one this tab
@@ -76,7 +77,12 @@ export default function ResultsStep({ payload }: { payload: RunPayload }) {
     );
   }
   if (status.kind === 'error') return <Alert severity="error">{status.message}</Alert>;
-  return <FadeIn id="results"><Results result={status.result} /></FadeIn>;
+  const { result } = status;
+  return (
+    <FadeIn id="results">
+      {'model' in result && result.model === 'regimes' ? <RegimesResults result={result} /> : <Results result={result as BlpResult} />}
+    </FadeIn>
+  );
 }
 
 const ORDINAL = ['', 'next', '2nd', '3rd'];

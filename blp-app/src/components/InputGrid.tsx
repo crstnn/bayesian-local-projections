@@ -57,7 +57,7 @@ const flashKeyframes = (color: string) => ({ from: { backgroundColor: color }, t
 /** A stripe in each role's colour along the top of its columns. */
 function roleStripes(t: Theme): Record<string, { boxShadow: string }> {
   const palette = (t.vars ?? t).palette;
-  return Object.fromEntries((['shock', 'response', 'control'] as const).map((r) => [
+  return Object.fromEntries((['shock', 'response', 'control', 'transition'] as const).map((r) => [
     `& .col-role-${r}`, { boxShadow: `inset 0 3px 0 ${palette[ROLE_COLOR[r].split('.')[0] as 'primary'].main}` },
   ]));
 }

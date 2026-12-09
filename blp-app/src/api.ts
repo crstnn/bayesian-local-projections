@@ -1,5 +1,5 @@
 import type { FredSeries } from './model/assemble';
-import type { BlpResult, Frequency, ModelOptions, RunEvent } from './types';
+import type { BlpResult, Frequency, ModelOptions, RegimeOptions, RegimesResult, RunEvent } from './types';
 
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '')
   ?? 'http://localhost:8080';
@@ -42,10 +42,14 @@ export async function fredObservations(id: string, frequency: Frequency, signal?
   return json(resp);
 }
 
+type LinearOptions = Omit<ModelOptions, 'regimes'>;
+
 export interface RunPayload {
   frequency: Frequency;
   periods: string[];
-  options: ModelOptions;
+  /** The state-dependent model needs a transition variable and its settings */
+  options: (LinearOptions & { model: 'linear' }) | (LinearOptions & { model: 'regimes'; regimes: RegimeOptions });
+  transition?: { name: string; values: number[] };
   proxied_index: number | null;
   shock: { name: string; values: number[] };
   responses: { name: string; units: string; values: number[]; impact_sign: number }[];
@@ -63,7 +67,7 @@ const CAPACITY_BACKOFF = [5, 15, 30, 60];
  * or unreachable, it waits and tries again a few times. */
 export async function runEstimation(payload: RunPayload, onEvent: (e: RunEvent) => void,
                                     signal: AbortSignal, maxResubmits = 2,
-                                    runId: string = crypto.randomUUID()): Promise<BlpResult> {
+                                    runId: string = crypto.randomUUID()): Promise<BlpResult | RegimesResult> {
   let dropped = 0;
   let refused = 0;
   for (;;) {
@@ -104,7 +108,7 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
 /** `runId` stays the same across resubmits of one run, so the server can tell
  * a resubmission joining its own earlier request from someone else's run. */
 async function runOnce(payload: RunPayload, onEvent: (e: RunEvent) => void, signal: AbortSignal,
-                       runId: string): Promise<BlpResult> {
+                       runId: string): Promise<BlpResult | RegimesResult> {
   const resp = await fetch(`${API_BASE}/api/run`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Run-Id': runId },

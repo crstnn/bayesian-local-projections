@@ -14,6 +14,7 @@ import { PriorsStep, SpecificationStep } from './components/OptionControls';
 import Logo from './components/Logo';
 import { FadeIn } from './components/Motion';
 import OutlierDates from './components/OutlierDates';
+import RegimesPanel from './components/RegimesPanel';
 import ResultsStep from './components/ResultsStep';
 import { applyGating, defaultOptions, DEFAULT_H_MAX, DEFAULT_P, DEFAULT_PEAK, SCC_LAGS_LIMIT } from './model/options';
 import { buildRunPayload } from './model/payload';
@@ -48,8 +49,11 @@ export default function App() {
   // `options` holds the choices as made; the gating rules (proxied variable
   // chosen on the Data step, peak within the horizon, ...) apply on use.
   const changeOptions = (patch: Partial<ModelOptions>) => setOptions((o) => ({ ...o, ...patch }));
+  // A transition variable switches to the state-dependent model
+  const transitionSpec = data.specs.find((s) => s.role === 'transition') ?? null;
+  const regimes = !!transitionSpec;
   const effectiveOptions = useMemo(
-    () => applyGating({ ...options, proxied: !!data.proxiedKey }), [options, data.proxiedKey]);
+    () => applyGating({ ...options, proxied: !!data.proxiedKey }, regimes), [options, data.proxiedKey, regimes]);
 
   const dataReady = !!data.dataset && roleProblems(data.specs, data.proxiedKey).length === 0;
   const payload = useMemo(() => {
@@ -68,6 +72,14 @@ export default function App() {
   }, [data.dataset, data.sampleStart, data.sampleEnd]);
   const responses = useMemo(() => data.specs.filter((s) => s.role === 'response').map(({ key, name }) => ({ key, name })),
                             [data.specs]);
+  // The transition variable over the chosen sample (the threshold checks use it)
+  const transition = useMemo(() => {
+    const s = transitionSpec && data.dataset?.series.find((x) => x.id === transitionSpec.key);
+    if (!s || !data.dataset) return null;
+    const i0 = Math.max(0, data.dataset.periods.indexOf(data.sampleStart));
+    const i1 = data.dataset.periods.indexOf(data.sampleEnd);
+    return { name: s.name, values: s.values.slice(i0, i1 >= 0 ? i1 + 1 : undefined) };
+  }, [transitionSpec, data.dataset, data.sampleStart, data.sampleEnd]);
 
   const canOpen = (i: number) => i === 0 || (i < 3 ? dataReady : !!payload);
 
@@ -86,8 +98,9 @@ export default function App() {
               <Box>
                 <Typography variant="h4" component="h1">Bayesian Local Projections</Typography>
                 <Typography variant="body1" color="text.secondary" sx={{ mt: 1, maxWidth: 760 }}>
-                  Impulse responses from linear Bayesian local projections, with smooth shape priors and a control
-                  for serial correlation in the projection errors, and classical local projections for comparison.
+                  Impulse responses from Bayesian local projections, linear or state-dependent, with smooth shape
+                  priors and a control for serial correlation in the projection errors, and classical local
+                  projections for comparison.
                 </Typography>
                 <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 2, flexWrap: 'wrap' }}>
                   <Button component="a" href={PAPER_URL} target="_blank" rel="noopener noreferrer" variant="outlined"
@@ -122,15 +135,21 @@ export default function App() {
 
         <FadeIn id={step}>
           {step === 0 && <DataStep state={data} setState={setDataPatch}
-                                   setIdentification={(v) => changeOptions({ identification: v })} />}
+                                   setOptions={changeOptions} />}
           {step === 1 && (
             <Stack spacing={3}>
-              <SpecificationStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions} />
+              <SpecificationStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions}
+                                 regimes={regimes} />
+              {transition && (
+                <RegimesPanel value={effectiveOptions.regimes} transition={transition}
+                              onChange={(patch) => changeOptions({ regimes: { ...options.regimes, ...patch } })} />
+              )}
               <OutlierDates outliers={data.outliers} onChange={(next) => setData({ outliers: next })}
                             periods={samplePeriods} responses={responses} options={effectiveOptions} />
             </Stack>
           )}
-          {step === 2 && <PriorsStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions} />}
+          {step === 2 && <PriorsStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions}
+                                     regimes={regimes} />}
           {step === 3 && payload && <ResultsStep key={runId} payload={payload} />}
         </FadeIn>
 

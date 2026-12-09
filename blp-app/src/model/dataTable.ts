@@ -26,8 +26,9 @@ export const ROLE_LABEL: Record<Role, string> = {
   shock: 'Shock',
   response: 'Response',
   control: 'Control',
+  transition: 'Transition variable',
 };
-const ROLE_ORDER: Role[] = ['shock', 'response', 'control'];
+const ROLE_ORDER: Role[] = ['shock', 'response', 'control', 'transition'];
 
 const SCALE: Record<Transform['p_code'], string> = { np: '', p1: '× 100', p4: '× 400', p12: '× 1200' };
 const DIFF: Record<Transform['d_code'], string> = {
