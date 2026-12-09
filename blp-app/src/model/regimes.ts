@@ -1,16 +1,30 @@
 import type { RegimeOptions } from '../types';
-import { THRESHOLD_PCT_RANGE } from './options';
+import { MIN_TRANSITION_VALUES, THRESHOLD_PCT_RANGE } from './options';
 
 /** Share of observations strictly below a value, as blp_regimes_estimate.m counts it. */
 export function shareBelow(values: number[], value: number): number {
   return values.filter((v) => v < value).length / values.length;
 }
 
-/** The checks blp_regimes_estimate.m makes (the server repeats them): a value
- * for a fixed threshold, or for the informative prior's centre, must lie
- * between the 10th and 90th percentiles of the transition variable over the
- * sample, with a tolerance of one observation. Percentiles are already limited
- * to 10-90 by the inputs. */
+/** MATLAB's prctile for a vector: the sorted values sit at the percentiles
+ * 100*(i - 0.5)/n, with linear interpolation between them and the minimum or
+ * maximum outside. */
+export function matlabPrctile(values: number[], p: number): number {
+  const s = [...values].sort((a, b) => a - b);
+  const n = s.length;
+  const pos = (p / 100) * n - 0.5;  // index (from 0) of the value at percentile p
+  if (pos <= 0) return s[0];
+  if (pos >= n - 1) return s[n - 1];
+  const i = Math.floor(pos);
+  return s[i] + (pos - i) * (s[i + 1] - s[i]);
+}
+
+/** The checks the server makes (server/blp_api/run_request.py), which repeat
+ * and extend those of blp_regimes_estimate.m:
+ * - estimating a threshold needs enough distinct values of the transition variable;
+ * - a fixed threshold, however it is given, must have 10% to 90% of the sample
+ *   below it (with a tolerance of one observation);
+ * - so must a value given as the informative prior's centre. */
 export function thresholdProblems(r: RegimeOptions, transition: number[], name: string): string[] {
   if (!transition.length) return [];
   const [lo, hi] = THRESHOLD_PCT_RANGE.map((x) => x / 100);
@@ -20,11 +34,22 @@ export function thresholdProblems(r: RegimeOptions, transition: number[], name: 
     return s < lo - tol || s > hi + tol ? s : null;
   };
   const problems: string[] = [];
-  if (!r.estimate_threshold && r.threshold === 'value') {
-    const s = outside(r.threshold_value);
+  const distinct = new Set(transition).size;
+  if (r.estimate_threshold && distinct < MIN_TRANSITION_VALUES) {
+    problems.push(`${name} has only ${distinct} distinct values, too few to estimate a threshold (at least `
+      + `${MIN_TRANSITION_VALUES}). Fix the threshold instead, at a value between them.`);
+  }
+  if (!r.estimate_threshold) {
+    const byValue = r.threshold === 'value';
+    const pct = r.threshold === 'percentile' ? r.threshold_value : 50;
+    const level = byValue ? r.threshold_value : matlabPrctile(transition, pct);
+    const s = outside(level);
     if (s !== null) {
-      problems.push(`A fixed threshold of ${r.threshold_value} is at the ${(100 * s).toFixed(1)}th percentile of `
-        + `${name}; it must be between the 10th and 90th percentiles, so that each regime has at least 10% of the observations.`);
+      const how = byValue ? `A fixed threshold of ${r.threshold_value}`
+        : `The ${pct}th percentile of ${name} (${Number(level.toPrecision(4))}) as the threshold`;
+      problems.push(`${how} has ${(100 * s).toFixed(1)}% of the observations of ${name} below it; it must be between `
+        + '10% and 90%, so that each regime has at least 10% of the observations.'
+        + (byValue ? '' : ' Many of its values are equal: fix the threshold at a value between them instead.'));
     }
   }
   if (r.estimate_threshold && r.threshold_prior === 'informative' && r.prior_centre === 'value') {

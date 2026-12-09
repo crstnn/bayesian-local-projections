@@ -68,7 +68,9 @@ export default function ResultsStep({ payload }: { payload: RunPayload }) {
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
           {status.shared
             ? 'Someone else is running the same estimation, so you are sharing their run.'
-            : 'Typical runs take from under a minute to a few minutes depending on the horizon and number of variables.'}
+            : payload.options.model === 'regimes'
+              ? 'The state-dependent model takes longer than the linear one: a few minutes with an estimated threshold, less with a fixed one. A run that cannot finish in time stops early and says so.'
+              : 'Typical runs take from under a minute to a few minutes depending on the horizon and number of variables.'}
         </Typography>
         <Button sx={{ mt: 2 }} onClick={() => { ctrl.current?.abort(); setStatus({ kind: 'error', message: 'Estimation cancelled.' }); }}>
           Cancel

@@ -23,6 +23,8 @@ export const DEFAULT_FLEXIBILITY = 8;
 export const GAMMA_CHOICES = [0.5, 1, 1.5, 2, 2.5, 3, 3.5];
 /** A threshold or prior centre must leave at least 10% of the observations in each regime. */
 export const THRESHOLD_PCT_RANGE: [number, number] = [10, 90];
+/** Distinct values of the transition variable needed to estimate a threshold. */
+export const MIN_TRANSITION_VALUES = 10;
 
 /** The state-dependent model's defaults (blp_defaults.m, model 'regimes'). */
 export function defaultRegimeOptions(): RegimeOptions {

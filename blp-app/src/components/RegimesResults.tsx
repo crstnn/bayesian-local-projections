@@ -25,7 +25,9 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
   const pct = Math.round(meta.coverage * 100);
   const [low, high] = labels.regimes;
   const lp = th.estimated ? result.lp_at_estimate : result.lp;
-  const fmt = (v: number | null, d = 3) => (v === null ? 'n/a' : v.toFixed(d));
+  // Four significant digits unless decimals are given: the transition variable can be on any scale
+  const fmt = (v: number | null, d?: number) => (
+    v === null ? 'n/a' : d === undefined ? String(Number(v.toPrecision(4))) : v.toFixed(d));
   const regimeColor = [t.series[0], t.series[1]];
 
   return (
