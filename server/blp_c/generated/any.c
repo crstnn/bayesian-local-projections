@@ -93,7 +93,7 @@ void b_any(const emxArray_boolean_T *x, bool y_data[], int y_size[2])
 
 void c_any(const emxArray_boolean_T *x, emxArray_boolean_T *y)
 {
-  static rtRunTimeErrorInfo n_emlrtRTEI = {
+  static rtRunTimeErrorInfo fb_emlrtRTEI = {
       19,                              /* lineNo */
       "eml_int_forloop_overflow_check" /* fName */
   };
@@ -132,7 +132,7 @@ void c_any(const emxArray_boolean_T *x, emxArray_boolean_T *y)
       overflow = (i2 > MAX_int32_T - vstride);
     }
     if (vstride == 0) {
-      m_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+      m_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
     }
     if (overflow) {
       eml_int_forloop_overflow_error();
@@ -148,25 +148,6 @@ void c_any(const emxArray_boolean_T *x, emxArray_boolean_T *y)
       }
     }
   }
-}
-
-bool d_any(const bool x[2])
-{
-  int k;
-  bool exitg1;
-  bool y;
-  y = false;
-  k = 0;
-  exitg1 = false;
-  while (!exitg1 && (k < 2)) {
-    if (x[k]) {
-      y = true;
-      exitg1 = true;
-    } else {
-      k++;
-    }
-  }
-  return y;
 }
 
 /* End of code generation (any.c) */

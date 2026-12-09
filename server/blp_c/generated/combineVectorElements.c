@@ -68,6 +68,28 @@ double b_combineVectorElements(const emxArray_real_T *x)
   return y;
 }
 
+int c_combineVectorElements(const emxArray_boolean_T *x)
+{
+  int k;
+  int vlen;
+  int y;
+  const bool *x_data;
+  x_data = x->data;
+  vlen = x->size[0];
+  if (x->size[0] == 0) {
+    y = 0;
+  } else {
+    y = x_data[0];
+    if (x->size[0] > 2147483646) {
+      eml_int_forloop_overflow_error();
+    }
+    for (k = 2; k <= vlen; k++) {
+      y += x_data[k - 1];
+    }
+  }
+  return y;
+}
+
 void combineVectorElements(const emxArray_real_T *x, emxArray_real_T *y)
 {
   const double *x_data;

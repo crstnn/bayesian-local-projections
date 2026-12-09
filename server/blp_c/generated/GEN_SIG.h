@@ -32,6 +32,12 @@ double GEN_SIG(const emxArray_real_T *y, const emxArray_real_T *x,
 double b_GEN_SIG(const emxArray_real_T *y, const emxArray_real_T *x,
                  const emxArray_real_T *betagl, double d0, bool prior_only);
 
+double c_GEN_SIG(const emxArray_real_T *y, const emxArray_real_T *x,
+                 const emxArray_real_T *betagl, double d0);
+
+double d_GEN_SIG(const emxArray_real_T *y, const emxArray_real_T *x,
+                 const emxArray_real_T *betagl, double d0);
+
 #ifdef __cplusplus
 }
 #endif

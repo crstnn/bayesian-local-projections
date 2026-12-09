@@ -32,7 +32,7 @@ void b_dynamic_size_checks(const emxArray_real_T *a, const emxArray_real_T *b,
 void c_dynamic_size_checks(const emxArray_real_T *a, const emxArray_real_T *b,
                            int innerDimA, int innerDimB);
 
-void d_dynamic_size_checks(const emxArray_real_T *a, const int b_size[2],
+void d_dynamic_size_checks(const emxArray_real_T *a, const emxArray_real_T *b,
                            int innerDimA, int innerDimB);
 
 void dynamic_size_checks(const emxArray_real_T *a, const emxArray_real_T *b,

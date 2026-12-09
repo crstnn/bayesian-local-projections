@@ -26,23 +26,23 @@
 void blp_webtool_entry(const emxArray_real_T *endog,
                        const emxArray_real_T *shock, const emxArray_real_T *bx,
                        const double sign_restr_data[],
-                       const int sign_restr_size[1], const double settings[20],
+                       const int sign_restr_size[1], const double settings[19],
                        const emxArray_real_T *dummies,
                        const double dummy_eq_data[], const int dummy_eq_size[2],
                        emxArray_real_T *R, double S[10])
 {
-  static rtDoubleCheckInfo d_emlrtDCI = {
-      98,                 /* lineNo */
+  static rtDoubleCheckInfo g_emlrtDCI = {
+      96,                 /* lineNo */
       "blp_webtool_entry" /* fName */
   };
-  static rtDoubleCheckInfo e_emlrtDCI = {
-      98,                 /* lineNo */
+  static rtDoubleCheckInfo h_emlrtDCI = {
+      96,                 /* lineNo */
       "blp_webtool_entry" /* fName */
   };
-  b_struct_T expl_temp;
-  d_struct_T b_expl_temp;
+  e_struct_T expl_temp;
   emxArray_boolean_T c_sign_restr_data;
   emxArray_real_T *compare;
+  g_struct_T b_expl_temp;
   const double *bx_data;
   const double *dummies_data;
   double opts_peak;
@@ -96,7 +96,7 @@ void blp_webtool_entry(const emxArray_real_T *endog,
    * dummies, dummy_eq) */
   /*  */
   /*    Turns the web tool's numeric settings into options for blp_estimate.m */
-  /*    (in ../matlab, the single source of truth for the */
+  /*    (in ../linear-blp-matlab-code, the single source of truth for the */
   /*    econometrics) and packs its results into one matrix. Settings the web */
   /*    tool doesn't expose take their defaults in blp_defaults.m. */
   /*  */
@@ -107,7 +107,7 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   /*      shock      T x 1   shock / proxy series */
   /*      bx         T x nbx block exogenous controls (0 <= nbx <= 5) */
   /*      sign_restr N x 1   impact sign restriction per response (+1, -1, 0) */
-  /*      settings   1 x 20  see the SETTINGS table below */
+  /*      settings   1 x 19  see the SETTINGS table below */
   /*      dummies    T x d   one impulse dummy per outlier date (0 <= d <= 12)
    */
   /*      dummy_eq   N x d   1 where a dummy enters a response's equation, else
@@ -129,11 +129,9 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   /*      1 p | 2 h_max | 3 monthly | 4 proxy_first | 5 trend | 6 ps_ld */
   /*      7 leads | 8 sign_asymmetry | 9 normalize | 10 iv | 11 smoothing */
   /*      12 impact_prior | 13 prior_only | 14 seed | 15 N0 | 16 MM */
-  /*      17 progress_every | 18 peak (shape-prior peak horizon; negative = */
-  /*      the default for the frequency: 6 quarters or 18 months) | 19 scc_lags
-   */
+  /*      17 progress_every | 18 peak (shape-prior peak horizon; 0 = the */
+  /*      default for the frequency: 6 quarters or 18 months) | 19 scc_lags */
   /*      (number of lagged previous-horizon disturbances, K in the paper) */
-  /*      20 lambda_smooth (shape-prior flexibility hyperparameter) */
   /*  */
   /*    RESULT LAYOUT (column blocks of R, in order; w = l*N) */
   /*      LP point, LP lower, LP upper                       3 blocks of width w
@@ -155,7 +153,7 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   /*  (Fields are only written here, never read: MATLAB Coder fixes a struct's
    */
   /*  fields once one is read) */
-  if (settings[17] >= 0.0) {
+  if (settings[17] > 0.0) {
     opts_peak = settings[17];
     /*  user-chosen peak horizon */
   } else if (settings[2] != 0.0) {
@@ -215,7 +213,6 @@ void blp_webtool_entry(const emxArray_real_T *endog,
     expl_temp.dummies->data[i] = dummies_data[i];
   }
   expl_temp.peak = opts_peak;
-  expl_temp.lambda_smooth = settings[19];
   expl_temp.scc_lags = settings[18];
   expl_temp.print_every = settings[16];
   expl_temp.MM = settings[15];
@@ -240,10 +237,10 @@ void blp_webtool_entry(const emxArray_real_T *endog,
   blp_estimate(endog, shock, &expl_temp, &b_expl_temp);
   emxFreeStruct_struct_T(&expl_temp);
   if (!(settings[1] + 1.0 >= 0.0)) {
-    rtNonNegativeError(settings[1] + 1.0, &d_emlrtDCI);
+    rtNonNegativeError(settings[1] + 1.0, &g_emlrtDCI);
   }
   if (settings[1] + 1.0 != (int)floor(settings[1] + 1.0)) {
-    rtIntegerError(settings[1] + 1.0, &e_emlrtDCI);
+    rtIntegerError(settings[1] + 1.0, &h_emlrtDCI);
   }
   emxInit_real_T(&compare, 2);
   opts_sign_lag = compare->size[0] * compare->size[1];

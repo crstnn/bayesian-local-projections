@@ -21,7 +21,7 @@
 /* Function Definitions */
 void eml_float_colon(double a, double b, emxArray_real_T *y)
 {
-  static rtRunTimeErrorInfo n_emlrtRTEI = {
+  static rtRunTimeErrorInfo fb_emlrtRTEI = {
       420,              /* lineNo */
       "assert_pmaxsize" /* fName */
   };
@@ -49,7 +49,7 @@ void eml_float_colon(double a, double b, emxArray_real_T *y)
     n = 0;
   }
   if (ndbl > 2.147483647E+9) {
-    n_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    n_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
   }
   nm1d2 = y->size[0] * y->size[1];
   y->size[0] = 1;

@@ -17,23 +17,29 @@
 #include "eml_int_forloop_overflow_error.h"
 #include "rt_nonfinite.h"
 #include "lapacke.h"
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
 /* Variable Definitions */
-static rtRunTimeErrorInfo m_emlrtRTEI = {
+static rtRunTimeErrorInfo db_emlrtRTEI = {
     56,    /* lineNo */
     "chol" /* fName */
 };
 
-static const char cv2[19] = {'L', 'A', 'P', 'A', 'C', 'K', 'E', '_', 'd', 'p',
+static rtRunTimeErrorInfo eb_emlrtRTEI = {
+    109,   /* lineNo */
+    "chol" /* fName */
+};
+
+static const char cv5[19] = {'L', 'A', 'P', 'A', 'C', 'K', 'E', '_', 'd', 'p',
                              'o', 't', 'r', 'f', '_', 'w', 'o', 'r', 'k'};
 
 /* Function Declarations */
-static void bb_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void qb_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
-static void bb_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void qb_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Matrix must be positive definite.");
   fprintf(stderr, "\n");
@@ -45,10 +51,6 @@ static void bb_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 
 void b_chol(emxArray_real_T *A)
 {
-  static rtRunTimeErrorInfo n_emlrtRTEI = {
-      109,   /* lineNo */
-      "chol" /* fName */
-  };
   double *A_data;
   int i;
   int j;
@@ -56,7 +58,7 @@ void b_chol(emxArray_real_T *A)
   int u0;
   A_data = A->data;
   if (A->size[0] != A->size[1]) {
-    k_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    k_rtErrorWithMessageID(db_emlrtRTEI.fName, db_emlrtRTEI.lineNo);
   }
   u0 = A->size[0];
   n = A->size[1];
@@ -71,7 +73,7 @@ void b_chol(emxArray_real_T *A)
       if ((int)info_t == (int)LAPACK_WORK_MEMORY_ERROR) {
         h_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
       } else {
-        i_rtErrorWithMessageID(cv2, (int)info_t, h_emlrtRTEI.fName,
+        i_rtErrorWithMessageID(cv5, (int)info_t, h_emlrtRTEI.fName,
                                h_emlrtRTEI.lineNo);
       }
     }
@@ -87,8 +89,25 @@ void b_chol(emxArray_real_T *A)
       }
     }
     if ((int)info_t != 0) {
-      bb_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+      qb_rtErrorWithMessageID(eb_emlrtRTEI.fName, eb_emlrtRTEI.lineNo);
     }
+  }
+}
+
+void c_chol(double *A)
+{
+  double b_A;
+  int info;
+  b_A = *A;
+  info = 0;
+  if (*A > 0.0) {
+    b_A = sqrt(*A);
+  } else {
+    info = 1;
+  }
+  *A = b_A;
+  if (info != 0) {
+    qb_rtErrorWithMessageID(eb_emlrtRTEI.fName, eb_emlrtRTEI.lineNo);
   }
 }
 
@@ -101,7 +120,7 @@ int chol(emxArray_real_T *A, int *jmax)
   int n;
   A_data = A->data;
   if (A->size[0] != A->size[1]) {
-    k_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    k_rtErrorWithMessageID(db_emlrtRTEI.fName, db_emlrtRTEI.lineNo);
   }
   flag = A->size[0];
   n = A->size[1];
@@ -118,7 +137,7 @@ int chol(emxArray_real_T *A, int *jmax)
       if ((int)info_t == (int)LAPACK_WORK_MEMORY_ERROR) {
         h_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
       } else {
-        i_rtErrorWithMessageID(cv2, (int)info_t, h_emlrtRTEI.fName,
+        i_rtErrorWithMessageID(cv5, (int)info_t, h_emlrtRTEI.fName,
                                h_emlrtRTEI.lineNo);
       }
     }

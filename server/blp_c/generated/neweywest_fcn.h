@@ -29,6 +29,8 @@ extern "C" {
 void neweywest_fcn(const emxArray_real_T *x, const emxArray_real_T *b,
                    const emxArray_real_T *u, double h, emxArray_real_T *se_nw);
 
+void plus(emxArray_real_T *in1, const emxArray_real_T *in2);
+
 #ifdef __cplusplus
 }
 #endif

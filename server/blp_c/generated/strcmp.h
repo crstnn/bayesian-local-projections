@@ -31,6 +31,22 @@ bool c_strcmp(const char a[4]);
 
 void d_strcmp(const char a[11], bool b_bool[2]);
 
+void e_strcmp(const char a_data[], const int a_size[2], bool b_bool[2]);
+
+bool f_strcmp(const char a_data[], const int a_size[2]);
+
+void g_strcmp(const char a[10], bool b_bool[2]);
+
+bool h_strcmp(const char a[10]);
+
+void i_strcmp(const char a_data[], bool b_bool[3]);
+
+bool j_strcmp(const char a_data[]);
+
+bool k_strcmp(const char a_data[]);
+
+bool l_strcmp(const char a_data[], const int a_size[2]);
+
 #ifdef __cplusplus
 }
 #endif

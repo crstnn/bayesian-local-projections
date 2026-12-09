@@ -25,7 +25,7 @@ extern "C" {
 #endif
 
 /* Function Declarations */
-void genrand_uint32_vector(unsigned int mt[625], unsigned int u[2]);
+double eml_rand_mt19937ar(unsigned int b_state[625]);
 
 double genrandu(unsigned int mt[625]);
 

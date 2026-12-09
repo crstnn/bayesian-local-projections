@@ -164,14 +164,15 @@ void f_mtimes(emxArray_real_T *A, emxArray_real_T *B, emxArray_real_T *C)
   }
 }
 
-void g_mtimes(emxArray_real_T *A, const double B_data[], const int B_size[2],
-              emxArray_real_T *C)
+void g_mtimes(emxArray_real_T *A, const emxArray_real_T *B, emxArray_real_T *C)
 {
+  const double *B_data;
   double *A_data;
   double *C_data;
   int i1;
+  B_data = B->data;
   A_data = A->data;
-  if ((A->size[0] == 0) || (A->size[1] == 0) || (B_size[1] == 0)) {
+  if ((A->size[0] == 0) || (A->size[1] == 0) || (B->size[1] == 0)) {
     int i;
     int loop_ub;
     loop_ub = A->size[0];

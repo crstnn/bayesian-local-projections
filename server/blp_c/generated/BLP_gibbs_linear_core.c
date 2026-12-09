@@ -17,6 +17,7 @@
 #include "GEN_BETA.h"
 #include "GEN_SIG.h"
 #include "abs.h"
+#include "allOrAny.h"
 #include "any.h"
 #include "blp_defaults.h"
 #include "blp_webtool_entry_data.h"
@@ -48,21 +49,18 @@
 #include "sum.h"
 #include "rt_nonfinite.h"
 #include <math.h>
-#include <stdio.h>
 #include <string.h>
 
 /* Variable Definitions */
-static rtDoubleCheckInfo b_emlrtDCI = { 1380,/* lineNo */
-  "BLP_gibbs_linear_core"              /* fName */
-};
-
 static rtDoubleCheckInfo c_emlrtDCI = { 1380,/* lineNo */
   "BLP_gibbs_linear_core"              /* fName */
 };
 
+static rtDoubleCheckInfo d_emlrtDCI = { 1380,/* lineNo */
+  "BLP_gibbs_linear_core"              /* fName */
+};
+
 /* Function Declarations */
-static int binary_expand_op_11(double in1_data[], const double in2_data[], const
-  int in2_size[2], const emxArray_real_T *in3, int in4);
 static void binary_expand_op_12(emxArray_real_T *in1, double in2, double in3,
   bool in4, const emxArray_real_T *in5, const emxArray_real_T *in6);
 static void binary_expand_op_14(emxArray_real_T *in1, const emxArray_real_T *in2,
@@ -71,38 +69,12 @@ static void binary_expand_op_15(emxArray_real_T *in1, const emxArray_real_T *in2
   int in3);
 static void binary_expand_op_17(emxArray_real_T *in1, const emxArray_real_T *in2,
   const emxArray_real_T *in3, double in4, const emxArray_real_T *in5, const
-  emxArray_real_T *in6, const emxArray_real_T *in7, double in8, const f_struct_T
+  emxArray_real_T *in6, const emxArray_real_T *in7, double in8, const i_struct_T
   *in9, double in10, bool in11, const double in12_data[], const int in12_size[2]);
-static void binary_expand_op_7(emxArray_real_T *in1, const c_struct_T *in2, int
+static void binary_expand_op_7(emxArray_real_T *in1, const f_struct_T *in2, int
   in3, int in4, int in5, int in6);
-static void q_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
-static double rt_roundd_snf(double u);
 
 /* Function Definitions */
-static int binary_expand_op_11(double in1_data[], const double in2_data[], const
-  int in2_size[2], const emxArray_real_T *in3, int in4)
-{
-  const double *in3_data;
-  int i;
-  int in1_size;
-  int stride_0_0;
-  int stride_1_0;
-  in3_data = in3->data;
-  if (in4 == 1) {
-    in1_size = in2_size[1];
-  } else {
-    in1_size = in4;
-  }
-
-  stride_0_0 = (in2_size[1] != 1);
-  stride_1_0 = (in4 != 1);
-  for (i = 0; i < in1_size; i++) {
-    in1_data[i] = in2_data[i * stride_0_0] + in3_data[i * stride_1_0];
-  }
-
-  return in1_size;
-}
-
 static void binary_expand_op_12(emxArray_real_T *in1, double in2, double in3,
   bool in4, const emxArray_real_T *in5, const emxArray_real_T *in6)
 {
@@ -121,11 +93,11 @@ static void binary_expand_op_12(emxArray_real_T *in1, double in2, double in3,
   in5_data = in5->data;
   d = (in2 + in3) + (double)in4;
   if (!(d >= 0.0)) {
-    rtNonNegativeError(d, &c_emlrtDCI);
+    rtNonNegativeError(d, &d_emlrtDCI);
   }
 
   if (d != (int)floor(d)) {
-    rtIntegerError(d, &b_emlrtDCI);
+    rtIntegerError(d, &c_emlrtDCI);
   }
 
   in2_idx_0 = (int)d;
@@ -244,7 +216,7 @@ static void binary_expand_op_15(emxArray_real_T *in1, const emxArray_real_T *in2
 
 static void binary_expand_op_17(emxArray_real_T *in1, const emxArray_real_T *in2,
   const emxArray_real_T *in3, double in4, const emxArray_real_T *in5, const
-  emxArray_real_T *in6, const emxArray_real_T *in7, double in8, const f_struct_T
+  emxArray_real_T *in6, const emxArray_real_T *in7, double in8, const i_struct_T
   *in9, double in10, bool in11, const double in12_data[], const int in12_size[2])
 {
   emxArray_real_T *b_in6;
@@ -287,7 +259,7 @@ static void binary_expand_op_17(emxArray_real_T *in1, const emxArray_real_T *in2
   emxFree_real_T(&b_in6);
 }
 
-static void binary_expand_op_7(emxArray_real_T *in1, const c_struct_T *in2, int
+static void binary_expand_op_7(emxArray_real_T *in1, const f_struct_T *in2, int
   in3, int in4, int in5, int in6)
 {
   double *in1_data;
@@ -325,1824 +297,1782 @@ static void binary_expand_op_7(emxArray_real_T *in1, const c_struct_T *in2, int
   }
 }
 
-static void q_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
-{
-  fprintf(stderr,
-          "To RESHAPE the number of elements must not change, and if the input is empty, the maximum dimension length cannot be increased u"
-          "nless the output size is fixed.");
-  fprintf(stderr, "\n");
-  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
-  fprintf(stderr, "\n");
-  fflush(stderr);
-  abort();
-}
-
-static double rt_roundd_snf(double u)
-{
-  double y;
-  if (fabs(u) < 4.503599627370496E+15) {
-    if (u >= 0.5) {
-      y = floor(u + 0.5);
-    } else if (u > -0.5) {
-      y = u * 0.0;
-    } else {
-      y = ceil(u - 0.5);
-    }
-  } else {
-    y = u;
-  }
-
-  return y;
-}
-
 void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
-  emxArray_real_T *shock_series, const f_struct_T *opts, struct_T *out)
+  emxArray_real_T *shock_series, const i_struct_T *opts, struct_T *out)
 {
-  static rtBoundsCheckInfo ab_emlrtBCI = { 916,/* lineNo */
+  static rtBoundsCheckInfo ad_emlrtBCI = { 918,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ac_emlrtBCI = { 949,/* lineNo */
-    "has_dummies",                     /* aName */
+  static rtBoundsCheckInfo ae_emlrtBCI = { 940,/* lineNo */
+    "errors_g",                        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ad_emlrtBCI = { 1299,/* lineNo */
-    "x",                               /* aName */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtBoundsCheckInfo ae_emlrtBCI = { 1401,/* lineNo */
-    "betag",                           /* aName */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtBoundsCheckInfo af_emlrtBCI = { 1384,/* lineNo */
-    "betag",                           /* aName */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtBoundsCheckInfo ag_emlrtBCI = { 1318,/* lineNo */
-    "betag1j",                         /* aName */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtBoundsCheckInfo ah_emlrtBCI = { 1277,/* lineNo */
-    "prmtr_lag_store",                 /* aName */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtBoundsCheckInfo ai_emlrtBCI = { 1188,/* lineNo */
-    "b0_v",                            /* aName */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtBoundsCheckInfo aj_emlrtBCI = { 930,/* lineNo */
-    "shock_series",                    /* aName */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtBoundsCheckInfo ak_emlrtBCI = { 1055,/* lineNo */
-    "endogenous_variables",            /* aName */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtBoundsCheckInfo al_emlrtBCI = { 1103,/* lineNo */
-    "shock_series",                    /* aName */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtBoundsCheckInfo am_emlrtBCI = { 832,/* lineNo */
-    "endogenous_variables",            /* aName */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtBoundsCheckInfo bb_emlrtBCI = { 916,/* lineNo */
-    "block_exogenous_controls",        /* aName */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtBoundsCheckInfo bc_emlrtBCI = { 950,/* lineNo */
+  static rtBoundsCheckInfo af_emlrtBCI = { 1270,/* lineNo */
     "dummy_eq",                        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo bd_emlrtBCI = { 1300,/* lineNo */
-    "x",                               /* aName */
+  static rtBoundsCheckInfo ag_emlrtBCI = { 1403,/* lineNo */
+    "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo be_emlrtBCI = { 1401,/* lineNo */
+  static rtBoundsCheckInfo ah_emlrtBCI = { 1384,/* lineNo */
     "betag",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo bf_emlrtBCI = { 1342,/* lineNo */
+  static rtBoundsCheckInfo ai_emlrtBCI = { 1318,/* lineNo */
+    "betag1",                          /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo aj_emlrtBCI = { 1274,/* lineNo */
+    "prmtr1_lag_store",                /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo ak_emlrtBCI = { 1189,/* lineNo */
+    "prmtr_level_store",               /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo al_emlrtBCI = { 930,/* lineNo */
+    "x",                               /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo am_emlrtBCI = { 1067,/* lineNo */
+    "block_exogenous_controls",        /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo an_emlrtBCI = { 1103,/* lineNo */
+    "shock_series",                    /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo ao_emlrtBCI = { 830,/* lineNo */
+    "endogenous_variables",            /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo ap_emlrtBCI = { 187,/* lineNo */
+    "b1",                              /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo bd_emlrtBCI = { 916,/* lineNo */
+    "block_exogenous_controls",        /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo be_emlrtBCI = { 949,/* lineNo */
+    "has_dummies",                     /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo bf_emlrtBCI = { 1299,/* lineNo */
+    "x",                               /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo bg_emlrtBCI = { 1401,/* lineNo */
+    "betag",                           /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo bh_emlrtBCI = { 1384,/* lineNo */
+    "betag",                           /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo bi_emlrtBCI = { 1318,/* lineNo */
+    "betag1j",                         /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo bj_emlrtBCI = { 1277,/* lineNo */
+    "prmtr_lag_store",                 /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo bk_emlrtBCI = { 1188,/* lineNo */
+    "b0_v",                            /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo bl_emlrtBCI = { 930,/* lineNo */
+    "shock_series",                    /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo bm_emlrtBCI = { 1055,/* lineNo */
+    "endogenous_variables",            /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo bn_emlrtBCI = { 1103,/* lineNo */
+    "shock_series",                    /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo bo_emlrtBCI = { 832,/* lineNo */
+    "endogenous_variables",            /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo cd_emlrtBCI = { 916,/* lineNo */
+    "block_exogenous_controls",        /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo ce_emlrtBCI = { 950,/* lineNo */
+    "dummy_eq",                        /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo cf_emlrtBCI = { 1300,/* lineNo */
+    "x",                               /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo cg_emlrtBCI = { 1401,/* lineNo */
+    "betag",                           /* aName */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtBoundsCheckInfo ch_emlrtBCI = { 1342,/* lineNo */
     "norm_sign",                       /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo bg_emlrtBCI = { 1318,/* lineNo */
+  static rtBoundsCheckInfo ci_emlrtBCI = { 1318,/* lineNo */
     "betag1j",                         /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo bh_emlrtBCI = { 1277,/* lineNo */
+  static rtBoundsCheckInfo cj_emlrtBCI = { 1277,/* lineNo */
     "prmtr_lag_store",                 /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo bi_emlrtBCI = { 1188,/* lineNo */
+  static rtBoundsCheckInfo ck_emlrtBCI = { 1188,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo bj_emlrtBCI = { 930,/* lineNo */
+  static rtBoundsCheckInfo cl_emlrtBCI = { 930,/* lineNo */
     "shock_series",                    /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo bk_emlrtBCI = { 1055,/* lineNo */
+  static rtBoundsCheckInfo cm_emlrtBCI = { 1055,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo bl_emlrtBCI = { 1108,/* lineNo */
+  static rtBoundsCheckInfo cn_emlrtBCI = { 1108,/* lineNo */
     "has_dummies",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo bm_emlrtBCI = { 832,/* lineNo */
+  static rtBoundsCheckInfo co_emlrtBCI = { 832,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo cb_emlrtBCI = { 904,/* lineNo */
+  static rtBoundsCheckInfo dd_emlrtBCI = { 904,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo cc_emlrtBCI = { 950,/* lineNo */
+  static rtBoundsCheckInfo de_emlrtBCI = { 950,/* lineNo */
     "dummies_all",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo cd_emlrtBCI = { 1301,/* lineNo */
+  static rtBoundsCheckInfo df_emlrtBCI = { 1301,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ce_emlrtBCI = { 1401,/* lineNo */
+  static rtBoundsCheckInfo dg_emlrtBCI = { 1401,/* lineNo */
     "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo cf_emlrtBCI = { 1340,/* lineNo */
+  static rtBoundsCheckInfo dh_emlrtBCI = { 1340,/* lineNo */
     "x_hat",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo cg_emlrtBCI = { 1317,/* lineNo */
+  static rtBoundsCheckInfo di_emlrtBCI = { 1317,/* lineNo */
     "betag1j",                         /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ch_emlrtBCI = { 1277,/* lineNo */
+  static rtBoundsCheckInfo dj_emlrtBCI = { 1277,/* lineNo */
     "prmtr_lag_store",                 /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ci_emlrtBCI = { 1188,/* lineNo */
+  static rtBoundsCheckInfo dk_emlrtBCI = { 1188,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo cj_emlrtBCI = { 887,/* lineNo */
+  static rtBoundsCheckInfo dl_emlrtBCI = { 887,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ck_emlrtBCI = { 1057,/* lineNo */
+  static rtBoundsCheckInfo dm_emlrtBCI = { 1057,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo cl_emlrtBCI = { 1109,/* lineNo */
+  static rtBoundsCheckInfo dn_emlrtBCI = { 1109,/* lineNo */
     "dummy_eq",                        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo cm_emlrtBCI = { 832,/* lineNo */
+  static rtBoundsCheckInfo do_emlrtBCI = { 832,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo db_emlrtBCI = { 904,/* lineNo */
+  static rtBoundsCheckInfo ed_emlrtBCI = { 904,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo dc_emlrtBCI = { 956,/* lineNo */
+  static rtBoundsCheckInfo ee_emlrtBCI = { 956,/* lineNo */
     "shock_series",                    /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo dd_emlrtBCI = { 1330,/* lineNo */
+  static rtBoundsCheckInfo ef_emlrtBCI = { 1330,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo de_emlrtBCI = { 1401,/* lineNo */
+  static rtBoundsCheckInfo eg_emlrtBCI = { 1401,/* lineNo */
     "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo df_emlrtBCI = { 1340,/* lineNo */
+  static rtBoundsCheckInfo eh_emlrtBCI = { 1340,/* lineNo */
     "x_hat",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo dg_emlrtBCI = { 1317,/* lineNo */
+  static rtBoundsCheckInfo ei_emlrtBCI = { 1317,/* lineNo */
     "betag1j",                         /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo dh_emlrtBCI = { 1237,/* lineNo */
+  static rtBoundsCheckInfo ej_emlrtBCI = { 1237,/* lineNo */
     "b0s1_v",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo di_emlrtBCI = { 1188,/* lineNo */
+  static rtBoundsCheckInfo ek_emlrtBCI = { 1188,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo dj_emlrtBCI = { 887,/* lineNo */
+  static rtBoundsCheckInfo el_emlrtBCI = { 887,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo dk_emlrtBCI = { 1057,/* lineNo */
+  static rtBoundsCheckInfo em_emlrtBCI = { 1057,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo dl_emlrtBCI = { 1109,/* lineNo */
+  static rtBoundsCheckInfo en_emlrtBCI = { 1109,/* lineNo */
     "dummies_all",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo dm_emlrtBCI = { 1418,/* lineNo */
+  static rtBoundsCheckInfo eo_emlrtBCI = { 1418,/* lineNo */
     "corrhg",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo eb_emlrtBCI = { 906,/* lineNo */
+  static rtBoundsCheckInfo fd_emlrtBCI = { 906,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ec_emlrtBCI = { 956,/* lineNo */
+  static rtBoundsCheckInfo fe_emlrtBCI = { 956,/* lineNo */
     "shock_series",                    /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ed_emlrtBCI = { 1330,/* lineNo */
+  static rtBoundsCheckInfo ff_emlrtBCI = { 1330,/* lineNo */
     "betag1",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ee_emlrtBCI = { 1401,/* lineNo */
+  static rtBoundsCheckInfo fg_emlrtBCI = { 1401,/* lineNo */
     "betag",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ef_emlrtBCI = { 1333,/* lineNo */
+  static rtBoundsCheckInfo fh_emlrtBCI = { 1333,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo eg_emlrtBCI = { 1311,/* lineNo */
+  static rtBoundsCheckInfo fi_emlrtBCI = { 1311,/* lineNo */
     "z",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo eh_emlrtBCI = { 1237,/* lineNo */
+  static rtBoundsCheckInfo fj_emlrtBCI = { 1237,/* lineNo */
     "b0s1_v",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ei_emlrtBCI = { 1185,/* lineNo */
+  static rtBoundsCheckInfo fk_emlrtBCI = { 1185,/* lineNo */
     "b0_m",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ej_emlrtBCI = { 887,/* lineNo */
+  static rtBoundsCheckInfo fl_emlrtBCI = { 887,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ek_emlrtBCI = { 1057,/* lineNo */
+  static rtBoundsCheckInfo fm_emlrtBCI = { 1057,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo el_emlrtBCI = { 1114,/* lineNo */
+  static rtBoundsCheckInfo fn_emlrtBCI = { 1114,/* lineNo */
     "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo em_emlrtBCI = { 1425,/* lineNo */
+  static rtBoundsCheckInfo fo_emlrtBCI = { 1425,/* lineNo */
     "irfmm",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo fb_emlrtBCI = { 906,/* lineNo */
+  static rtBoundsCheckInfo gd_emlrtBCI = { 906,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo fc_emlrtBCI = { 961,/* lineNo */
+  static rtBoundsCheckInfo ge_emlrtBCI = { 961,/* lineNo */
     "has_dummies",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo fd_emlrtBCI = { 1358,/* lineNo */
+  static rtBoundsCheckInfo gf_emlrtBCI = { 1358,/* lineNo */
     "errors_hg",                       /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo fe_emlrtBCI = { 1401,/* lineNo */
+  static rtBoundsCheckInfo gg_emlrtBCI = { 1401,/* lineNo */
     "betag",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ff_emlrtBCI = { 1333,/* lineNo */
+  static rtBoundsCheckInfo gh_emlrtBCI = { 1333,/* lineNo */
     "betag1",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo fg_emlrtBCI = { 1308,/* lineNo */
+  static rtBoundsCheckInfo gi_emlrtBCI = { 1308,/* lineNo */
     "b0s1_v",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo fh_emlrtBCI = { 1237,/* lineNo */
+  static rtBoundsCheckInfo gj_emlrtBCI = { 1237,/* lineNo */
     "b0s1_v",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo fi_emlrtBCI = { 1185,/* lineNo */
+  static rtBoundsCheckInfo gk_emlrtBCI = { 1185,/* lineNo */
     "b0_m",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo fj_emlrtBCI = { 887,/* lineNo */
+  static rtBoundsCheckInfo gl_emlrtBCI = { 887,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo fk_emlrtBCI = { 1057,/* lineNo */
+  static rtBoundsCheckInfo gm_emlrtBCI = { 1057,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo fl_emlrtBCI = { 1114,/* lineNo */
+  static rtBoundsCheckInfo gn_emlrtBCI = { 1114,/* lineNo */
     "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo fm_emlrtBCI = { 1427,/* lineNo */
+  static rtBoundsCheckInfo go_emlrtBCI = { 1427,/* lineNo */
     "irfdiffmm",                       /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo gb_emlrtBCI = { 906,/* lineNo */
+  static rtBoundsCheckInfo hd_emlrtBCI = { 906,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo gc_emlrtBCI = { 962,/* lineNo */
+  static rtBoundsCheckInfo he_emlrtBCI = { 962,/* lineNo */
     "dummy_eq",                        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo gd_emlrtBCI = { 1366,/* lineNo */
+  static rtBoundsCheckInfo hf_emlrtBCI = { 1366,/* lineNo */
     "corrg",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ge_emlrtBCI = { 1399,/* lineNo */
+  static rtBoundsCheckInfo hg_emlrtBCI = { 1399,/* lineNo */
     "irfdiffg",                        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo gf_emlrtBCI = { 1335,/* lineNo */
+  static rtBoundsCheckInfo hh_emlrtBCI = { 1335,/* lineNo */
     "v",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo gg_emlrtBCI = { 1308,/* lineNo */
+  static rtBoundsCheckInfo hi_emlrtBCI = { 1308,/* lineNo */
     "b0s1_v",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo gh_emlrtBCI = { 1237,/* lineNo */
+  static rtBoundsCheckInfo hj_emlrtBCI = { 1237,/* lineNo */
     "b0s1_v",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo gi_emlrtBCI = { 1185,/* lineNo */
+  static rtBoundsCheckInfo hk_emlrtBCI = { 1185,/* lineNo */
     "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo gj_emlrtBCI = { 887,/* lineNo */
+  static rtBoundsCheckInfo hl_emlrtBCI = { 887,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo gk_emlrtBCI = { 1057,/* lineNo */
+  static rtBoundsCheckInfo hm_emlrtBCI = { 1057,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo gl_emlrtBCI = { 1114,/* lineNo */
+  static rtBoundsCheckInfo hn_emlrtBCI = { 1114,/* lineNo */
     "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo gm_emlrtBCI = { 1429,/* lineNo */
+  static rtBoundsCheckInfo ho_emlrtBCI = { 1429,/* lineNo */
     "corrmm",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo hb_emlrtBCI = { 906,/* lineNo */
+  static rtBoundsCheckInfo id_emlrtBCI = { 906,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo hc_emlrtBCI = { 962,/* lineNo */
+  static rtBoundsCheckInfo ie_emlrtBCI = { 962,/* lineNo */
     "dummies_all",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo hd_emlrtBCI = { 1374,/* lineNo */
+  static rtBoundsCheckInfo if_emlrtBCI = { 1374,/* lineNo */
     "betag",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo he_emlrtBCI = { 1399,/* lineNo */
+  static rtBoundsCheckInfo ig_emlrtBCI = { 1399,/* lineNo */
     "irfdiffg",                        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo hf_emlrtBCI = { 1335,/* lineNo */
+  static rtBoundsCheckInfo ih_emlrtBCI = { 1335,/* lineNo */
     "v",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo hg_emlrtBCI = { 1307,/* lineNo */
+  static rtBoundsCheckInfo ii_emlrtBCI = { 1307,/* lineNo */
     "b0s1_m",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo hh_emlrtBCI = { 1236,/* lineNo */
+  static rtBoundsCheckInfo ij_emlrtBCI = { 1236,/* lineNo */
     "b0s1_m",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo hi_emlrtBCI = { 1185,/* lineNo */
+  static rtBoundsCheckInfo ik_emlrtBCI = { 1185,/* lineNo */
     "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo hj_emlrtBCI = { 887,/* lineNo */
+  static rtBoundsCheckInfo il_emlrtBCI = { 887,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo hk_emlrtBCI = { 1057,/* lineNo */
+  static rtBoundsCheckInfo im_emlrtBCI = { 1057,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo hl_emlrtBCI = { 1114,/* lineNo */
+  static rtBoundsCheckInfo in_emlrtBCI = { 1114,/* lineNo */
     "shock_series",                    /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo hm_emlrtBCI = { 1430,/* lineNo */
+  static rtBoundsCheckInfo io_emlrtBCI = { 1430,/* lineNo */
     "corr5mm",                         /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ib_emlrtBCI = { 906,/* lineNo */
+  static rtBoundsCheckInfo jd_emlrtBCI = { 906,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ic_emlrtBCI = { 963,/* lineNo */
+  static rtBoundsCheckInfo je_emlrtBCI = { 963,/* lineNo */
     "dummies_all",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo id_emlrtBCI = { 1374,/* lineNo */
+  static rtBoundsCheckInfo jf_emlrtBCI = { 1374,/* lineNo */
     "thetag",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ie_emlrtBCI = { 1399,/* lineNo */
+  static rtBoundsCheckInfo jg_emlrtBCI = { 1399,/* lineNo */
     "betag",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo if_emlrtBCI = { 1306,/* lineNo */
+  static rtBoundsCheckInfo jh_emlrtBCI = { 1306,/* lineNo */
     "betagl1",                         /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ig_emlrtBCI = { 1306,/* lineNo */
+  static rtBoundsCheckInfo ji_emlrtBCI = { 1306,/* lineNo */
     "betagl1",                         /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ih_emlrtBCI = { 1236,/* lineNo */
+  static rtBoundsCheckInfo jj_emlrtBCI = { 1236,/* lineNo */
     "b0s1_m",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ii_emlrtBCI = { 1184,/* lineNo */
+  static rtBoundsCheckInfo jk_emlrtBCI = { 1184,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ij_emlrtBCI = { 885,/* lineNo */
+  static rtBoundsCheckInfo jl_emlrtBCI = { 885,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ik_emlrtBCI = { 1057,/* lineNo */
+  static rtBoundsCheckInfo jm_emlrtBCI = { 1057,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo il_emlrtBCI = { 1114,/* lineNo */
+  static rtBoundsCheckInfo jn_emlrtBCI = { 1114,/* lineNo */
     "shock_series",                    /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo im_emlrtBCI = { 1431,/* lineNo */
+  static rtBoundsCheckInfo jo_emlrtBCI = { 1431,/* lineNo */
     "corr2mm",                         /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo jb_emlrtBCI = { 906,/* lineNo */
+  static rtBoundsCheckInfo kd_emlrtBCI = { 906,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo jc_emlrtBCI = { 968,/* lineNo */
+  static rtBoundsCheckInfo ke_emlrtBCI = { 968,/* lineNo */
     "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo jd_emlrtBCI = { 1383,/* lineNo */
+  static rtBoundsCheckInfo kf_emlrtBCI = { 1383,/* lineNo */
     "has_dummies",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo je_emlrtBCI = { 1399,/* lineNo */
+  static rtBoundsCheckInfo kg_emlrtBCI = { 1399,/* lineNo */
     "betag",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo jf_emlrtBCI = { 1306,/* lineNo */
+  static rtBoundsCheckInfo kh_emlrtBCI = { 1306,/* lineNo */
     "betagl1",                         /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo jg_emlrtBCI = { 1291,/* lineNo */
+  static rtBoundsCheckInfo ki_emlrtBCI = { 1291,/* lineNo */
     "sign_restrictions",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo jh_emlrtBCI = { 1224,/* lineNo */
+  static rtBoundsCheckInfo kj_emlrtBCI = { 1224,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ji_emlrtBCI = { 1184,/* lineNo */
+  static rtBoundsCheckInfo kk_emlrtBCI = { 1184,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo jj_emlrtBCI = { 885,/* lineNo */
+  static rtBoundsCheckInfo kl_emlrtBCI = { 885,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo jk_emlrtBCI = { 1048,/* lineNo */
+  static rtBoundsCheckInfo km_emlrtBCI = { 1048,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo jl_emlrtBCI = { 1109,/* lineNo */
+  static rtBoundsCheckInfo kn_emlrtBCI = { 1109,/* lineNo */
     "dummies_all",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo jm_emlrtBCI = { 1432,/* lineNo */
+  static rtBoundsCheckInfo ko_emlrtBCI = { 1432,/* lineNo */
     "corrhmm",                         /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo kb_emlrtBCI = { 897,/* lineNo */
+  static rtBoundsCheckInfo ld_emlrtBCI = { 897,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo kc_emlrtBCI = { 1184,/* lineNo */
+  static rtBoundsCheckInfo le_emlrtBCI = { 1184,/* lineNo */
     "sige2",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo kd_emlrtBCI = { 1384,/* lineNo */
+  static rtBoundsCheckInfo lf_emlrtBCI = { 1384,/* lineNo */
     "dummy_eq",                        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ke_emlrtBCI = { 1395,/* lineNo */
+  static rtBoundsCheckInfo lg_emlrtBCI = { 1395,/* lineNo */
     "prmtr1_lag_store",                /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo kf_emlrtBCI = { 1307,/* lineNo */
+  static rtBoundsCheckInfo lh_emlrtBCI = { 1307,/* lineNo */
     "b0s1_m",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo kg_emlrtBCI = { 1258,/* lineNo */
+  static rtBoundsCheckInfo li_emlrtBCI = { 1258,/* lineNo */
     "prmtr1_point_store",              /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo kh_emlrtBCI = { 1224,/* lineNo */
+  static rtBoundsCheckInfo lj_emlrtBCI = { 1224,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ki_emlrtBCI = { 1184,/* lineNo */
+  static rtBoundsCheckInfo lk_emlrtBCI = { 1184,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo kj_emlrtBCI = { 883,/* lineNo */
+  static rtBoundsCheckInfo ll_emlrtBCI = { 883,/* lineNo */
     "instrumented_variables",          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo kk_emlrtBCI = { 1048,/* lineNo */
+  static rtBoundsCheckInfo lm_emlrtBCI = { 1048,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo kl_emlrtBCI = { 1109,/* lineNo */
+  static rtBoundsCheckInfo ln_emlrtBCI = { 1109,/* lineNo */
     "dummies_all",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo km_emlrtBCI = { 1433,/* lineNo */
+  static rtBoundsCheckInfo lo_emlrtBCI = { 1433,/* lineNo */
     "thetamm",                         /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo lb_emlrtBCI = { 897,/* lineNo */
+  static rtBoundsCheckInfo md_emlrtBCI = { 897,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo lc_emlrtBCI = { 1185,/* lineNo */
+  static rtBoundsCheckInfo me_emlrtBCI = { 1185,/* lineNo */
     "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ld_emlrtBCI = { 1384,/* lineNo */
+  static rtBoundsCheckInfo mf_emlrtBCI = { 1384,/* lineNo */
     "dummies_lag_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo le_emlrtBCI = { 1395,/* lineNo */
+  static rtBoundsCheckInfo mg_emlrtBCI = { 1395,/* lineNo */
     "prmtr1_lag_store",                /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo lf_emlrtBCI = { 1308,/* lineNo */
+  static rtBoundsCheckInfo mh_emlrtBCI = { 1308,/* lineNo */
     "b0s1_v",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo lg_emlrtBCI = { 1258,/* lineNo */
+  static rtBoundsCheckInfo mi_emlrtBCI = { 1258,/* lineNo */
     "prmtr1_point_store",              /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo lh_emlrtBCI = { 1224,/* lineNo */
+  static rtBoundsCheckInfo mj_emlrtBCI = { 1224,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo li_emlrtBCI = { 1184,/* lineNo */
+  static rtBoundsCheckInfo mk_emlrtBCI = { 1184,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo lj_emlrtBCI = { 883,/* lineNo */
+  static rtBoundsCheckInfo ml_emlrtBCI = { 883,/* lineNo */
     "instrumented_variables",          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo lk_emlrtBCI = { 1048,/* lineNo */
+  static rtBoundsCheckInfo mm_emlrtBCI = { 1048,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ll_emlrtBCI = { 1038,/* lineNo */
+  static rtBoundsCheckInfo mn_emlrtBCI = { 1038,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo lm_emlrtBCI = { 1445,/* lineNo */
+  static rtBoundsCheckInfo mo_emlrtBCI = { 1445,/* lineNo */
     "posterior_moments",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo mb_emlrtBCI = { 897,/* lineNo */
+  static rtBoundsCheckInfo nd_emlrtBCI = { 897,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo mc_emlrtBCI = { 1188,/* lineNo */
+  static rtBoundsCheckInfo ne_emlrtBCI = { 1188,/* lineNo */
     "sige2",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo md_emlrtBCI = { 1384,/* lineNo */
+  static rtBoundsCheckInfo nf_emlrtBCI = { 1384,/* lineNo */
     "dummy_eq",                        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo me_emlrtBCI = { 1395,/* lineNo */
+  static rtBoundsCheckInfo ng_emlrtBCI = { 1395,/* lineNo */
     "prmtr1_lag_store",                /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo mf_emlrtBCI = { 1308,/* lineNo */
+  static rtBoundsCheckInfo nh_emlrtBCI = { 1308,/* lineNo */
     "b0s1_v",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo mg_emlrtBCI = { 1275,/* lineNo */
+  static rtBoundsCheckInfo ni_emlrtBCI = { 1275,/* lineNo */
     "prmtr_lag_store",                 /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo mh_emlrtBCI = { 1224,/* lineNo */
+  static rtBoundsCheckInfo nj_emlrtBCI = { 1224,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo mi_emlrtBCI = { 968,/* lineNo */
+  static rtBoundsCheckInfo nk_emlrtBCI = { 968,/* lineNo */
     "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo mj_emlrtBCI = { 883,/* lineNo */
+  static rtBoundsCheckInfo nl_emlrtBCI = { 883,/* lineNo */
     "instrumented_variables",          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo mk_emlrtBCI = { 1048,/* lineNo */
+  static rtBoundsCheckInfo nm_emlrtBCI = { 1048,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ml_emlrtBCI = { 1038,/* lineNo */
+  static rtBoundsCheckInfo nn_emlrtBCI = { 1038,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo mm_emlrtBCI = { 1446,/* lineNo */
+  static rtBoundsCheckInfo no_emlrtBCI = { 1446,/* lineNo */
     "posterior_moments",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo n_emlrtBCI = { 165,/* lineNo */
+  static rtBoundsCheckInfo oc_emlrtBCI = { 165,/* lineNo */
     "norm_sign",                       /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo nb_emlrtBCI = { 897,/* lineNo */
+  static rtBoundsCheckInfo od_emlrtBCI = { 897,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo nc_emlrtBCI = { 1189,/* lineNo */
+  static rtBoundsCheckInfo oe_emlrtBCI = { 1189,/* lineNo */
     "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo nd_emlrtBCI = { 1384,/* lineNo */
+  static rtBoundsCheckInfo of_emlrtBCI = { 1384,/* lineNo */
     "dummies_lag_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ne_emlrtBCI = { 1395,/* lineNo */
+  static rtBoundsCheckInfo og_emlrtBCI = { 1395,/* lineNo */
     "prmtr1_lag_store",                /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo nf_emlrtBCI = { 1310,/* lineNo */
+  static rtBoundsCheckInfo oh_emlrtBCI = { 1310,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ng_emlrtBCI = { 1280,/* lineNo */
+  static rtBoundsCheckInfo oi_emlrtBCI = { 1280,/* lineNo */
     "leads_lag_store",                 /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo nh_emlrtBCI = { 1223,/* lineNo */
+  static rtBoundsCheckInfo oj_emlrtBCI = { 1223,/* lineNo */
     "norm_sign",                       /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ni_emlrtBCI = { 968,/* lineNo */
+  static rtBoundsCheckInfo ok_emlrtBCI = { 968,/* lineNo */
     "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo nj_emlrtBCI = { 883,/* lineNo */
+  static rtBoundsCheckInfo ol_emlrtBCI = { 883,/* lineNo */
     "instrumented_variables",          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo nk_emlrtBCI = { 1050,/* lineNo */
+  static rtBoundsCheckInfo om_emlrtBCI = { 1050,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo nl_emlrtBCI = { 1038,/* lineNo */
+  static rtBoundsCheckInfo on_emlrtBCI = { 1038,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo nm_emlrtBCI = { 1447,/* lineNo */
+  static rtBoundsCheckInfo oo_emlrtBCI = { 1447,/* lineNo */
     "posterior_moments",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo o_emlrtBCI = { 830,/* lineNo */
+  static rtBoundsCheckInfo pc_emlrtBCI = { 830,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ob_emlrtBCI = { 899,/* lineNo */
+  static rtBoundsCheckInfo pd_emlrtBCI = { 899,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo oc_emlrtBCI = { 1213,/* lineNo */
+  static rtBoundsCheckInfo pe_emlrtBCI = { 1213,/* lineNo */
     "m_ac",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo od_emlrtBCI = { 1384,/* lineNo */
+  static rtBoundsCheckInfo pf_emlrtBCI = { 1384,/* lineNo */
     "dummies_lag_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo oe_emlrtBCI = { 1393,/* lineNo */
+  static rtBoundsCheckInfo pg_emlrtBCI = { 1393,/* lineNo */
     "prmtr_lag_store",                 /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo of_emlrtBCI = { 1311,/* lineNo */
+  static rtBoundsCheckInfo ph_emlrtBCI = { 1311,/* lineNo */
     "z",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo og_emlrtBCI = { 1282,/* lineNo */
+  static rtBoundsCheckInfo pi_emlrtBCI = { 1282,/* lineNo */
     "has_dummies",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo oh_emlrtBCI = { 1223,/* lineNo */
+  static rtBoundsCheckInfo pj_emlrtBCI = { 1223,/* lineNo */
     "b0_m",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo oi_emlrtBCI = { 968,/* lineNo */
+  static rtBoundsCheckInfo pk_emlrtBCI = { 968,/* lineNo */
     "instrumented_variables",          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo oj_emlrtBCI = { 1048,/* lineNo */
+  static rtBoundsCheckInfo pl_emlrtBCI = { 1048,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ok_emlrtBCI = { 1050,/* lineNo */
+  static rtBoundsCheckInfo pm_emlrtBCI = { 1050,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ol_emlrtBCI = { 1038,/* lineNo */
+  static rtBoundsCheckInfo pn_emlrtBCI = { 1038,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo om_emlrtBCI = { 1448,/* lineNo */
+  static rtBoundsCheckInfo po_emlrtBCI = { 1448,/* lineNo */
     "posterior_moments",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo p_emlrtBCI = { 874,/* lineNo */
+  static rtBoundsCheckInfo qc_emlrtBCI = { 874,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo pb_emlrtBCI = { 899,/* lineNo */
+  static rtBoundsCheckInfo qd_emlrtBCI = { 899,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo pc_emlrtBCI = { 1213,/* lineNo */
+  static rtBoundsCheckInfo qe_emlrtBCI = { 1213,/* lineNo */
     "b0_m",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo pd_emlrtBCI = { 1389,/* lineNo */
+  static rtBoundsCheckInfo qf_emlrtBCI = { 1389,/* lineNo */
     "leads_lag_store",                 /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo pe_emlrtBCI = { 1393,/* lineNo */
+  static rtBoundsCheckInfo qg_emlrtBCI = { 1393,/* lineNo */
     "prmtr_lag_store",                 /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo pf_emlrtBCI = { 1312,/* lineNo */
+  static rtBoundsCheckInfo qh_emlrtBCI = { 1312,/* lineNo */
     "zj",                              /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo pg_emlrtBCI = { 1283,/* lineNo */
+  static rtBoundsCheckInfo qi_emlrtBCI = { 1283,/* lineNo */
     "dummy_eq",                        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ph_emlrtBCI = { 1223,/* lineNo */
+  static rtBoundsCheckInfo qj_emlrtBCI = { 1223,/* lineNo */
     "b0_m",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo pi_emlrtBCI = { 968,/* lineNo */
+  static rtBoundsCheckInfo qk_emlrtBCI = { 968,/* lineNo */
     "instrumented_variables",          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo pj_emlrtBCI = { 1073,/* lineNo */
+  static rtBoundsCheckInfo ql_emlrtBCI = { 1073,/* lineNo */
     "shock_series",                    /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo pk_emlrtBCI = { 1050,/* lineNo */
+  static rtBoundsCheckInfo qm_emlrtBCI = { 1050,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo pl_emlrtBCI = { 1038,/* lineNo */
+  static rtBoundsCheckInfo qn_emlrtBCI = { 1038,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo pm_emlrtBCI = { 1448,/* lineNo */
+  static rtBoundsCheckInfo qo_emlrtBCI = { 1448,/* lineNo */
     "posterior_moments",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo q_emlrtBCI = { 879,/* lineNo */
+  static rtBoundsCheckInfo rc_emlrtBCI = { 879,/* lineNo */
     "norm_sign",                       /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo qb_emlrtBCI = { 899,/* lineNo */
+  static rtBoundsCheckInfo rd_emlrtBCI = { 899,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo qc_emlrtBCI = { 1214,/* lineNo */
+  static rtBoundsCheckInfo re_emlrtBCI = { 1214,/* lineNo */
     "sd_ac",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo qd_emlrtBCI = { 1393,/* lineNo */
+  static rtBoundsCheckInfo rf_emlrtBCI = { 1393,/* lineNo */
     "prmtr_lag_store",                 /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo qe_emlrtBCI = { 1390,/* lineNo */
+  static rtBoundsCheckInfo rg_emlrtBCI = { 1390,/* lineNo */
     "betag",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo qf_emlrtBCI = { 1313,/* lineNo */
+  static rtBoundsCheckInfo rh_emlrtBCI = { 1313,/* lineNo */
     "xj",                              /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo qg_emlrtBCI = { 1283,/* lineNo */
+  static rtBoundsCheckInfo ri_emlrtBCI = { 1283,/* lineNo */
     "dummies_lag_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo qh_emlrtBCI = { 1226,/* lineNo */
+  static rtBoundsCheckInfo rj_emlrtBCI = { 1226,/* lineNo */
     "sige2",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo qi_emlrtBCI = { 968,/* lineNo */
+  static rtBoundsCheckInfo rk_emlrtBCI = { 968,/* lineNo */
     "instrumented_variables",          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo qj_emlrtBCI = { 1073,/* lineNo */
+  static rtBoundsCheckInfo rl_emlrtBCI = { 1073,/* lineNo */
     "shock_series",                    /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo qk_emlrtBCI = { 1050,/* lineNo */
+  static rtBoundsCheckInfo rm_emlrtBCI = { 1050,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ql_emlrtBCI = { 1038,/* lineNo */
+  static rtBoundsCheckInfo rn_emlrtBCI = { 1038,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo qm_emlrtBCI = { 1448,/* lineNo */
+  static rtBoundsCheckInfo ro_emlrtBCI = { 1448,/* lineNo */
     "posterior_moments",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo r_emlrtBCI = { 879,/* lineNo */
+  static rtBoundsCheckInfo sc_emlrtBCI = { 879,/* lineNo */
     "shock_series",                    /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo rb_emlrtBCI = { 899,/* lineNo */
+  static rtBoundsCheckInfo sd_emlrtBCI = { 899,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo rc_emlrtBCI = { 1214,/* lineNo */
+  static rtBoundsCheckInfo se_emlrtBCI = { 1214,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo rd_emlrtBCI = { 1401,/* lineNo */
+  static rtBoundsCheckInfo sf_emlrtBCI = { 1401,/* lineNo */
     "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo re_emlrtBCI = { 1390,/* lineNo */
+  static rtBoundsCheckInfo sg_emlrtBCI = { 1390,/* lineNo */
     "betag",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo rf_emlrtBCI = { 1317,/* lineNo */
+  static rtBoundsCheckInfo sh_emlrtBCI = { 1317,/* lineNo */
     "betag1",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo rg_emlrtBCI = { 1283,/* lineNo */
+  static rtBoundsCheckInfo si_emlrtBCI = { 1283,/* lineNo */
     "dummies_lag_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo rh_emlrtBCI = { 1226,/* lineNo */
+  static rtBoundsCheckInfo sj_emlrtBCI = { 1226,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ri_emlrtBCI = { 968,/* lineNo */
+  static rtBoundsCheckInfo sk_emlrtBCI = { 968,/* lineNo */
     "instrumented_variables",          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo rj_emlrtBCI = { 1069,/* lineNo */
+  static rtBoundsCheckInfo sl_emlrtBCI = { 1069,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo rk_emlrtBCI = { 1050,/* lineNo */
+  static rtBoundsCheckInfo sm_emlrtBCI = { 1050,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo rl_emlrtBCI = { 1036,/* lineNo */
+  static rtBoundsCheckInfo sn_emlrtBCI = { 1036,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo rm_emlrtBCI = { 1447,/* lineNo */
+  static rtBoundsCheckInfo so_emlrtBCI = { 1447,/* lineNo */
     "posterior_moments",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo s_emlrtBCI = { 897,/* lineNo */
+  static rtBoundsCheckInfo tc_emlrtBCI = { 897,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo sb_emlrtBCI = { 899,/* lineNo */
+  static rtBoundsCheckInfo td_emlrtBCI = { 899,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo sc_emlrtBCI = { 1214,/* lineNo */
+  static rtBoundsCheckInfo te_emlrtBCI = { 1214,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo sd_emlrtBCI = { 1403,/* lineNo */
+  static rtBoundsCheckInfo tf_emlrtBCI = { 1403,/* lineNo */
     "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo se_emlrtBCI = { 1389,/* lineNo */
+  static rtBoundsCheckInfo tg_emlrtBCI = { 1389,/* lineNo */
     "leads_lag_store",                 /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo sf_emlrtBCI = { 1317,/* lineNo */
+  static rtBoundsCheckInfo th_emlrtBCI = { 1317,/* lineNo */
     "betag1",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo sg_emlrtBCI = { 1283,/* lineNo */
+  static rtBoundsCheckInfo ti_emlrtBCI = { 1283,/* lineNo */
     "dummies_lag_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo sh_emlrtBCI = { 1226,/* lineNo */
+  static rtBoundsCheckInfo tj_emlrtBCI = { 1226,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo si_emlrtBCI = { 963,/* lineNo */
+  static rtBoundsCheckInfo tk_emlrtBCI = { 963,/* lineNo */
     "dummies_all",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo sj_emlrtBCI = { 1069,/* lineNo */
+  static rtBoundsCheckInfo tl_emlrtBCI = { 1069,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo sk_emlrtBCI = { 1050,/* lineNo */
+  static rtBoundsCheckInfo tm_emlrtBCI = { 1050,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo sl_emlrtBCI = { 1036,/* lineNo */
+  static rtBoundsCheckInfo tn_emlrtBCI = { 1036,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo sm_emlrtBCI = { 1447,/* lineNo */
+  static rtBoundsCheckInfo to_emlrtBCI = { 1447,/* lineNo */
     "posterior_moments",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo t_emlrtBCI = { 918,/* lineNo */
+  static rtBoundsCheckInfo uc_emlrtBCI = { 918,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo tb_emlrtBCI = { 899,/* lineNo */
+  static rtBoundsCheckInfo ud_emlrtBCI = { 899,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo tc_emlrtBCI = { 1224,/* lineNo */
+  static rtBoundsCheckInfo ue_emlrtBCI = { 1224,/* lineNo */
     "sige2",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo td_emlrtBCI = { 1406,/* lineNo */
+  static rtBoundsCheckInfo uf_emlrtBCI = { 1406,/* lineNo */
     "irfg",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo te_emlrtBCI = { 1389,/* lineNo */
+  static rtBoundsCheckInfo ug_emlrtBCI = { 1389,/* lineNo */
     "leads_lag_store",                 /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo tf_emlrtBCI = { 1318,/* lineNo */
+  static rtBoundsCheckInfo uh_emlrtBCI = { 1318,/* lineNo */
     "betag1",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo tg_emlrtBCI = { 1280,/* lineNo */
+  static rtBoundsCheckInfo ui_emlrtBCI = { 1280,/* lineNo */
     "leads_lag_store",                 /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo th_emlrtBCI = { 1226,/* lineNo */
+  static rtBoundsCheckInfo uj_emlrtBCI = { 1226,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ti_emlrtBCI = { 963,/* lineNo */
+  static rtBoundsCheckInfo uk_emlrtBCI = { 963,/* lineNo */
     "dummies_all",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo tj_emlrtBCI = { 1069,/* lineNo */
+  static rtBoundsCheckInfo ul_emlrtBCI = { 1069,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo tk_emlrtBCI = { 1044,/* lineNo */
+  static rtBoundsCheckInfo um_emlrtBCI = { 1044,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo tl_emlrtBCI = { 1034,/* lineNo */
+  static rtBoundsCheckInfo un_emlrtBCI = { 1034,/* lineNo */
     "shock_series",                    /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo tm_emlrtBCI = { 1446,/* lineNo */
+  static rtBoundsCheckInfo uo_emlrtBCI = { 1446,/* lineNo */
     "posterior_moments",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo u_emlrtBCI = { 918,/* lineNo */
+  static rtBoundsCheckInfo vc_emlrtBCI = { 918,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ub_emlrtBCI = { 893,/* lineNo */
+  static rtBoundsCheckInfo vd_emlrtBCI = { 893,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo uc_emlrtBCI = { 1250,/* lineNo */
+  static rtBoundsCheckInfo ve_emlrtBCI = { 1250,/* lineNo */
     "sige2",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ud_emlrtBCI = { 1406,/* lineNo */
+  static rtBoundsCheckInfo vf_emlrtBCI = { 1406,/* lineNo */
     "irfg",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ue_emlrtBCI = { 1389,/* lineNo */
+  static rtBoundsCheckInfo vg_emlrtBCI = { 1389,/* lineNo */
     "betag",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo uf_emlrtBCI = { 1319,/* lineNo */
+  static rtBoundsCheckInfo vh_emlrtBCI = { 1319,/* lineNo */
     "x",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ug_emlrtBCI = { 1280,/* lineNo */
+  static rtBoundsCheckInfo vi_emlrtBCI = { 1280,/* lineNo */
     "leads_lag_store",                 /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo uh_emlrtBCI = { 1226,/* lineNo */
+  static rtBoundsCheckInfo vj_emlrtBCI = { 1226,/* lineNo */
     "b0_v",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ui_emlrtBCI = { 962,/* lineNo */
+  static rtBoundsCheckInfo vk_emlrtBCI = { 962,/* lineNo */
     "dummies_all",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo uj_emlrtBCI = { 1069,/* lineNo */
+  static rtBoundsCheckInfo vl_emlrtBCI = { 1069,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo uk_emlrtBCI = { 1044,/* lineNo */
+  static rtBoundsCheckInfo vm_emlrtBCI = { 1044,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ul_emlrtBCI = { 1034,/* lineNo */
+  static rtBoundsCheckInfo vn_emlrtBCI = { 1034,/* lineNo */
     "shock_series",                    /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo um_emlrtBCI = { 1446,/* lineNo */
+  static rtBoundsCheckInfo vo_emlrtBCI = { 1446,/* lineNo */
     "posterior_moments",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo v_emlrtBCI = { 918,/* lineNo */
+  static rtBoundsCheckInfo wc_emlrtBCI = { 918,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo vb_emlrtBCI = { 893,/* lineNo */
+  static rtBoundsCheckInfo wd_emlrtBCI = { 893,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo vc_emlrtBCI = { 1251,/* lineNo */
+  static rtBoundsCheckInfo we_emlrtBCI = { 1251,/* lineNo */
     "sige2",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo vd_emlrtBCI = { 1406,/* lineNo */
+  static rtBoundsCheckInfo wf_emlrtBCI = { 1406,/* lineNo */
     "betag",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ve_emlrtBCI = { 1389,/* lineNo */
+  static rtBoundsCheckInfo wg_emlrtBCI = { 1389,/* lineNo */
     "betag",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo vf_emlrtBCI = { 1319,/* lineNo */
+  static rtBoundsCheckInfo wh_emlrtBCI = { 1319,/* lineNo */
     "betag1",                          /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo vg_emlrtBCI = { 1275,/* lineNo */
+  static rtBoundsCheckInfo wi_emlrtBCI = { 1275,/* lineNo */
     "prmtr_lag_store",                 /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo vh_emlrtBCI = { 1189,/* lineNo */
+  static rtBoundsCheckInfo wj_emlrtBCI = { 1189,/* lineNo */
     "b0_m",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo vi_emlrtBCI = { 962,/* lineNo */
+  static rtBoundsCheckInfo wk_emlrtBCI = { 962,/* lineNo */
     "dummies_all",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo vj_emlrtBCI = { 1069,/* lineNo */
+  static rtBoundsCheckInfo wl_emlrtBCI = { 1069,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo vk_emlrtBCI = { 1092,/* lineNo */
+  static rtBoundsCheckInfo wm_emlrtBCI = { 1092,/* lineNo */
     "errors_g",                        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo vl_emlrtBCI = { 830,/* lineNo */
+  static rtBoundsCheckInfo wn_emlrtBCI = { 830,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo vm_emlrtBCI = { 1445,/* lineNo */
+  static rtBoundsCheckInfo wo_emlrtBCI = { 1445,/* lineNo */
     "posterior_moments",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo w_emlrtBCI = { 918,/* lineNo */
+  static rtBoundsCheckInfo xc_emlrtBCI = { 918,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo wb_emlrtBCI = { 940,/* lineNo */
+  static rtBoundsCheckInfo xd_emlrtBCI = { 940,/* lineNo */
     "errors_g",                        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo wc_emlrtBCI = { 1256,/* lineNo */
+  static rtBoundsCheckInfo xe_emlrtBCI = { 1256,/* lineNo */
     "prmtr_point_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo wd_emlrtBCI = { 1406,/* lineNo */
+  static rtBoundsCheckInfo xf_emlrtBCI = { 1406,/* lineNo */
     "betag",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo we_emlrtBCI = { 1385,/* lineNo */
+  static rtBoundsCheckInfo xg_emlrtBCI = { 1385,/* lineNo */
     "betag",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo wf_emlrtBCI = { 1322,/* lineNo */
+  static rtBoundsCheckInfo xh_emlrtBCI = { 1322,/* lineNo */
     "v",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo wg_emlrtBCI = { 1275,/* lineNo */
+  static rtBoundsCheckInfo xi_emlrtBCI = { 1275,/* lineNo */
     "prmtr_lag_store",                 /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo wh_emlrtBCI = { 1189,/* lineNo */
+  static rtBoundsCheckInfo xj_emlrtBCI = { 1189,/* lineNo */
     "b0_m",                            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo wi_emlrtBCI = { 950,/* lineNo */
+  static rtBoundsCheckInfo xk_emlrtBCI = { 950,/* lineNo */
     "dummies_all",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo wj_emlrtBCI = { 1069,/* lineNo */
+  static rtBoundsCheckInfo xl_emlrtBCI = { 1069,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo wk_emlrtBCI = { 1092,/* lineNo */
+  static rtBoundsCheckInfo xm_emlrtBCI = { 1092,/* lineNo */
     "errors_g",                        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo wl_emlrtBCI = { 830,/* lineNo */
+  static rtBoundsCheckInfo xn_emlrtBCI = { 830,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo wm_emlrtBCI = { 1445,/* lineNo */
+  static rtBoundsCheckInfo xo_emlrtBCI = { 1445,/* lineNo */
     "posterior_moments",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo x_emlrtBCI = { 918,/* lineNo */
+  static rtBoundsCheckInfo yc_emlrtBCI = { 918,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo xb_emlrtBCI = { 940,/* lineNo */
+  static rtBoundsCheckInfo yd_emlrtBCI = { 940,/* lineNo */
     "errors_g",                        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo xc_emlrtBCI = { 1269,/* lineNo */
+  static rtBoundsCheckInfo ye_emlrtBCI = { 1269,/* lineNo */
     "has_dummies",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo xd_emlrtBCI = { 1403,/* lineNo */
+  static rtBoundsCheckInfo yf_emlrtBCI = { 1403,/* lineNo */
     "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo xe_emlrtBCI = { 1385,/* lineNo */
+  static rtBoundsCheckInfo yg_emlrtBCI = { 1385,/* lineNo */
     "betag",                           /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo xf_emlrtBCI = { 1322,/* lineNo */
+  static rtBoundsCheckInfo yh_emlrtBCI = { 1322,/* lineNo */
     "v",                               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo xg_emlrtBCI = { 1274,/* lineNo */
+  static rtBoundsCheckInfo yi_emlrtBCI = { 1274,/* lineNo */
     "prmtr1_lag_store",                /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo xh_emlrtBCI = { 1189,/* lineNo */
+  static rtBoundsCheckInfo yj_emlrtBCI = { 1189,/* lineNo */
     "prmtr_level_store",               /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo xi_emlrtBCI = { 950,/* lineNo */
+  static rtBoundsCheckInfo yk_emlrtBCI = { 950,/* lineNo */
     "dummies_all",                     /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo xj_emlrtBCI = { 1067,/* lineNo */
+  static rtBoundsCheckInfo yl_emlrtBCI = { 1067,/* lineNo */
     "block_exogenous_controls",        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo xk_emlrtBCI = { 1092,/* lineNo */
+  static rtBoundsCheckInfo ym_emlrtBCI = { 1092,/* lineNo */
     "errors_g",                        /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo xl_emlrtBCI = { 830,/* lineNo */
+  static rtBoundsCheckInfo yn_emlrtBCI = { 830,/* lineNo */
     "endogenous_variables",            /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo xm_emlrtBCI = { 187,/* lineNo */
+  static rtBoundsCheckInfo yo_emlrtBCI = { 187,/* lineNo */
     "b1",                              /* aName */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo y_emlrtBCI = { 918,/* lineNo */
-    "block_exogenous_controls",        /* aName */
+  static rtDoubleCheckInfo ab_emlrtDCI = { 232,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo yb_emlrtBCI = { 940,/* lineNo */
-    "errors_g",                        /* aName */
+  static rtDoubleCheckInfo ac_emlrtDCI = { 906,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo yc_emlrtBCI = { 1270,/* lineNo */
-    "dummy_eq",                        /* aName */
+  static rtDoubleCheckInfo ad_emlrtDCI = { 1280,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo yd_emlrtBCI = { 1403,/* lineNo */
-    "prmtr_level_store",               /* aName */
+  static rtDoubleCheckInfo ae_emlrtDCI = { 1050,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ye_emlrtBCI = { 1384,/* lineNo */
-    "betag",                           /* aName */
+  static rtDoubleCheckInfo bb_emlrtDCI = { 233,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo yf_emlrtBCI = { 1318,/* lineNo */
-    "betag1",                          /* aName */
+  static rtDoubleCheckInfo bc_emlrtDCI = { 906,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo yg_emlrtBCI = { 1274,/* lineNo */
-    "prmtr1_lag_store",                /* aName */
+  static rtDoubleCheckInfo bd_emlrtDCI = { 1280,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo yh_emlrtBCI = { 1189,/* lineNo */
-    "prmtr_level_store",               /* aName */
+  static rtDoubleCheckInfo be_emlrtDCI = { 1044,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo yi_emlrtBCI = { 930,/* lineNo */
-    "x",                               /* aName */
+  static rtDoubleCheckInfo cb_emlrtDCI = { 233,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo yj_emlrtBCI = { 1067,/* lineNo */
-    "block_exogenous_controls",        /* aName */
+  static rtDoubleCheckInfo cc_emlrtDCI = { 897,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo yk_emlrtBCI = { 1103,/* lineNo */
-    "shock_series",                    /* aName */
+  static rtDoubleCheckInfo cd_emlrtDCI = { 968,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo yl_emlrtBCI = { 830,/* lineNo */
-    "endogenous_variables",            /* aName */
+  static rtDoubleCheckInfo ce_emlrtDCI = { 1092,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtBoundsCheckInfo ym_emlrtBCI = { 187,/* lineNo */
-    "b1",                              /* aName */
+  static rtDoubleCheckInfo db_emlrtDCI = { 233,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo ab_emlrtDCI = { 233,/* lineNo */
+  static rtDoubleCheckInfo dc_emlrtDCI = { 897,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo ac_emlrtDCI = { 897,/* lineNo */
+  static rtDoubleCheckInfo dd_emlrtDCI = { 968,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo ad_emlrtDCI = { 968,/* lineNo */
+  static rtDoubleCheckInfo de_emlrtDCI = { 1092,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo ae_emlrtDCI = { 1092,/* lineNo */
+  static rtDoubleCheckInfo eb_emlrtDCI = { 235,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo bb_emlrtDCI = { 235,/* lineNo */
+  static rtDoubleCheckInfo ec_emlrtDCI = { 899,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo bc_emlrtDCI = { 899,/* lineNo */
+  static rtDoubleCheckInfo ed_emlrtDCI = { 963,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo bd_emlrtDCI = { 963,/* lineNo */
+  static rtDoubleCheckInfo ee_emlrtDCI = { 1103,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo be_emlrtDCI = { 1103,/* lineNo */
+  static rtDoubleCheckInfo fb_emlrtDCI = { 235,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo cb_emlrtDCI = { 235,/* lineNo */
+  static rtDoubleCheckInfo fc_emlrtDCI = { 899,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo cc_emlrtDCI = { 899,/* lineNo */
+  static rtDoubleCheckInfo fd_emlrtDCI = { 962,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo cd_emlrtDCI = { 962,/* lineNo */
+  static rtDoubleCheckInfo fe_emlrtDCI = { 1103,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo ce_emlrtDCI = { 1103,/* lineNo */
+  static rtDoubleCheckInfo g_emlrtDCI = { 195,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo d_emlrtDCI = { 195,/* lineNo */
+  static rtDoubleCheckInfo gb_emlrtDCI = { 235,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo db_emlrtDCI = { 235,/* lineNo */
+  static rtDoubleCheckInfo gc_emlrtDCI = { 893,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo dc_emlrtDCI = { 893,/* lineNo */
+  static rtDoubleCheckInfo gd_emlrtDCI = { 950,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo dd_emlrtDCI = { 950,/* lineNo */
+  static rtDoubleCheckInfo ge_emlrtDCI = { 1114,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo de_emlrtDCI = { 1114,/* lineNo */
+  static rtDoubleCheckInfo h_emlrtDCI = { 195,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo e_emlrtDCI = { 195,/* lineNo */
+  static rtDoubleCheckInfo hb_emlrtDCI = { 794,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo eb_emlrtDCI = { 794,/* lineNo */
+  static rtDoubleCheckInfo hc_emlrtDCI = { 940,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo ec_emlrtDCI = { 940,/* lineNo */
+  static rtDoubleCheckInfo hd_emlrtDCI = { 930,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo ed_emlrtDCI = { 930,/* lineNo */
+  static rtDoubleCheckInfo he_emlrtDCI = { 1109,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo ee_emlrtDCI = { 1109,/* lineNo */
+  static rtDoubleCheckInfo i_emlrtDCI = { 197,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo f_emlrtDCI = { 197,/* lineNo */
+  static rtDoubleCheckInfo ib_emlrtDCI = { 795,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo fb_emlrtDCI = { 795,/* lineNo */
+  static rtDoubleCheckInfo ic_emlrtDCI = { 940,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo fc_emlrtDCI = { 940,/* lineNo */
+  static rtDoubleCheckInfo id_emlrtDCI = { 887,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo fd_emlrtDCI = { 887,/* lineNo */
+  static rtDoubleCheckInfo ie_emlrtDCI = { 1038,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo fe_emlrtDCI = { 1038,/* lineNo */
+  static rtDoubleCheckInfo j_emlrtDCI = { 201,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo g_emlrtDCI = { 201,/* lineNo */
+  static rtDoubleCheckInfo jb_emlrtDCI = { 796,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo gb_emlrtDCI = { 796,/* lineNo */
+  static rtDoubleCheckInfo jc_emlrtDCI = { 956,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo gc_emlrtDCI = { 956,/* lineNo */
+  static rtDoubleCheckInfo jd_emlrtDCI = { 887,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo gd_emlrtDCI = { 887,/* lineNo */
+  static rtDoubleCheckInfo je_emlrtDCI = { 1038,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo ge_emlrtDCI = { 1038,/* lineNo */
+  static rtDoubleCheckInfo k_emlrtDCI = { 201,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo h_emlrtDCI = { 201,/* lineNo */
+  static rtDoubleCheckInfo kb_emlrtDCI = { 799,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo hb_emlrtDCI = { 799,/* lineNo */
+  static rtDoubleCheckInfo kc_emlrtDCI = { 956,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo hc_emlrtDCI = { 956,/* lineNo */
+  static rtDoubleCheckInfo kd_emlrtDCI = { 885,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo hd_emlrtDCI = { 885,/* lineNo */
+  static rtDoubleCheckInfo ke_emlrtDCI = { 1036,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo he_emlrtDCI = { 1036,/* lineNo */
+  static rtDoubleCheckInfo l_emlrtDCI = { 201,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo i_emlrtDCI = { 201,/* lineNo */
+  static rtDoubleCheckInfo lb_emlrtDCI = { 801,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo ib_emlrtDCI = { 801,/* lineNo */
+  static rtDoubleCheckInfo lc_emlrtDCI = { 1256,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo ic_emlrtDCI = { 1256,/* lineNo */
+  static rtDoubleCheckInfo ld_emlrtDCI = { 883,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo id_emlrtDCI = { 883,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtDoubleCheckInfo ie_emlrtDCI = { 1034,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtDoubleCheckInfo j_emlrtDCI = { 207,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtDoubleCheckInfo jb_emlrtDCI = { 801,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtDoubleCheckInfo jc_emlrtDCI = { 1263,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtDoubleCheckInfo jd_emlrtDCI = { 883,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtDoubleCheckInfo je_emlrtDCI = { 830,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtDoubleCheckInfo k_emlrtDCI = { 207,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtDoubleCheckInfo kb_emlrtDCI = { 804,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtDoubleCheckInfo kc_emlrtDCI = { 1263,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtDoubleCheckInfo kd_emlrtDCI = { 1034,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtDoubleCheckInfo ke_emlrtDCI = { 830,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtDoubleCheckInfo l_emlrtDCI = { 207,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtDoubleCheckInfo lb_emlrtDCI = { 804,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtDoubleCheckInfo lc_emlrtDCI = { 1267,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtDoubleCheckInfo ld_emlrtDCI = { 1034,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtDoubleCheckInfo le_emlrtDCI = { 832,/* lineNo */
+  static rtDoubleCheckInfo le_emlrtDCI = { 1034,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
@@ -2150,103 +2080,115 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo mb_emlrtDCI = { 804,/* lineNo */
+  static rtDoubleCheckInfo mb_emlrtDCI = { 801,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo mc_emlrtDCI = { 1267,/* lineNo */
+  static rtDoubleCheckInfo mc_emlrtDCI = { 1263,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo md_emlrtDCI = { 1073,/* lineNo */
+  static rtDoubleCheckInfo md_emlrtDCI = { 883,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo me_emlrtDCI = { 1425,/* lineNo */
+  static rtDoubleCheckInfo me_emlrtDCI = { 830,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo n_emlrtDCI = { 213,/* lineNo */
+  static rtDoubleCheckInfo n_emlrtDCI = { 207,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo nb_emlrtDCI = { 811,/* lineNo */
+  static rtDoubleCheckInfo nb_emlrtDCI = { 804,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo nc_emlrtDCI = { 1267,/* lineNo */
+  static rtDoubleCheckInfo nc_emlrtDCI = { 1263,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo nd_emlrtDCI = { 1069,/* lineNo */
+  static rtDoubleCheckInfo nd_emlrtDCI = { 1034,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo ne_emlrtDCI = { 1444,/* lineNo */
+  static rtDoubleCheckInfo ne_emlrtDCI = { 830,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo o_emlrtDCI = { 213,/* lineNo */
+  static rtDoubleCheckInfo o_emlrtDCI = { 207,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo ob_emlrtDCI = { 811,/* lineNo */
+  static rtDoubleCheckInfo ob_emlrtDCI = { 804,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo oc_emlrtDCI = { 1342,/* lineNo */
+  static rtDoubleCheckInfo oc_emlrtDCI = { 1267,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo od_emlrtDCI = { 1069,/* lineNo */
+  static rtDoubleCheckInfo od_emlrtDCI = { 1034,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo p_emlrtDCI = { 215,/* lineNo */
+  static rtDoubleCheckInfo oe_emlrtDCI = { 832,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo pb_emlrtDCI = { 879,/* lineNo */
+  static rtDoubleCheckInfo p_emlrtDCI = { 207,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo pc_emlrtDCI = { 1389,/* lineNo */
+  static rtDoubleCheckInfo pb_emlrtDCI = { 804,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo pd_emlrtDCI = { 1067,/* lineNo */
+  static rtDoubleCheckInfo pc_emlrtDCI = { 1267,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo q_emlrtDCI = { 215,/* lineNo */
+  static rtDoubleCheckInfo pd_emlrtDCI = { 1073,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo qb_emlrtDCI = { 883,/* lineNo */
+  static rtDoubleCheckInfo pe_emlrtDCI = { 1425,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo qc_emlrtDCI = { 1390,/* lineNo */
+  static rtDoubleCheckInfo q_emlrtDCI = { 213,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo qd_emlrtDCI = { 1055,/* lineNo */
+  static rtDoubleCheckInfo qb_emlrtDCI = { 811,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo r_emlrtDCI = { 215,/* lineNo */
+  static rtDoubleCheckInfo qc_emlrtDCI = { 1267,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo rb_emlrtDCI = { 883,/* lineNo */
+  static rtDoubleCheckInfo qd_emlrtDCI = { 1069,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo rc_emlrtDCI = { 1389,/* lineNo */
+  static rtDoubleCheckInfo qe_emlrtDCI = { 1444,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo rd_emlrtDCI = { 1057,/* lineNo */
+  static rtDoubleCheckInfo r_emlrtDCI = { 213,/* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtDoubleCheckInfo rb_emlrtDCI = { 811,/* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtDoubleCheckInfo rc_emlrtDCI = { 1342,/* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtDoubleCheckInfo rd_emlrtDCI = { 1069,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
@@ -2254,7 +2196,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo sb_emlrtDCI = { 918,/* lineNo */
+  static rtDoubleCheckInfo sb_emlrtDCI = { 879,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
@@ -2262,424 +2204,418 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo sd_emlrtDCI = { 1057,/* lineNo */
+  static rtDoubleCheckInfo sd_emlrtDCI = { 1067,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo t_emlrtDCI = { 229,/* lineNo */
+  static rtDoubleCheckInfo t_emlrtDCI = { 215,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo tb_emlrtDCI = { 918,/* lineNo */
+  static rtDoubleCheckInfo tb_emlrtDCI = { 883,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo tc_emlrtDCI = { 1306,/* lineNo */
+  static rtDoubleCheckInfo tc_emlrtDCI = { 1390,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo td_emlrtDCI = { 1048,/* lineNo */
+  static rtDoubleCheckInfo td_emlrtDCI = { 1055,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo u_emlrtDCI = { 229,/* lineNo */
+  static rtDoubleCheckInfo u_emlrtDCI = { 215,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo ub_emlrtDCI = { 916,/* lineNo */
+  static rtDoubleCheckInfo ub_emlrtDCI = { 883,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo uc_emlrtDCI = { 1318,/* lineNo */
+  static rtDoubleCheckInfo uc_emlrtDCI = { 1389,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo ud_emlrtDCI = { 1048,/* lineNo */
+  static rtDoubleCheckInfo ud_emlrtDCI = { 1057,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo v_emlrtDCI = { 232,/* lineNo */
+  static rtDoubleCheckInfo v_emlrtDCI = { 215,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo vb_emlrtDCI = { 904,/* lineNo */
+  static rtDoubleCheckInfo vb_emlrtDCI = { 918,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo vc_emlrtDCI = { 1317,/* lineNo */
+  static rtDoubleCheckInfo vc_emlrtDCI = { 1389,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo vd_emlrtDCI = { 1050,/* lineNo */
+  static rtDoubleCheckInfo vd_emlrtDCI = { 1057,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo w_emlrtDCI = { 232,/* lineNo */
+  static rtDoubleCheckInfo w_emlrtDCI = { 229,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo wb_emlrtDCI = { 906,/* lineNo */
+  static rtDoubleCheckInfo wb_emlrtDCI = { 918,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo wc_emlrtDCI = { 1280,/* lineNo */
+  static rtDoubleCheckInfo wc_emlrtDCI = { 1306,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo wd_emlrtDCI = { 1050,/* lineNo */
+  static rtDoubleCheckInfo wd_emlrtDCI = { 1048,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo x_emlrtDCI = { 233,/* lineNo */
+  static rtDoubleCheckInfo x_emlrtDCI = { 229,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo xb_emlrtDCI = { 906,/* lineNo */
+  static rtDoubleCheckInfo xb_emlrtDCI = { 916,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo xc_emlrtDCI = { 1280,/* lineNo */
+  static rtDoubleCheckInfo xc_emlrtDCI = { 1318,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo xd_emlrtDCI = { 1044,/* lineNo */
+  static rtDoubleCheckInfo xd_emlrtDCI = { 1048,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo y_emlrtDCI = { 233,/* lineNo */
+  static rtDoubleCheckInfo y_emlrtDCI = { 232,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo yb_emlrtDCI = { 897,/* lineNo */
+  static rtDoubleCheckInfo yb_emlrtDCI = { 904,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo yc_emlrtDCI = { 968,/* lineNo */
+  static rtDoubleCheckInfo yc_emlrtDCI = { 1317,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtDoubleCheckInfo yd_emlrtDCI = { 1092,/* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo ab_emlrtECI = { -1,/* nDims */
-    1358,                              /* lineNo */
+  static rtDoubleCheckInfo yd_emlrtDCI = { 1050,/* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
   static rtEqualityCheckInfo ac_emlrtECI = { 1,/* nDims */
-    1050,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo b_emlrtECI = { 1,/* nDims */
-    830,                               /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo bb_emlrtECI = { 1,/* nDims */
-    1371,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo bc_emlrtECI = { -1,/* nDims */
-    1050,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo c_emlrtECI = { 1,/* nDims */
-    879,                               /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo cb_emlrtECI = { -1,/* nDims */
-    1380,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo cc_emlrtECI = { 1,/* nDims */
-    1114,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo d_emlrtECI = { 1,/* nDims */
-    883,                               /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo db_emlrtECI = { -1,/* nDims */
-    1384,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo dc_emlrtECI = { -1,/* nDims */
-    1425,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo e_emlrtECI = { 1,/* nDims */
-    887,                               /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo eb_emlrtECI = { -1,/* nDims */
-    1389,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo ec_emlrtECI = { -1,/* nDims */
-    1427,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo f_emlrtECI = { -1,/* nDims */
-    887,                               /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo fb_emlrtECI = { -1,/* nDims */
-    1393,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo fc_emlrtECI = { -1,/* nDims */
-    1429,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo g_emlrtECI = { 1,/* nDims */
-    897,                               /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo gb_emlrtECI = { -1,/* nDims */
-    1395,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo gc_emlrtECI = { -1,/* nDims */
-    1430,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo h_emlrtECI = { 1,/* nDims */
-    918,                               /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo hb_emlrtECI = { -1,/* nDims */
-    1399,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo hc_emlrtECI = { -1,/* nDims */
-    1431,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo i_emlrtECI = { -1,/* nDims */
-    918,                               /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo ib_emlrtECI = { 1,/* nDims */
-    1401,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo ic_emlrtECI = { -1,/* nDims */
-    1432,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo j_emlrtECI = { 1,/* nDims */
-    899,                               /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo jb_emlrtECI = { -1,/* nDims */
-    1401,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo jc_emlrtECI = { -1,/* nDims */
-    1433,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo k_emlrtECI = { -1,/* nDims */
-    899,                               /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo kb_emlrtECI = { -1,/* nDims */
-    1403,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo l_emlrtECI = { 1,/* nDims */
-    968,                               /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo lb_emlrtECI = { -1,/* nDims */
-    1406,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo m_emlrtECI = { 1,/* nDims */
-    968,                               /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo mb_emlrtECI = { 1,/* nDims */
-    1333,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo n_emlrtECI = { -1,/* nDims */
-    1184,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo nb_emlrtECI = { 1,/* nDims */
-    1335,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo o_emlrtECI = { -1,/* nDims */
-    1185,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo ob_emlrtECI = { -1,/* nDims */
-    1335,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo p_emlrtECI = { -1,/* nDims */
-    1188,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo pb_emlrtECI = { 1,/* nDims */
-    1308,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo q_emlrtECI = { -1,/* nDims */
-    1189,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo qb_emlrtECI = { -1,/* nDims */
-    1317,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo r_emlrtECI = { -1,/* nDims */
-    1223,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo rb_emlrtECI = { -1,/* nDims */
-    1318,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo s_emlrtECI = { -1,/* nDims */
-    1224,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo sb_emlrtECI = { 1,/* nDims */
-    1319,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo t_emlrtECI = { -1,/* nDims */
-    1236,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo tb_emlrtECI = { -1,/* nDims */
-    1226,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo u_emlrtECI = { -1,/* nDims */
-    1237,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo ub_emlrtECI = { 1,/* nDims */
-    1038,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo v_emlrtECI = { 1,/* nDims */
-    1301,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo vb_emlrtECI = { -1,/* nDims */
-    1038,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo w_emlrtECI = { 1,/* nDims */
-    1330,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo wb_emlrtECI = { 1,/* nDims */
-    1048,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo x_emlrtECI = { -1,/* nDims */
-    1340,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo xb_emlrtECI = { 1,/* nDims */
-    1069,                              /* lineNo */
-    "BLP_gibbs_linear_core"            /* fName */
-  };
-
-  static rtEqualityCheckInfo y_emlrtECI = { 1,/* nDims */
     1356,                              /* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtEqualityCheckInfo yb_emlrtECI = { -1,/* nDims */
+  static rtEqualityCheckInfo ad_emlrtECI = { -1,/* nDims */
     1069,                              /* lineNo */
     "BLP_gibbs_linear_core"            /* fName */
   };
 
-  static rtRunTimeErrorInfo n_emlrtRTEI = { 81,/* lineNo */
-    "reshapeSizeChecks"                /* fName */
+  static rtEqualityCheckInfo bc_emlrtECI = { -1,/* nDims */
+    1358,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
   };
 
-  c_struct_T expl_temp;
+  static rtEqualityCheckInfo bd_emlrtECI = { 1,/* nDims */
+    1050,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo cb_emlrtECI = { 1,/* nDims */
+    830,                               /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo cc_emlrtECI = { 1,/* nDims */
+    1371,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo cd_emlrtECI = { -1,/* nDims */
+    1050,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo db_emlrtECI = { 1,/* nDims */
+    879,                               /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo dc_emlrtECI = { -1,/* nDims */
+    1380,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo dd_emlrtECI = { 1,/* nDims */
+    1114,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo eb_emlrtECI = { 1,/* nDims */
+    883,                               /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo ec_emlrtECI = { -1,/* nDims */
+    1384,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo ed_emlrtECI = { -1,/* nDims */
+    1425,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo fb_emlrtECI = { 1,/* nDims */
+    887,                               /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo fc_emlrtECI = { -1,/* nDims */
+    1389,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo fd_emlrtECI = { -1,/* nDims */
+    1427,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo gb_emlrtECI = { -1,/* nDims */
+    887,                               /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo gc_emlrtECI = { -1,/* nDims */
+    1393,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo gd_emlrtECI = { -1,/* nDims */
+    1429,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo hb_emlrtECI = { 1,/* nDims */
+    897,                               /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo hc_emlrtECI = { -1,/* nDims */
+    1395,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo hd_emlrtECI = { -1,/* nDims */
+    1430,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo ib_emlrtECI = { 1,/* nDims */
+    918,                               /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo ic_emlrtECI = { -1,/* nDims */
+    1399,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo id_emlrtECI = { -1,/* nDims */
+    1431,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo jb_emlrtECI = { -1,/* nDims */
+    918,                               /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo jc_emlrtECI = { 1,/* nDims */
+    1401,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo jd_emlrtECI = { -1,/* nDims */
+    1432,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo kb_emlrtECI = { 1,/* nDims */
+    899,                               /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo kc_emlrtECI = { -1,/* nDims */
+    1401,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo kd_emlrtECI = { -1,/* nDims */
+    1433,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo lb_emlrtECI = { -1,/* nDims */
+    899,                               /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo lc_emlrtECI = { -1,/* nDims */
+    1403,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo mb_emlrtECI = { 1,/* nDims */
+    968,                               /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo mc_emlrtECI = { -1,/* nDims */
+    1406,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo nb_emlrtECI = { 1,/* nDims */
+    968,                               /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo nc_emlrtECI = { 1,/* nDims */
+    1333,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo ob_emlrtECI = { -1,/* nDims */
+    1184,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo oc_emlrtECI = { 1,/* nDims */
+    1335,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo pb_emlrtECI = { -1,/* nDims */
+    1185,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo pc_emlrtECI = { -1,/* nDims */
+    1335,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo qb_emlrtECI = { -1,/* nDims */
+    1188,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo qc_emlrtECI = { 1,/* nDims */
+    1308,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo rb_emlrtECI = { -1,/* nDims */
+    1189,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo rc_emlrtECI = { -1,/* nDims */
+    1317,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo sb_emlrtECI = { -1,/* nDims */
+    1223,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo sc_emlrtECI = { -1,/* nDims */
+    1318,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo tb_emlrtECI = { -1,/* nDims */
+    1224,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo tc_emlrtECI = { 1,/* nDims */
+    1319,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo ub_emlrtECI = { -1,/* nDims */
+    1236,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo uc_emlrtECI = { -1,/* nDims */
+    1226,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo vb_emlrtECI = { -1,/* nDims */
+    1237,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo vc_emlrtECI = { 1,/* nDims */
+    1038,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo wb_emlrtECI = { 1,/* nDims */
+    1301,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo wc_emlrtECI = { -1,/* nDims */
+    1038,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo xb_emlrtECI = { 1,/* nDims */
+    1330,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo xc_emlrtECI = { 1,/* nDims */
+    1048,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo yb_emlrtECI = { -1,/* nDims */
+    1340,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
+  static rtEqualityCheckInfo yc_emlrtECI = { 1,/* nDims */
+    1069,                              /* lineNo */
+    "BLP_gibbs_linear_core"            /* fName */
+  };
+
   emxArray_boolean_T dummy_eq_data;
   emxArray_boolean_T *b_shock_series;
   emxArray_boolean_T *r;
   emxArray_int32_T *r3;
   emxArray_int32_T *r6;
+  emxArray_real_T e_tmp_data;
   emxArray_real_T *Bayes_irfs;
   emxArray_real_T *Bayes_irfs_lower;
   emxArray_real_T *Bayes_irfs_median;
   emxArray_real_T *Bayes_irfs_upper;
-  emxArray_real_T *a;
   emxArray_real_T *b0_m;
   emxArray_real_T *b0s1_m;
   emxArray_real_T *b0s1_mj;
   emxArray_real_T *b0s1_v;
-  emxArray_real_T *b_a;
+  emxArray_real_T *b_Bayes_irfs;
   emxArray_real_T *b_betag1;
   emxArray_real_T *b_dummies_all;
-  emxArray_real_T *b_endogenous_variables;
   emxArray_real_T *b_expl_temp;
   emxArray_real_T *b_irfdiffg;
   emxArray_real_T *b_posterior_moments;
@@ -2725,10 +2661,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   emxArray_real_T *y;
   emxArray_real_T *z;
   emxArray_real_T *z11;
+  f_struct_T expl_temp;
   double b_tmp_data[25];
-  double tmp_data[25];
-  double c_tmp_data[5];
+  double c_tmp_data[25];
+  double d_tmp_data[5];
   double f_tmp_data[2];
+  double m_tmp_data[2];
   const double *endogenous_variables_data;
   const double *shock_series_data;
   double CAPN;
@@ -2767,9 +2705,9 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   double *b0_m_data;
   double *b0s1_m_data;
   double *b0s1_v_data;
-  double *b_prmtr_lag_store_data;
   double *betag1_data;
   double *betag1j_data;
+  double *betag_data;
   double *betagl1_data;
   double *betagl1j_tmp_data;
   double *corr2g_data;
@@ -2802,10 +2740,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   double *z11_data;
   double *z_data;
   int b_dummy_eq_size[2];
+  int b_tmp_size[2];
   int c_dummy_eq_size[2];
   int dummy_eq_size[2];
   int input_sizes[2];
   int result[2];
+  int tmp_size[2];
   int N;
   int T;
   int b_b0s1_m;
@@ -2855,14 +2795,15 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   int o_loop_ub;
   int sizes_idx_1;
   int *r7;
-  signed char e_tmp_data[14];
   signed char g_tmp_data[14];
-  signed char i_tmp_data[14];
+  signed char h_tmp_data[14];
   signed char j_tmp_data[14];
   signed char k_tmp_data[14];
+  signed char l_tmp_data[14];
   bool b_dummy_eq_data[70];
   bool c_dummy_eq_data[70];
   bool has_dummies_data[5];
+  bool tmp_data[3];
   bool bv[2];
   bool b;
   bool b1;
@@ -3039,7 +2980,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   emxInit_real_T(&norm_sign_z, 1);
   if (opts->l > 1.0) {
     if (opts->norm_sign.size[0] < 2) {
-      rtDynamicBoundsError(2, 1, opts->norm_sign.size[0], &n_emlrtBCI);
+      rtDynamicBoundsError(2, 1, opts->norm_sign.size[0], &oc_emlrtBCI);
     }
 
     result[1] = 2;
@@ -3166,8 +3107,8 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
       b0_m_data[b_i] = dummies_all_data[b_i];
     }
 
-    result[0] = dummy_eq_size[0];
-    result[1] = dummy_eq_size[1];
+    b_dummy_eq_size[0] = dummy_eq_size[0];
+    b_dummy_eq_size[1] = dummy_eq_size[1];
     b_input_sizes_idx_1 = dummy_eq_size[0] * dummy_eq_size[1] - 1;
     if (b_input_sizes_idx_1 >= 0) {
       memcpy(&c_dummy_eq_data[0], &b_dummy_eq_data[0], (unsigned int)
@@ -3175,11 +3116,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     }
 
     CLP_diff_fcn(endogenous_variables, expl_temp.block_exogenous_controls,
-                 shock_series, opts->l, b_dummies_all, c_dummy_eq_data, result,
-                 opts->norm_sign.data, opts->norm_sign.size[0], expl_temp.iv,
-                 expl_temp.h_max, expl_temp.p, expl_temp.ld, expl_temp.leads,
-                 expl_temp.ps, expl_temp.trend, Bayes_irfs, Bayes_irfs_median,
-                 prmtr_point_store, Bayes_irfs_lower);
+                 shock_series, opts->l, b_dummies_all, c_dummy_eq_data,
+                 b_dummy_eq_size, opts->norm_sign.data, opts->norm_sign.size[0],
+                 expl_temp.iv, expl_temp.h_max, expl_temp.p, expl_temp.ld,
+                 expl_temp.leads, expl_temp.ps, expl_temp.trend, Bayes_irfs,
+                 Bayes_irfs_median, prmtr_point_store, Bayes_irfs_lower);
     Bayes_irfs_lower_data = Bayes_irfs_lower->data;
     prmtr_point_store_data = prmtr_point_store->data;
     Bayes_irfs_median_data = Bayes_irfs_median->data;
@@ -3198,8 +3139,8 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
       b0_m_data[i] = dummies_all_data[i];
     }
 
-    b_dummy_eq_size[0] = dummy_eq_size[0];
-    b_dummy_eq_size[1] = dummy_eq_size[1];
+    result[0] = dummy_eq_size[0];
+    result[1] = dummy_eq_size[1];
     b_loop_ub = dummy_eq_size[0] * dummy_eq_size[1] - 1;
     if (b_loop_ub >= 0) {
       memcpy(&c_dummy_eq_data[0], &b_dummy_eq_data[0], (unsigned int)(b_loop_ub
@@ -3207,11 +3148,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     }
 
     CLP_fcn(endogenous_variables, expl_temp.block_exogenous_controls,
-            shock_series, opts->l, b_dummies_all, c_dummy_eq_data,
-            b_dummy_eq_size, opts->norm_sign.data, opts->norm_sign.size[0], 1.0,
-            expl_temp.h_max, expl_temp.p, expl_temp.ld, expl_temp.leads,
-            expl_temp.ps, expl_temp.trend, Bayes_irfs, Bayes_irfs_median,
-            Bayes_irfs_lower, Bayes_irfs_upper);
+            shock_series, opts->l, b_dummies_all, c_dummy_eq_data, result,
+            opts->norm_sign.data, opts->norm_sign.size[0], 1.0, expl_temp.h_max,
+            expl_temp.p, expl_temp.ld, expl_temp.leads, expl_temp.ps,
+            expl_temp.trend, Bayes_irfs, Bayes_irfs_median, Bayes_irfs_lower,
+            Bayes_irfs_upper);
     Bayes_irfs_upper_data = Bayes_irfs_upper->data;
     Bayes_irfs_lower_data = Bayes_irfs_lower->data;
     Bayes_irfs_median_data = Bayes_irfs_median->data;
@@ -3221,12 +3162,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
       b_input_sizes_idx_1 = 0;
     } else {
       if (Bayes_irfs_upper->size[1] < 1) {
-        rtDynamicBoundsError(1, 1, Bayes_irfs_upper->size[1], &xm_emlrtBCI);
+        rtDynamicBoundsError(1, 1, Bayes_irfs_upper->size[1], &yo_emlrtBCI);
       }
 
       if ((int)opts->l > Bayes_irfs_upper->size[1]) {
         rtDynamicBoundsError((int)opts->l, 1, Bayes_irfs_upper->size[1],
-                             &ym_emlrtBCI);
+                             &ap_emlrtBCI);
       }
 
       b_input_sizes_idx_1 = (int)opts->l;
@@ -3274,12 +3215,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   /*  Storage */
   d = (double)endogenous_variables->size[1] * (expl_temp.h_max + 1.0);
   if (!(d >= 0.0)) {
-    rtNonNegativeError(d, &d_emlrtDCI);
+    rtNonNegativeError(d, &g_emlrtDCI);
   }
 
   c_i = (int)floor(d);
   if (d != c_i) {
-    rtIntegerError(d, &e_emlrtDCI);
+    rtIntegerError(d, &h_emlrtDCI);
   }
 
   emxInit_real_T(&prmtr_lag_store, 2);
@@ -3291,7 +3232,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   emxEnsureCapacity_real_T(prmtr_lag_store, loop_ub);
   if (expl_temp.iv == 1.0) {
     if (c_loop_ub != c_i) {
-      rtIntegerError(d, &f_emlrtDCI);
+      rtIntegerError(d, &i_emlrtDCI);
     }
 
     b = ((d != 0.0) && (prmtr_point_store->size[1] != 0));
@@ -3324,15 +3265,15 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   }
 
   if (c_loop_ub != c_i) {
-    rtIntegerError(d, &g_emlrtDCI);
+    rtIntegerError(d, &j_emlrtDCI);
   }
 
   if (!(expl_temp.scc_lags >= 0.0)) {
-    rtNonNegativeError(expl_temp.scc_lags, &h_emlrtDCI);
+    rtNonNegativeError(expl_temp.scc_lags, &k_emlrtDCI);
   }
 
   if (expl_temp.scc_lags != (int)floor(expl_temp.scc_lags)) {
-    rtIntegerError(expl_temp.scc_lags, &i_emlrtDCI);
+    rtIntegerError(expl_temp.scc_lags, &l_emlrtDCI);
   }
 
   b = ((prmtr_lag_store->size[0] != 0) && (prmtr_lag_store->size[1] != 0));
@@ -3401,20 +3342,20 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   if (expl_temp.leads == 1.0) {
     L_sc = d * (double)shock_series->size[1];
     if (!(L_sc >= 0.0)) {
-      rtNonNegativeError(L_sc, &j_emlrtDCI);
+      rtNonNegativeError(L_sc, &m_emlrtDCI);
     }
 
     if (L_sc != (int)L_sc) {
-      rtIntegerError(L_sc, &k_emlrtDCI);
+      rtIntegerError(L_sc, &n_emlrtDCI);
     }
 
     row = (double)shock_series->size[1] * expl_temp.p;
     if (!(row >= 0.0)) {
-      rtNonNegativeError(row, &l_emlrtDCI);
+      rtNonNegativeError(row, &o_emlrtDCI);
     }
 
     if (row != (int)floor(row)) {
-      rtIntegerError(row, &m_emlrtDCI);
+      rtIntegerError(row, &p_emlrtDCI);
     }
 
     loop_ub = leads_lag_store->size[0] * leads_lag_store->size[1];
@@ -3448,12 +3389,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   /* N x 1 */
   d1 = expl_temp.h_max + 1.0;
   if (!(expl_temp.h_max + 1.0 >= 0.0)) {
-    rtNonNegativeError(expl_temp.h_max + 1.0, &n_emlrtDCI);
+    rtNonNegativeError(expl_temp.h_max + 1.0, &q_emlrtDCI);
   }
 
   i3 = (int)floor(expl_temp.h_max + 1.0);
   if (expl_temp.h_max + 1.0 != i3) {
-    rtIntegerError(expl_temp.h_max + 1.0, &o_emlrtDCI);
+    rtIntegerError(expl_temp.h_max + 1.0, &r_emlrtDCI);
   }
 
   emxInit_real_T(&dummies_lag_store, 3);
@@ -3472,23 +3413,23 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   }
 
   if (!(expl_temp.MM >= 0.0)) {
-    rtNonNegativeError(expl_temp.MM, &p_emlrtDCI);
+    rtNonNegativeError(expl_temp.MM, &s_emlrtDCI);
   }
 
   b_input_sizes_idx_1 = (int)floor(expl_temp.MM);
   if (expl_temp.MM != b_input_sizes_idx_1) {
-    rtIntegerError(expl_temp.MM, &q_emlrtDCI);
+    rtIntegerError(expl_temp.MM, &t_emlrtDCI);
   }
 
   d2 = opts->l * (double)endogenous_variables->size[1];
   d3 = d2 * (expl_temp.h_max + 1.0);
   if (!(d3 >= 0.0)) {
-    rtNonNegativeError(d3, &r_emlrtDCI);
+    rtNonNegativeError(d3, &u_emlrtDCI);
   }
 
   i4 = (int)floor(d3);
   if (d3 != i4) {
-    rtIntegerError(d3, &s_emlrtDCI);
+    rtIntegerError(d3, &v_emlrtDCI);
   }
 
   loop_ub = out->irfmm->size[0] * out->irfmm->size[1];
@@ -3511,11 +3452,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
 
   /* MATLAB Coder (no effect in MATLAB) */
   if (c_input_sizes_idx_1 != b_input_sizes_idx_1) {
-    rtIntegerError(expl_temp.MM, &t_emlrtDCI);
+    rtIntegerError(expl_temp.MM, &w_emlrtDCI);
   }
 
   if (c_loop_ub != c_i) {
-    rtIntegerError(d, &u_emlrtDCI);
+    rtIntegerError(d, &x_emlrtDCI);
   }
 
   loop_ub = out->corrmm->size[0] * out->corrmm->size[1];
@@ -3544,11 +3485,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   }
 
   if (c_input_sizes_idx_1 != b_input_sizes_idx_1) {
-    rtIntegerError(expl_temp.MM, &v_emlrtDCI);
+    rtIntegerError(expl_temp.MM, &y_emlrtDCI);
   }
 
   if (expl_temp.h_max + 1.0 != i3) {
-    rtIntegerError(expl_temp.h_max + 1.0, &w_emlrtDCI);
+    rtIntegerError(expl_temp.h_max + 1.0, &ab_emlrtDCI);
   }
 
   loop_ub = out->corrhmm->size[0] * out->corrhmm->size[1];
@@ -3561,17 +3502,17 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   }
 
   if (c_input_sizes_idx_1 != b_input_sizes_idx_1) {
-    rtIntegerError(expl_temp.MM, &x_emlrtDCI);
+    rtIntegerError(expl_temp.MM, &bb_emlrtDCI);
   }
 
   d4 = (double)endogenous_variables->size[1] * expl_temp.h_max;
   if (!(d4 >= 0.0)) {
-    rtNonNegativeError(d4, &y_emlrtDCI);
+    rtNonNegativeError(d4, &cb_emlrtDCI);
   }
 
   i5 = (int)floor(d4);
   if (d4 != i5) {
-    rtIntegerError(d4, &ab_emlrtDCI);
+    rtIntegerError(d4, &db_emlrtDCI);
   }
 
   loop_ub = out->thetamm->size[0] * out->thetamm->size[1];
@@ -3587,17 +3528,17 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   /*  draws of theta_h (coefficient on the previous-horizon control), h=1..h_max, ac=1 */
   if (expl_temp.smoothing == 1.0) {
     if (c_input_sizes_idx_1 != b_input_sizes_idx_1) {
-      rtIntegerError(expl_temp.MM, &bb_emlrtDCI);
+      rtIntegerError(expl_temp.MM, &eb_emlrtDCI);
     }
 
     row = (double)(shock_series->size[1] * endogenous_variables->size[1]) *
       (expl_temp.h_max + 1.0);
     if (!(row >= 0.0)) {
-      rtNonNegativeError(row, &cb_emlrtDCI);
+      rtNonNegativeError(row, &fb_emlrtDCI);
     }
 
     if (row != (int)floor(row)) {
-      rtIntegerError(row, &db_emlrtDCI);
+      rtIntegerError(row, &gb_emlrtDCI);
     }
 
     loop_ub = out->irfdiffmm->size[0] * out->irfdiffmm->size[1];
@@ -3617,7 +3558,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   /*    long differences only, the control was eps^{(h-1)}_{t+h} from origin t+1. */
   /*    Levels (ld=0) are unaffected: both settings give the same-origin control. */
   b_strcmp(bv);
-  if (!d_any(bv)) {
+  input_sizes[1] = 2;
+  for (i = 0; i < 2; i++) {
+    tmp_data[i] = bv[i];
+  }
+
+  if (!vectorAny(tmp_data, input_sizes)) {
     c_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
   }
 
@@ -3636,7 +3582,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   /*    controlling for the previous-horizon projection error. out.thetamm returns */
   /*    the draws of the coefficient theta_h on the previous-horizon control. */
   d_strcmp(expl_temp.scc_control, bv);
-  if (!d_any(bv)) {
+  input_sizes[1] = 2;
+  for (i = 0; i < 2; i++) {
+    tmp_data[i] = bv[i];
+  }
+
+  if (!vectorAny(tmp_data, input_sizes)) {
     c_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
   }
 
@@ -3723,17 +3674,15 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   emxInit_real_T(&r4, 2);
   emxInit_real_T(&r5, 2);
   emxInit_int32_T(&r6, 1);
-  emxInit_real_T(&a, 2);
   emxInit_real_T(&betagl1j_tmp, 1);
   emxInit_real_T(&b_irfdiffg, 2);
   emxInit_real_T(&posterior_moments, 1);
   emxInit_boolean_T(&b_shock_series, 2);
   emxInit_real_T(&c_shock_series, 2);
   emxInit_real_T(&b_expl_temp, 2);
-  emxInit_real_T(&b_endogenous_variables, 2);
   emxInit_real_T(&b_betag1, 2);
   emxInit_real_T(&b_vjb, 2);
-  emxInit_real_T(&b_a, 2);
+  emxInit_real_T(&b_Bayes_irfs, 2);
   while (g <= CAPN) {
     if (b_mod(g, expl_temp.print_every) == 0.0) {
       /* MATLAB Coder only (web tool progress bar); MATLAB runs the else branch below unchanged */
@@ -3756,7 +3705,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     x_other_lags->size[0] = 0;
     x_other_lags->size[1] = 0;
     if (g_loop_ub != i4) {
-      rtIntegerError(d3, &eb_emlrtDCI);
+      rtIntegerError(d3, &hb_emlrtDCI);
     }
 
     loop_ub = irfg->size[0];
@@ -3764,7 +3713,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     emxEnsureCapacity_real_T(irfg, loop_ub);
     irfg_data = irfg->data;
     if (g_loop_ub != i4) {
-      rtIntegerError(d3, &eb_emlrtDCI);
+      rtIntegerError(d3, &hb_emlrtDCI);
     }
 
     for (i = 0; i < g_loop_ub; i++) {
@@ -3772,7 +3721,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     }
 
     if (c_loop_ub != c_i) {
-      rtIntegerError(d, &fb_emlrtDCI);
+      rtIntegerError(d, &ib_emlrtDCI);
     }
 
     loop_ub = corrg->size[0];
@@ -3780,7 +3729,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     emxEnsureCapacity_real_T(corrg, loop_ub);
     corrg_data = corrg->data;
     if (c_loop_ub != c_i) {
-      rtIntegerError(d, &fb_emlrtDCI);
+      rtIntegerError(d, &ib_emlrtDCI);
     }
 
     for (i = 0; i < c_loop_ub; i++) {
@@ -3788,7 +3737,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     }
 
     if (h_loop_ub != i5) {
-      rtIntegerError(d4, &gb_emlrtDCI);
+      rtIntegerError(d4, &jb_emlrtDCI);
     }
 
     loop_ub = thetag->size[0];
@@ -3796,7 +3745,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     emxEnsureCapacity_real_T(thetag, loop_ub);
     thetag_data = thetag->data;
     if (h_loop_ub != i5) {
-      rtIntegerError(d4, &gb_emlrtDCI);
+      rtIntegerError(d4, &jb_emlrtDCI);
     }
 
     for (i = 0; i < h_loop_ub; i++) {
@@ -3820,7 +3769,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     }
 
     if (d1 != i3) {
-      rtIntegerError(d1, &hb_emlrtDCI);
+      rtIntegerError(d1, &kb_emlrtDCI);
     }
 
     loop_ub = corrhg->size[0];
@@ -3828,7 +3777,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     emxEnsureCapacity_real_T(corrhg, loop_ub);
     corrhg_data = corrhg->data;
     if ((int)d1 != i3) {
-      rtIntegerError(d1, &hb_emlrtDCI);
+      rtIntegerError(d1, &kb_emlrtDCI);
     }
 
     for (i = 0; i < f_loop_ub; i++) {
@@ -3838,11 +3787,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     if (o_smoothing == 1.0) {
       row = (double)(k * N) * (o_h_max + 1.0);
       if (!(row >= 0.0)) {
-        rtNonNegativeError(row, &ib_emlrtDCI);
+        rtNonNegativeError(row, &lb_emlrtDCI);
       }
 
       if (row != (int)floor(row)) {
-        rtIntegerError(row, &jb_emlrtDCI);
+        rtIntegerError(row, &mb_emlrtDCI);
       }
 
       b_loop_ub = (int)row;
@@ -3857,15 +3806,15 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     }
 
     if (!(errors_rows >= 0.0)) {
-      rtNonNegativeError(-1.0, &kb_emlrtDCI);
+      rtNonNegativeError(-1.0, &nb_emlrtDCI);
     }
 
     if (errors_rows != (int)errors_rows) {
-      rtIntegerError(errors_rows, &lb_emlrtDCI);
+      rtIntegerError(errors_rows, &ob_emlrtDCI);
     }
 
     if (c_loop_ub != c_i) {
-      rtIntegerError(d, &mb_emlrtDCI);
+      rtIntegerError(d, &pb_emlrtDCI);
     }
 
     i_loop_ub = (int)errors_rows;
@@ -3883,11 +3832,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
       double d5;
       d5 = ((double)T - (o_p + (double)errors_rows_tmp)) - h;
       if (!(d5 >= 0.0)) {
-        rtNonNegativeError(d5, &nb_emlrtDCI);
+        rtNonNegativeError(d5, &qb_emlrtDCI);
       }
 
       if (d5 != (int)floor(d5)) {
-        rtIntegerError(d5, &ob_emlrtDCI);
+        rtIntegerError(d5, &rb_emlrtDCI);
       }
 
       b_errors_hg = (int)d5;
@@ -3903,7 +3852,6 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
 
       for (d_i = 1; d_i <= N; d_i++) {
         double corr_pair[3];
-        double d_tmp_data[2];
         double d0;
         double p;
         double sr_first_data;
@@ -3925,19 +3873,19 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             loop_ub = 0;
           } else {
             if (L_sc != (int)floor(L_sc)) {
-              rtIntegerError(L_sc, &ke_emlrtDCI);
+              rtIntegerError(L_sc, &ne_emlrtDCI);
             }
 
             if (((int)L_sc < 1) || ((int)L_sc > endogenous_variables->size[0]))
             {
               rtDynamicBoundsError((int)L_sc, 1, endogenous_variables->size[0],
-                                   &xl_emlrtBCI);
+                                   &yn_emlrtBCI);
             }
 
             input_sizes_idx_1 = (int)L_sc - 1;
             if ((T < 1) || (T > endogenous_variables->size[0])) {
               rtDynamicBoundsError(T, 1, endogenous_variables->size[0],
-                                   &yl_emlrtBCI);
+                                   &ao_emlrtBCI);
             }
 
             loop_ub = T;
@@ -3950,27 +3898,27 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           } else {
             if (((o_p + 1.0) + 1.0) - 1.0 != (int)floor(((o_p + 1.0) + 1.0) -
                  1.0)) {
-              rtIntegerError(((o_p + 1.0) + 1.0) - 1.0, &je_emlrtDCI);
+              rtIntegerError(((o_p + 1.0) + 1.0) - 1.0, &me_emlrtDCI);
             }
 
             if (((int)(((o_p + 1.0) + 1.0) - 1.0) < 1) || ((int)(((o_p + 1.0) +
                    1.0) - 1.0) > endogenous_variables->size[0])) {
               rtDynamicBoundsError((int)(((o_p + 1.0) + 1.0) - 1.0), 1,
-                                   endogenous_variables->size[0], &vl_emlrtBCI);
+                                   endogenous_variables->size[0], &wn_emlrtBCI);
             }
 
             b_input_sizes_idx_1 = (int)(((o_p + 1.0) + 1.0) - 1.0) - 1;
             if (((int)L_sc < 1) || ((int)L_sc > endogenous_variables->size[0]))
             {
               rtDynamicBoundsError((int)L_sc, 1, endogenous_variables->size[0],
-                                   &wl_emlrtBCI);
+                                   &xn_emlrtBCI);
             }
 
             b_loop_ub = (int)L_sc;
           }
 
           if (d_i > N) {
-            rtDynamicBoundsError(d_i, 1, N, &o_emlrtBCI);
+            rtDynamicBoundsError(d_i, 1, N, &pc_emlrtBCI);
           }
 
           d_input_sizes_idx_1 = loop_ub - input_sizes_idx_1;
@@ -3978,7 +3926,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           if ((d_input_sizes_idx_1 != c_input_sizes_idx_1) &&
               ((d_input_sizes_idx_1 != 1) && (c_input_sizes_idx_1 != 1))) {
             emlrtDimSizeImpxCheckR2021b(d_input_sizes_idx_1, c_input_sizes_idx_1,
-              &b_emlrtECI);
+              &cb_emlrtECI);
           }
 
           if (d_input_sizes_idx_1 == c_input_sizes_idx_1) {
@@ -4004,26 +3952,26 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             loop_ub = 0;
           } else {
             if (L_sc != (int)floor(L_sc)) {
-              rtIntegerError(L_sc, &le_emlrtDCI);
+              rtIntegerError(L_sc, &oe_emlrtDCI);
             }
 
             if (((int)L_sc < 1) || ((int)L_sc > endogenous_variables->size[0]))
             {
               rtDynamicBoundsError((int)L_sc, 1, endogenous_variables->size[0],
-                                   &bm_emlrtBCI);
+                                   &co_emlrtBCI);
             }
 
             c_input_sizes_idx_1 = (int)L_sc - 1;
             if ((T < 1) || (T > endogenous_variables->size[0])) {
               rtDynamicBoundsError(T, 1, endogenous_variables->size[0],
-                                   &cm_emlrtBCI);
+                                   &do_emlrtBCI);
             }
 
             loop_ub = T;
           }
 
           if (d_i > N) {
-            rtDynamicBoundsError(d_i, 1, N, &am_emlrtBCI);
+            rtDynamicBoundsError(d_i, 1, N, &bo_emlrtBCI);
           }
 
           b_loop_ub = loop_ub - c_input_sizes_idx_1;
@@ -4040,7 +3988,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
         if (o_iv == 1.0) {
           bool b2;
           if (N < 1) {
-            rtDynamicBoundsError(1, 1, N, &p_emlrtBCI);
+            rtDynamicBoundsError(1, 1, N, &qc_emlrtBCI);
           }
 
           n_xnd = endogenous_variables->size[0];
@@ -4103,7 +4051,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
 
               /* side m's own group of instrument columns within shock_series */
               if (m + 1 > opts->norm_sign.size[0]) {
-                rtDynamicBoundsError(2, 1, opts->norm_sign.size[0], &q_emlrtBCI);
+                rtDynamicBoundsError(2, 1, opts->norm_sign.size[0], &rc_emlrtBCI);
               }
 
               loop_ub = betag1j->size[0];
@@ -4125,12 +4073,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               for (i = 0; i < c_input_sizes_idx_1; i++) {
                 for (b_i = 0; b_i < b_loop_ub; b_i++) {
                   if (grp_data[i] != (int)floor(grp_data[i])) {
-                    rtIntegerError(grp_data[i], &pb_emlrtDCI);
+                    rtIntegerError(grp_data[i], &sb_emlrtDCI);
                   }
 
                   loop_ub = (int)grp_data[i];
                   if ((loop_ub < 1) || (loop_ub > k)) {
-                    rtDynamicBoundsError(loop_ub, 1, k, &r_emlrtBCI);
+                    rtDynamicBoundsError(loop_ub, 1, k, &sc_emlrtBCI);
                   }
 
                   b_shock_series_data[b_i + b_shock_series->size[0] * i] =
@@ -4143,7 +4091,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               b_shock_series_data = r->data;
               if ((n_xnd != r->size[0]) && ((n_xnd != 1) && (r->size[0] != 1)))
               {
-                emlrtDimSizeImpxCheckR2021b(n_xnd, r->size[0], &c_emlrtECI);
+                emlrtDimSizeImpxCheckR2021b(n_xnd, r->size[0], &db_emlrtECI);
               }
 
               if (betag1j->size[0] == r->size[0]) {
@@ -4193,17 +4141,17 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               input_sizes_idx_1 = b_input_sizes_idx_1 + c_input_sizes_idx_1;
               b_prmtr_lag_store->size[1] = input_sizes_idx_1;
               emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-              b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+              betag_data = b_prmtr_lag_store->data;
               for (i = 0; i < b_input_sizes_idx_1; i++) {
                 for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                  b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i] =
+                  betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
                     instrumented_variables_data[b_i + b_loop_ub * i];
                 }
               }
 
               for (i = 0; i < c_input_sizes_idx_1; i++) {
                 for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                  b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] *
+                  betag_data[b_i + b_prmtr_lag_store->size[0] *
                     b_input_sizes_idx_1] = betag1j_data[b_i];
                 }
               }
@@ -4216,7 +4164,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               instrumented_variables_data = instrumented_variables->data;
               loop_ub = b_prmtr_lag_store->size[0] * b_prmtr_lag_store->size[1];
               for (i = 0; i < loop_ub; i++) {
-                instrumented_variables_data[i] = b_prmtr_lag_store_data[i];
+                instrumented_variables_data[i] = betag_data[i];
               }
 
               /* any(...) unions across a side's instrument columns since they need not all be nonzero at exactly the same times */
@@ -4229,20 +4177,20 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             b_loop_ub = 0;
           } else {
             if (p + 1.0 != (int)floor(p + 1.0)) {
-              rtIntegerError(p + 1.0, &jd_emlrtDCI);
+              rtIntegerError(p + 1.0, &md_emlrtDCI);
             }
 
             if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) >
                  instrumented_variables->size[0])) {
               rtDynamicBoundsError((int)(p + 1.0), 1,
-                                   instrumented_variables->size[0], &mj_emlrtBCI);
+                                   instrumented_variables->size[0], &nl_emlrtBCI);
             }
 
             input_sizes_idx_1 = (int)(p + 1.0) - 1;
             if (((int)sr_first_data < 1) || ((int)sr_first_data >
                  instrumented_variables->size[0])) {
               rtDynamicBoundsError((int)sr_first_data, 1,
-                                   instrumented_variables->size[0], &nj_emlrtBCI);
+                                   instrumented_variables->size[0], &ol_emlrtBCI);
             }
 
             b_loop_ub = (int)sr_first_data;
@@ -4253,19 +4201,19 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             b_input_sizes_idx_1 = 0;
           } else {
             if (p != (int)floor(p)) {
-              rtIntegerError(p, &id_emlrtDCI);
+              rtIntegerError(p, &ld_emlrtDCI);
             }
 
             if (((int)p < 1) || ((int)p > instrumented_variables->size[0])) {
               rtDynamicBoundsError((int)p, 1, instrumented_variables->size[0],
-                                   &kj_emlrtBCI);
+                                   &ll_emlrtBCI);
             }
 
             d_input_sizes_idx_1 = (int)p - 1;
             if (((int)(sr_first_data - 1.0) < 1) || ((int)(sr_first_data - 1.0) >
                  instrumented_variables->size[0])) {
               rtDynamicBoundsError((int)(sr_first_data - 1.0), 1,
-                                   instrumented_variables->size[0], &lj_emlrtBCI);
+                                   instrumented_variables->size[0], &ml_emlrtBCI);
             }
 
             b_input_sizes_idx_1 = (int)(sr_first_data - 1.0);
@@ -4276,7 +4224,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           if ((f_input_sizes_idx_1 != c_input_sizes_idx_1) &&
               ((f_input_sizes_idx_1 != 1) && (c_input_sizes_idx_1 != 1))) {
             emlrtDimSizeImpxCheckR2021b(f_input_sizes_idx_1, c_input_sizes_idx_1,
-              &d_emlrtECI);
+              &eb_emlrtECI);
           }
 
           L_sc = ((double)T - p) - h;
@@ -4319,11 +4267,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           }
 
           if (!(L_sc >= 0.0)) {
-            rtNonNegativeError(L_sc, &qb_emlrtDCI);
+            rtNonNegativeError(L_sc, &tb_emlrtDCI);
           }
 
           if (L_sc != (int)floor(L_sc)) {
-            rtIntegerError(L_sc, &rb_emlrtDCI);
+            rtIntegerError(L_sc, &ub_emlrtDCI);
           }
 
           b_loop_ub = grp->size[1];
@@ -4424,14 +4372,14 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               loop_ub = 0;
             } else {
               if (p + 1.0 != (int)floor(p + 1.0)) {
-                rtIntegerError(p + 1.0, &hd_emlrtDCI);
+                rtIntegerError(p + 1.0, &kd_emlrtDCI);
               }
 
               if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) >
                    expl_temp.block_exogenous_controls->size[0])) {
                 rtDynamicBoundsError((int)(p + 1.0), 1,
                                      expl_temp.block_exogenous_controls->size[0],
-                                     &ij_emlrtBCI);
+                                     &jl_emlrtBCI);
               }
 
               b_input_sizes_idx_1 = (int)(p + 1.0) - 1;
@@ -4439,7 +4387,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                    expl_temp.block_exogenous_controls->size[0])) {
                 rtDynamicBoundsError((int)sr_first_data, 1,
                                      expl_temp.block_exogenous_controls->size[0],
-                                     &jj_emlrtBCI);
+                                     &kl_emlrtBCI);
               }
 
               loop_ub = (int)sr_first_data;
@@ -4539,14 +4487,14 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 b_loop_ub = 0;
               } else {
                 if (p + 1.0 != (int)floor(p + 1.0)) {
-                  rtIntegerError(p + 1.0, &gd_emlrtDCI);
+                  rtIntegerError(p + 1.0, &jd_emlrtDCI);
                 }
 
                 if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) >
                      expl_temp.block_exogenous_controls->size[0])) {
                   rtDynamicBoundsError((int)(p + 1.0), 1,
                                        expl_temp.block_exogenous_controls->size
-                                       [0], &gj_emlrtBCI);
+                                       [0], &hl_emlrtBCI);
                 }
 
                 input_sizes_idx_1 = (int)(p + 1.0) - 1;
@@ -4554,7 +4502,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                      expl_temp.block_exogenous_controls->size[0])) {
                   rtDynamicBoundsError((int)sr_first_data, 1,
                                        expl_temp.block_exogenous_controls->size
-                                       [0], &hj_emlrtBCI);
+                                       [0], &il_emlrtBCI);
                 }
 
                 b_loop_ub = (int)sr_first_data;
@@ -4565,7 +4513,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 b_input_sizes_idx_1 = 0;
               } else {
                 if (p != (int)floor(p)) {
-                  rtIntegerError(p, &fd_emlrtDCI);
+                  rtIntegerError(p, &id_emlrtDCI);
                 }
 
                 if (((int)p < 1) || ((int)p >
@@ -4573,7 +4521,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 {
                   rtDynamicBoundsError((int)p, 1,
                                        expl_temp.block_exogenous_controls->size
-                                       [0], &ej_emlrtBCI);
+                                       [0], &fl_emlrtBCI);
                 }
 
                 d_input_sizes_idx_1 = (int)p - 1;
@@ -4581,7 +4529,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                       1.0) > expl_temp.block_exogenous_controls->size[0])) {
                   rtDynamicBoundsError((int)(sr_first_data - 1.0), 1,
                                        expl_temp.block_exogenous_controls->size
-                                       [0], &fj_emlrtBCI);
+                                       [0], &gl_emlrtBCI);
                 }
 
                 b_input_sizes_idx_1 = (int)(sr_first_data - 1.0);
@@ -4592,7 +4540,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               if ((f_input_sizes_idx_1 != c_input_sizes_idx_1) &&
                   ((f_input_sizes_idx_1 != 1) && (c_input_sizes_idx_1 != 1))) {
                 emlrtDimSizeImpxCheckR2021b(f_input_sizes_idx_1,
-                  c_input_sizes_idx_1, &e_emlrtECI);
+                  c_input_sizes_idx_1, &fb_emlrtECI);
               }
 
               L_sc = (double)(x->size[1] -
@@ -4603,12 +4551,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               } else {
                 loop_ub = (int)L_sc;
                 if ((L_sc < 1.0) || (loop_ub > k_loop_ub)) {
-                  rtDynamicBoundsError(loop_ub, 1, k_loop_ub, &cj_emlrtBCI);
+                  rtDynamicBoundsError(loop_ub, 1, k_loop_ub, &dl_emlrtBCI);
                 }
 
                 e_input_sizes_idx_1 = loop_ub - 1;
                 if (k_loop_ub < 1) {
-                  rtDynamicBoundsError(k_loop_ub, 1, k_loop_ub, &dj_emlrtBCI);
+                  rtDynamicBoundsError(k_loop_ub, 1, k_loop_ub, &el_emlrtBCI);
                 }
               }
 
@@ -4639,7 +4587,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               loop_ub = k_loop_ub - e_input_sizes_idx_1;
               input_sizes[1] = loop_ub;
               rtSubAssignSizeCheck(&input_sizes[0], 2, &r1->size[0], 2,
-                                   &f_emlrtECI);
+                                   &gb_emlrtECI);
               input_sizes[0] = Bayes_irfs_median->size[0];
               for (b_i = 0; b_i < loop_ub; b_i++) {
                 for (i = 0; i < j_loop_ub; i++) {
@@ -4659,16 +4607,16 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 loop_ub = 0;
               } else {
                 if (L_sc != (int)floor(L_sc)) {
-                  rtIntegerError(L_sc, &dc_emlrtDCI);
+                  rtIntegerError(L_sc, &gc_emlrtDCI);
                 }
 
                 if (((int)L_sc < 1) || ((int)L_sc > n_xnd)) {
-                  rtDynamicBoundsError((int)L_sc, 1, n_xnd, &ub_emlrtBCI);
+                  rtDynamicBoundsError((int)L_sc, 1, n_xnd, &vd_emlrtBCI);
                 }
 
                 b_input_sizes_idx_1 = (int)L_sc - 1;
                 if (((int)row < 1) || ((int)row > n_xnd)) {
-                  rtDynamicBoundsError((int)row, 1, n_xnd, &vb_emlrtBCI);
+                  rtDynamicBoundsError((int)row, 1, n_xnd, &wd_emlrtBCI);
                 }
 
                 loop_ub = (int)row;
@@ -4714,15 +4662,14 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 g_input_sizes_idx_1 = 0;
               }
 
-              loop_ub = b_endogenous_variables->size[0] *
-                b_endogenous_variables->size[1];
-              b_endogenous_variables->size[0] = b_loop_ub;
-              b_endogenous_variables->size[1] = N;
-              emxEnsureCapacity_real_T(b_endogenous_variables, loop_ub);
-              betag1j_data = b_endogenous_variables->data;
+              loop_ub = b_Bayes_irfs->size[0] * b_Bayes_irfs->size[1];
+              b_Bayes_irfs->size[0] = b_loop_ub;
+              b_Bayes_irfs->size[1] = N;
+              emxEnsureCapacity_real_T(b_Bayes_irfs, loop_ub);
+              b0_m_data = b_Bayes_irfs->data;
               for (i = 0; i < N; i++) {
                 for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                  betag1j_data[b_i + b_endogenous_variables->size[0] * i] =
+                  b0_m_data[b_i + b_Bayes_irfs->size[0] * i] =
                     endogenous_variables_data[(b_input_sizes_idx_1 + b_i) +
                     endogenous_variables->size[0] * i];
                 }
@@ -4745,8 +4692,8 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               for (i = 0; i < loop_ub; i++) {
                 for (b_i = 0; b_i < e_input_sizes_idx_1; b_i++) {
                   Bayes_irfs_median_data[b_i + Bayes_irfs_median->size[0] * (i +
-                    c_input_sizes_idx_1)] = betag1j_data[b_i +
-                    e_input_sizes_idx_1 * i];
+                    c_input_sizes_idx_1)] = b0_m_data[b_i + e_input_sizes_idx_1 *
+                    i];
                 }
               }
 
@@ -4770,16 +4717,16 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   loop_ub = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &ac_emlrtDCI);
+                    rtIntegerError(L_sc, &dc_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc > n_xnd)) {
-                    rtDynamicBoundsError((int)L_sc, 1, n_xnd, &mb_emlrtBCI);
+                    rtDynamicBoundsError((int)L_sc, 1, n_xnd, &nd_emlrtBCI);
                   }
 
                   input_sizes_idx_1 = (int)L_sc - 1;
                   if (((int)row < 1) || ((int)row > n_xnd)) {
-                    rtDynamicBoundsError((int)row, 1, n_xnd, &nb_emlrtBCI);
+                    rtDynamicBoundsError((int)row, 1, n_xnd, &od_emlrtBCI);
                   }
 
                   loop_ub = (int)row;
@@ -4792,23 +4739,23 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_loop_ub = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &yb_emlrtDCI);
+                    rtIntegerError(L_sc, &cc_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc > n_xnd)) {
-                    rtDynamicBoundsError((int)L_sc, 1, n_xnd, &kb_emlrtBCI);
+                    rtDynamicBoundsError((int)L_sc, 1, n_xnd, &ld_emlrtBCI);
                   }
 
                   b_input_sizes_idx_1 = (int)L_sc - 1;
                   if (((int)row < 1) || ((int)row > n_xnd)) {
-                    rtDynamicBoundsError((int)row, 1, n_xnd, &lb_emlrtBCI);
+                    rtDynamicBoundsError((int)row, 1, n_xnd, &md_emlrtBCI);
                   }
 
                   b_loop_ub = (int)row;
                 }
 
                 if (d_i > N) {
-                  rtDynamicBoundsError(d_i, 1, N, &s_emlrtBCI);
+                  rtDynamicBoundsError(d_i, 1, N, &tc_emlrtBCI);
                 }
 
                 d_input_sizes_idx_1 = loop_ub - input_sizes_idx_1;
@@ -4817,7 +4764,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                     ((d_input_sizes_idx_1 != 1) && (c_input_sizes_idx_1 != 1)))
                 {
                   emlrtDimSizeImpxCheckR2021b(d_input_sizes_idx_1,
-                    c_input_sizes_idx_1, &g_emlrtECI);
+                    c_input_sizes_idx_1, &hb_emlrtECI);
                 }
 
                 if (d_input_sizes_idx_1 == c_input_sizes_idx_1) {
@@ -4908,16 +4855,16 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_loop_ub = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &cc_emlrtDCI);
+                    rtIntegerError(L_sc, &fc_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc > n_xnd)) {
-                    rtDynamicBoundsError((int)L_sc, 1, n_xnd, &sb_emlrtBCI);
+                    rtDynamicBoundsError((int)L_sc, 1, n_xnd, &td_emlrtBCI);
                   }
 
                   input_sizes_idx_1 = (int)L_sc - 1;
                   if (((int)row < 1) || ((int)row > n_xnd)) {
-                    rtDynamicBoundsError((int)row, 1, n_xnd, &tb_emlrtBCI);
+                    rtDynamicBoundsError((int)row, 1, n_xnd, &ud_emlrtBCI);
                   }
 
                   b_loop_ub = (int)row;
@@ -4930,16 +4877,16 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_input_sizes_idx_1 = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &bc_emlrtDCI);
+                    rtIntegerError(L_sc, &ec_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc > n_xnd)) {
-                    rtDynamicBoundsError((int)L_sc, 1, n_xnd, &qb_emlrtBCI);
+                    rtDynamicBoundsError((int)L_sc, 1, n_xnd, &rd_emlrtBCI);
                   }
 
                   d_input_sizes_idx_1 = (int)L_sc - 1;
                   if (((int)row < 1) || ((int)row > n_xnd)) {
-                    rtDynamicBoundsError((int)row, 1, n_xnd, &rb_emlrtBCI);
+                    rtDynamicBoundsError((int)row, 1, n_xnd, &sd_emlrtBCI);
                   }
 
                   b_input_sizes_idx_1 = (int)row;
@@ -4951,7 +4898,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                     ((f_input_sizes_idx_1 != 1) && (c_input_sizes_idx_1 != 1)))
                 {
                   emlrtDimSizeImpxCheckR2021b(f_input_sizes_idx_1,
-                    c_input_sizes_idx_1, &j_emlrtECI);
+                    c_input_sizes_idx_1, &kb_emlrtECI);
                 }
 
                 loop_ub = (x->size[1] - N) + 1;
@@ -4960,12 +4907,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   e_input_sizes_idx_1 = 0;
                 } else {
                   if ((loop_ub < 1) || (loop_ub > x->size[1])) {
-                    rtDynamicBoundsError(loop_ub, 1, x->size[1], &ob_emlrtBCI);
+                    rtDynamicBoundsError(loop_ub, 1, x->size[1], &pd_emlrtBCI);
                   }
 
                   j_loop_ub = loop_ub - 1;
                   if (x->size[1] < 1) {
-                    rtDynamicBoundsError(x->size[1], 1, x->size[1], &pb_emlrtBCI);
+                    rtDynamicBoundsError(x->size[1], 1, x->size[1], &qd_emlrtBCI);
                   }
 
                   e_input_sizes_idx_1 = x->size[1];
@@ -4998,7 +4945,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 loop_ub = e_input_sizes_idx_1 - j_loop_ub;
                 input_sizes[1] = loop_ub;
                 rtSubAssignSizeCheck(&input_sizes[0], 2, &Bayes_irfs->size[0], 2,
-                                     &k_emlrtECI);
+                                     &lb_emlrtECI);
                 input_sizes[0] = x->size[0];
                 for (b_i = 0; b_i < loop_ub; b_i++) {
                   for (i = 0; i < b_loop_ub; i++) {
@@ -5018,16 +4965,16 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   loop_ub = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &vb_emlrtDCI);
+                    rtIntegerError(L_sc, &yb_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc > n_xnd)) {
-                    rtDynamicBoundsError((int)L_sc, 1, n_xnd, &cb_emlrtBCI);
+                    rtDynamicBoundsError((int)L_sc, 1, n_xnd, &dd_emlrtBCI);
                   }
 
                   input_sizes_idx_1 = (int)L_sc - 1;
                   if (((int)row < 1) || ((int)row > n_xnd)) {
-                    rtDynamicBoundsError((int)row, 1, n_xnd, &db_emlrtBCI);
+                    rtDynamicBoundsError((int)row, 1, n_xnd, &ed_emlrtBCI);
                   }
 
                   loop_ub = (int)row;
@@ -5085,16 +5032,15 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   g_input_sizes_idx_1 = 0;
                 }
 
-                loop_ub = b_endogenous_variables->size[0] *
-                  b_endogenous_variables->size[1];
-                b_endogenous_variables->size[0] = c_input_sizes_idx_1;
+                loop_ub = b_Bayes_irfs->size[0] * b_Bayes_irfs->size[1];
+                b_Bayes_irfs->size[0] = c_input_sizes_idx_1;
                 b_loop_ub = b_input_sizes_idx_1 - d_input_sizes_idx_1;
-                b_endogenous_variables->size[1] = b_loop_ub;
-                emxEnsureCapacity_real_T(b_endogenous_variables, loop_ub);
-                betag1j_data = b_endogenous_variables->data;
+                b_Bayes_irfs->size[1] = b_loop_ub;
+                emxEnsureCapacity_real_T(b_Bayes_irfs, loop_ub);
+                b0_m_data = b_Bayes_irfs->data;
                 for (i = 0; i < b_loop_ub; i++) {
                   for (b_i = 0; b_i < c_input_sizes_idx_1; b_i++) {
-                    betag1j_data[b_i + b_endogenous_variables->size[0] * i] =
+                    b0_m_data[b_i + b_Bayes_irfs->size[0] * i] =
                       endogenous_variables_data[(input_sizes_idx_1 + b_i) +
                       endogenous_variables->size[0] * (d_input_sizes_idx_1 + i)];
                   }
@@ -5117,7 +5063,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 for (i = 0; i < loop_ub; i++) {
                   for (b_i = 0; b_i < e_input_sizes_idx_1; b_i++) {
                     Bayes_irfs_median_data[b_i + Bayes_irfs_median->size[0] * (i
-                      + f_input_sizes_idx_1)] = betag1j_data[b_i +
+                      + f_input_sizes_idx_1)] = b0_m_data[b_i +
                       e_input_sizes_idx_1 * i];
                   }
                 }
@@ -5140,23 +5086,23 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   loop_ub = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &xb_emlrtDCI);
+                    rtIntegerError(L_sc, &bc_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc > n_xnd)) {
-                    rtDynamicBoundsError((int)L_sc, 1, n_xnd, &ib_emlrtBCI);
+                    rtDynamicBoundsError((int)L_sc, 1, n_xnd, &jd_emlrtBCI);
                   }
 
                   input_sizes_idx_1 = (int)L_sc - 1;
                   if (((int)row < 1) || ((int)row > n_xnd)) {
-                    rtDynamicBoundsError((int)row, 1, n_xnd, &jb_emlrtBCI);
+                    rtDynamicBoundsError((int)row, 1, n_xnd, &kd_emlrtBCI);
                   }
 
                   loop_ub = (int)row;
                 }
 
                 if (d_i - 1 > N) {
-                  rtDynamicBoundsError(d_i - 1, 1, N, &eb_emlrtBCI);
+                  rtDynamicBoundsError(d_i - 1, 1, N, &fd_emlrtBCI);
                 }
 
                 if (L_sc > row) {
@@ -5164,16 +5110,16 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_input_sizes_idx_1 = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &wb_emlrtDCI);
+                    rtIntegerError(L_sc, &ac_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc > n_xnd)) {
-                    rtDynamicBoundsError((int)L_sc, 1, n_xnd, &gb_emlrtBCI);
+                    rtDynamicBoundsError((int)L_sc, 1, n_xnd, &hd_emlrtBCI);
                   }
 
                   c_input_sizes_idx_1 = (int)L_sc - 1;
                   if (((int)row < 1) || ((int)row > n_xnd)) {
-                    rtDynamicBoundsError((int)row, 1, n_xnd, &hb_emlrtBCI);
+                    rtDynamicBoundsError((int)row, 1, n_xnd, &id_emlrtBCI);
                   }
 
                   b_input_sizes_idx_1 = (int)row;
@@ -5184,7 +5130,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   f_input_sizes_idx_1 = 0;
                 } else {
                   if (d_i + 1 > N) {
-                    rtDynamicBoundsError(d_i + 1, 1, N, &fb_emlrtBCI);
+                    rtDynamicBoundsError(d_i + 1, 1, N, &gd_emlrtBCI);
                   }
 
                   d_input_sizes_idx_1 = d_i;
@@ -5252,15 +5198,14 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_sizes_idx_1 = 0;
                 }
 
-                loop_ub = b_endogenous_variables->size[0] *
-                  b_endogenous_variables->size[1];
-                b_endogenous_variables->size[0] = b_loop_ub;
-                b_endogenous_variables->size[1] = d_i - 1;
-                emxEnsureCapacity_real_T(b_endogenous_variables, loop_ub);
-                betag1j_data = b_endogenous_variables->data;
+                loop_ub = b_Bayes_irfs->size[0] * b_Bayes_irfs->size[1];
+                b_Bayes_irfs->size[0] = b_loop_ub;
+                b_Bayes_irfs->size[1] = d_i - 1;
+                emxEnsureCapacity_real_T(b_Bayes_irfs, loop_ub);
+                b0_m_data = b_Bayes_irfs->data;
                 for (i = 0; i <= d_i - 2; i++) {
                   for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                    betag1j_data[b_i + b_endogenous_variables->size[0] * i] =
+                    b0_m_data[b_i + b_Bayes_irfs->size[0] * i] =
                       endogenous_variables_data[(input_sizes_idx_1 + b_i) +
                       endogenous_variables->size[0] * i];
                   }
@@ -5271,11 +5216,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 b_loop_ub = f_input_sizes_idx_1 - d_input_sizes_idx_1;
                 b_prmtr_lag_store->size[1] = b_loop_ub;
                 emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-                b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+                betag_data = b_prmtr_lag_store->data;
                 for (i = 0; i < b_loop_ub; i++) {
                   for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
-                    b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i]
-                      = endogenous_variables_data[(c_input_sizes_idx_1 + b_i) +
+                    betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
+                      endogenous_variables_data[(c_input_sizes_idx_1 + b_i) +
                       endogenous_variables->size[0] * (d_input_sizes_idx_1 + i)];
                   }
                 }
@@ -5298,7 +5243,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 for (i = 0; i < loop_ub; i++) {
                   for (b_i = 0; b_i < j_loop_ub; b_i++) {
                     Bayes_irfs_median_data[b_i + Bayes_irfs_median->size[0] * (i
-                      + e_input_sizes_idx_1)] = betag1j_data[b_i + j_loop_ub * i];
+                      + e_input_sizes_idx_1)] = b0_m_data[b_i + j_loop_ub * i];
                   }
                 }
 
@@ -5307,7 +5252,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   for (b_i = 0; b_i < j_loop_ub; b_i++) {
                     Bayes_irfs_median_data[b_i + Bayes_irfs_median->size[0] *
                       ((i + e_input_sizes_idx_1) + g_input_sizes_idx_1)] =
-                      b_prmtr_lag_store_data[b_i + j_loop_ub * i];
+                      betag_data[b_i + j_loop_ub * i];
                   }
                 }
 
@@ -5331,7 +5276,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 loop_ub = 0;
               } else {
                 if (L_sc != (int)floor(L_sc)) {
-                  rtIntegerError(L_sc, &ub_emlrtDCI);
+                  rtIntegerError(L_sc, &xb_emlrtDCI);
                 }
 
                 if (((int)L_sc < 1) || ((int)L_sc >
@@ -5339,7 +5284,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                                         size[0])) {
                   rtDynamicBoundsError((int)L_sc, 1,
                                        expl_temp.block_exogenous_controls->size
-                                       [0], &ab_emlrtBCI);
+                                       [0], &bd_emlrtBCI);
                 }
 
                 b_input_sizes_idx_1 = (int)L_sc - 1;
@@ -5348,7 +5293,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                                        [0])) {
                   rtDynamicBoundsError((int)row, 1,
                                        expl_temp.block_exogenous_controls->size
-                                       [0], &bb_emlrtBCI);
+                                       [0], &cd_emlrtBCI);
                 }
 
                 loop_ub = (int)row;
@@ -5402,10 +5347,10 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               b_prmtr_lag_store->size[1] =
                 expl_temp.block_exogenous_controls->size[1];
               emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-              b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+              betag_data = b_prmtr_lag_store->data;
               for (i = 0; i < sizes_idx_1; i++) {
                 for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                  b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i] =
+                  betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
                     expl_temp.block_exogenous_controls->data
                     [(b_input_sizes_idx_1 + b_i) +
                     expl_temp.block_exogenous_controls->size[0] * i];
@@ -5429,8 +5374,8 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               for (i = 0; i < loop_ub; i++) {
                 for (b_i = 0; b_i < c_input_sizes_idx_1; b_i++) {
                   Bayes_irfs_median_data[b_i + Bayes_irfs_median->size[0] * (i +
-                    d_input_sizes_idx_1)] = b_prmtr_lag_store_data[b_i +
-                    c_input_sizes_idx_1 * i];
+                    d_input_sizes_idx_1)] = betag_data[b_i + c_input_sizes_idx_1
+                    * i];
                 }
               }
 
@@ -5451,7 +5396,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_loop_ub = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &tb_emlrtDCI);
+                    rtIntegerError(L_sc, &wb_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc >
@@ -5459,7 +5404,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                                           [0])) {
                     rtDynamicBoundsError((int)L_sc, 1,
                                          expl_temp.block_exogenous_controls->size
-                                         [0], &x_emlrtBCI);
+                                         [0], &yc_emlrtBCI);
                   }
 
                   input_sizes_idx_1 = (int)L_sc - 1;
@@ -5468,7 +5413,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                                          [0])) {
                     rtDynamicBoundsError((int)row, 1,
                                          expl_temp.block_exogenous_controls->size
-                                         [0], &y_emlrtBCI);
+                                         [0], &ad_emlrtBCI);
                   }
 
                   b_loop_ub = (int)row;
@@ -5481,7 +5426,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_input_sizes_idx_1 = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &sb_emlrtDCI);
+                    rtIntegerError(L_sc, &vb_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc >
@@ -5489,7 +5434,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                                           [0])) {
                     rtDynamicBoundsError((int)L_sc, 1,
                                          expl_temp.block_exogenous_controls->size
-                                         [0], &v_emlrtBCI);
+                                         [0], &wc_emlrtBCI);
                   }
 
                   d_input_sizes_idx_1 = (int)L_sc - 1;
@@ -5498,7 +5443,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                                          [0])) {
                     rtDynamicBoundsError((int)row, 1,
                                          expl_temp.block_exogenous_controls->size
-                                         [0], &w_emlrtBCI);
+                                         [0], &xc_emlrtBCI);
                   }
 
                   b_input_sizes_idx_1 = (int)row;
@@ -5510,7 +5455,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                     ((f_input_sizes_idx_1 != 1) && (c_input_sizes_idx_1 != 1)))
                 {
                   emlrtDimSizeImpxCheckR2021b(f_input_sizes_idx_1,
-                    c_input_sizes_idx_1, &h_emlrtECI);
+                    c_input_sizes_idx_1, &ib_emlrtECI);
                 }
 
                 L_sc = (double)(x->size[1] -
@@ -5522,12 +5467,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 } else {
                   loop_ub = (int)L_sc;
                   if ((L_sc < 1.0) || (loop_ub > k_loop_ub)) {
-                    rtDynamicBoundsError(loop_ub, 1, k_loop_ub, &t_emlrtBCI);
+                    rtDynamicBoundsError(loop_ub, 1, k_loop_ub, &uc_emlrtBCI);
                   }
 
                   j_loop_ub = loop_ub - 1;
                   if (k_loop_ub < 1) {
-                    rtDynamicBoundsError(k_loop_ub, 1, k_loop_ub, &u_emlrtBCI);
+                    rtDynamicBoundsError(k_loop_ub, 1, k_loop_ub, &vc_emlrtBCI);
                   }
                 }
 
@@ -5560,7 +5505,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 loop_ub = k_loop_ub - j_loop_ub;
                 input_sizes[1] = loop_ub;
                 rtSubAssignSizeCheck(&input_sizes[0], 2, &Bayes_irfs->size[0], 2,
-                                     &i_emlrtECI);
+                                     &jb_emlrtECI);
                 input_sizes[0] = Bayes_irfs_median->size[0];
                 for (b_i = 0; b_i < loop_ub; b_i++) {
                   for (i = 0; i < e_input_sizes_idx_1; i++) {
@@ -5702,20 +5647,20 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             loop_ub = 0;
           } else {
             if (p + 1.0 != (int)floor(p + 1.0)) {
-              rtIntegerError(p + 1.0, &ed_emlrtDCI);
+              rtIntegerError(p + 1.0, &hd_emlrtDCI);
             }
 
             if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) > shock_series->size[0]))
             {
               rtDynamicBoundsError((int)(p + 1.0), 1, shock_series->size[0],
-                                   &aj_emlrtBCI);
+                                   &bl_emlrtBCI);
             }
 
             b_input_sizes_idx_1 = (int)(p + 1.0) - 1;
             if (((int)sr_first_data < 1) || ((int)sr_first_data >
                  shock_series->size[0])) {
               rtDynamicBoundsError((int)sr_first_data, 1, shock_series->size[0],
-                                   &bj_emlrtBCI);
+                                   &cl_emlrtBCI);
             }
 
             loop_ub = (int)sr_first_data;
@@ -5726,7 +5671,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             c_input_sizes_idx_1 = 0;
           } else {
             if ((int)(l + 1.0) > x->size[1]) {
-              rtDynamicBoundsError((int)(l + 1.0), 1, x->size[1], &yi_emlrtBCI);
+              rtDynamicBoundsError((int)(l + 1.0), 1, x->size[1], &al_emlrtBCI);
             }
 
             f_input_sizes_idx_1 = (int)(l + 1.0) - 1;
@@ -5837,22 +5782,22 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 loop_ub = 0;
               } else {
                 if (L_sc != (int)floor(L_sc)) {
-                  rtIntegerError(L_sc, &ec_emlrtDCI);
+                  rtIntegerError(L_sc, &hc_emlrtDCI);
                 }
 
                 if (((int)L_sc < 1) || ((int)L_sc > (int)errors_rows)) {
                   rtDynamicBoundsError((int)L_sc, 1, (int)errors_rows,
-                                       &xb_emlrtBCI);
+                                       &yd_emlrtBCI);
                 }
 
                 b_loop_ub = (int)L_sc - 1;
                 if (row != (int)floor(row)) {
-                  rtIntegerError(row, &fc_emlrtDCI);
+                  rtIntegerError(row, &ic_emlrtDCI);
                 }
 
                 if (((int)row < 1) || ((int)row > (int)errors_rows)) {
                   rtDynamicBoundsError((int)row, 1, (int)errors_rows,
-                                       &yb_emlrtBCI);
+                                       &ae_emlrtBCI);
                 }
 
                 loop_ub = (int)row;
@@ -5862,7 +5807,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               if ((c_input_sizes_idx_1 < 1) || (c_input_sizes_idx_1 > c_loop_ub))
               {
                 rtDynamicBoundsError(c_input_sizes_idx_1, 1, c_loop_ub,
-                                     &wb_emlrtBCI);
+                                     &xd_emlrtBCI);
               }
 
               b_input_sizes_idx_1 = loop_ub - b_loop_ub;
@@ -5915,17 +5860,17 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               b_input_sizes_idx_1 = c_input_sizes_idx_1 + sizes_idx_1;
               b_prmtr_lag_store->size[1] = b_input_sizes_idx_1;
               emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-              b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+              betag_data = b_prmtr_lag_store->data;
               for (i = 0; i < c_input_sizes_idx_1; i++) {
                 for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                  b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i] =
+                  betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
                     x_hat_data[b_i + b_loop_ub * i];
                 }
               }
 
               for (i = 0; i < sizes_idx_1; i++) {
                 for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                  b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] *
+                  betag_data[b_i + b_prmtr_lag_store->size[0] *
                     c_input_sizes_idx_1] = betag1j_data[b_i];
                 }
               }
@@ -5937,7 +5882,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               x_hat_data = x_hat->data;
               loop_ub = b_prmtr_lag_store->size[0] * b_prmtr_lag_store->size[1];
               for (i = 0; i < loop_ub; i++) {
-                x_hat_data[i] = b_prmtr_lag_store_data[i];
+                x_hat_data[i] = betag_data[i];
               }
 
               j++;
@@ -5956,7 +5901,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           }
 
           if (e_loop_ub < 1) {
-            rtDynamicBoundsError(1, 1, e_loop_ub, &ac_emlrtBCI);
+            rtDynamicBoundsError(1, 1, e_loop_ub, &be_emlrtBCI);
           }
 
           if (has_dummies_data[0]) {
@@ -5966,24 +5911,24 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               loop_ub = 0;
             } else {
               if (L_sc != (int)floor(L_sc)) {
-                rtIntegerError(L_sc, &dd_emlrtDCI);
+                rtIntegerError(L_sc, &gd_emlrtDCI);
               }
 
               if (((int)L_sc < 1) || ((int)L_sc > dummies_all->size[0])) {
                 rtDynamicBoundsError((int)L_sc, 1, dummies_all->size[0],
-                                     &wi_emlrtBCI);
+                                     &xk_emlrtBCI);
               }
 
               b_input_sizes_idx_1 = (int)L_sc - 1;
               if ((T < 1) || (T > dummies_all->size[0])) {
-                rtDynamicBoundsError(T, 1, dummies_all->size[0], &xi_emlrtBCI);
+                rtDynamicBoundsError(T, 1, dummies_all->size[0], &yk_emlrtBCI);
               }
 
               loop_ub = T;
             }
 
             if (dummy_eq_size[0] < 1) {
-              rtDynamicBoundsError(1, 1, dummy_eq_size[0], &bc_emlrtBCI);
+              rtDynamicBoundsError(1, 1, dummy_eq_size[0], &ce_emlrtBCI);
             }
 
             b_loop_ub = dummy_eq_size[1];
@@ -5993,7 +5938,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               b = b_dummy_eq_data[dummy_eq_size[0] * i];
               if (b) {
                 sizes_idx_1++;
-                i_tmp_data[c_input_sizes_idx_1] = (signed char)i;
+                j_tmp_data[c_input_sizes_idx_1] = (signed char)i;
                 c_input_sizes_idx_1++;
               }
             }
@@ -6006,11 +5951,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             Bayes_irfs_data = Bayes_irfs->data;
             for (i = 0; i < sizes_idx_1; i++) {
               for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                g_input_sizes_idx_1 = i_tmp_data[i];
+                g_input_sizes_idx_1 = j_tmp_data[i];
                 if ((g_input_sizes_idx_1 < 0) || (g_input_sizes_idx_1 >
                      dummies_all->size[1] - 1)) {
                   rtDynamicBoundsError(g_input_sizes_idx_1, 0, dummies_all->
-                                       size[1] - 1, &cc_emlrtBCI);
+                                       size[1] - 1, &de_emlrtBCI);
                 }
 
                 Bayes_irfs_data[b_i + Bayes_irfs->size[0] * i] =
@@ -6082,22 +6027,22 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 loop_ub = 0;
               } else {
                 if (L_sc != (int)floor(L_sc)) {
-                  rtIntegerError(L_sc, &gc_emlrtDCI);
+                  rtIntegerError(L_sc, &jc_emlrtDCI);
                 }
 
                 if (((int)L_sc < 1) || ((int)L_sc > shock_series->size[0])) {
                   rtDynamicBoundsError((int)L_sc, 1, shock_series->size[0],
-                                       &dc_emlrtBCI);
+                                       &ee_emlrtBCI);
                 }
 
                 b_input_sizes_idx_1 = (int)L_sc - 1;
                 if (row != (int)row) {
-                  rtIntegerError(row, &hc_emlrtDCI);
+                  rtIntegerError(row, &kc_emlrtDCI);
                 }
 
                 if (((int)row < 1) || ((int)row > shock_series->size[0])) {
                   rtDynamicBoundsError((int)row, 1, shock_series->size[0],
-                                       &ec_emlrtBCI);
+                                       &fe_emlrtBCI);
                 }
 
                 loop_ub = (int)row;
@@ -6161,10 +6106,10 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               b_loop_ub = f_input_sizes_idx_1 + g_input_sizes_idx_1;
               b_prmtr_lag_store->size[1] = b_loop_ub;
               emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-              b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+              betag_data = b_prmtr_lag_store->data;
               for (i = 0; i < f_input_sizes_idx_1; i++) {
                 for (b_i = 0; b_i < c_input_sizes_idx_1; b_i++) {
-                  b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i] =
+                  betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
                     x_hat_data[b_i + c_input_sizes_idx_1 * i];
                 }
               }
@@ -6172,7 +6117,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               loop_ub = g_input_sizes_idx_1;
               for (b_i = 0; b_i < loop_ub; b_i++) {
                 for (i = 0; i < c_input_sizes_idx_1; i++) {
-                  b_prmtr_lag_store_data[i + b_prmtr_lag_store->size[0] * (b_i +
+                  betag_data[i + b_prmtr_lag_store->size[0] * (b_i +
                     f_input_sizes_idx_1)] = b0_m_data[i + c_input_sizes_idx_1 *
                     b_i];
                 }
@@ -6185,13 +6130,13 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               x_hat_data = x_hat->data;
               loop_ub = b_prmtr_lag_store->size[0] * b_prmtr_lag_store->size[1];
               for (i = 0; i < loop_ub; i++) {
-                x_hat_data[i] = b_prmtr_lag_store_data[i];
+                x_hat_data[i] = betag_data[i];
               }
             }
           }
 
           if (d_i > e_loop_ub) {
-            rtDynamicBoundsError(d_i, 1, e_loop_ub, &fc_emlrtBCI);
+            rtDynamicBoundsError(d_i, 1, e_loop_ub, &ge_emlrtBCI);
           }
 
           if (has_dummies_data[d_i - 1]) {
@@ -6201,24 +6146,24 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               loop_ub = 0;
             } else {
               if (L_sc != (int)floor(L_sc)) {
-                rtIntegerError(L_sc, &cd_emlrtDCI);
+                rtIntegerError(L_sc, &fd_emlrtDCI);
               }
 
               if (((int)L_sc < 1) || ((int)L_sc > dummies_all->size[0])) {
                 rtDynamicBoundsError((int)L_sc, 1, dummies_all->size[0],
-                                     &ui_emlrtBCI);
+                                     &vk_emlrtBCI);
               }
 
               b_input_sizes_idx_1 = (int)L_sc - 1;
               if ((T < 1) || (T > dummies_all->size[0])) {
-                rtDynamicBoundsError(T, 1, dummies_all->size[0], &vi_emlrtBCI);
+                rtDynamicBoundsError(T, 1, dummies_all->size[0], &wk_emlrtBCI);
               }
 
               loop_ub = T;
             }
 
             if (d_i > dummy_eq_size[0]) {
-              rtDynamicBoundsError(d_i, 1, dummy_eq_size[0], &gc_emlrtBCI);
+              rtDynamicBoundsError(d_i, 1, dummy_eq_size[0], &he_emlrtBCI);
             }
 
             b_loop_ub = dummy_eq_size[1];
@@ -6228,7 +6173,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               b = b_dummy_eq_data[(d_i + dummy_eq_size[0] * b_i) - 1];
               if (b) {
                 d_input_sizes_idx_1++;
-                j_tmp_data[c_input_sizes_idx_1] = (signed char)b_i;
+                k_tmp_data[c_input_sizes_idx_1] = (signed char)b_i;
                 c_input_sizes_idx_1++;
               }
             }
@@ -6241,11 +6186,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             Bayes_irfs_data = Bayes_irfs->data;
             for (i = 0; i < d_input_sizes_idx_1; i++) {
               for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                g_input_sizes_idx_1 = j_tmp_data[i];
+                g_input_sizes_idx_1 = k_tmp_data[i];
                 if ((g_input_sizes_idx_1 < 0) || (g_input_sizes_idx_1 >
                      dummies_all->size[1] - 1)) {
                   rtDynamicBoundsError(g_input_sizes_idx_1, 0, dummies_all->
-                                       size[1] - 1, &hc_emlrtBCI);
+                                       size[1] - 1, &ie_emlrtBCI);
                 }
 
                 Bayes_irfs_data[b_i + Bayes_irfs->size[0] * i] =
@@ -6295,17 +6240,17 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             b_loop_ub = c_input_sizes_idx_1 + sizes_idx_1;
             b_prmtr_lag_store->size[1] = b_loop_ub;
             emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-            b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+            betag_data = b_prmtr_lag_store->data;
             for (i = 0; i < c_input_sizes_idx_1; i++) {
               for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
-                b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i] =
+                betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
                   x_hat_data[b_i + b_input_sizes_idx_1 * i];
               }
             }
 
             for (i = 0; i < sizes_idx_1; i++) {
               for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
-                b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * (i +
+                betag_data[b_i + b_prmtr_lag_store->size[0] * (i +
                   c_input_sizes_idx_1)] = Bayes_irfs_data[b_i +
                   b_input_sizes_idx_1 * i];
               }
@@ -6318,7 +6263,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             x_hat_data = x_hat->data;
             loop_ub = b_prmtr_lag_store->size[0] * b_prmtr_lag_store->size[1];
             for (i = 0; i < loop_ub; i++) {
-              x_hat_data[i] = b_prmtr_lag_store_data[i];
+              x_hat_data[i] = betag_data[i];
             }
 
             if (L_sc > T) {
@@ -6326,17 +6271,17 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               loop_ub = 0;
             } else {
               if (L_sc != (int)floor(L_sc)) {
-                rtIntegerError(L_sc, &bd_emlrtDCI);
+                rtIntegerError(L_sc, &ed_emlrtDCI);
               }
 
               if (((int)L_sc < 1) || ((int)L_sc > dummies_all->size[0])) {
                 rtDynamicBoundsError((int)L_sc, 1, dummies_all->size[0],
-                                     &si_emlrtBCI);
+                                     &tk_emlrtBCI);
               }
 
               b_loop_ub = (int)L_sc - 1;
               if ((T < 1) || (T > dummies_all->size[0])) {
-                rtDynamicBoundsError(T, 1, dummies_all->size[0], &ti_emlrtBCI);
+                rtDynamicBoundsError(T, 1, dummies_all->size[0], &uk_emlrtBCI);
               }
 
               loop_ub = T;
@@ -6350,11 +6295,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             Bayes_irfs_data = Bayes_irfs->data;
             for (i = 0; i < d_input_sizes_idx_1; i++) {
               for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
-                g_input_sizes_idx_1 = j_tmp_data[i];
+                g_input_sizes_idx_1 = k_tmp_data[i];
                 if ((g_input_sizes_idx_1 < 0) || (g_input_sizes_idx_1 >
                      dummies_all->size[1] - 1)) {
                   rtDynamicBoundsError(g_input_sizes_idx_1, 0, dummies_all->
-                                       size[1] - 1, &ic_emlrtBCI);
+                                       size[1] - 1, &je_emlrtBCI);
                 }
 
                 Bayes_irfs_data[b_i + Bayes_irfs->size[0] * i] =
@@ -6405,17 +6350,17 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             b_loop_ub = input_sizes_idx_1 + sizes_idx_1;
             b_prmtr_lag_store->size[1] = b_loop_ub;
             emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-            b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+            betag_data = b_prmtr_lag_store->data;
             for (i = 0; i < input_sizes_idx_1; i++) {
               for (b_i = 0; b_i < c_input_sizes_idx_1; b_i++) {
-                b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i] =
-                  z_data[b_i + c_input_sizes_idx_1 * i];
+                betag_data[b_i + b_prmtr_lag_store->size[0] * i] = z_data[b_i +
+                  c_input_sizes_idx_1 * i];
               }
             }
 
             for (i = 0; i < sizes_idx_1; i++) {
               for (b_i = 0; b_i < c_input_sizes_idx_1; b_i++) {
-                b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * (i +
+                betag_data[b_i + b_prmtr_lag_store->size[0] * (i +
                   input_sizes_idx_1)] = Bayes_irfs_data[b_i +
                   c_input_sizes_idx_1 * i];
               }
@@ -6428,7 +6373,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             z_data = z->data;
             loop_ub = b_prmtr_lag_store->size[0] * b_prmtr_lag_store->size[1];
             for (i = 0; i < loop_ub; i++) {
-              z_data[i] = b_prmtr_lag_store_data[i];
+              z_data[i] = betag_data[i];
             }
           }
 
@@ -6438,14 +6383,14 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               loop_ub = 0;
             } else {
               if (p + 1.0 != (int)floor(p + 1.0)) {
-                rtIntegerError(p + 1.0, &ad_emlrtDCI);
+                rtIntegerError(p + 1.0, &dd_emlrtDCI);
               }
 
               if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) >
                    instrumented_variables->size[0])) {
                 rtDynamicBoundsError((int)(p + 1.0), 1,
                                      instrumented_variables->size[0],
-                                     &qi_emlrtBCI);
+                                     &rk_emlrtBCI);
               }
 
               input_sizes_idx_1 = (int)(p + 1.0) - 1;
@@ -6453,7 +6398,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                    instrumented_variables->size[0])) {
                 rtDynamicBoundsError((int)sr_first_data, 1,
                                      instrumented_variables->size[0],
-                                     &ri_emlrtBCI);
+                                     &sk_emlrtBCI);
               }
 
               loop_ub = (int)sr_first_data;
@@ -6464,12 +6409,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               b_loop_ub = 0;
             } else {
               if (p != (int)floor(p)) {
-                rtIntegerError(p, &yc_emlrtDCI);
+                rtIntegerError(p, &cd_emlrtDCI);
               }
 
               if (((int)p < 1) || ((int)p > instrumented_variables->size[0])) {
                 rtDynamicBoundsError((int)p, 1, instrumented_variables->size[0],
-                                     &oi_emlrtBCI);
+                                     &pk_emlrtBCI);
               }
 
               d_input_sizes_idx_1 = (int)p - 1;
@@ -6477,7 +6422,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                    > instrumented_variables->size[0])) {
                 rtDynamicBoundsError((int)(sr_first_data - 1.0), 1,
                                      instrumented_variables->size[0],
-                                     &pi_emlrtBCI);
+                                     &qk_emlrtBCI);
               }
 
               b_loop_ub = (int)(sr_first_data - 1.0);
@@ -6488,7 +6433,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             if ((f_input_sizes_idx_1 != b_input_sizes_idx_1) &&
                 ((f_input_sizes_idx_1 != 1) && (b_input_sizes_idx_1 != 1))) {
               emlrtDimSizeImpxCheckR2021b(f_input_sizes_idx_1,
-                b_input_sizes_idx_1, &l_emlrtECI);
+                b_input_sizes_idx_1, &mb_emlrtECI);
             }
 
             if (l < 1.0) {
@@ -6496,12 +6441,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             } else {
               if (prmtr_level_store->size[1] < 1) {
                 rtDynamicBoundsError(1, 1, prmtr_level_store->size[1],
-                                     &mi_emlrtBCI);
+                                     &nk_emlrtBCI);
               }
 
               if ((int)l > prmtr_level_store->size[1]) {
                 rtDynamicBoundsError((int)l, 1, prmtr_level_store->size[1],
-                                     &ni_emlrtBCI);
+                                     &ok_emlrtBCI);
               }
 
               e_input_sizes_idx_1 = (int)l;
@@ -6511,25 +6456,26 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             if ((c_input_sizes_idx_1 < 1) || (c_input_sizes_idx_1 >
                  prmtr_level_store->size[0])) {
               rtDynamicBoundsError(c_input_sizes_idx_1, 1,
-                                   prmtr_level_store->size[0], &jc_emlrtBCI);
+                                   prmtr_level_store->size[0], &ke_emlrtBCI);
             }
 
-            input_sizes[1] = e_input_sizes_idx_1;
+            b_tmp_size[0] = 1;
+            b_tmp_size[1] = e_input_sizes_idx_1;
             for (i = 0; i < e_input_sizes_idx_1; i++) {
-              d_tmp_data[i] = prmtr_level_store_data[(c_input_sizes_idx_1 +
+              f_tmp_data[i] = prmtr_level_store_data[(c_input_sizes_idx_1 +
                 prmtr_level_store->size[0] * i) - 1];
             }
 
             if (f_input_sizes_idx_1 == b_input_sizes_idx_1) {
-              loop_ub = a->size[0] * a->size[1];
-              a->size[0] = f_input_sizes_idx_1;
+              loop_ub = Bayes_irfs->size[0] * Bayes_irfs->size[1];
+              Bayes_irfs->size[0] = f_input_sizes_idx_1;
               b_loop_ub = instrumented_variables->size[1];
-              a->size[1] = instrumented_variables->size[1];
-              emxEnsureCapacity_real_T(a, loop_ub);
-              betag1j_data = a->data;
+              Bayes_irfs->size[1] = instrumented_variables->size[1];
+              emxEnsureCapacity_real_T(Bayes_irfs, loop_ub);
+              Bayes_irfs_data = Bayes_irfs->data;
               for (i = 0; i < b_loop_ub; i++) {
                 for (b_i = 0; b_i < f_input_sizes_idx_1; b_i++) {
-                  betag1j_data[b_i + a->size[0] * i] =
+                  Bayes_irfs_data[b_i + Bayes_irfs->size[0] * i] =
                     instrumented_variables_data[(input_sizes_idx_1 + b_i) +
                     instrumented_variables->size[0] * i] -
                     instrumented_variables_data[(d_input_sizes_idx_1 + b_i) +
@@ -6537,30 +6483,41 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 }
               }
             } else {
-              binary_expand_op_10(a, instrumented_variables, input_sizes_idx_1,
-                                  loop_ub, d_input_sizes_idx_1, b_loop_ub);
-              betag1j_data = a->data;
+              binary_expand_op_10(Bayes_irfs, instrumented_variables,
+                                  input_sizes_idx_1, loop_ub,
+                                  d_input_sizes_idx_1, b_loop_ub);
+              Bayes_irfs_data = Bayes_irfs->data;
             }
 
-            d_dynamic_size_checks(a, input_sizes, a->size[1],
+            e_tmp_data.data = &f_tmp_data[0];
+            e_tmp_data.size = &b_tmp_size[0];
+            e_tmp_data.allocatedSize = 2;
+            e_tmp_data.numDimensions = 2;
+            e_tmp_data.canFreeData = false;
+            d_dynamic_size_checks(Bayes_irfs, &e_tmp_data, Bayes_irfs->size[1],
                                   e_input_sizes_idx_1);
-            loop_ub = b_a->size[0] * b_a->size[1];
-            b_a->size[0] = a->size[0];
-            b_a->size[1] = a->size[1];
-            emxEnsureCapacity_real_T(b_a, loop_ub);
-            b0_m_data = b_a->data;
-            loop_ub = a->size[0] * a->size[1] - 1;
+            loop_ub = b_Bayes_irfs->size[0] * b_Bayes_irfs->size[1];
+            b_Bayes_irfs->size[0] = Bayes_irfs->size[0];
+            b_Bayes_irfs->size[1] = Bayes_irfs->size[1];
+            emxEnsureCapacity_real_T(b_Bayes_irfs, loop_ub);
+            b0_m_data = b_Bayes_irfs->data;
+            loop_ub = Bayes_irfs->size[0] * Bayes_irfs->size[1] - 1;
             for (i = 0; i <= loop_ub; i++) {
-              b0_m_data[i] = betag1j_data[i];
+              b0_m_data[i] = Bayes_irfs_data[i];
             }
 
-            g_mtimes(b_a, d_tmp_data, input_sizes, posterior_moments);
+            e_tmp_data.data = &f_tmp_data[0];
+            e_tmp_data.size = &b_tmp_size[0];
+            e_tmp_data.allocatedSize = 2;
+            e_tmp_data.numDimensions = 2;
+            e_tmp_data.canFreeData = false;
+            g_mtimes(b_Bayes_irfs, &e_tmp_data, posterior_moments);
             posterior_moments_data = posterior_moments->data;
             loop_ub = y->size[0];
             if ((y->size[0] != posterior_moments->size[0]) && ((y->size[0] != 1)
                  && (posterior_moments->size[0] != 1))) {
               emlrtDimSizeImpxCheckR2021b(y->size[0], posterior_moments->size[0],
-                &m_emlrtECI);
+                &nb_emlrtECI);
             }
 
             if (y->size[0] == posterior_moments->size[0]) {
@@ -6581,20 +6538,20 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             b_input_sizes_idx_1 = 0;
           } else {
             if (p + 1.0 != (int)floor(p + 1.0)) {
-              rtIntegerError(p + 1.0, &ie_emlrtDCI);
+              rtIntegerError(p + 1.0, &le_emlrtDCI);
             }
 
             if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) > shock_series->size[0]))
             {
               rtDynamicBoundsError((int)(p + 1.0), 1, shock_series->size[0],
-                                   &tl_emlrtBCI);
+                                   &un_emlrtBCI);
             }
 
             c_input_sizes_idx_1 = (int)(p + 1.0) - 1;
             if (((int)sr_first_data < 1) || ((int)sr_first_data >
                  shock_series->size[0])) {
               rtDynamicBoundsError((int)sr_first_data, 1, shock_series->size[0],
-                                   &ul_emlrtBCI);
+                                   &vn_emlrtBCI);
             }
 
             b_input_sizes_idx_1 = (int)sr_first_data;
@@ -6630,11 +6587,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           }
 
           if (!(L_sc >= 0.0)) {
-            rtNonNegativeError(L_sc, &kd_emlrtDCI);
+            rtNonNegativeError(L_sc, &nd_emlrtDCI);
           }
 
           if (L_sc != (int)floor(L_sc)) {
-            rtIntegerError(L_sc, &ld_emlrtDCI);
+            rtIntegerError(L_sc, &od_emlrtDCI);
           }
 
           b_loop_ub = grp->size[1];
@@ -6755,14 +6712,14 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               loop_ub = 0;
             } else {
               if (p + 1.0 != (int)floor(p + 1.0)) {
-                rtIntegerError(p + 1.0, &he_emlrtDCI);
+                rtIntegerError(p + 1.0, &ke_emlrtDCI);
               }
 
               if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) >
                    expl_temp.block_exogenous_controls->size[0])) {
                 rtDynamicBoundsError((int)(p + 1.0), 1,
                                      expl_temp.block_exogenous_controls->size[0],
-                                     &rl_emlrtBCI);
+                                     &sn_emlrtBCI);
               }
 
               b_input_sizes_idx_1 = (int)(p + 1.0) - 1;
@@ -6770,7 +6727,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                    expl_temp.block_exogenous_controls->size[0])) {
                 rtDynamicBoundsError((int)sr_first_data, 1,
                                      expl_temp.block_exogenous_controls->size[0],
-                                     &sl_emlrtBCI);
+                                     &tn_emlrtBCI);
               }
 
               loop_ub = (int)sr_first_data;
@@ -6870,14 +6827,14 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 b_loop_ub = 0;
               } else {
                 if (p + 1.0 != (int)floor(p + 1.0)) {
-                  rtIntegerError(p + 1.0, &ge_emlrtDCI);
+                  rtIntegerError(p + 1.0, &je_emlrtDCI);
                 }
 
                 if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) >
                      expl_temp.block_exogenous_controls->size[0])) {
                   rtDynamicBoundsError((int)(p + 1.0), 1,
                                        expl_temp.block_exogenous_controls->size
-                                       [0], &pl_emlrtBCI);
+                                       [0], &qn_emlrtBCI);
                 }
 
                 input_sizes_idx_1 = (int)(p + 1.0) - 1;
@@ -6885,7 +6842,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                      expl_temp.block_exogenous_controls->size[0])) {
                   rtDynamicBoundsError((int)sr_first_data, 1,
                                        expl_temp.block_exogenous_controls->size
-                                       [0], &ql_emlrtBCI);
+                                       [0], &rn_emlrtBCI);
                 }
 
                 b_loop_ub = (int)sr_first_data;
@@ -6896,7 +6853,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 b_input_sizes_idx_1 = 0;
               } else {
                 if (p != (int)floor(p)) {
-                  rtIntegerError(p, &fe_emlrtDCI);
+                  rtIntegerError(p, &ie_emlrtDCI);
                 }
 
                 if (((int)p < 1) || ((int)p >
@@ -6904,7 +6861,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 {
                   rtDynamicBoundsError((int)p, 1,
                                        expl_temp.block_exogenous_controls->size
-                                       [0], &nl_emlrtBCI);
+                                       [0], &on_emlrtBCI);
                 }
 
                 d_input_sizes_idx_1 = (int)p - 1;
@@ -6912,7 +6869,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                       1.0) > expl_temp.block_exogenous_controls->size[0])) {
                   rtDynamicBoundsError((int)(sr_first_data - 1.0), 1,
                                        expl_temp.block_exogenous_controls->size
-                                       [0], &ol_emlrtBCI);
+                                       [0], &pn_emlrtBCI);
                 }
 
                 b_input_sizes_idx_1 = (int)(sr_first_data - 1.0);
@@ -6923,7 +6880,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               if ((e_input_sizes_idx_1 != c_input_sizes_idx_1) &&
                   ((e_input_sizes_idx_1 != 1) && (c_input_sizes_idx_1 != 1))) {
                 emlrtDimSizeImpxCheckR2021b(e_input_sizes_idx_1,
-                  c_input_sizes_idx_1, &ub_emlrtECI);
+                  c_input_sizes_idx_1, &vc_emlrtECI);
               }
 
               L_sc = (double)(x->size[1] -
@@ -6934,12 +6891,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               } else {
                 loop_ub = (int)L_sc;
                 if ((L_sc < 1.0) || (loop_ub > k_loop_ub)) {
-                  rtDynamicBoundsError(loop_ub, 1, k_loop_ub, &ll_emlrtBCI);
+                  rtDynamicBoundsError(loop_ub, 1, k_loop_ub, &mn_emlrtBCI);
                 }
 
                 j_loop_ub = loop_ub - 1;
                 if (k_loop_ub < 1) {
-                  rtDynamicBoundsError(k_loop_ub, 1, k_loop_ub, &ml_emlrtBCI);
+                  rtDynamicBoundsError(k_loop_ub, 1, k_loop_ub, &nn_emlrtBCI);
                 }
               }
 
@@ -6970,7 +6927,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               loop_ub = k_loop_ub - j_loop_ub;
               input_sizes[1] = loop_ub;
               rtSubAssignSizeCheck(&input_sizes[0], 2, &r1->size[0], 2,
-                                   &vb_emlrtECI);
+                                   &wc_emlrtECI);
               input_sizes[0] = Bayes_irfs_median->size[0];
               for (b_i = 0; b_i < loop_ub; b_i++) {
                 for (i = 0; i < f_input_sizes_idx_1; i++) {
@@ -6990,20 +6947,20 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 loop_ub = 0;
               } else {
                 if (L_sc != (int)floor(L_sc)) {
-                  rtIntegerError(L_sc, &xd_emlrtDCI);
+                  rtIntegerError(L_sc, &be_emlrtDCI);
                 }
 
                 if (((int)L_sc < 1) || ((int)L_sc > endogenous_variables->size[0]))
                 {
                   rtDynamicBoundsError((int)L_sc, 1, endogenous_variables->size
-                                       [0], &tk_emlrtBCI);
+                                       [0], &um_emlrtBCI);
                 }
 
                 b_input_sizes_idx_1 = (int)L_sc - 1;
                 if (((int)row < 1) || ((int)row > endogenous_variables->size[0]))
                 {
                   rtDynamicBoundsError((int)row, 1, endogenous_variables->size[0],
-                                       &uk_emlrtBCI);
+                                       &vm_emlrtBCI);
                 }
 
                 loop_ub = (int)row;
@@ -7049,15 +7006,14 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 g_input_sizes_idx_1 = 0;
               }
 
-              loop_ub = b_endogenous_variables->size[0] *
-                b_endogenous_variables->size[1];
-              b_endogenous_variables->size[0] = b_loop_ub;
-              b_endogenous_variables->size[1] = N;
-              emxEnsureCapacity_real_T(b_endogenous_variables, loop_ub);
-              betag1j_data = b_endogenous_variables->data;
+              loop_ub = b_Bayes_irfs->size[0] * b_Bayes_irfs->size[1];
+              b_Bayes_irfs->size[0] = b_loop_ub;
+              b_Bayes_irfs->size[1] = N;
+              emxEnsureCapacity_real_T(b_Bayes_irfs, loop_ub);
+              b0_m_data = b_Bayes_irfs->data;
               for (i = 0; i < N; i++) {
                 for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                  betag1j_data[b_i + b_endogenous_variables->size[0] * i] =
+                  b0_m_data[b_i + b_Bayes_irfs->size[0] * i] =
                     endogenous_variables_data[(b_input_sizes_idx_1 + b_i) +
                     endogenous_variables->size[0] * i];
                 }
@@ -7080,8 +7036,8 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               for (i = 0; i < loop_ub; i++) {
                 for (b_i = 0; b_i < e_input_sizes_idx_1; b_i++) {
                   Bayes_irfs_median_data[b_i + Bayes_irfs_median->size[0] * (i +
-                    c_input_sizes_idx_1)] = betag1j_data[b_i +
-                    e_input_sizes_idx_1 * i];
+                    c_input_sizes_idx_1)] = b0_m_data[b_i + e_input_sizes_idx_1 *
+                    i];
                 }
               }
 
@@ -7105,21 +7061,21 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   loop_ub = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &ud_emlrtDCI);
+                    rtIntegerError(L_sc, &xd_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc > endogenous_variables->
                                           size[0])) {
                     rtDynamicBoundsError((int)L_sc, 1,
                                          endogenous_variables->size[0],
-                                         &lk_emlrtBCI);
+                                         &mm_emlrtBCI);
                   }
 
                   input_sizes_idx_1 = (int)L_sc - 1;
                   if (((int)row < 1) || ((int)row > endogenous_variables->size[0]))
                   {
                     rtDynamicBoundsError((int)row, 1, endogenous_variables->
-                                         size[0], &mk_emlrtBCI);
+                                         size[0], &nm_emlrtBCI);
                   }
 
                   loop_ub = (int)row;
@@ -7132,28 +7088,28 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_loop_ub = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &td_emlrtDCI);
+                    rtIntegerError(L_sc, &wd_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc > endogenous_variables->
                                           size[0])) {
                     rtDynamicBoundsError((int)L_sc, 1,
                                          endogenous_variables->size[0],
-                                         &jk_emlrtBCI);
+                                         &km_emlrtBCI);
                   }
 
                   b_input_sizes_idx_1 = (int)L_sc - 1;
                   if (((int)row < 1) || ((int)row > endogenous_variables->size[0]))
                   {
                     rtDynamicBoundsError((int)row, 1, endogenous_variables->
-                                         size[0], &kk_emlrtBCI);
+                                         size[0], &lm_emlrtBCI);
                   }
 
                   b_loop_ub = (int)row;
                 }
 
                 if (d_i > N) {
-                  rtDynamicBoundsError(d_i, 1, N, &oj_emlrtBCI);
+                  rtDynamicBoundsError(d_i, 1, N, &pl_emlrtBCI);
                 }
 
                 d_input_sizes_idx_1 = loop_ub - input_sizes_idx_1;
@@ -7162,7 +7118,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                     ((d_input_sizes_idx_1 != 1) && (c_input_sizes_idx_1 != 1)))
                 {
                   emlrtDimSizeImpxCheckR2021b(d_input_sizes_idx_1,
-                    c_input_sizes_idx_1, &wb_emlrtECI);
+                    c_input_sizes_idx_1, &xc_emlrtECI);
                 }
 
                 if (d_input_sizes_idx_1 == c_input_sizes_idx_1) {
@@ -7253,21 +7209,21 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_loop_ub = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &wd_emlrtDCI);
+                    rtIntegerError(L_sc, &ae_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc > endogenous_variables->
                                           size[0])) {
                     rtDynamicBoundsError((int)L_sc, 1,
                                          endogenous_variables->size[0],
-                                         &rk_emlrtBCI);
+                                         &sm_emlrtBCI);
                   }
 
                   c_input_sizes_idx_1 = (int)L_sc - 1;
                   if (((int)row < 1) || ((int)row > endogenous_variables->size[0]))
                   {
                     rtDynamicBoundsError((int)row, 1, endogenous_variables->
-                                         size[0], &sk_emlrtBCI);
+                                         size[0], &tm_emlrtBCI);
                   }
 
                   b_loop_ub = (int)row;
@@ -7280,21 +7236,21 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_input_sizes_idx_1 = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &vd_emlrtDCI);
+                    rtIntegerError(L_sc, &yd_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc > endogenous_variables->
                                           size[0])) {
                     rtDynamicBoundsError((int)L_sc, 1,
                                          endogenous_variables->size[0],
-                                         &pk_emlrtBCI);
+                                         &qm_emlrtBCI);
                   }
 
                   input_sizes_idx_1 = (int)L_sc - 1;
                   if (((int)row < 1) || ((int)row > endogenous_variables->size[0]))
                   {
                     rtDynamicBoundsError((int)row, 1, endogenous_variables->
-                                         size[0], &qk_emlrtBCI);
+                                         size[0], &rm_emlrtBCI);
                   }
 
                   b_input_sizes_idx_1 = (int)row;
@@ -7306,7 +7262,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                     ((f_input_sizes_idx_1 != 1) && (d_input_sizes_idx_1 != 1)))
                 {
                   emlrtDimSizeImpxCheckR2021b(f_input_sizes_idx_1,
-                    d_input_sizes_idx_1, &ac_emlrtECI);
+                    d_input_sizes_idx_1, &bd_emlrtECI);
                 }
 
                 loop_ub = (x->size[1] - N) + 1;
@@ -7315,12 +7271,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   e_input_sizes_idx_1 = 0;
                 } else {
                   if ((loop_ub < 1) || (loop_ub > x->size[1])) {
-                    rtDynamicBoundsError(loop_ub, 1, x->size[1], &nk_emlrtBCI);
+                    rtDynamicBoundsError(loop_ub, 1, x->size[1], &om_emlrtBCI);
                   }
 
                   j_loop_ub = loop_ub - 1;
                   if (x->size[1] < 1) {
-                    rtDynamicBoundsError(x->size[1], 1, x->size[1], &ok_emlrtBCI);
+                    rtDynamicBoundsError(x->size[1], 1, x->size[1], &pm_emlrtBCI);
                   }
 
                   e_input_sizes_idx_1 = x->size[1];
@@ -7353,7 +7309,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 loop_ub = e_input_sizes_idx_1 - j_loop_ub;
                 input_sizes[1] = loop_ub;
                 rtSubAssignSizeCheck(&input_sizes[0], 2, &Bayes_irfs->size[0], 2,
-                                     &bc_emlrtECI);
+                                     &cd_emlrtECI);
                 input_sizes[0] = x->size[0];
                 for (b_i = 0; b_i < loop_ub; b_i++) {
                   for (i = 0; i < b_loop_ub; i++) {
@@ -7373,21 +7329,21 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   loop_ub = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &qd_emlrtDCI);
+                    rtIntegerError(L_sc, &td_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc > endogenous_variables->
                                           size[0])) {
                     rtDynamicBoundsError((int)L_sc, 1,
                                          endogenous_variables->size[0],
-                                         &ak_emlrtBCI);
+                                         &bm_emlrtBCI);
                   }
 
                   input_sizes_idx_1 = (int)L_sc - 1;
                   if (((int)row < 1) || ((int)row > endogenous_variables->size[0]))
                   {
                     rtDynamicBoundsError((int)row, 1, endogenous_variables->
-                                         size[0], &bk_emlrtBCI);
+                                         size[0], &cm_emlrtBCI);
                   }
 
                   loop_ub = (int)row;
@@ -7445,16 +7401,15 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   g_input_sizes_idx_1 = 0;
                 }
 
-                loop_ub = b_endogenous_variables->size[0] *
-                  b_endogenous_variables->size[1];
-                b_endogenous_variables->size[0] = c_input_sizes_idx_1;
+                loop_ub = b_Bayes_irfs->size[0] * b_Bayes_irfs->size[1];
+                b_Bayes_irfs->size[0] = c_input_sizes_idx_1;
                 b_loop_ub = b_input_sizes_idx_1 - d_input_sizes_idx_1;
-                b_endogenous_variables->size[1] = b_loop_ub;
-                emxEnsureCapacity_real_T(b_endogenous_variables, loop_ub);
-                betag1j_data = b_endogenous_variables->data;
+                b_Bayes_irfs->size[1] = b_loop_ub;
+                emxEnsureCapacity_real_T(b_Bayes_irfs, loop_ub);
+                b0_m_data = b_Bayes_irfs->data;
                 for (i = 0; i < b_loop_ub; i++) {
                   for (b_i = 0; b_i < c_input_sizes_idx_1; b_i++) {
-                    betag1j_data[b_i + b_endogenous_variables->size[0] * i] =
+                    b0_m_data[b_i + b_Bayes_irfs->size[0] * i] =
                       endogenous_variables_data[(input_sizes_idx_1 + b_i) +
                       endogenous_variables->size[0] * (d_input_sizes_idx_1 + i)];
                   }
@@ -7477,7 +7432,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 for (i = 0; i < loop_ub; i++) {
                   for (b_i = 0; b_i < e_input_sizes_idx_1; b_i++) {
                     Bayes_irfs_median_data[b_i + Bayes_irfs_median->size[0] * (i
-                      + f_input_sizes_idx_1)] = betag1j_data[b_i +
+                      + f_input_sizes_idx_1)] = b0_m_data[b_i +
                       e_input_sizes_idx_1 * i];
                   }
                 }
@@ -7499,32 +7454,32 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   loop_ub = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &sd_emlrtDCI);
+                    rtIntegerError(L_sc, &vd_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc > endogenous_variables->
                                           size[0])) {
                     rtDynamicBoundsError((int)L_sc, 1,
                                          endogenous_variables->size[0],
-                                         &hk_emlrtBCI);
+                                         &im_emlrtBCI);
                   }
 
                   c_input_sizes_idx_1 = (int)L_sc - 1;
                   if (((int)row < 1) || ((int)row > endogenous_variables->size[0]))
                   {
                     rtDynamicBoundsError((int)row, 1, endogenous_variables->
-                                         size[0], &ik_emlrtBCI);
+                                         size[0], &jm_emlrtBCI);
                   }
 
                   loop_ub = (int)row;
                 }
 
                 if (N < 1) {
-                  rtDynamicBoundsError(1, 1, N, &ck_emlrtBCI);
+                  rtDynamicBoundsError(1, 1, N, &dm_emlrtBCI);
                 }
 
                 if (d_i - 1 > N) {
-                  rtDynamicBoundsError(d_i - 1, 1, N, &dk_emlrtBCI);
+                  rtDynamicBoundsError(d_i - 1, 1, N, &em_emlrtBCI);
                 }
 
                 if (L_sc > row) {
@@ -7532,21 +7487,21 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_input_sizes_idx_1 = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &rd_emlrtDCI);
+                    rtIntegerError(L_sc, &ud_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc > endogenous_variables->
                                           size[0])) {
                     rtDynamicBoundsError((int)L_sc, 1,
                                          endogenous_variables->size[0],
-                                         &fk_emlrtBCI);
+                                         &gm_emlrtBCI);
                   }
 
                   d_input_sizes_idx_1 = (int)L_sc - 1;
                   if (((int)row < 1) || ((int)row > endogenous_variables->size[0]))
                   {
                     rtDynamicBoundsError((int)row, 1, endogenous_variables->
-                                         size[0], &gk_emlrtBCI);
+                                         size[0], &hm_emlrtBCI);
                   }
 
                   b_input_sizes_idx_1 = (int)row;
@@ -7557,7 +7512,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   input_sizes_idx_1 = 0;
                 } else {
                   if (d_i + 1 > N) {
-                    rtDynamicBoundsError(d_i + 1, 1, N, &ek_emlrtBCI);
+                    rtDynamicBoundsError(d_i + 1, 1, N, &fm_emlrtBCI);
                   }
 
                   e_input_sizes_idx_1 = d_i;
@@ -7625,15 +7580,14 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_sizes_idx_1 = 0;
                 }
 
-                loop_ub = b_endogenous_variables->size[0] *
-                  b_endogenous_variables->size[1];
-                b_endogenous_variables->size[0] = b_loop_ub;
-                b_endogenous_variables->size[1] = d_i - 1;
-                emxEnsureCapacity_real_T(b_endogenous_variables, loop_ub);
-                betag1j_data = b_endogenous_variables->data;
+                loop_ub = b_Bayes_irfs->size[0] * b_Bayes_irfs->size[1];
+                b_Bayes_irfs->size[0] = b_loop_ub;
+                b_Bayes_irfs->size[1] = d_i - 1;
+                emxEnsureCapacity_real_T(b_Bayes_irfs, loop_ub);
+                b0_m_data = b_Bayes_irfs->data;
                 for (i = 0; i <= d_i - 2; i++) {
                   for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                    betag1j_data[b_i + b_endogenous_variables->size[0] * i] =
+                    b0_m_data[b_i + b_Bayes_irfs->size[0] * i] =
                       endogenous_variables_data[(c_input_sizes_idx_1 + b_i) +
                       endogenous_variables->size[0] * i];
                   }
@@ -7644,11 +7598,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 b_loop_ub = input_sizes_idx_1 - e_input_sizes_idx_1;
                 b_prmtr_lag_store->size[1] = b_loop_ub;
                 emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-                b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+                betag_data = b_prmtr_lag_store->data;
                 for (i = 0; i < b_loop_ub; i++) {
                   for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
-                    b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i]
-                      = endogenous_variables_data[(d_input_sizes_idx_1 + b_i) +
+                    betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
+                      endogenous_variables_data[(d_input_sizes_idx_1 + b_i) +
                       endogenous_variables->size[0] * (e_input_sizes_idx_1 + i)];
                   }
                 }
@@ -7671,7 +7625,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 for (i = 0; i < loop_ub; i++) {
                   for (b_i = 0; b_i < j_loop_ub; b_i++) {
                     Bayes_irfs_median_data[b_i + Bayes_irfs_median->size[0] * (i
-                      + f_input_sizes_idx_1)] = betag1j_data[b_i + j_loop_ub * i];
+                      + f_input_sizes_idx_1)] = b0_m_data[b_i + j_loop_ub * i];
                   }
                 }
 
@@ -7680,7 +7634,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   for (b_i = 0; b_i < j_loop_ub; b_i++) {
                     Bayes_irfs_median_data[b_i + Bayes_irfs_median->size[0] *
                       ((i + f_input_sizes_idx_1) + g_input_sizes_idx_1)] =
-                      b_prmtr_lag_store_data[b_i + j_loop_ub * i];
+                      betag_data[b_i + j_loop_ub * i];
                   }
                 }
 
@@ -7704,7 +7658,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 loop_ub = 0;
               } else {
                 if (L_sc != (int)floor(L_sc)) {
-                  rtIntegerError(L_sc, &pd_emlrtDCI);
+                  rtIntegerError(L_sc, &sd_emlrtDCI);
                 }
 
                 if (((int)L_sc < 1) || ((int)L_sc >
@@ -7712,7 +7666,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                                         size[0])) {
                   rtDynamicBoundsError((int)L_sc, 1,
                                        expl_temp.block_exogenous_controls->size
-                                       [0], &xj_emlrtBCI);
+                                       [0], &yl_emlrtBCI);
                 }
 
                 b_input_sizes_idx_1 = (int)L_sc - 1;
@@ -7721,7 +7675,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                                        [0])) {
                   rtDynamicBoundsError((int)row, 1,
                                        expl_temp.block_exogenous_controls->size
-                                       [0], &yj_emlrtBCI);
+                                       [0], &am_emlrtBCI);
                 }
 
                 loop_ub = (int)row;
@@ -7775,10 +7729,10 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               b_prmtr_lag_store->size[1] =
                 expl_temp.block_exogenous_controls->size[1];
               emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-              b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+              betag_data = b_prmtr_lag_store->data;
               for (i = 0; i < sizes_idx_1; i++) {
                 for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                  b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i] =
+                  betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
                     expl_temp.block_exogenous_controls->data
                     [(b_input_sizes_idx_1 + b_i) +
                     expl_temp.block_exogenous_controls->size[0] * i];
@@ -7802,8 +7756,8 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               for (i = 0; i < loop_ub; i++) {
                 for (b_i = 0; b_i < c_input_sizes_idx_1; b_i++) {
                   Bayes_irfs_median_data[b_i + Bayes_irfs_median->size[0] * (i +
-                    input_sizes_idx_1)] = b_prmtr_lag_store_data[b_i +
-                    c_input_sizes_idx_1 * i];
+                    input_sizes_idx_1)] = betag_data[b_i + c_input_sizes_idx_1 *
+                    i];
                 }
               }
 
@@ -7824,7 +7778,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_loop_ub = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &od_emlrtDCI);
+                    rtIntegerError(L_sc, &rd_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc >
@@ -7832,7 +7786,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                                           [0])) {
                     rtDynamicBoundsError((int)L_sc, 1,
                                          expl_temp.block_exogenous_controls->size
-                                         [0], &vj_emlrtBCI);
+                                         [0], &wl_emlrtBCI);
                   }
 
                   input_sizes_idx_1 = (int)L_sc - 1;
@@ -7841,7 +7795,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                                          [0])) {
                     rtDynamicBoundsError((int)row, 1,
                                          expl_temp.block_exogenous_controls->size
-                                         [0], &wj_emlrtBCI);
+                                         [0], &xl_emlrtBCI);
                   }
 
                   b_loop_ub = (int)row;
@@ -7854,7 +7808,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_input_sizes_idx_1 = 0;
                 } else {
                   if (L_sc != (int)floor(L_sc)) {
-                    rtIntegerError(L_sc, &nd_emlrtDCI);
+                    rtIntegerError(L_sc, &qd_emlrtDCI);
                   }
 
                   if (((int)L_sc < 1) || ((int)L_sc >
@@ -7862,7 +7816,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                                           [0])) {
                     rtDynamicBoundsError((int)L_sc, 1,
                                          expl_temp.block_exogenous_controls->size
-                                         [0], &tj_emlrtBCI);
+                                         [0], &ul_emlrtBCI);
                   }
 
                   d_input_sizes_idx_1 = (int)L_sc - 1;
@@ -7871,7 +7825,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                                          [0])) {
                     rtDynamicBoundsError((int)row, 1,
                                          expl_temp.block_exogenous_controls->size
-                                         [0], &uj_emlrtBCI);
+                                         [0], &vl_emlrtBCI);
                   }
 
                   b_input_sizes_idx_1 = (int)row;
@@ -7883,7 +7837,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                     ((f_input_sizes_idx_1 != 1) && (c_input_sizes_idx_1 != 1)))
                 {
                   emlrtDimSizeImpxCheckR2021b(f_input_sizes_idx_1,
-                    c_input_sizes_idx_1, &xb_emlrtECI);
+                    c_input_sizes_idx_1, &yc_emlrtECI);
                 }
 
                 L_sc = (double)(x->size[1] -
@@ -7895,12 +7849,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 } else {
                   loop_ub = (int)L_sc;
                   if ((L_sc < 1.0) || (loop_ub > k_loop_ub)) {
-                    rtDynamicBoundsError(loop_ub, 1, k_loop_ub, &rj_emlrtBCI);
+                    rtDynamicBoundsError(loop_ub, 1, k_loop_ub, &sl_emlrtBCI);
                   }
 
                   e_input_sizes_idx_1 = loop_ub - 1;
                   if (k_loop_ub < 1) {
-                    rtDynamicBoundsError(k_loop_ub, 1, k_loop_ub, &sj_emlrtBCI);
+                    rtDynamicBoundsError(k_loop_ub, 1, k_loop_ub, &tl_emlrtBCI);
                   }
                 }
 
@@ -7933,7 +7887,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 loop_ub = k_loop_ub - e_input_sizes_idx_1;
                 input_sizes[1] = loop_ub;
                 rtSubAssignSizeCheck(&input_sizes[0], 2, &Bayes_irfs->size[0], 2,
-                                     &yb_emlrtECI);
+                                     &ad_emlrtECI);
                 input_sizes[0] = Bayes_irfs_median->size[0];
                 for (b_i = 0; b_i < loop_ub; b_i++) {
                   for (i = 0; i < j_loop_ub; i++) {
@@ -7952,18 +7906,18 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 loop_ub = 0;
               } else {
                 if (L_sc != (int)floor(L_sc)) {
-                  rtIntegerError(L_sc, &md_emlrtDCI);
+                  rtIntegerError(L_sc, &pd_emlrtDCI);
                 }
 
                 if (((int)L_sc < 1) || ((int)L_sc > shock_series->size[0])) {
                   rtDynamicBoundsError((int)L_sc, 1, shock_series->size[0],
-                                       &pj_emlrtBCI);
+                                       &ql_emlrtBCI);
                 }
 
                 b_input_sizes_idx_1 = (int)L_sc - 1;
                 if (((int)row < 1) || ((int)row > shock_series->size[0])) {
                   rtDynamicBoundsError((int)row, 1, shock_series->size[0],
-                                       &qj_emlrtBCI);
+                                       &rl_emlrtBCI);
                 }
 
                 loop_ub = (int)row;
@@ -8013,10 +7967,10 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               b_prmtr_lag_store->size[0] = b_loop_ub;
               b_prmtr_lag_store->size[1] = k;
               emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-              b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+              betag_data = b_prmtr_lag_store->data;
               for (i = 0; i < k; i++) {
                 for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                  b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i] =
+                  betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
                     shock_series_data[(b_input_sizes_idx_1 + b_i) +
                     shock_series->size[0] * i];
                 }
@@ -8039,8 +7993,8 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               for (i = 0; i < loop_ub; i++) {
                 for (b_i = 0; b_i < e_input_sizes_idx_1; b_i++) {
                   Bayes_irfs_median_data[b_i + Bayes_irfs_median->size[0] * (i +
-                    c_input_sizes_idx_1)] = b_prmtr_lag_store_data[b_i +
-                    e_input_sizes_idx_1 * i];
+                    c_input_sizes_idx_1)] = betag_data[b_i + e_input_sizes_idx_1
+                    * i];
                 }
               }
 
@@ -8143,22 +8097,22 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 loop_ub = 0;
               } else {
                 if (L_sc != (int)floor(L_sc)) {
-                  rtIntegerError(L_sc, &yd_emlrtDCI);
+                  rtIntegerError(L_sc, &ce_emlrtDCI);
                 }
 
                 if (((int)L_sc < 1) || ((int)L_sc > (int)errors_rows)) {
                   rtDynamicBoundsError((int)L_sc, 1, (int)errors_rows,
-                                       &wk_emlrtBCI);
+                                       &xm_emlrtBCI);
                 }
 
                 b_loop_ub = (int)L_sc - 1;
                 if (row != (int)floor(row)) {
-                  rtIntegerError(row, &ae_emlrtDCI);
+                  rtIntegerError(row, &de_emlrtDCI);
                 }
 
                 if (((int)row < 1) || ((int)row > (int)errors_rows)) {
                   rtDynamicBoundsError((int)row, 1, (int)errors_rows,
-                                       &xk_emlrtBCI);
+                                       &ym_emlrtBCI);
                 }
 
                 loop_ub = (int)row;
@@ -8168,7 +8122,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               if ((c_input_sizes_idx_1 < 1) || (c_input_sizes_idx_1 > c_loop_ub))
               {
                 rtDynamicBoundsError(c_input_sizes_idx_1, 1, c_loop_ub,
-                                     &vk_emlrtBCI);
+                                     &wm_emlrtBCI);
               }
 
               input_sizes_idx_1 = loop_ub - b_loop_ub;
@@ -8260,22 +8214,22 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 loop_ub = 0;
               } else {
                 if (L_sc != (int)floor(L_sc)) {
-                  rtIntegerError(L_sc, &be_emlrtDCI);
+                  rtIntegerError(L_sc, &ee_emlrtDCI);
                 }
 
                 if (((int)L_sc < 1) || ((int)L_sc > shock_series->size[0])) {
                   rtDynamicBoundsError((int)L_sc, 1, shock_series->size[0],
-                                       &yk_emlrtBCI);
+                                       &an_emlrtBCI);
                 }
 
                 b_input_sizes_idx_1 = (int)L_sc - 1;
                 if (row != (int)row) {
-                  rtIntegerError(row, &ce_emlrtDCI);
+                  rtIntegerError(row, &fe_emlrtDCI);
                 }
 
                 if (((int)row < 1) || ((int)row > shock_series->size[0])) {
                   rtDynamicBoundsError((int)row, 1, shock_series->size[0],
-                                       &al_emlrtBCI);
+                                       &bn_emlrtBCI);
                 }
 
                 loop_ub = (int)row;
@@ -8369,7 +8323,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           }
 
           if (d_i > e_loop_ub) {
-            rtDynamicBoundsError(d_i, 1, e_loop_ub, &bl_emlrtBCI);
+            rtDynamicBoundsError(d_i, 1, e_loop_ub, &cn_emlrtBCI);
           }
 
           if (has_dummies_data[d_i - 1]) {
@@ -8379,24 +8333,24 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               loop_ub = 0;
             } else {
               if (L_sc != (int)floor(L_sc)) {
-                rtIntegerError(L_sc, &ee_emlrtDCI);
+                rtIntegerError(L_sc, &he_emlrtDCI);
               }
 
               if (((int)L_sc < 1) || ((int)L_sc > dummies_all->size[0])) {
                 rtDynamicBoundsError((int)L_sc, 1, dummies_all->size[0],
-                                     &jl_emlrtBCI);
+                                     &kn_emlrtBCI);
               }
 
               b_input_sizes_idx_1 = (int)L_sc - 1;
               if ((T < 1) || (T > dummies_all->size[0])) {
-                rtDynamicBoundsError(T, 1, dummies_all->size[0], &kl_emlrtBCI);
+                rtDynamicBoundsError(T, 1, dummies_all->size[0], &ln_emlrtBCI);
               }
 
               loop_ub = T;
             }
 
             if (d_i > dummy_eq_size[0]) {
-              rtDynamicBoundsError(d_i, 1, dummy_eq_size[0], &cl_emlrtBCI);
+              rtDynamicBoundsError(d_i, 1, dummy_eq_size[0], &dn_emlrtBCI);
             }
 
             b_loop_ub = dummy_eq_size[1];
@@ -8406,7 +8360,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               b = b_dummy_eq_data[(d_i + dummy_eq_size[0] * i) - 1];
               if (b) {
                 sizes_idx_1++;
-                e_tmp_data[c_input_sizes_idx_1] = (signed char)i;
+                g_tmp_data[c_input_sizes_idx_1] = (signed char)i;
                 c_input_sizes_idx_1++;
               }
             }
@@ -8419,11 +8373,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             Bayes_irfs_data = Bayes_irfs->data;
             for (i = 0; i < sizes_idx_1; i++) {
               for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                g_input_sizes_idx_1 = e_tmp_data[i];
+                g_input_sizes_idx_1 = g_tmp_data[i];
                 if ((g_input_sizes_idx_1 < 0) || (g_input_sizes_idx_1 >
                      dummies_all->size[1] - 1)) {
                   rtDynamicBoundsError(g_input_sizes_idx_1, 0, dummies_all->
-                                       size[1] - 1, &dl_emlrtBCI);
+                                       size[1] - 1, &en_emlrtBCI);
                 }
 
                 Bayes_irfs_data[b_i + Bayes_irfs->size[0] * i] =
@@ -8504,20 +8458,20 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               loop_ub = 0;
             } else {
               if (p + 1.0 != (int)floor(p + 1.0)) {
-                rtIntegerError(p + 1.0, &de_emlrtDCI);
+                rtIntegerError(p + 1.0, &ge_emlrtDCI);
               }
 
               if (((int)(p + 1.0) < 1) || ((int)(p + 1.0) > shock_series->size[0]))
               {
                 rtDynamicBoundsError((int)(p + 1.0), 1, shock_series->size[0],
-                                     &hl_emlrtBCI);
+                                     &in_emlrtBCI);
               }
 
               b_input_sizes_idx_1 = (int)(p + 1.0) - 1;
               if (((int)sr_first_data < 1) || ((int)sr_first_data >
                    shock_series->size[0])) {
                 rtDynamicBoundsError((int)sr_first_data, 1, shock_series->size[0],
-                                     &il_emlrtBCI);
+                                     &jn_emlrtBCI);
               }
 
               loop_ub = (int)sr_first_data;
@@ -8530,12 +8484,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               c_input_sizes_idx_1 = k;
               if (prmtr_level_store->size[1] < 1) {
                 rtDynamicBoundsError(1, 1, prmtr_level_store->size[1],
-                                     &fl_emlrtBCI);
+                                     &gn_emlrtBCI);
               }
 
               if (k > prmtr_level_store->size[1]) {
                 rtDynamicBoundsError(k, 1, prmtr_level_store->size[1],
-                                     &gl_emlrtBCI);
+                                     &hn_emlrtBCI);
               }
 
               input_sizes_idx_1 = k;
@@ -8544,47 +8498,59 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             b_loop_ub = (int)((double)N * (h - 1.0) + (double)d_i);
             if ((b_loop_ub < 1) || (b_loop_ub > prmtr_level_store->size[0])) {
               rtDynamicBoundsError(b_loop_ub, 1, prmtr_level_store->size[0],
-                                   &el_emlrtBCI);
+                                   &fn_emlrtBCI);
             }
 
-            input_sizes[1] = input_sizes_idx_1;
+            b_tmp_size[0] = 1;
+            b_tmp_size[1] = input_sizes_idx_1;
             for (i = 0; i < input_sizes_idx_1; i++) {
-              d_tmp_data[i] = prmtr_level_store_data[(b_loop_ub +
+              f_tmp_data[i] = prmtr_level_store_data[(b_loop_ub +
                 prmtr_level_store->size[0] * i) - 1];
             }
 
             b_loop_ub = loop_ub - b_input_sizes_idx_1;
-            loop_ub = a->size[0] * a->size[1];
-            a->size[0] = b_loop_ub;
-            a->size[1] = c_input_sizes_idx_1;
-            emxEnsureCapacity_real_T(a, loop_ub);
-            betag1j_data = a->data;
+            loop_ub = Bayes_irfs->size[0] * Bayes_irfs->size[1];
+            Bayes_irfs->size[0] = b_loop_ub;
+            Bayes_irfs->size[1] = c_input_sizes_idx_1;
+            emxEnsureCapacity_real_T(Bayes_irfs, loop_ub);
+            Bayes_irfs_data = Bayes_irfs->data;
             for (i = 0; i < c_input_sizes_idx_1; i++) {
               for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                betag1j_data[b_i + a->size[0] * i] = shock_series_data
-                  [(b_input_sizes_idx_1 + b_i) + shock_series->size[0] * i];
+                Bayes_irfs_data[b_i + Bayes_irfs->size[0] * i] =
+                  shock_series_data[(b_input_sizes_idx_1 + b_i) +
+                  shock_series->size[0] * i];
               }
             }
 
-            d_dynamic_size_checks(a, input_sizes, c_input_sizes_idx_1,
+            e_tmp_data.data = &f_tmp_data[0];
+            e_tmp_data.size = &b_tmp_size[0];
+            e_tmp_data.allocatedSize = 2;
+            e_tmp_data.numDimensions = 2;
+            e_tmp_data.canFreeData = false;
+            d_dynamic_size_checks(Bayes_irfs, &e_tmp_data, c_input_sizes_idx_1,
                                   input_sizes_idx_1);
-            loop_ub = b_a->size[0] * b_a->size[1];
-            b_a->size[0] = a->size[0];
-            b_a->size[1] = a->size[1];
-            emxEnsureCapacity_real_T(b_a, loop_ub);
-            b0_m_data = b_a->data;
-            loop_ub = a->size[0] * a->size[1] - 1;
+            loop_ub = b_Bayes_irfs->size[0] * b_Bayes_irfs->size[1];
+            b_Bayes_irfs->size[0] = Bayes_irfs->size[0];
+            b_Bayes_irfs->size[1] = Bayes_irfs->size[1];
+            emxEnsureCapacity_real_T(b_Bayes_irfs, loop_ub);
+            b0_m_data = b_Bayes_irfs->data;
+            loop_ub = Bayes_irfs->size[0] * Bayes_irfs->size[1] - 1;
             for (i = 0; i <= loop_ub; i++) {
-              b0_m_data[i] = betag1j_data[i];
+              b0_m_data[i] = Bayes_irfs_data[i];
             }
 
-            g_mtimes(b_a, d_tmp_data, input_sizes, posterior_moments);
+            e_tmp_data.data = &f_tmp_data[0];
+            e_tmp_data.size = &b_tmp_size[0];
+            e_tmp_data.allocatedSize = 2;
+            e_tmp_data.numDimensions = 2;
+            e_tmp_data.canFreeData = false;
+            g_mtimes(b_Bayes_irfs, &e_tmp_data, posterior_moments);
             posterior_moments_data = posterior_moments->data;
             loop_ub = y->size[0];
             if ((y->size[0] != posterior_moments->size[0]) && ((y->size[0] != 1)
                  && (posterior_moments->size[0] != 1))) {
               emlrtDimSizeImpxCheckR2021b(y->size[0], posterior_moments->size[0],
-                &cc_emlrtECI);
+                &dd_emlrtECI);
             }
 
             if (y->size[0] == posterior_moments->size[0]) {
@@ -8609,12 +8575,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
         }
 
         /* =================  PRIOR PARAMETERS ==================== */
-        c_input_sizes_idx_1 = x_hat->size[1];
+        input_sizes_idx_1 = x_hat->size[1];
         loop_ub = b0_m->size[0];
         b0_m->size[0] = x_hat->size[1];
         emxEnsureCapacity_real_T(b0_m, loop_ub);
         b0_m_data = b0_m->data;
-        for (i = 0; i < c_input_sizes_idx_1; i++) {
+        for (i = 0; i < input_sizes_idx_1; i++) {
           b0_m_data[i] = 0.0;
         }
 
@@ -8633,23 +8599,23 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             } else {
               if (Bayes_irfs_lower->size[0] < 1) {
                 rtDynamicBoundsError(1, 1, Bayes_irfs_lower->size[0],
-                                     &ii_emlrtBCI);
+                                     &jk_emlrtBCI);
               }
 
               if ((int)l > Bayes_irfs_lower->size[0]) {
                 rtDynamicBoundsError((int)l, 1, Bayes_irfs_lower->size[0],
-                                     &ji_emlrtBCI);
+                                     &kk_emlrtBCI);
               }
 
               b_loop_ub = (int)l;
               if (Bayes_irfs_lower->size[1] < 1) {
                 rtDynamicBoundsError(1, 1, Bayes_irfs_lower->size[1],
-                                     &ki_emlrtBCI);
+                                     &lk_emlrtBCI);
               }
 
               if ((int)l > Bayes_irfs_lower->size[1]) {
                 rtDynamicBoundsError((int)l, 1, Bayes_irfs_lower->size[1],
-                                     &li_emlrtBCI);
+                                     &mk_emlrtBCI);
               }
 
               b_input_sizes_idx_1 = (int)l;
@@ -8658,7 +8624,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             L_sc = o_lambda_smooth / ((o_base + o_peak) - h);
             loop_ub = sige2->size[0] * sige2->size[1];
             if (d_i > loop_ub) {
-              rtDynamicBoundsError(d_i, 1, loop_ub, &kc_emlrtBCI);
+              rtDynamicBoundsError(d_i, 1, loop_ub, &le_emlrtBCI);
             }
 
             L_sc = sige2_data[d_i - 1] * (L_sc * L_sc);
@@ -8672,7 +8638,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             result[0] = b_loop_ub;
             result[1] = b_input_sizes_idx_1;
             rtSubAssignSizeCheck(&result[0], 2, &Bayes_irfs->size[0], 2,
-                                 &n_emlrtECI);
+                                 &ob_emlrtECI);
             for (i = 0; i < b_input_sizes_idx_1; i++) {
               for (b_i = 0; b_i < b_loop_ub; b_i++) {
                 Bayes_irfs_lower_data[b_i + Bayes_irfs_lower->size[0] * i] =
@@ -8681,57 +8647,64 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             }
 
             if (l < 1.0) {
-              b_loop_ub = 0;
+              loop_ub = 0;
             } else {
               if (prmtr_level_store->size[1] < 1) {
                 rtDynamicBoundsError(1, 1, prmtr_level_store->size[1],
-                                     &gi_emlrtBCI);
+                                     &hk_emlrtBCI);
               }
 
               if ((int)l > prmtr_level_store->size[1]) {
                 rtDynamicBoundsError((int)l, 1, prmtr_level_store->size[1],
-                                     &hi_emlrtBCI);
-              }
-
-              b_loop_ub = (int)l;
-            }
-
-            loop_ub = (int)((double)N * (h - 1.0) + (double)d_i);
-            if ((loop_ub < 1) || (loop_ub > prmtr_level_store->size[0])) {
-              rtDynamicBoundsError(loop_ub, 1, prmtr_level_store->size[0],
-                                   &lc_emlrtBCI);
-            }
-
-            for (b_i = 0; b_i < b_loop_ub; b_i++) {
-              d_tmp_data[b_i] = prmtr_level_store_data[(loop_ub +
-                prmtr_level_store->size[0] * b_i) - 1];
-            }
-
-            if (l < 1.0) {
-              loop_ub = 0;
-            } else {
-              if (x_hat->size[1] < 1) {
-                rtDynamicBoundsError(1, 1, x_hat->size[1], &ei_emlrtBCI);
-              }
-
-              if ((int)l > x_hat->size[1]) {
-                rtDynamicBoundsError((int)l, 1, x_hat->size[1], &fi_emlrtBCI);
+                                     &ik_emlrtBCI);
               }
 
               loop_ub = (int)l;
             }
 
+            b_loop_ub = (int)((double)N * (h - 1.0) + (double)d_i);
+            if ((b_loop_ub < 1) || (b_loop_ub > prmtr_level_store->size[0])) {
+              rtDynamicBoundsError(b_loop_ub, 1, prmtr_level_store->size[0],
+                                   &me_emlrtBCI);
+            }
+
+            b_tmp_size[0] = 1;
+            b_tmp_size[1] = loop_ub;
+            for (b_i = 0; b_i < loop_ub; b_i++) {
+              f_tmp_data[b_i] = prmtr_level_store_data[(b_loop_ub +
+                prmtr_level_store->size[0] * b_i) - 1];
+            }
+
+            if (l < 1.0) {
+              c_input_sizes_idx_1 = 0;
+            } else {
+              if (x_hat->size[1] < 1) {
+                rtDynamicBoundsError(1, 1, x_hat->size[1], &fk_emlrtBCI);
+              }
+
+              if ((int)l > x_hat->size[1]) {
+                rtDynamicBoundsError((int)l, 1, x_hat->size[1], &gk_emlrtBCI);
+              }
+
+              c_input_sizes_idx_1 = (int)l;
+            }
+
             L_sc = rt_powd_snf(o_gamma_lr, o_peak - h);
+            b_loop_ub = b_tmp_size[1];
+            loop_ub = betag1j->size[0];
+            betag1j->size[0] = b_tmp_size[1];
+            emxEnsureCapacity_real_T(betag1j, loop_ub);
+            betag1j_data = betag1j->data;
             for (b_i = 0; b_i < b_loop_ub; b_i++) {
-              f_tmp_data[b_i] = (1.0 - L_sc) * d_tmp_data[b_i];
+              betag1j_data[b_i] = (1.0 - L_sc) * f_tmp_data[b_i];
             }
 
-            if (loop_ub != b_loop_ub) {
-              rtSizeEq1DError(loop_ub, b_loop_ub, &o_emlrtECI);
+            if (c_input_sizes_idx_1 != b_tmp_size[1]) {
+              rtSizeEq1DError(c_input_sizes_idx_1, b_tmp_size[1], &pb_emlrtECI);
             }
 
-            for (i = 0; i < loop_ub; i++) {
-              b0_m_data[i] = f_tmp_data[i];
+            for (i = 0; i < c_input_sizes_idx_1; i++) {
+              b0_m_data[i] = betag1j_data[i];
             }
           }
 
@@ -8742,23 +8715,23 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             } else {
               if (Bayes_irfs_lower->size[0] < 1) {
                 rtDynamicBoundsError(1, 1, Bayes_irfs_lower->size[0],
-                                     &ai_emlrtBCI);
+                                     &bk_emlrtBCI);
               }
 
               if ((int)l > Bayes_irfs_lower->size[0]) {
                 rtDynamicBoundsError((int)l, 1, Bayes_irfs_lower->size[0],
-                                     &bi_emlrtBCI);
+                                     &ck_emlrtBCI);
               }
 
               b_loop_ub = (int)l;
               if (Bayes_irfs_lower->size[1] < 1) {
                 rtDynamicBoundsError(1, 1, Bayes_irfs_lower->size[1],
-                                     &ci_emlrtBCI);
+                                     &dk_emlrtBCI);
               }
 
               if ((int)l > Bayes_irfs_lower->size[1]) {
                 rtDynamicBoundsError((int)l, 1, Bayes_irfs_lower->size[1],
-                                     &di_emlrtBCI);
+                                     &ek_emlrtBCI);
               }
 
               b_input_sizes_idx_1 = (int)l;
@@ -8767,7 +8740,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             L_sc = o_lambda_smooth / ((o_base + h) - o_peak);
             loop_ub = sige2->size[0] * sige2->size[1];
             if (d_i > loop_ub) {
-              rtDynamicBoundsError(d_i, 1, loop_ub, &mc_emlrtBCI);
+              rtDynamicBoundsError(d_i, 1, loop_ub, &ne_emlrtBCI);
             }
 
             L_sc = sige2_data[d_i - 1] * (L_sc * L_sc);
@@ -8781,7 +8754,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             result[0] = b_loop_ub;
             result[1] = b_input_sizes_idx_1;
             rtSubAssignSizeCheck(&result[0], 2, &Bayes_irfs->size[0], 2,
-                                 &p_emlrtECI);
+                                 &qb_emlrtECI);
             for (i = 0; i < b_input_sizes_idx_1; i++) {
               for (b_i = 0; b_i < b_loop_ub; b_i++) {
                 Bayes_irfs_lower_data[b_i + Bayes_irfs_lower->size[0] * i] =
@@ -8790,57 +8763,64 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             }
 
             if (l < 1.0) {
-              b_loop_ub = 0;
+              loop_ub = 0;
             } else {
               if (prmtr_level_store->size[1] < 1) {
                 rtDynamicBoundsError(1, 1, prmtr_level_store->size[1],
-                                     &xh_emlrtBCI);
+                                     &yj_emlrtBCI);
               }
 
               if ((int)l > prmtr_level_store->size[1]) {
                 rtDynamicBoundsError((int)l, 1, prmtr_level_store->size[1],
-                                     &yh_emlrtBCI);
-              }
-
-              b_loop_ub = (int)l;
-            }
-
-            loop_ub = (int)((double)N * (h - 1.0) + (double)d_i);
-            if ((loop_ub < 1) || (loop_ub > prmtr_level_store->size[0])) {
-              rtDynamicBoundsError(loop_ub, 1, prmtr_level_store->size[0],
-                                   &nc_emlrtBCI);
-            }
-
-            for (b_i = 0; b_i < b_loop_ub; b_i++) {
-              d_tmp_data[b_i] = prmtr_level_store_data[(loop_ub +
-                prmtr_level_store->size[0] * b_i) - 1];
-            }
-
-            if (l < 1.0) {
-              loop_ub = 0;
-            } else {
-              if (x_hat->size[1] < 1) {
-                rtDynamicBoundsError(1, 1, x_hat->size[1], &vh_emlrtBCI);
-              }
-
-              if ((int)l > x_hat->size[1]) {
-                rtDynamicBoundsError((int)l, 1, x_hat->size[1], &wh_emlrtBCI);
+                                     &ak_emlrtBCI);
               }
 
               loop_ub = (int)l;
             }
 
+            b_loop_ub = (int)((double)N * (h - 1.0) + (double)d_i);
+            if ((b_loop_ub < 1) || (b_loop_ub > prmtr_level_store->size[0])) {
+              rtDynamicBoundsError(b_loop_ub, 1, prmtr_level_store->size[0],
+                                   &oe_emlrtBCI);
+            }
+
+            b_tmp_size[0] = 1;
+            b_tmp_size[1] = loop_ub;
+            for (b_i = 0; b_i < loop_ub; b_i++) {
+              f_tmp_data[b_i] = prmtr_level_store_data[(b_loop_ub +
+                prmtr_level_store->size[0] * b_i) - 1];
+            }
+
+            if (l < 1.0) {
+              c_input_sizes_idx_1 = 0;
+            } else {
+              if (x_hat->size[1] < 1) {
+                rtDynamicBoundsError(1, 1, x_hat->size[1], &wj_emlrtBCI);
+              }
+
+              if ((int)l > x_hat->size[1]) {
+                rtDynamicBoundsError((int)l, 1, x_hat->size[1], &xj_emlrtBCI);
+              }
+
+              c_input_sizes_idx_1 = (int)l;
+            }
+
             L_sc = rt_powd_snf(o_gamma_lr, h - o_peak);
+            b_loop_ub = b_tmp_size[1];
+            loop_ub = betag1j->size[0];
+            betag1j->size[0] = b_tmp_size[1];
+            emxEnsureCapacity_real_T(betag1j, loop_ub);
+            betag1j_data = betag1j->data;
             for (b_i = 0; b_i < b_loop_ub; b_i++) {
-              f_tmp_data[b_i] = (L_sc - 1.0) * d_tmp_data[b_i];
+              betag1j_data[b_i] = (L_sc - 1.0) * f_tmp_data[b_i];
             }
 
-            if (loop_ub != b_loop_ub) {
-              rtSizeEq1DError(loop_ub, b_loop_ub, &q_emlrtECI);
+            if (c_input_sizes_idx_1 != b_tmp_size[1]) {
+              rtSizeEq1DError(c_input_sizes_idx_1, b_tmp_size[1], &rb_emlrtECI);
             }
 
-            for (i = 0; i < loop_ub; i++) {
-              b0_m_data[i] = f_tmp_data[i];
+            for (i = 0; i < c_input_sizes_idx_1; i++) {
+              b0_m_data[i] = betag1j_data[i];
             }
           }
         }
@@ -8848,38 +8828,36 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
         if (h > 0.0) {
           scc_prior_fcn(h, o_scc_lags, expl_temp.mean_decay,
                         expl_temp.scc_offset, betag1j, betag);
-          instrumented_variables_data = betag->data;
+          betag_data = betag->data;
           betag1j_data = betag1j->data;
           loop_ub = betag1j->size[0];
           for (b_i = 0; b_i < loop_ub; b_i++) {
             if (b_i + 1 > loop_ub) {
-              rtDynamicBoundsError(b_i + 1, 1, loop_ub, &oc_emlrtBCI);
+              rtDynamicBoundsError(b_i + 1, 1, loop_ub, &pe_emlrtBCI);
             }
 
             b_loop_ub = (int)(((unsigned int)b_b + (unsigned int)b_i) + 1U);
-            if ((b_loop_ub < 1) || (b_loop_ub > c_input_sizes_idx_1)) {
-              rtDynamicBoundsError(b_loop_ub, 1, c_input_sizes_idx_1,
-                                   &pc_emlrtBCI);
+            if ((b_loop_ub < 1) || (b_loop_ub > input_sizes_idx_1)) {
+              rtDynamicBoundsError(b_loop_ub, 1, input_sizes_idx_1, &qe_emlrtBCI);
             }
 
             b0_m_data[b_loop_ub - 1] = betag1j_data[b_i];
             if (b_i + 1 > betag->size[0]) {
-              rtDynamicBoundsError(b_i + 1, 1, betag->size[0], &qc_emlrtBCI);
+              rtDynamicBoundsError(b_i + 1, 1, betag->size[0], &re_emlrtBCI);
             }
 
             if (b_loop_ub > Bayes_irfs_lower->size[0]) {
               rtDynamicBoundsError(b_loop_ub, 1, Bayes_irfs_lower->size[0],
-                                   &rc_emlrtBCI);
+                                   &se_emlrtBCI);
             }
 
             if (b_loop_ub > Bayes_irfs_lower->size[1]) {
               rtDynamicBoundsError(b_loop_ub, 1, Bayes_irfs_lower->size[1],
-                                   &sc_emlrtBCI);
+                                   &te_emlrtBCI);
             }
 
             Bayes_irfs_lower_data[(b_loop_ub + Bayes_irfs_lower->size[0] *
-              (b_loop_ub - 1)) - 1] = instrumented_variables_data[b_i] *
-              instrumented_variables_data[b_i];
+              (b_loop_ub - 1)) - 1] = betag_data[b_i] * betag_data[b_i];
           }
         }
 
@@ -8890,23 +8868,23 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               loop_ub = 0;
             } else {
               if ((int)l > opts->norm_sign.size[0]) {
-                rtDynamicBoundsError(2, 1, opts->norm_sign.size[0], &nh_emlrtBCI);
+                rtDynamicBoundsError(2, 1, opts->norm_sign.size[0], &oj_emlrtBCI);
               }
 
               b_loop_ub = (int)l;
               if (x_hat->size[1] < 1) {
-                rtDynamicBoundsError(1, 1, x_hat->size[1], &oh_emlrtBCI);
+                rtDynamicBoundsError(1, 1, x_hat->size[1], &pj_emlrtBCI);
               }
 
               if ((int)l > x_hat->size[1]) {
-                rtDynamicBoundsError((int)l, 1, x_hat->size[1], &ph_emlrtBCI);
+                rtDynamicBoundsError((int)l, 1, x_hat->size[1], &qj_emlrtBCI);
               }
 
               loop_ub = (int)l;
             }
 
             if (loop_ub != b_loop_ub) {
-              rtSizeEq1DError(loop_ub, b_loop_ub, &r_emlrtECI);
+              rtSizeEq1DError(loop_ub, b_loop_ub, &sb_emlrtECI);
             }
 
             for (i = 0; i < b_loop_ub; i++) {
@@ -8919,23 +8897,23 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             } else {
               if (Bayes_irfs_lower->size[0] < 1) {
                 rtDynamicBoundsError(1, 1, Bayes_irfs_lower->size[0],
-                                     &jh_emlrtBCI);
+                                     &kj_emlrtBCI);
               }
 
               if ((int)l > Bayes_irfs_lower->size[0]) {
                 rtDynamicBoundsError((int)l, 1, Bayes_irfs_lower->size[0],
-                                     &kh_emlrtBCI);
+                                     &lj_emlrtBCI);
               }
 
               b_loop_ub = (int)l;
               if (Bayes_irfs_lower->size[1] < 1) {
                 rtDynamicBoundsError(1, 1, Bayes_irfs_lower->size[1],
-                                     &lh_emlrtBCI);
+                                     &mj_emlrtBCI);
               }
 
               if ((int)l > Bayes_irfs_lower->size[1]) {
                 rtDynamicBoundsError((int)l, 1, Bayes_irfs_lower->size[1],
-                                     &mh_emlrtBCI);
+                                     &nj_emlrtBCI);
               }
 
               b_input_sizes_idx_1 = (int)l;
@@ -8943,7 +8921,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
 
             loop_ub = sige2->size[0] * sige2->size[1];
             if (loop_ub < 1) {
-              rtDynamicBoundsError(1, 1, loop_ub, &tc_emlrtBCI);
+              rtDynamicBoundsError(1, 1, loop_ub, &ue_emlrtBCI);
             }
 
             L_sc = sige2_data[0] * 0.25;
@@ -8957,7 +8935,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             result[0] = b_loop_ub;
             result[1] = b_input_sizes_idx_1;
             rtSubAssignSizeCheck(&result[0], 2, &Bayes_irfs->size[0], 2,
-                                 &s_emlrtECI);
+                                 &tb_emlrtECI);
             for (i = 0; i < b_input_sizes_idx_1; i++) {
               for (b_i = 0; b_i < b_loop_ub; b_i++) {
                 Bayes_irfs_lower_data[b_i + Bayes_irfs_lower->size[0] * i] =
@@ -8971,23 +8949,23 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             } else {
               if (Bayes_irfs_lower->size[0] < 1) {
                 rtDynamicBoundsError(1, 1, Bayes_irfs_lower->size[0],
-                                     &rh_emlrtBCI);
+                                     &sj_emlrtBCI);
               }
 
               if ((int)l > Bayes_irfs_lower->size[0]) {
                 rtDynamicBoundsError((int)l, 1, Bayes_irfs_lower->size[0],
-                                     &sh_emlrtBCI);
+                                     &tj_emlrtBCI);
               }
 
               b_loop_ub = (int)l;
               if (Bayes_irfs_lower->size[1] < 1) {
                 rtDynamicBoundsError(1, 1, Bayes_irfs_lower->size[1],
-                                     &th_emlrtBCI);
+                                     &uj_emlrtBCI);
               }
 
               if ((int)l > Bayes_irfs_lower->size[1]) {
                 rtDynamicBoundsError((int)l, 1, Bayes_irfs_lower->size[1],
-                                     &uh_emlrtBCI);
+                                     &vj_emlrtBCI);
               }
 
               b_input_sizes_idx_1 = (int)l;
@@ -8995,7 +8973,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
 
             loop_ub = sige2->size[0] * sige2->size[1];
             if (d_i > loop_ub) {
-              rtDynamicBoundsError(d_i, 1, loop_ub, &qh_emlrtBCI);
+              rtDynamicBoundsError(d_i, 1, loop_ub, &rj_emlrtBCI);
             }
 
             L_sc = sige2_data[d_i - 1] * 225.0;
@@ -9009,7 +8987,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             result[0] = b_loop_ub;
             result[1] = b_input_sizes_idx_1;
             rtSubAssignSizeCheck(&result[0], 2, &Bayes_irfs->size[0], 2,
-                                 &tb_emlrtECI);
+                                 &uc_emlrtECI);
             for (i = 0; i < b_input_sizes_idx_1; i++) {
               for (b_i = 0; b_i < b_loop_ub; b_i++) {
                 Bayes_irfs_lower_data[b_i + Bayes_irfs_lower->size[0] * i] =
@@ -9041,18 +9019,18 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               loop_ub = 0;
             } else {
               if (z->size[1] < 1) {
-                rtDynamicBoundsError(1, 1, z->size[1], &hh_emlrtBCI);
+                rtDynamicBoundsError(1, 1, z->size[1], &ij_emlrtBCI);
               }
 
               if (k > z->size[1]) {
-                rtDynamicBoundsError(k, 1, z->size[1], &ih_emlrtBCI);
+                rtDynamicBoundsError(k, 1, z->size[1], &jj_emlrtBCI);
               }
 
               loop_ub = k;
             }
 
             if (loop_ub != norm_sign_z->size[0]) {
-              rtSizeEq1DError(loop_ub, norm_sign_z->size[0], &t_emlrtECI);
+              rtSizeEq1DError(loop_ub, norm_sign_z->size[0], &ub_emlrtECI);
             }
 
             for (i = 0; i < loop_ub; i++) {
@@ -9065,20 +9043,20 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               c_input_sizes_idx_1 = 0;
             } else {
               if (b0s1_v->size[0] < 1) {
-                rtDynamicBoundsError(1, 1, b0s1_v->size[0], &dh_emlrtBCI);
+                rtDynamicBoundsError(1, 1, b0s1_v->size[0], &ej_emlrtBCI);
               }
 
               if (k > b0s1_v->size[0]) {
-                rtDynamicBoundsError(k, 1, b0s1_v->size[0], &eh_emlrtBCI);
+                rtDynamicBoundsError(k, 1, b0s1_v->size[0], &fj_emlrtBCI);
               }
 
               b_loop_ub = k;
               if (b0s1_v->size[1] < 1) {
-                rtDynamicBoundsError(1, 1, b0s1_v->size[1], &fh_emlrtBCI);
+                rtDynamicBoundsError(1, 1, b0s1_v->size[1], &gj_emlrtBCI);
               }
 
               if (k > b0s1_v->size[1]) {
-                rtDynamicBoundsError(k, 1, b0s1_v->size[1], &gh_emlrtBCI);
+                rtDynamicBoundsError(k, 1, b0s1_v->size[1], &hj_emlrtBCI);
               }
 
               c_input_sizes_idx_1 = k;
@@ -9094,7 +9072,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             result[0] = b_loop_ub;
             result[1] = c_input_sizes_idx_1;
             rtSubAssignSizeCheck(&result[0], 2, &Bayes_irfs->size[0], 2,
-                                 &u_emlrtECI);
+                                 &vb_emlrtECI);
             for (i = 0; i < c_input_sizes_idx_1; i++) {
               for (b_i = 0; b_i < b_loop_ub; b_i++) {
                 b0s1_v_data[b_i + b0s1_v->size[0] * i] = Bayes_irfs_data[b_i +
@@ -9106,24 +9084,24 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
 
         loop_ub = sige2->size[0] * sige2->size[1];
         if (d_i > loop_ub) {
-          rtDynamicBoundsError(d_i, 1, loop_ub, &uc_emlrtBCI);
+          rtDynamicBoundsError(d_i, 1, loop_ub, &ve_emlrtBCI);
         }
 
         d0 = 52.0 * sige2_data[d_i - 1];
         if (loop_ub < 1) {
-          rtDynamicBoundsError(1, 1, loop_ub, &vc_emlrtBCI);
+          rtDynamicBoundsError(1, 1, loop_ub, &we_emlrtBCI);
         }
 
         p = 52.0 * sige2_data[0];
         if (g == 1.0) {
           L_sc = (((double)d_i - 1.0) * (o_h_max + 1.0) + h) + 1.0;
           if (L_sc != (int)floor(L_sc)) {
-            rtIntegerError(L_sc, &ic_emlrtDCI);
+            rtIntegerError(L_sc, &lc_emlrtDCI);
           }
 
           if (((int)L_sc < 1) || ((int)L_sc > prmtr_point_store->size[0])) {
             rtDynamicBoundsError((int)L_sc, 1, prmtr_point_store->size[0],
-                                 &wc_emlrtBCI);
+                                 &xe_emlrtBCI);
           }
 
           loop_ub = betagl->size[0];
@@ -9141,12 +9119,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             } else {
               if (prmtr1_point_store->size[0] < 1) {
                 rtDynamicBoundsError(1, 1, prmtr1_point_store->size[0],
-                                     &kg_emlrtBCI);
+                                     &li_emlrtBCI);
               }
 
               if ((int)l > prmtr1_point_store->size[0]) {
                 rtDynamicBoundsError((int)l, 1, prmtr1_point_store->size[0],
-                                     &lg_emlrtBCI);
+                                     &mi_emlrtBCI);
               }
 
               b_loop_ub = (int)l;
@@ -9180,32 +9158,6 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             c_input_sizes_idx_1 = betagl->size[0];
             loop_ub = (int)floor(L_sc);
             if (L_sc != loop_ub) {
-              rtIntegerError(L_sc, &jc_emlrtDCI);
-            }
-
-            b_loop_ub = betagl->size[0];
-            input_sizes_idx_1 = (int)L_sc;
-            betagl->size[0] += input_sizes_idx_1;
-            emxEnsureCapacity_real_T(betagl, b_loop_ub);
-            b0_m_data = betagl->data;
-            if (input_sizes_idx_1 != loop_ub) {
-              rtIntegerError(L_sc, &kc_emlrtDCI);
-            }
-
-            for (i = 0; i < input_sizes_idx_1; i++) {
-              b0_m_data[c_input_sizes_idx_1 + i] = 0.0;
-            }
-          }
-
-          if ((o_leads == 1.0) && (h > 0.0)) {
-            c_input_sizes_idx_1 = betagl->size[0];
-            L_sc = (double)k * fmin(h, o_p);
-            if (!(L_sc >= 0.0)) {
-              rtNonNegativeError(L_sc, &lc_emlrtDCI);
-            }
-
-            loop_ub = (int)floor(L_sc);
-            if (L_sc != loop_ub) {
               rtIntegerError(L_sc, &mc_emlrtDCI);
             }
 
@@ -9223,13 +9175,39 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             }
           }
 
+          if ((o_leads == 1.0) && (h > 0.0)) {
+            c_input_sizes_idx_1 = betagl->size[0];
+            L_sc = (double)k * fmin(h, o_p);
+            if (!(L_sc >= 0.0)) {
+              rtNonNegativeError(L_sc, &oc_emlrtDCI);
+            }
+
+            loop_ub = (int)floor(L_sc);
+            if (L_sc != loop_ub) {
+              rtIntegerError(L_sc, &pc_emlrtDCI);
+            }
+
+            b_loop_ub = betagl->size[0];
+            input_sizes_idx_1 = (int)L_sc;
+            betagl->size[0] += input_sizes_idx_1;
+            emxEnsureCapacity_real_T(betagl, b_loop_ub);
+            b0_m_data = betagl->data;
+            if (input_sizes_idx_1 != loop_ub) {
+              rtIntegerError(L_sc, &qc_emlrtDCI);
+            }
+
+            for (i = 0; i < input_sizes_idx_1; i++) {
+              b0_m_data[c_input_sizes_idx_1 + i] = 0.0;
+            }
+          }
+
           if (d_i > e_loop_ub) {
-            rtDynamicBoundsError(d_i, 1, e_loop_ub, &xc_emlrtBCI);
+            rtDynamicBoundsError(d_i, 1, e_loop_ub, &ye_emlrtBCI);
           }
 
           if (has_dummies_data[d_i - 1]) {
             if (d_i > dummy_eq_size[0]) {
-              rtDynamicBoundsError(d_i, 1, dummy_eq_size[0], &yc_emlrtBCI);
+              rtDynamicBoundsError(d_i, 1, dummy_eq_size[0], &af_emlrtBCI);
             }
 
             loop_ub = dummy_eq_size[1];
@@ -9256,12 +9234,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             } else {
               if (prmtr1_lag_store->size[0] < 1) {
                 rtDynamicBoundsError(1, 1, prmtr1_lag_store->size[0],
-                                     &xg_emlrtBCI);
+                                     &yi_emlrtBCI);
               }
 
               if ((int)l > prmtr1_lag_store->size[0]) {
                 rtDynamicBoundsError((int)l, 1, prmtr1_lag_store->size[0],
-                                     &yg_emlrtBCI);
+                                     &aj_emlrtBCI);
               }
 
               b_loop_ub = (int)l;
@@ -9284,11 +9262,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               b_loop_ub = 0;
             } else {
               if (i1 < 1) {
-                rtDynamicBoundsError(1, 1, i1, &vg_emlrtBCI);
+                rtDynamicBoundsError(1, 1, i1, &wi_emlrtBCI);
               }
 
               if (n_xnd > i1) {
-                rtDynamicBoundsError(n_xnd, 1, i1, &wg_emlrtBCI);
+                rtDynamicBoundsError(n_xnd, 1, i1, &xi_emlrtBCI);
               }
 
               b_loop_ub = n_xnd;
@@ -9296,7 +9274,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
 
             c_input_sizes_idx_1 = (int)((double)N * h + (double)d_i);
             if ((c_input_sizes_idx_1 < 1) || (c_input_sizes_idx_1 > i2)) {
-              rtDynamicBoundsError(c_input_sizes_idx_1, 1, i2, &mg_emlrtBCI);
+              rtDynamicBoundsError(c_input_sizes_idx_1, 1, i2, &ni_emlrtBCI);
             }
 
             loop_ub = betagl->size[0];
@@ -9312,11 +9290,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               b_loop_ub = 0;
             } else {
               if (i1 < 1) {
-                rtDynamicBoundsError(1, 1, i1, &bh_emlrtBCI);
+                rtDynamicBoundsError(1, 1, i1, &cj_emlrtBCI);
               }
 
               if (n_xnd > i1) {
-                rtDynamicBoundsError(n_xnd, 1, i1, &ch_emlrtBCI);
+                rtDynamicBoundsError(n_xnd, 1, i1, &dj_emlrtBCI);
               }
 
               b_loop_ub = n_xnd;
@@ -9324,7 +9302,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
 
             c_input_sizes_idx_1 = (int)((double)N * h + (double)d_i);
             if ((c_input_sizes_idx_1 < 1) || (c_input_sizes_idx_1 > i2)) {
-              rtDynamicBoundsError(c_input_sizes_idx_1, 1, i2, &ah_emlrtBCI);
+              rtDynamicBoundsError(c_input_sizes_idx_1, 1, i2, &bj_emlrtBCI);
             }
 
             loop_ub = betagl->size[0];
@@ -9344,16 +9322,16 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             } else {
               if (leads_lag_store->size[1] < 1) {
                 rtDynamicBoundsError(1, 1, leads_lag_store->size[1],
-                                     &tg_emlrtBCI);
+                                     &ui_emlrtBCI);
               }
 
               if (L_sc != (int)floor(L_sc)) {
-                rtIntegerError(L_sc, &xc_emlrtDCI);
+                rtIntegerError(L_sc, &bd_emlrtDCI);
               }
 
               if (((int)L_sc < 1) || ((int)L_sc > leads_lag_store->size[1])) {
                 rtDynamicBoundsError((int)L_sc, 1, leads_lag_store->size[1],
-                                     &ug_emlrtBCI);
+                                     &vi_emlrtBCI);
               }
 
               b_loop_ub = (int)L_sc;
@@ -9366,12 +9344,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             b0_m_data = betagl->data;
             L_sc = (double)N * h * (double)k + (double)d_i;
             if (L_sc != (int)L_sc) {
-              rtIntegerError(L_sc, &wc_emlrtDCI);
+              rtIntegerError(L_sc, &ad_emlrtDCI);
             }
 
             if (((int)L_sc < 1) || ((int)L_sc > leads_lag_store->size[0])) {
               rtDynamicBoundsError((int)L_sc, 1, leads_lag_store->size[0],
-                                   &ng_emlrtBCI);
+                                   &oi_emlrtBCI);
             }
 
             for (b_i = 0; b_i < b_loop_ub; b_i++) {
@@ -9381,13 +9359,13 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           }
 
           if (d_i > e_loop_ub) {
-            rtDynamicBoundsError(d_i, 1, e_loop_ub, &og_emlrtBCI);
+            rtDynamicBoundsError(d_i, 1, e_loop_ub, &pi_emlrtBCI);
           }
 
           if (has_dummies_data[d_i - 1]) {
-            double h_tmp_data[14];
+            double i_tmp_data[14];
             if (d_i > dummy_eq_size[0]) {
-              rtDynamicBoundsError(d_i, 1, dummy_eq_size[0], &pg_emlrtBCI);
+              rtDynamicBoundsError(d_i, 1, dummy_eq_size[0], &qi_emlrtBCI);
             }
 
             loop_ub = dummy_eq_size[1];
@@ -9397,29 +9375,29 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               b = b_dummy_eq_data[(d_i + dummy_eq_size[0] * i) - 1];
               if (b) {
                 b_input_sizes_idx_1++;
-                g_tmp_data[b_loop_ub] = (signed char)i;
+                h_tmp_data[b_loop_ub] = (signed char)i;
                 b_loop_ub++;
               }
             }
 
             if (((int)(h + 1.0) < 1) || ((int)(h + 1.0) > f_loop_ub)) {
-              rtDynamicBoundsError((int)(h + 1.0), 1, f_loop_ub, &qg_emlrtBCI);
+              rtDynamicBoundsError((int)(h + 1.0), 1, f_loop_ub, &ri_emlrtBCI);
             }
 
             if (d_i > N) {
-              rtDynamicBoundsError(d_i, 1, N, &rg_emlrtBCI);
+              rtDynamicBoundsError(d_i, 1, N, &si_emlrtBCI);
             }
 
             for (i = 0; i < b_input_sizes_idx_1; i++) {
-              g_input_sizes_idx_1 = g_tmp_data[i];
+              g_input_sizes_idx_1 = h_tmp_data[i];
               if ((g_input_sizes_idx_1 < 0) || (g_input_sizes_idx_1 >
                    dummies_lag_store->size[1] - 1)) {
                 rtDynamicBoundsError(g_input_sizes_idx_1, 0,
                                      dummies_lag_store->size[1] - 1,
-                                     &sg_emlrtBCI);
+                                     &ti_emlrtBCI);
               }
 
-              h_tmp_data[i] = dummies_lag_store_data[(((int)(h + 1.0) +
+              i_tmp_data[i] = dummies_lag_store_data[(((int)(h + 1.0) +
                 dummies_lag_store->size[0] * g_input_sizes_idx_1) +
                 dummies_lag_store->size[0] * dummies_lag_store->size[1] * (d_i -
                 1)) - 1];
@@ -9435,7 +9413,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             }
 
             if (b_input_sizes_idx_1 > loop_ub) {
-              q_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+              r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
             }
 
             b_loop_ub = betagl->size[0];
@@ -9444,28 +9422,28 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             emxEnsureCapacity_real_T(betagl, loop_ub);
             b0_m_data = betagl->data;
             for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
-              b0_m_data[b_loop_ub + b_i] = h_tmp_data[b_i];
+              b0_m_data[b_loop_ub + b_i] = i_tmp_data[b_i];
             }
           }
         }
 
         /* sign restriction for this equation (see opts.sign_restrictions): [] keeps GEN_BETA's legacy hard-coded NZ restrictions; first-stage (IV) draws are never sign-restricted */
         if (expl_temp.sign_restrictions.size[0] == 0) {
+          c_dummy_eq_size[0] = 0;
+          c_dummy_eq_size[1] = 0;
           b_dummy_eq_size[0] = 0;
           b_dummy_eq_size[1] = 0;
-          input_sizes[0] = 0;
-          input_sizes[1] = 0;
         } else {
-          b_dummy_eq_size[0] = 1;
-          b_dummy_eq_size[1] = 1;
+          c_dummy_eq_size[0] = 1;
+          c_dummy_eq_size[1] = 1;
           if (d_i > expl_temp.sign_restrictions.size[0]) {
             rtDynamicBoundsError(d_i, 1, expl_temp.sign_restrictions.size[0],
-                                 &jg_emlrtBCI);
+                                 &ki_emlrtBCI);
           }
 
           j = expl_temp.sign_restrictions.data[d_i - 1];
-          input_sizes[0] = 1;
-          input_sizes[1] = 1;
+          b_dummy_eq_size[0] = 1;
+          b_dummy_eq_size[1] = 1;
           sr_first_data = 0.0;
         }
 
@@ -9476,7 +9454,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             Bayes_irfs_upper->size[1] = 0;
             if (l == 1.0) {
               if (x->size[1] < 1) {
-                rtDynamicBoundsError(1, 1, x->size[1], &ad_emlrtBCI);
+                rtDynamicBoundsError(1, 1, x->size[1], &bf_emlrtBCI);
               }
 
               b_loop_ub = x->size[0];
@@ -9490,7 +9468,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
 
               L_sc = GEN_SIG(posterior_moments, z, betagl1, p, o_prior_only);
               if (x->size[1] < 1) {
-                rtDynamicBoundsError(1, 1, x->size[1], &bd_emlrtBCI);
+                rtDynamicBoundsError(1, 1, x->size[1], &cf_emlrtBCI);
               }
 
               loop_ub = posterior_moments->size[0];
@@ -9503,7 +9481,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
 
               GEN_BETA(posterior_moments, z, L_sc, b0s1_m, b0s1_v, 1.0, 0.0, 1.0,
                        opts->norm_sign.data, opts->norm_sign.size[0], o_sign_lag,
-                       o_prior_only, &sr_first_data, input_sizes, betag1j);
+                       o_prior_only, &sr_first_data, b_dummy_eq_size, betag1j);
               betag1j_data = betag1j->data;
               b_loop_ub = betag1j->size[0];
               loop_ub = betag1->size[0] * betag1->size[1];
@@ -9516,7 +9494,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               }
 
               if (x->size[1] < 1) {
-                rtDynamicBoundsError(1, 1, x->size[1], &cd_emlrtBCI);
+                rtDynamicBoundsError(1, 1, x->size[1], &df_emlrtBCI);
               }
 
               loop_ub = posterior_moments->size[0];
@@ -9529,22 +9507,21 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
 
               b_dynamic_size_checks(z, posterior_moments, z->size[1],
                                     betag1j->size[0]);
-              loop_ub = b_endogenous_variables->size[0] *
-                b_endogenous_variables->size[1];
-              b_endogenous_variables->size[0] = z->size[0];
-              b_endogenous_variables->size[1] = z->size[1];
-              emxEnsureCapacity_real_T(b_endogenous_variables, loop_ub);
-              betag1j_data = b_endogenous_variables->data;
+              loop_ub = b_Bayes_irfs->size[0] * b_Bayes_irfs->size[1];
+              b_Bayes_irfs->size[0] = z->size[0];
+              b_Bayes_irfs->size[1] = z->size[1];
+              emxEnsureCapacity_real_T(b_Bayes_irfs, loop_ub);
+              b0_m_data = b_Bayes_irfs->data;
               loop_ub = z->size[0] * z->size[1] - 1;
               for (i = 0; i <= loop_ub; i++) {
-                betag1j_data[i] = z_data[i];
+                b0_m_data[i] = z_data[i];
               }
 
-              c_mtimes(b_endogenous_variables, betag1j, posterior_moments);
+              c_mtimes(b_Bayes_irfs, betag1j, posterior_moments);
               if ((x->size[0] != posterior_moments->size[0]) && ((x->size[0] !=
                     1) && (posterior_moments->size[0] != 1))) {
                 emlrtDimSizeImpxCheckR2021b(x->size[0], posterior_moments->size
-                  [0], &v_emlrtECI);
+                  [0], &wb_emlrtECI);
               }
             } else {
               k_loop_ub = z->size[1];
@@ -9567,7 +9544,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 } else {
                   if (k + 1 > betagl1->size[0]) {
                     rtDynamicBoundsError(k + 1, 1, betagl1->size[0],
-                                         &ig_emlrtBCI);
+                                         &ji_emlrtBCI);
                   }
 
                   i6 = k;
@@ -9580,7 +9557,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   i9 = 0;
                 } else {
                   if (k + 1 > b0s1_m->size[0]) {
-                    rtDynamicBoundsError(k + 1, 1, b0s1_m->size[0], &hg_emlrtBCI);
+                    rtDynamicBoundsError(k + 1, 1, b0s1_m->size[0], &ii_emlrtBCI);
                   }
 
                   i8 = k;
@@ -9594,7 +9571,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   i11 = 0;
                 } else {
                   if (k + 1 > b0s1_v->size[0]) {
-                    rtDynamicBoundsError(k + 1, 1, b0s1_v->size[0], &gg_emlrtBCI);
+                    rtDynamicBoundsError(k + 1, 1, b0s1_v->size[0], &hi_emlrtBCI);
                   }
 
                   i10 = k;
@@ -9606,7 +9583,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   i13 = 0;
                 } else {
                   if (k + 1 > b0s1_v->size[1]) {
-                    rtDynamicBoundsError(k + 1, 1, b0s1_v->size[1], &fg_emlrtBCI);
+                    rtDynamicBoundsError(k + 1, 1, b0s1_v->size[1], &gi_emlrtBCI);
                   }
 
                   i12 = k;
@@ -9621,7 +9598,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   i15 = 0;
                 } else {
                   if (k + 1 > z->size[1]) {
-                    rtDynamicBoundsError(k + 1, 1, z->size[1], &eg_emlrtBCI);
+                    rtDynamicBoundsError(k + 1, 1, z->size[1], &fi_emlrtBCI);
                   }
 
                   i14 = k;
@@ -9681,17 +9658,17 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 for (i = 0; i < j_loop_ub; i++) {
                   if (betagl1j_tmp_data[i] != (int)floor(betagl1j_tmp_data[i]))
                   {
-                    rtIntegerError(betagl1j_tmp_data[i], &tc_emlrtDCI);
+                    rtIntegerError(betagl1j_tmp_data[i], &wc_emlrtDCI);
                   }
 
                   loop_ub = (int)betagl1j_tmp_data[i];
                   if ((loop_ub < 1) || (loop_ub > b_betagl1)) {
-                    rtDynamicBoundsError(loop_ub, 1, b_betagl1, &if_emlrtBCI);
+                    rtDynamicBoundsError(loop_ub, 1, b_betagl1, &jh_emlrtBCI);
                   }
                 }
 
                 if (m + 1 > betagl1->size[1]) {
-                  rtDynamicBoundsError(m + 1, 1, betagl1->size[1], &jf_emlrtBCI);
+                  rtDynamicBoundsError(m + 1, 1, betagl1->size[1], &kh_emlrtBCI);
                 }
 
                 /* k+1 (not l+1): z's shared/control block starts after all k instrument columns, which only coincided with l+1 when k==l */
@@ -9705,7 +9682,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 for (i = 0; i < j_loop_ub; i++) {
                   loop_ub = (int)grp_data[i];
                   if ((loop_ub < 1) || (loop_ub > b_b0s1_m)) {
-                    rtDynamicBoundsError(loop_ub, 1, b_b0s1_m, &kf_emlrtBCI);
+                    rtDynamicBoundsError(loop_ub, 1, b_b0s1_m, &lh_emlrtBCI);
                   }
 
                   b0_m_data[i] = b0s1_m_data[loop_ub - 1];
@@ -9719,21 +9696,21 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 b_prmtr_lag_store->size[0] = grp->size[1];
                 b_prmtr_lag_store->size[1] = grp->size[1];
                 emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-                b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+                betag_data = b_prmtr_lag_store->data;
                 for (i = 0; i < j_loop_ub; i++) {
                   for (b_i = 0; b_i < j_loop_ub; b_i++) {
                     loop_ub = (int)betagl1j_tmp_data[b_i];
                     if ((loop_ub < 1) || (loop_ub > b_b0s1_v)) {
-                      rtDynamicBoundsError(loop_ub, 1, b_b0s1_v, &lf_emlrtBCI);
+                      rtDynamicBoundsError(loop_ub, 1, b_b0s1_v, &mh_emlrtBCI);
                     }
 
                     b_loop_ub = (int)betagl1j_tmp_data[i];
                     if ((b_loop_ub < 1) || (b_loop_ub > c_b0s1_v)) {
-                      rtDynamicBoundsError(b_loop_ub, 1, c_b0s1_v, &mf_emlrtBCI);
+                      rtDynamicBoundsError(b_loop_ub, 1, c_b0s1_v, &nh_emlrtBCI);
                     }
 
-                    b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i]
-                      = b0s1_v_data[(loop_ub + b0s1_v->size[0] * (b_loop_ub - 1))
+                    betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
+                      b0s1_v_data[(loop_ub + b0s1_v->size[0] * (b_loop_ub - 1))
                       - 1];
                   }
                 }
@@ -9745,11 +9722,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 b_prmtr_lag_store->size[0] = b_loop_ub;
                 b_prmtr_lag_store->size[1] = i13 - i12;
                 emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-                b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+                betag_data = b_prmtr_lag_store->data;
                 for (i = 0; i < m_loop_ub; i++) {
                   for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                    b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i]
-                      = b0s1_v_data[(i10 + b_i) + b0s1_v->size[0] * (i12 + i)];
+                    betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
+                      b0s1_v_data[(i10 + b_i) + b0s1_v->size[0] * (i12 + i)];
                   }
                 }
 
@@ -9760,15 +9737,16 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 loop_ub = r2->size[0];
                 r2->size[0] = f_input_sizes_idx_1;
                 emxEnsureCapacity_real_T(r2, loop_ub);
-                b0_m_data = r2->data;
+                instrumented_variables_data = r2->data;
                 loop_ub = posterior_moments->size[0];
                 for (i = 0; i < loop_ub; i++) {
-                  b0_m_data[i] = posterior_moments_data[i];
+                  instrumented_variables_data[i] = posterior_moments_data[i];
                 }
 
                 loop_ub = betag1j->size[0];
                 for (i = 0; i < loop_ub; i++) {
-                  b0_m_data[i + posterior_moments->size[0]] = betag1j_data[i];
+                  instrumented_variables_data[i + posterior_moments->size[0]] =
+                    betag1j_data[i];
                 }
 
                 eye(b0s1_mj->size[0], Bayes_irfs);
@@ -9777,17 +9755,17 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                     ((f_input_sizes_idx_1 != 1) && (Bayes_irfs->size[0] != 1)))
                 {
                   emlrtDimSizeImpxCheckR2021b(f_input_sizes_idx_1,
-                    Bayes_irfs->size[0], &pb_emlrtECI);
+                    Bayes_irfs->size[0], &qc_emlrtECI);
                 }
 
                 if (m + 1 > x->size[1]) {
-                  rtDynamicBoundsError(m + 1, 1, x->size[1], &nf_emlrtBCI);
+                  rtDynamicBoundsError(m + 1, 1, x->size[1], &oh_emlrtBCI);
                 }
 
                 for (i = 0; i < j_loop_ub; i++) {
                   loop_ub = (int)betagl1j_tmp_data[i];
                   if ((loop_ub < 1) || (loop_ub > b_z)) {
-                    rtDynamicBoundsError(loop_ub, 1, b_z, &of_emlrtBCI);
+                    rtDynamicBoundsError(loop_ub, 1, b_z, &ph_emlrtBCI);
                   }
                 }
 
@@ -9829,24 +9807,23 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 b_prmtr_lag_store->size[0] = z->size[0];
                 b_prmtr_lag_store->size[1] = grp->size[1];
                 emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-                b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+                betag_data = b_prmtr_lag_store->data;
                 for (i = 0; i < j_loop_ub; i++) {
                   for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                    b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i]
-                      = z_data[b_i + z->size[0] * ((int)betagl1j_tmp_data[i] - 1)];
+                    betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
+                      z_data[b_i + z->size[0] * ((int)betagl1j_tmp_data[i] - 1)];
                   }
                 }
 
-                loop_ub = b_endogenous_variables->size[0] *
-                  b_endogenous_variables->size[1];
-                b_endogenous_variables->size[0] = z->size[0];
-                b_endogenous_variables->size[1] = i15 - i14;
-                emxEnsureCapacity_real_T(b_endogenous_variables, loop_ub);
-                betag1j_data = b_endogenous_variables->data;
+                loop_ub = b_Bayes_irfs->size[0] * b_Bayes_irfs->size[1];
+                b_Bayes_irfs->size[0] = z->size[0];
+                b_Bayes_irfs->size[1] = i15 - i14;
+                emxEnsureCapacity_real_T(b_Bayes_irfs, loop_ub);
+                b0_m_data = b_Bayes_irfs->data;
                 for (i = 0; i < n_loop_ub; i++) {
                   for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                    betag1j_data[b_i + b_endogenous_variables->size[0] * i] =
-                      z_data[b_i + z->size[0] * (i14 + i)];
+                    b0_m_data[b_i + b_Bayes_irfs->size[0] * i] = z_data[b_i +
+                      z->size[0] * (i14 + i)];
                   }
                 }
 
@@ -9859,14 +9836,14 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 for (i = 0; i < c_input_sizes_idx_1; i++) {
                   for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
                     Bayes_irfs_median_data[b_i + Bayes_irfs_median->size[0] * i]
-                      = b_prmtr_lag_store_data[b_i + b_input_sizes_idx_1 * i];
+                      = betag_data[b_i + b_input_sizes_idx_1 * i];
                   }
                 }
 
                 for (i = 0; i < sizes_idx_1; i++) {
                   for (b_i = 0; b_i < b_input_sizes_idx_1; b_i++) {
                     Bayes_irfs_median_data[b_i + Bayes_irfs_median->size[0] * (i
-                      + c_input_sizes_idx_1)] = betag1j_data[b_i +
+                      + c_input_sizes_idx_1)] = b0_m_data[b_i +
                       b_input_sizes_idx_1 * i];
                   }
                 }
@@ -9905,17 +9882,17 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 b_prmtr_lag_store->size[0] = r6->size[0];
                 b_prmtr_lag_store->size[1] = input_sizes_idx_1;
                 emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-                b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+                betag_data = b_prmtr_lag_store->data;
                 for (i = 0; i < input_sizes_idx_1; i++) {
                   for (b_i = 0; b_i < b_loop_ub; b_i++) {
                     if (r7[b_i] > Bayes_irfs_median->size[0] - 1) {
                       rtDynamicBoundsError(r7[b_i], 0, Bayes_irfs_median->size[0]
-                                           - 1, &pf_emlrtBCI);
+                                           - 1, &qh_emlrtBCI);
                     }
 
-                    b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i]
-                      = Bayes_irfs_median_data[r7[b_i] + Bayes_irfs_median->
-                      size[0] * i];
+                    betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
+                      Bayes_irfs_median_data[r7[b_i] + Bayes_irfs_median->size[0]
+                      * i];
                   }
                 }
 
@@ -9926,19 +9903,19 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 Bayes_irfs_median_data = Bayes_irfs_median->data;
                 loop_ub = b_prmtr_lag_store->size[0] * b_prmtr_lag_store->size[1];
                 for (i = 0; i < loop_ub; i++) {
-                  Bayes_irfs_median_data[i] = b_prmtr_lag_store_data[i];
+                  Bayes_irfs_median_data[i] = betag_data[i];
                 }
 
                 loop_ub = betag->size[0];
                 betag->size[0] = r6->size[0];
                 emxEnsureCapacity_real_T(betag, loop_ub);
-                instrumented_variables_data = betag->data;
+                betag_data = betag->data;
                 for (i = 0; i < b_loop_ub; i++) {
                   if (r7[i] > x->size[0] - 1) {
-                    rtDynamicBoundsError(r7[i], 0, x->size[0] - 1, &qf_emlrtBCI);
+                    rtDynamicBoundsError(r7[i], 0, x->size[0] - 1, &rh_emlrtBCI);
                   }
 
-                  instrumented_variables_data[i] = x_data[r7[i] + x->size[0] * m];
+                  betag_data[i] = x_data[r7[i] + x->size[0] * m];
                 }
 
                 loop_ub = posterior_moments->size[0];
@@ -9964,11 +9941,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_loop_ub = Bayes_irfs->size[1];
                   b_prmtr_lag_store->size[1] = Bayes_irfs->size[1];
                   emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-                  b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+                  betag_data = b_prmtr_lag_store->data;
                   for (i = 0; i < b_loop_ub; i++) {
                     for (b_i = 0; b_i < f_input_sizes_idx_1; b_i++) {
-                      b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] *
-                        i] = b0_m_data[b_i] * Bayes_irfs_data[b_i +
+                      betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
+                        instrumented_variables_data[b_i] * Bayes_irfs_data[b_i +
                         Bayes_irfs->size[0] * i];
                     }
                   }
@@ -9976,13 +9953,13 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   GEN_BETA(betag, Bayes_irfs_median, L_sc, b0s1_mj,
                            b_prmtr_lag_store, 1.0, 0.0, l, opts->norm_sign.data,
                            opts->norm_sign.size[0], o_sign_lag, o_prior_only,
-                           &sr_first_data, input_sizes, betag1j);
+                           &sr_first_data, b_dummy_eq_size, betag1j);
                   betag1j_data = betag1j->data;
                 } else {
                   binary_expand_op_17(betag1j, betag, Bayes_irfs_median, L_sc,
                                       b0s1_mj, r2, Bayes_irfs, l, opts,
                                       o_sign_lag, o_prior_only, &sr_first_data,
-                                      input_sizes);
+                                      b_dummy_eq_size);
                   betag1j_data = betag1j->data;
                 }
 
@@ -9990,17 +9967,17 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_loop_ub = 0;
                 } else {
                   if (betag1j->size[0] < 1) {
-                    rtDynamicBoundsError(1, 1, betag1j->size[0], &cg_emlrtBCI);
+                    rtDynamicBoundsError(1, 1, betag1j->size[0], &di_emlrtBCI);
                   }
 
                   if (group_size != (int)floor(group_size)) {
-                    rtIntegerError(group_size, &vc_emlrtDCI);
+                    rtIntegerError(group_size, &yc_emlrtDCI);
                   }
 
                   if (((int)group_size < 1) || ((int)group_size > betag1j->size
                        [0])) {
                     rtDynamicBoundsError((int)group_size, 1, betag1j->size[0],
-                                         &dg_emlrtBCI);
+                                         &ei_emlrtBCI);
                   }
 
                   b_loop_ub = (int)group_size;
@@ -10015,18 +9992,18 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 for (i = 0; i < j_loop_ub; i++) {
                   loop_ub = (int)betagl1j_tmp_data[i];
                   if ((loop_ub < 1) || (loop_ub > k_loop_ub)) {
-                    rtDynamicBoundsError(loop_ub, 1, k_loop_ub, &rf_emlrtBCI);
+                    rtDynamicBoundsError(loop_ub, 1, k_loop_ub, &sh_emlrtBCI);
                   }
 
                   r7[i] = loop_ub - 1;
                 }
 
                 if (m + 1 > (int)l) {
-                  rtDynamicBoundsError(m + 1, 1, (int)l, &sf_emlrtBCI);
+                  rtDynamicBoundsError(m + 1, 1, (int)l, &th_emlrtBCI);
                 }
 
                 rtSubAssignSizeCheck(&grp->size[1], 1, &b_loop_ub, 1,
-                                     &qb_emlrtECI);
+                                     &rc_emlrtECI);
                 for (i = 0; i < j_loop_ub; i++) {
                   betag1_data[r7[i] + betag1->size[0] * m] = betag1j_data[i];
                 }
@@ -10036,19 +10013,19 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   loop_ub = 0;
                 } else {
                   if (group_size + 1.0 != (int)floor(group_size + 1.0)) {
-                    rtIntegerError(group_size + 1.0, &uc_emlrtDCI);
+                    rtIntegerError(group_size + 1.0, &xc_emlrtDCI);
                   }
 
                   if (((int)(group_size + 1.0) < 1) || ((int)(group_size + 1.0) >
                        betag1j->size[0])) {
                     rtDynamicBoundsError((int)(group_size + 1.0), 1,
-                                         betag1j->size[0], &ag_emlrtBCI);
+                                         betag1j->size[0], &bi_emlrtBCI);
                   }
 
                   input_sizes_idx_1 = (int)(group_size + 1.0) - 1;
                   if (betag1j->size[0] < 1) {
                     rtDynamicBoundsError(betag1j->size[0], 1, betag1j->size[0],
-                                         &bg_emlrtBCI);
+                                         &ci_emlrtBCI);
                   }
 
                   loop_ub = betag1j->size[0];
@@ -10062,7 +10039,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   loop_ub = 0;
                 } else {
                   if (k + 1 > k_loop_ub) {
-                    rtDynamicBoundsError(k + 1, 1, k_loop_ub, &yf_emlrtBCI);
+                    rtDynamicBoundsError(k + 1, 1, k_loop_ub, &ai_emlrtBCI);
                   }
 
                   c_input_sizes_idx_1 = k + 1;
@@ -10070,52 +10047,50 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 }
 
                 if (m + 1 > (int)l) {
-                  rtDynamicBoundsError(m + 1, 1, (int)l, &tf_emlrtBCI);
+                  rtDynamicBoundsError(m + 1, 1, (int)l, &uh_emlrtBCI);
                 }
 
                 b_input_sizes_idx_1 = loop_ub - c_input_sizes_idx_1;
                 loop_ub = b_input_sizes_idx_1 + 1;
-                rtSubAssignSizeCheck(&loop_ub, 1, &b_loop_ub, 1, &rb_emlrtECI);
+                rtSubAssignSizeCheck(&loop_ub, 1, &b_loop_ub, 1, &sc_emlrtECI);
                 for (i = 0; i <= b_input_sizes_idx_1; i++) {
                   betag1_data[((c_input_sizes_idx_1 + i) + betag1->size[0] * m)
                     - 1] = betag1j_data[input_sizes_idx_1 + i];
                 }
 
                 if (m + 1 > x->size[1]) {
-                  rtDynamicBoundsError(m + 1, 1, x->size[1], &uf_emlrtBCI);
+                  rtDynamicBoundsError(m + 1, 1, x->size[1], &vh_emlrtBCI);
                 }
 
                 if ((int)((unsigned int)m + 1U) > (int)l) {
                   rtDynamicBoundsError((int)((unsigned int)m + 1U), 1, (int)l,
-                                       &vf_emlrtBCI);
+                                       &wh_emlrtBCI);
                 }
 
                 loop_ub = betag->size[0];
                 betag->size[0] = k_loop_ub;
                 emxEnsureCapacity_real_T(betag, loop_ub);
-                instrumented_variables_data = betag->data;
+                betag_data = betag->data;
                 for (i = 0; i < k_loop_ub; i++) {
-                  instrumented_variables_data[i] = betag1_data[i + betag1->size
-                    [0] * m];
+                  betag_data[i] = betag1_data[i + betag1->size[0] * m];
                 }
 
                 b_dynamic_size_checks(z, betag, z->size[1], betag1->size[0]);
-                loop_ub = b_endogenous_variables->size[0] *
-                  b_endogenous_variables->size[1];
-                b_endogenous_variables->size[0] = z->size[0];
-                b_endogenous_variables->size[1] = z->size[1];
-                emxEnsureCapacity_real_T(b_endogenous_variables, loop_ub);
-                betag1j_data = b_endogenous_variables->data;
+                loop_ub = b_Bayes_irfs->size[0] * b_Bayes_irfs->size[1];
+                b_Bayes_irfs->size[0] = z->size[0];
+                b_Bayes_irfs->size[1] = z->size[1];
+                emxEnsureCapacity_real_T(b_Bayes_irfs, loop_ub);
+                b0_m_data = b_Bayes_irfs->data;
                 loop_ub = z->size[0] * z->size[1] - 1;
                 for (i = 0; i <= loop_ub; i++) {
-                  betag1j_data[i] = z_data[i];
+                  b0_m_data[i] = z_data[i];
                 }
 
-                c_mtimes(b_endogenous_variables, betag, betag1j);
+                c_mtimes(b_Bayes_irfs, betag, betag1j);
                 if ((x->size[0] != betag1j->size[0]) && ((x->size[0] != 1) &&
                      (betag1j->size[0] != 1))) {
                   emlrtDimSizeImpxCheckR2021b(x->size[0], betag1j->size[0],
-                    &sb_emlrtECI);
+                    &tc_emlrtECI);
                 }
 
                 if (x->size[0] == betag1j->size[0]) {
@@ -10171,17 +10146,17 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 input_sizes_idx_1 = b_input_sizes_idx_1 + c_input_sizes_idx_1;
                 b_prmtr_lag_store->size[1] = input_sizes_idx_1;
                 emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-                b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+                betag_data = b_prmtr_lag_store->data;
                 for (i = 0; i < b_input_sizes_idx_1; i++) {
                   for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                    b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i]
-                      = Bayes_irfs_upper_data[b_i + b_loop_ub * i];
+                    betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
+                      Bayes_irfs_upper_data[b_i + b_loop_ub * i];
                   }
                 }
 
                 for (i = 0; i < c_input_sizes_idx_1; i++) {
                   for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                    b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] *
+                    betag_data[b_i + b_prmtr_lag_store->size[0] *
                       b_input_sizes_idx_1] = betag1j_data[b_i];
                   }
                 }
@@ -10194,12 +10169,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 Bayes_irfs_upper_data = Bayes_irfs_upper->data;
                 loop_ub = b_prmtr_lag_store->size[0] * b_prmtr_lag_store->size[1];
                 for (i = 0; i < loop_ub; i++) {
-                  Bayes_irfs_upper_data[i] = b_prmtr_lag_store_data[i];
+                  Bayes_irfs_upper_data[i] = betag_data[i];
                 }
 
                 if (m > 0) {
                   if (input_sizes_idx_1 < 1) {
-                    rtDynamicBoundsError(1, 1, input_sizes_idx_1, &wf_emlrtBCI);
+                    rtDynamicBoundsError(1, 1, input_sizes_idx_1, &xh_emlrtBCI);
                   }
 
                   loop_ub = r4->size[0] * r4->size[1];
@@ -10212,7 +10187,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   }
 
                   if (input_sizes_idx_1 < 2) {
-                    rtDynamicBoundsError(2, 1, 1, &xf_emlrtBCI);
+                    rtDynamicBoundsError(2, 1, 1, &yh_emlrtBCI);
                   }
 
                   loop_ub = Bayes_irfs->size[0] * Bayes_irfs->size[1];
@@ -10233,9 +10208,9 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b_prmtr_lag_store->size[0] = 1;
                   b_prmtr_lag_store->size[1] = b_loop_ub;
                   emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-                  b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+                  betag_data = b_prmtr_lag_store->data;
                   for (i = 0; i < b_loop_ub; i++) {
-                    b_prmtr_lag_store_data[b_prmtr_lag_store->size[0] * i] =
+                    betag_data[b_prmtr_lag_store->size[0] * i] =
                       Bayes_irfs_upper_data[i];
                   }
 
@@ -10244,26 +10219,25 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   loop_ub = betag->size[0];
                   betag->size[0] = b_loop_ub;
                   emxEnsureCapacity_real_T(betag, loop_ub);
-                  instrumented_variables_data = betag->data;
+                  betag_data = betag->data;
                   for (i = 0; i < b_loop_ub; i++) {
-                    instrumented_variables_data[i] = Bayes_irfs_upper_data[i +
+                    betag_data[i] = Bayes_irfs_upper_data[i +
                       Bayes_irfs_upper->size[0]];
                   }
 
                   b_dynamic_size_checks(Bayes_irfs, betag, Bayes_irfs->size[1],
                                         Bayes_irfs_upper->size[0]);
-                  loop_ub = b_endogenous_variables->size[0] *
-                    b_endogenous_variables->size[1];
-                  b_endogenous_variables->size[0] = Bayes_irfs->size[0];
-                  b_endogenous_variables->size[1] = Bayes_irfs->size[1];
-                  emxEnsureCapacity_real_T(b_endogenous_variables, loop_ub);
-                  betag1j_data = b_endogenous_variables->data;
+                  loop_ub = b_Bayes_irfs->size[0] * b_Bayes_irfs->size[1];
+                  b_Bayes_irfs->size[0] = Bayes_irfs->size[0];
+                  b_Bayes_irfs->size[1] = Bayes_irfs->size[1];
+                  emxEnsureCapacity_real_T(b_Bayes_irfs, loop_ub);
+                  b0_m_data = b_Bayes_irfs->data;
                   loop_ub = Bayes_irfs->size[0] * Bayes_irfs->size[1] - 1;
                   for (i = 0; i <= loop_ub; i++) {
-                    betag1j_data[i] = Bayes_irfs_data[i];
+                    b0_m_data[i] = Bayes_irfs_data[i];
                   }
 
-                  c_mtimes(b_endogenous_variables, betag, betag1j);
+                  c_mtimes(b_Bayes_irfs, betag, betag1j);
                   betag1j_data = betag1j->data;
                   loop_ub = vjb->size[0] * vjb->size[1];
                   vjb->size[0] = 1;
@@ -10280,40 +10254,39 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           Bayes_irfs_upper->size[1] = 0;
           if (l == 1.0) {
             if (x->size[1] < 1) {
-              rtDynamicBoundsError(1, 1, x->size[1], &dd_emlrtBCI);
+              rtDynamicBoundsError(1, 1, x->size[1], &ef_emlrtBCI);
             }
 
             if (betag1->size[1] < 1) {
-              rtDynamicBoundsError(1, 1, betag1->size[1], &ed_emlrtBCI);
+              rtDynamicBoundsError(1, 1, betag1->size[1], &ff_emlrtBCI);
             }
 
             b_loop_ub = betag1->size[0];
             loop_ub = betag->size[0];
             betag->size[0] = betag1->size[0];
             emxEnsureCapacity_real_T(betag, loop_ub);
-            instrumented_variables_data = betag->data;
+            betag_data = betag->data;
             for (i = 0; i < b_loop_ub; i++) {
-              instrumented_variables_data[i] = betag1_data[i];
+              betag_data[i] = betag1_data[i];
             }
 
             b_dynamic_size_checks(z11, betag, z11->size[1], betag1->size[0]);
-            loop_ub = b_endogenous_variables->size[0] *
-              b_endogenous_variables->size[1];
-            b_endogenous_variables->size[0] = z11->size[0];
-            b_endogenous_variables->size[1] = z11->size[1];
-            emxEnsureCapacity_real_T(b_endogenous_variables, loop_ub);
-            betag1j_data = b_endogenous_variables->data;
+            loop_ub = b_Bayes_irfs->size[0] * b_Bayes_irfs->size[1];
+            b_Bayes_irfs->size[0] = z11->size[0];
+            b_Bayes_irfs->size[1] = z11->size[1];
+            emxEnsureCapacity_real_T(b_Bayes_irfs, loop_ub);
+            b0_m_data = b_Bayes_irfs->data;
             loop_ub = z11->size[0] * z11->size[1] - 1;
             for (i = 0; i <= loop_ub; i++) {
-              betag1j_data[i] = z11_data[i];
+              b0_m_data[i] = z11_data[i];
             }
 
-            c_mtimes(b_endogenous_variables, betag, betag1j);
+            c_mtimes(b_Bayes_irfs, betag, betag1j);
             b_loop_ub = x->size[0];
             if ((x->size[0] != betag1j->size[0]) && ((x->size[0] != 1) &&
                  (betag1j->size[0] != 1))) {
               emlrtDimSizeImpxCheckR2021b(x->size[0], betag1j->size[0],
-                &w_emlrtECI);
+                &xb_emlrtECI);
             }
 
             if (x->size[0] == betag1j->size[0]) {
@@ -10342,42 +10315,40 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             d_input_sizes_idx_1 = (int)l;
             for (m = 0; m < d_input_sizes_idx_1; m++) {
               if (m + 1 > x->size[1]) {
-                rtDynamicBoundsError(m + 1, 1, x->size[1], &ef_emlrtBCI);
+                rtDynamicBoundsError(m + 1, 1, x->size[1], &fh_emlrtBCI);
               }
 
               if ((int)((unsigned int)m + 1U) > betag1->size[1]) {
                 rtDynamicBoundsError((int)((unsigned int)m + 1U), 1,
-                                     betag1->size[1], &ff_emlrtBCI);
+                                     betag1->size[1], &gh_emlrtBCI);
               }
 
               b_loop_ub = betag1->size[0];
               loop_ub = betag->size[0];
               betag->size[0] = betag1->size[0];
               emxEnsureCapacity_real_T(betag, loop_ub);
-              instrumented_variables_data = betag->data;
+              betag_data = betag->data;
               for (i = 0; i < b_loop_ub; i++) {
-                instrumented_variables_data[i] = betag1_data[i + betag1->size[0]
-                  * m];
+                betag_data[i] = betag1_data[i + betag1->size[0] * m];
               }
 
               b_dynamic_size_checks(z11, betag, z11->size[1], betag1->size[0]);
-              loop_ub = b_endogenous_variables->size[0] *
-                b_endogenous_variables->size[1];
-              b_endogenous_variables->size[0] = z11->size[0];
-              b_endogenous_variables->size[1] = z11->size[1];
-              emxEnsureCapacity_real_T(b_endogenous_variables, loop_ub);
-              betag1j_data = b_endogenous_variables->data;
+              loop_ub = b_Bayes_irfs->size[0] * b_Bayes_irfs->size[1];
+              b_Bayes_irfs->size[0] = z11->size[0];
+              b_Bayes_irfs->size[1] = z11->size[1];
+              emxEnsureCapacity_real_T(b_Bayes_irfs, loop_ub);
+              b0_m_data = b_Bayes_irfs->data;
               loop_ub = z11->size[0] * z11->size[1] - 1;
               for (i = 0; i <= loop_ub; i++) {
-                betag1j_data[i] = z11_data[i];
+                b0_m_data[i] = z11_data[i];
               }
 
-              c_mtimes(b_endogenous_variables, betag, betag1j);
+              c_mtimes(b_Bayes_irfs, betag, betag1j);
               b_loop_ub = x->size[0];
               if ((x->size[0] != betag1j->size[0]) && ((x->size[0] != 1) &&
                    (betag1j->size[0] != 1))) {
                 emlrtDimSizeImpxCheckR2021b(x->size[0], betag1j->size[0],
-                  &mb_emlrtECI);
+                  &nc_emlrtECI);
               }
 
               if (x->size[0] == betag1j->size[0]) {
@@ -10431,17 +10402,17 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               input_sizes_idx_1 = b_input_sizes_idx_1 + c_input_sizes_idx_1;
               b_prmtr_lag_store->size[1] = input_sizes_idx_1;
               emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-              b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+              betag_data = b_prmtr_lag_store->data;
               for (i = 0; i < b_input_sizes_idx_1; i++) {
                 for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                  b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i] =
+                  betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
                     Bayes_irfs_upper_data[b_i + b_loop_ub * i];
                 }
               }
 
               for (i = 0; i < c_input_sizes_idx_1; i++) {
                 for (b_i = 0; b_i < b_loop_ub; b_i++) {
-                  b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] *
+                  betag_data[b_i + b_prmtr_lag_store->size[0] *
                     b_input_sizes_idx_1] = betag1j_data[b_i];
                 }
               }
@@ -10454,16 +10425,16 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               Bayes_irfs_upper_data = Bayes_irfs_upper->data;
               loop_ub = b_prmtr_lag_store->size[0] * b_prmtr_lag_store->size[1];
               for (i = 0; i < loop_ub; i++) {
-                Bayes_irfs_upper_data[i] = b_prmtr_lag_store_data[i];
+                Bayes_irfs_upper_data[i] = betag_data[i];
               }
 
               if (m > 0) {
                 if (input_sizes_idx_1 < 1) {
-                  rtDynamicBoundsError(1, 1, input_sizes_idx_1, &gf_emlrtBCI);
+                  rtDynamicBoundsError(1, 1, input_sizes_idx_1, &hh_emlrtBCI);
                 }
 
                 if (input_sizes_idx_1 < 2) {
-                  rtDynamicBoundsError(2, 1, 1, &hf_emlrtBCI);
+                  rtDynamicBoundsError(2, 1, 1, &ih_emlrtBCI);
                 }
 
                 loop_ub = Bayes_irfs->size[0] * Bayes_irfs->size[1];
@@ -10476,15 +10447,14 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 }
 
                 dynamic_size_checks(Bayes_irfs, vjb, 1, vjb->size[0]);
-                loop_ub = b_endogenous_variables->size[0] *
-                  b_endogenous_variables->size[1];
-                b_endogenous_variables->size[0] = Bayes_irfs->size[0];
-                b_endogenous_variables->size[1] = Bayes_irfs->size[1];
-                emxEnsureCapacity_real_T(b_endogenous_variables, loop_ub);
-                betag1j_data = b_endogenous_variables->data;
+                loop_ub = b_Bayes_irfs->size[0] * b_Bayes_irfs->size[1];
+                b_Bayes_irfs->size[0] = Bayes_irfs->size[0];
+                b_Bayes_irfs->size[1] = Bayes_irfs->size[1];
+                emxEnsureCapacity_real_T(b_Bayes_irfs, loop_ub);
+                b0_m_data = b_Bayes_irfs->data;
                 loop_ub = Bayes_irfs->size[0] * Bayes_irfs->size[1] - 1;
                 for (i = 0; i <= loop_ub; i++) {
-                  betag1j_data[i] = Bayes_irfs_data[i];
+                  b0_m_data[i] = Bayes_irfs_data[i];
                 }
 
                 loop_ub = b_vjb->size[0] * b_vjb->size[1];
@@ -10497,13 +10467,13 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                   b0_m_data[i] = vjb_data[i];
                 }
 
-                f_mtimes(b_endogenous_variables, b_vjb, Bayes_irfs_median);
+                f_mtimes(b_Bayes_irfs, b_vjb, Bayes_irfs_median);
                 Bayes_irfs_median_data = Bayes_irfs_median->data;
                 if ((b_prmtr_lag_store->size[0] != Bayes_irfs_median->size[0]) &&
                     ((b_prmtr_lag_store->size[0] != 1) &&
                      (Bayes_irfs_median->size[0] != 1))) {
                   emlrtDimSizeImpxCheckR2021b(b_prmtr_lag_store->size[0],
-                    Bayes_irfs_median->size[0], &nb_emlrtECI);
+                    Bayes_irfs_median->size[0], &oc_emlrtECI);
                 }
 
                 if (Bayes_irfs_upper->size[0] == Bayes_irfs_median->size[0]) {
@@ -10526,7 +10496,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
 
                 loop_ub = Bayes_irfs_upper->size[0];
                 rtSubAssignSizeCheck(&Bayes_irfs_upper->size[0], 1, &r5->size[0],
-                                     2, &ob_emlrtECI);
+                                     2, &pc_emlrtECI);
                 for (i = 0; i < loop_ub; i++) {
                   Bayes_irfs_upper_data[i + Bayes_irfs_upper->size[0]] =
                     b0_m_data[i];
@@ -10541,12 +10511,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             b_b = 0;
           } else {
             if (((int)L_sc < 1) || ((int)L_sc > x_hat->size[1])) {
-              rtDynamicBoundsError((int)L_sc, 1, x_hat->size[1], &cf_emlrtBCI);
+              rtDynamicBoundsError((int)L_sc, 1, x_hat->size[1], &dh_emlrtBCI);
             }
 
             b_loop_ub = (int)L_sc - 1;
             if ((b_b < 1) || (b_b > x_hat->size[1])) {
-              rtDynamicBoundsError(b_b, 1, x_hat->size[1], &df_emlrtBCI);
+              rtDynamicBoundsError(b_b, 1, x_hat->size[1], &eh_emlrtBCI);
             }
           }
 
@@ -10555,7 +10525,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           loop_ub = b_b - b_loop_ub;
           input_sizes[1] = loop_ub;
           rtSubAssignSizeCheck(&input_sizes[0], 2, &Bayes_irfs_upper->size[0], 2,
-                               &x_emlrtECI);
+                               &yb_emlrtECI);
           input_sizes[0] = x_hat->size[0];
           for (i = 0; i < loop_ub; i++) {
             for (b_i = 0; b_i < c_input_sizes_idx_1; b_i++) {
@@ -10569,7 +10539,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               b_loop_ub = 0;
             } else {
               if ((int)l > opts->norm_sign.size[0]) {
-                rtDynamicBoundsError(2, 1, opts->norm_sign.size[0], &bf_emlrtBCI);
+                rtDynamicBoundsError(2, 1, opts->norm_sign.size[0], &ch_emlrtBCI);
               }
 
               b_loop_ub = (int)l;
@@ -10580,26 +10550,26 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             c_input_sizes_idx_1 = x_hat->size[1] - instrumented_variables->size
               [1];
             if (c_input_sizes_idx_1 < 0) {
-              rtNonNegativeError(c_input_sizes_idx_1, &oc_emlrtDCI);
+              rtNonNegativeError(c_input_sizes_idx_1, &rc_emlrtDCI);
             }
 
             loop_ub = betag->size[0];
             betag->size[0] = b_loop_ub + c_input_sizes_idx_1;
             emxEnsureCapacity_real_T(betag, loop_ub);
-            instrumented_variables_data = betag->data;
+            betag_data = betag->data;
             for (i = 0; i < b_loop_ub; i++) {
-              instrumented_variables_data[i] = opts->norm_sign.data[i];
+              betag_data[i] = opts->norm_sign.data[i];
             }
 
             for (i = 0; i < c_input_sizes_idx_1; i++) {
-              instrumented_variables_data[i + b_loop_ub] = 0.0;
+              betag_data[i + b_loop_ub] = 0.0;
             }
           } else {
             L_sc = b_GEN_SIG(y, x_hat, betagl, d0, o_prior_only);
             GEN_BETA(y, x_hat, L_sc, b0_m, Bayes_irfs_lower, d_i, h, l,
                      opts->norm_sign.data, opts->norm_sign.size[0], o_sign_lag,
-                     o_prior_only, &j, b_dummy_eq_size, betag);
-            instrumented_variables_data = betag->data;
+                     o_prior_only, &j, c_dummy_eq_size, betag);
+            betag_data = betag->data;
           }
 
           loop_ub = x->size[0] * x->size[1];
@@ -10615,20 +10585,19 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           L_sc = b_GEN_SIG(y, x, betagl, d0, o_prior_only);
           GEN_BETA(y, x, L_sc, b0_m, Bayes_irfs_lower, d_i, h, l,
                    opts->norm_sign.data, opts->norm_sign.size[0], o_sign_lag,
-                   o_prior_only, &j, b_dummy_eq_size, betag);
-          instrumented_variables_data = betag->data;
+                   o_prior_only, &j, c_dummy_eq_size, betag);
+          betag_data = betag->data;
         }
 
         b_dynamic_size_checks(x, betag, x->size[1], betag->size[0]);
-        loop_ub = b_endogenous_variables->size[0] * b_endogenous_variables->
-          size[1];
-        b_endogenous_variables->size[0] = x->size[0];
-        b_endogenous_variables->size[1] = x->size[1];
-        emxEnsureCapacity_real_T(b_endogenous_variables, loop_ub);
-        betag1j_data = b_endogenous_variables->data;
+        loop_ub = b_Bayes_irfs->size[0] * b_Bayes_irfs->size[1];
+        b_Bayes_irfs->size[0] = x->size[0];
+        b_Bayes_irfs->size[1] = x->size[1];
+        emxEnsureCapacity_real_T(b_Bayes_irfs, loop_ub);
+        b0_m_data = b_Bayes_irfs->data;
         loop_ub = x->size[0] * x->size[1] - 1;
         for (i = 0; i <= loop_ub; i++) {
-          betag1j_data[i] = x_data[i];
+          b0_m_data[i] = x_data[i];
         }
 
         loop_ub = b0_m->size[0];
@@ -10637,14 +10606,14 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
         b0_m_data = b0_m->data;
         loop_ub = betag->size[0] - 1;
         for (i = 0; i <= loop_ub; i++) {
-          b0_m_data[i] = instrumented_variables_data[i];
+          b0_m_data[i] = betag_data[i];
         }
 
-        c_mtimes(b_endogenous_variables, b0_m, betag1j);
+        c_mtimes(b_Bayes_irfs, b0_m, betag1j);
         b_loop_ub = y->size[0];
         if ((y->size[0] != betag1j->size[0]) && ((y->size[0] != 1) &&
              (betag1j->size[0] != 1))) {
-          emlrtDimSizeImpxCheckR2021b(y->size[0], betag1j->size[0], &y_emlrtECI);
+          emlrtDimSizeImpxCheckR2021b(y->size[0], betag1j->size[0], &ac_emlrtECI);
         }
 
         if (y->size[0] == betag1j->size[0]) {
@@ -10663,10 +10632,10 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
         sr_first_data = (double)N * h;
         j = sr_first_data + (double)d_i;
         if (d_i > N) {
-          rtDynamicBoundsError(d_i, 1, N, &fd_emlrtBCI);
+          rtDynamicBoundsError(d_i, 1, N, &gf_emlrtBCI);
         }
 
-        rtSubAssignSizeCheck(&b_errors_hg, 1, &betag1j->size[0], 1, &ab_emlrtECI);
+        rtSubAssignSizeCheck(&b_errors_hg, 1, &betag1j->size[0], 1, &bc_emlrtECI);
         for (i = 0; i < b_errors_hg; i++) {
           errors_hg_data[i + errors_hg->size[0] * (d_i - 1)] = betag1j_data[i];
         }
@@ -10681,7 +10650,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
         }
 
         if (((int)j < 1) || ((int)j > c_loop_ub)) {
-          rtDynamicBoundsError((int)j, 1, c_loop_ub, &gd_emlrtBCI);
+          rtDynamicBoundsError((int)j, 1, c_loop_ub, &hf_emlrtBCI);
         }
 
         corrg_data[(int)j - 1] = corr_pair[0];
@@ -10694,7 +10663,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
         b0_m_data = b0_m->data;
         loop_ub = betag->size[0] - 1;
         for (i = 0; i <= loop_ub; i++) {
-          b0_m_data[i] = instrumented_variables_data[i];
+          b0_m_data[i] = betag_data[i];
         }
 
         c_mtimes(x, b0_m, posterior_moments);
@@ -10703,21 +10672,21 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
         if ((y->size[0] != posterior_moments->size[0]) && ((y->size[0] != 1) &&
              (posterior_moments->size[0] != 1))) {
           emlrtDimSizeImpxCheckR2021b(y->size[0], posterior_moments->size[0],
-            &bb_emlrtECI);
+            &cc_emlrtECI);
         }
 
         if (h > 0.0) {
           /*  control columns sit just before the AC/leads/dummies tail, ending at n_xnd */
           if ((n_xnd < 1) || (n_xnd > betag->size[0])) {
-            rtDynamicBoundsError(n_xnd, 1, betag->size[0], &hd_emlrtBCI);
+            rtDynamicBoundsError(n_xnd, 1, betag->size[0], &if_emlrtBCI);
           }
 
           loop_ub = (int)((double)N * (h - 1.0) + (double)d_i);
           if ((loop_ub < 1) || (loop_ub > h_loop_ub)) {
-            rtDynamicBoundsError(loop_ub, 1, h_loop_ub, &id_emlrtBCI);
+            rtDynamicBoundsError(loop_ub, 1, h_loop_ub, &jf_emlrtBCI);
           }
 
-          thetag_data[loop_ub - 1] = instrumented_variables_data[n_xnd - 1];
+          thetag_data[loop_ub - 1] = betag_data[n_xnd - 1];
 
           /*  coefficient on the previous-horizon (h-1) control */
         }
@@ -10725,11 +10694,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
         if (y->size[0] == posterior_moments->size[0]) {
           L_sc = (o_p + h) + (double)b1;
           if (!(L_sc >= 0.0)) {
-            rtNonNegativeError(L_sc, &c_emlrtDCI);
+            rtNonNegativeError(L_sc, &d_emlrtDCI);
           }
 
           if (L_sc != (int)floor(L_sc)) {
-            rtIntegerError(L_sc, &b_emlrtDCI);
+            rtIntegerError(L_sc, &c_emlrtDCI);
           }
 
           loop_ub = betag1j->size[0];
@@ -10749,18 +10718,18 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           betag1j_data = betag1j->data;
         }
 
-        rtSubAssignSizeCheck(&i_loop_ub, 1, &betag1j->size[0], 1, &cb_emlrtECI);
+        rtSubAssignSizeCheck(&i_loop_ub, 1, &betag1j->size[0], 1, &dc_emlrtECI);
         for (i = 0; i < i_loop_ub; i++) {
           errors_g_data[i + errors_g->size[0] * ((int)j - 1)] = betag1j_data[i];
         }
 
         if (d_i > e_loop_ub) {
-          rtDynamicBoundsError(d_i, 1, e_loop_ub, &jd_emlrtBCI);
+          rtDynamicBoundsError(d_i, 1, e_loop_ub, &kf_emlrtBCI);
         }
 
         if (has_dummies_data[d_i - 1]) {
           if (d_i > dummy_eq_size[0]) {
-            rtDynamicBoundsError(d_i, 1, dummy_eq_size[0], &kd_emlrtBCI);
+            rtDynamicBoundsError(d_i, 1, dummy_eq_size[0], &lf_emlrtBCI);
           }
 
           b_input_sizes_idx_1 = dummy_eq_size[1];
@@ -10779,13 +10748,13 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             if (((int)(L_sc + 1.0) < 1) || ((int)(L_sc + 1.0) > betag->size[0]))
             {
               rtDynamicBoundsError((int)(L_sc + 1.0), 1, betag->size[0],
-                                   &ye_emlrtBCI);
+                                   &ah_emlrtBCI);
             }
 
             d_input_sizes_idx_1 = (int)(L_sc + 1.0) - 1;
             if (betag->size[0] < 1) {
               rtDynamicBoundsError(betag->size[0], 1, betag->size[0],
-                                   &af_emlrtBCI);
+                                   &bh_emlrtBCI);
             }
 
             loop_ub = betag->size[0];
@@ -10795,11 +10764,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           result[1] = b_loop_ub;
           indexShapeCheck(betag->size[0], result);
           if (((int)(h + 1.0) < 1) || ((int)(h + 1.0) > f_loop_ub)) {
-            rtDynamicBoundsError((int)(h + 1.0), 1, f_loop_ub, &ld_emlrtBCI);
+            rtDynamicBoundsError((int)(h + 1.0), 1, f_loop_ub, &mf_emlrtBCI);
           }
 
           if (d_i > dummy_eq_size[0]) {
-            rtDynamicBoundsError(d_i, 1, dummy_eq_size[0], &md_emlrtBCI);
+            rtDynamicBoundsError(d_i, 1, dummy_eq_size[0], &nf_emlrtBCI);
           }
 
           c_input_sizes_idx_1 = 0;
@@ -10816,39 +10785,39 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             if (d_dummy_eq_data[i]) {
               if (i > dummies_lag_store->size[1] - 1) {
                 rtDynamicBoundsError(i, 0, dummies_lag_store->size[1] - 1,
-                                     &nd_emlrtBCI);
+                                     &of_emlrtBCI);
               }
 
-              k_tmp_data[loop_ub] = (signed char)i;
+              l_tmp_data[loop_ub] = (signed char)i;
               loop_ub++;
             }
           }
 
           if (d_i > N) {
-            rtDynamicBoundsError(d_i, 1, N, &od_emlrtBCI);
+            rtDynamicBoundsError(d_i, 1, N, &pf_emlrtBCI);
           }
 
           result[0] = 1;
           result[1] = c_input_sizes_idx_1;
           input_sizes[0] = 1;
           input_sizes[1] = b_loop_ub;
-          rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &db_emlrtECI);
+          rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &ec_emlrtECI);
           for (i = 0; i < c_input_sizes_idx_1; i++) {
             dummies_lag_store_data[(((int)(h + 1.0) + dummies_lag_store->size[0]
-              * k_tmp_data[i]) + dummies_lag_store->size[0] *
+              * l_tmp_data[i]) + dummies_lag_store->size[0] *
               dummies_lag_store->size[1] * (d_i - 1)) - 1] =
-              instrumented_variables_data[d_input_sizes_idx_1 + i];
+              betag_data[d_input_sizes_idx_1 + i];
           }
 
           if (L_sc < 1.0) {
             loop_ub = 0;
           } else {
             if (betag->size[0] < 1) {
-              rtDynamicBoundsError(1, 1, betag->size[0], &we_emlrtBCI);
+              rtDynamicBoundsError(1, 1, betag->size[0], &xg_emlrtBCI);
             }
 
             if ((int)L_sc > betag->size[0]) {
-              rtDynamicBoundsError((int)L_sc, 1, betag->size[0], &xe_emlrtBCI);
+              rtDynamicBoundsError((int)L_sc, 1, betag->size[0], &yg_emlrtBCI);
             }
 
             loop_ub = (int)L_sc;
@@ -10859,7 +10828,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           b_loop_ub = betag->size[0];
           betag->size[0] = loop_ub;
           emxEnsureCapacity_real_T(betag, b_loop_ub);
-          instrumented_variables_data = betag->data;
+          betag_data = betag->data;
         }
 
         if ((o_leads == 1.0) && (h > 0.0)) {
@@ -10870,18 +10839,18 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             loop_ub = 0;
           } else {
             if (row + 1.0 != (int)floor(row + 1.0)) {
-              rtIntegerError(row + 1.0, &sc_emlrtDCI);
+              rtIntegerError(row + 1.0, &vc_emlrtDCI);
             }
 
             if (((int)(row + 1.0) < 1) || ((int)(row + 1.0) > betag->size[0])) {
               rtDynamicBoundsError((int)(row + 1.0), 1, betag->size[0],
-                                   &ue_emlrtBCI);
+                                   &vg_emlrtBCI);
             }
 
             c_input_sizes_idx_1 = (int)(row + 1.0) - 1;
             if (betag->size[0] < 1) {
               rtDynamicBoundsError(betag->size[0], 1, betag->size[0],
-                                   &ve_emlrtBCI);
+                                   &wg_emlrtBCI);
             }
 
             loop_ub = betag->size[0];
@@ -10894,16 +10863,16 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             b_loop_ub = 0;
           } else {
             if (leads_lag_store->size[1] < 1) {
-              rtDynamicBoundsError(1, 1, leads_lag_store->size[1], &se_emlrtBCI);
+              rtDynamicBoundsError(1, 1, leads_lag_store->size[1], &tg_emlrtBCI);
             }
 
             if (L_sc != (int)floor(L_sc)) {
-              rtIntegerError(L_sc, &rc_emlrtDCI);
+              rtIntegerError(L_sc, &uc_emlrtDCI);
             }
 
             if (((int)L_sc < 1) || ((int)L_sc > leads_lag_store->size[1])) {
               rtDynamicBoundsError((int)L_sc, 1, leads_lag_store->size[1],
-                                   &te_emlrtBCI);
+                                   &ug_emlrtBCI);
             }
 
             b_loop_ub = (int)L_sc;
@@ -10911,37 +10880,37 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
 
           L_sc = sr_first_data * (double)k + (double)d_i;
           if (L_sc != (int)L_sc) {
-            rtIntegerError(L_sc, &pc_emlrtDCI);
+            rtIntegerError(L_sc, &sc_emlrtDCI);
           }
 
           if (((int)L_sc < 1) || ((int)L_sc > leads_lag_store->size[0])) {
             rtDynamicBoundsError((int)L_sc, 1, leads_lag_store->size[0],
-                                 &pd_emlrtBCI);
+                                 &qf_emlrtBCI);
           }
 
           result[0] = 1;
           result[1] = b_loop_ub;
           input_sizes[0] = 1;
           input_sizes[1] = loop_ub;
-          rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &eb_emlrtECI);
+          rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &fc_emlrtECI);
           for (i = 0; i < b_loop_ub; i++) {
             leads_lag_store_data[((int)L_sc + leads_lag_store->size[0] * i) - 1]
-              = instrumented_variables_data[c_input_sizes_idx_1 + i];
+              = betag_data[c_input_sizes_idx_1 + i];
           }
 
           if (row < 1.0) {
             loop_ub = 0;
           } else {
             if (betag->size[0] < 1) {
-              rtDynamicBoundsError(1, 1, betag->size[0], &qe_emlrtBCI);
+              rtDynamicBoundsError(1, 1, betag->size[0], &rg_emlrtBCI);
             }
 
             if (row != (int)floor(row)) {
-              rtIntegerError(row, &qc_emlrtDCI);
+              rtIntegerError(row, &tc_emlrtDCI);
             }
 
             if (((int)row < 1) || ((int)row > betag->size[0])) {
-              rtDynamicBoundsError((int)row, 1, betag->size[0], &re_emlrtBCI);
+              rtDynamicBoundsError((int)row, 1, betag->size[0], &sg_emlrtBCI);
             }
 
             loop_ub = (int)row;
@@ -10952,35 +10921,35 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           b_loop_ub = betag->size[0];
           betag->size[0] = loop_ub;
           emxEnsureCapacity_real_T(betag, b_loop_ub);
-          instrumented_variables_data = betag->data;
+          betag_data = betag->data;
         }
 
         if (betag->size[0] < 1) {
           loop_ub = 0;
         } else {
           if (i1 < 1) {
-            rtDynamicBoundsError(1, 1, i1, &oe_emlrtBCI);
+            rtDynamicBoundsError(1, 1, i1, &pg_emlrtBCI);
           }
 
           if (betag->size[0] > i1) {
-            rtDynamicBoundsError(betag->size[0], 1, i1, &pe_emlrtBCI);
+            rtDynamicBoundsError(betag->size[0], 1, i1, &qg_emlrtBCI);
           }
 
           loop_ub = betag->size[0];
         }
 
         if (((int)j < 1) || ((int)j > i2)) {
-          rtDynamicBoundsError((int)j, 1, i2, &qd_emlrtBCI);
+          rtDynamicBoundsError((int)j, 1, i2, &rf_emlrtBCI);
         }
 
         result[0] = 1;
         result[1] = loop_ub;
         input_sizes[0] = 1;
         input_sizes[1] = betag->size[0];
-        rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &fb_emlrtECI);
+        rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &gc_emlrtECI);
         for (i = 0; i < loop_ub; i++) {
           prmtr_lag_store_data[((int)j + prmtr_lag_store->size[0] * i) - 1] =
-            instrumented_variables_data[i];
+            betag_data[i];
         }
 
         if (o_iv == 1.0) {
@@ -10988,12 +10957,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             b_input_sizes_idx_1 = 0;
           } else {
             if (prmtr1_lag_store->size[0] < 1) {
-              rtDynamicBoundsError(1, 1, prmtr1_lag_store->size[0], &me_emlrtBCI);
+              rtDynamicBoundsError(1, 1, prmtr1_lag_store->size[0], &ng_emlrtBCI);
             }
 
             if ((int)l > prmtr1_lag_store->size[0]) {
               rtDynamicBoundsError((int)l, 1, prmtr1_lag_store->size[0],
-                                   &ne_emlrtBCI);
+                                   &og_emlrtBCI);
             }
 
             b_input_sizes_idx_1 = (int)l;
@@ -11004,12 +10973,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             d_input_sizes_idx_1 = 0;
           } else {
             if (prmtr1_lag_store->size[1] < 1) {
-              rtDynamicBoundsError(1, 1, prmtr1_lag_store->size[1], &ke_emlrtBCI);
+              rtDynamicBoundsError(1, 1, prmtr1_lag_store->size[1], &lg_emlrtBCI);
             }
 
             if (d_input_sizes_idx_1 > prmtr1_lag_store->size[1]) {
               rtDynamicBoundsError(d_input_sizes_idx_1, 1,
-                                   prmtr1_lag_store->size[1], &le_emlrtBCI);
+                                   prmtr1_lag_store->size[1], &mg_emlrtBCI);
             }
           }
 
@@ -11019,7 +10988,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           input_sizes[0] = betag1->size[1];
           c_input_sizes_idx_1 = betag1->size[0];
           input_sizes[1] = betag1->size[0];
-          rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &gb_emlrtECI);
+          rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &hc_emlrtECI);
           loop_ub = b_betag1->size[0] * b_betag1->size[1];
           b_betag1->size[0] = betag1->size[1];
           b_betag1->size[1] = betag1->size[0];
@@ -11047,11 +11016,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             b_loop_ub = 0;
           } else {
             if (betag->size[0] < 1) {
-              rtDynamicBoundsError(1, 1, betag->size[0], &ie_emlrtBCI);
+              rtDynamicBoundsError(1, 1, betag->size[0], &jg_emlrtBCI);
             }
 
             if (k > betag->size[0]) {
-              rtDynamicBoundsError(k, 1, betag->size[0], &je_emlrtBCI);
+              rtDynamicBoundsError(k, 1, betag->size[0], &kg_emlrtBCI);
             }
 
             b_loop_ub = k;
@@ -11065,12 +11034,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           } else {
             loop_ub = irfdiffg->size[0] * irfdiffg->size[1];
             if (((int)u < 1) || ((int)u > loop_ub)) {
-              rtDynamicBoundsError((int)u, 1, loop_ub, &ge_emlrtBCI);
+              rtDynamicBoundsError((int)u, 1, loop_ub, &hg_emlrtBCI);
             }
 
             c_input_sizes_idx_1 = (int)u - 1;
             if (((int)u1 < 1) || ((int)u1 > loop_ub)) {
-              rtDynamicBoundsError((int)u1, 1, loop_ub, &he_emlrtBCI);
+              rtDynamicBoundsError((int)u1, 1, loop_ub, &ig_emlrtBCI);
             }
 
             loop_ub = (int)u1;
@@ -11078,90 +11047,92 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
 
           loop_ub -= c_input_sizes_idx_1;
           if (loop_ub != b_loop_ub) {
-            rtSizeEq1DError(loop_ub, b_loop_ub, &hb_emlrtECI);
+            rtSizeEq1DError(loop_ub, b_loop_ub, &ic_emlrtECI);
           }
 
           for (i = 0; i < b_loop_ub; i++) {
-            irfdiffg_data[c_input_sizes_idx_1 + i] =
-              instrumented_variables_data[i];
+            irfdiffg_data[c_input_sizes_idx_1 + i] = betag_data[i];
           }
 
           if (h > 0.0) {
             if (l < 1.0) {
+              loop_ub = 0;
               c_input_sizes_idx_1 = 0;
-              b_loop_ub = 0;
             } else {
               if (prmtr_level_store->size[1] < 1) {
                 rtDynamicBoundsError(1, 1, prmtr_level_store->size[1],
-                                     &ce_emlrtBCI);
+                                     &dg_emlrtBCI);
               }
 
               if ((int)l > prmtr_level_store->size[1]) {
                 rtDynamicBoundsError((int)l, 1, prmtr_level_store->size[1],
-                                     &de_emlrtBCI);
-              }
-
-              c_input_sizes_idx_1 = (int)l;
-              if (betag->size[0] < 1) {
-                rtDynamicBoundsError(1, 1, betag->size[0], &ee_emlrtBCI);
-              }
-
-              if ((int)l > betag->size[0]) {
-                rtDynamicBoundsError((int)l, 1, betag->size[0], &fe_emlrtBCI);
-              }
-
-              b_loop_ub = (int)l;
-            }
-
-            result[1] = b_loop_ub;
-            indexShapeCheck(betag->size[0], result);
-            loop_ub = (int)((double)N * (h - 1.0) + (double)d_i);
-            if ((loop_ub < 1) || (loop_ub > prmtr_level_store->size[0])) {
-              rtDynamicBoundsError(loop_ub, 1, prmtr_level_store->size[0],
-                                   &rd_emlrtBCI);
-            }
-
-            input_sizes[1] = c_input_sizes_idx_1;
-            for (i = 0; i < c_input_sizes_idx_1; i++) {
-              d_tmp_data[i] = prmtr_level_store_data[(loop_ub +
-                prmtr_level_store->size[0] * i) - 1];
-            }
-
-            if ((c_input_sizes_idx_1 != b_loop_ub) && ((c_input_sizes_idx_1 != 1)
-                 && (b_loop_ub != 1))) {
-              emlrtDimSizeImpxCheckR2021b(c_input_sizes_idx_1, b_loop_ub,
-                &ib_emlrtECI);
-            }
-
-            if (l < 1.0) {
-              loop_ub = 0;
-            } else {
-              if (betag->size[0] < 1) {
-                rtDynamicBoundsError(1, 1, betag->size[0], &ae_emlrtBCI);
-              }
-
-              if ((int)l > betag->size[0]) {
-                rtDynamicBoundsError((int)l, 1, betag->size[0], &be_emlrtBCI);
+                                     &eg_emlrtBCI);
               }
 
               loop_ub = (int)l;
+              if (betag->size[0] < 1) {
+                rtDynamicBoundsError(1, 1, betag->size[0], &fg_emlrtBCI);
+              }
+
+              if ((int)l > betag->size[0]) {
+                rtDynamicBoundsError((int)l, 1, betag->size[0], &gg_emlrtBCI);
+              }
+
+              c_input_sizes_idx_1 = (int)l;
             }
 
-            if (c_input_sizes_idx_1 == b_loop_ub) {
-              for (i = 0; i < c_input_sizes_idx_1; i++) {
-                f_tmp_data[i] = d_tmp_data[i] + instrumented_variables_data[i];
+            result[1] = c_input_sizes_idx_1;
+            indexShapeCheck(betag->size[0], result);
+            b_loop_ub = (int)((double)N * (h - 1.0) + (double)d_i);
+            if ((b_loop_ub < 1) || (b_loop_ub > prmtr_level_store->size[0])) {
+              rtDynamicBoundsError(b_loop_ub, 1, prmtr_level_store->size[0],
+                                   &sf_emlrtBCI);
+            }
+
+            b_tmp_size[0] = 1;
+            b_tmp_size[1] = loop_ub;
+            for (i = 0; i < loop_ub; i++) {
+              f_tmp_data[i] = prmtr_level_store_data[(b_loop_ub +
+                prmtr_level_store->size[0] * i) - 1];
+            }
+
+            if ((loop_ub != c_input_sizes_idx_1) && ((loop_ub != 1) &&
+                 (c_input_sizes_idx_1 != 1))) {
+              emlrtDimSizeImpxCheckR2021b(loop_ub, c_input_sizes_idx_1,
+                &jc_emlrtECI);
+            }
+
+            if (l < 1.0) {
+              input_sizes_idx_1 = 0;
+            } else {
+              if (betag->size[0] < 1) {
+                rtDynamicBoundsError(1, 1, betag->size[0], &bg_emlrtBCI);
+              }
+
+              if ((int)l > betag->size[0]) {
+                rtDynamicBoundsError((int)l, 1, betag->size[0], &cg_emlrtBCI);
+              }
+
+              input_sizes_idx_1 = (int)l;
+            }
+
+            if (b_tmp_size[1] == c_input_sizes_idx_1) {
+              loop_ub = b_tmp_size[1];
+              b_loop_ub = b_tmp_size[1];
+              for (i = 0; i < loop_ub; i++) {
+                m_tmp_data[i] = f_tmp_data[i] + betag_data[i];
               }
             } else {
-              c_input_sizes_idx_1 = binary_expand_op_11(f_tmp_data, d_tmp_data,
-                input_sizes, betag, b_loop_ub);
+              b_loop_ub = binary_expand_op_11(m_tmp_data, f_tmp_data, b_tmp_size,
+                betag, c_input_sizes_idx_1);
             }
 
-            if (loop_ub != c_input_sizes_idx_1) {
-              rtSizeEq1DError(loop_ub, c_input_sizes_idx_1, &jb_emlrtECI);
+            if (input_sizes_idx_1 != b_loop_ub) {
+              rtSizeEq1DError(input_sizes_idx_1, b_loop_ub, &kc_emlrtECI);
             }
 
-            for (i = 0; i < loop_ub; i++) {
-              instrumented_variables_data[i] = f_tmp_data[i];
+            for (i = 0; i < input_sizes_idx_1; i++) {
+              betag_data[i] = m_tmp_data[i];
             }
           }
 
@@ -11170,12 +11141,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           } else {
             if (prmtr_level_store->size[1] < 1) {
               rtDynamicBoundsError(1, 1, prmtr_level_store->size[1],
-                                   &xd_emlrtBCI);
+                                   &yf_emlrtBCI);
             }
 
             if (betag->size[0] > prmtr_level_store->size[1]) {
               rtDynamicBoundsError(betag->size[0], 1, prmtr_level_store->size[1],
-                                   &yd_emlrtBCI);
+                                   &ag_emlrtBCI);
             }
 
             loop_ub = betag->size[0];
@@ -11183,17 +11154,17 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
 
           if (((int)j < 1) || ((int)j > prmtr_level_store->size[0])) {
             rtDynamicBoundsError((int)j, 1, prmtr_level_store->size[0],
-                                 &sd_emlrtBCI);
+                                 &tf_emlrtBCI);
           }
 
           result[0] = 1;
           result[1] = loop_ub;
           input_sizes[0] = 1;
           input_sizes[1] = betag->size[0];
-          rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &kb_emlrtECI);
+          rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &lc_emlrtECI);
           for (i = 0; i < loop_ub; i++) {
             prmtr_level_store_data[((int)j + prmtr_level_store->size[0] * i) - 1]
-              = instrumented_variables_data[i];
+              = betag_data[i];
           }
         }
 
@@ -11201,11 +11172,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           b_loop_ub = 0;
         } else {
           if (betag->size[0] < 1) {
-            rtDynamicBoundsError(1, 1, betag->size[0], &vd_emlrtBCI);
+            rtDynamicBoundsError(1, 1, betag->size[0], &wf_emlrtBCI);
           }
 
           if ((int)l > betag->size[0]) {
-            rtDynamicBoundsError((int)l, 1, betag->size[0], &wd_emlrtBCI);
+            rtDynamicBoundsError((int)l, 1, betag->size[0], &xf_emlrtBCI);
           }
 
           b_loop_ub = (int)l;
@@ -11218,12 +11189,12 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           loop_ub = 0;
         } else {
           if (((int)row < 1) || ((int)row > g_loop_ub)) {
-            rtDynamicBoundsError((int)row, 1, g_loop_ub, &td_emlrtBCI);
+            rtDynamicBoundsError((int)row, 1, g_loop_ub, &uf_emlrtBCI);
           }
 
           c_input_sizes_idx_1 = (int)row - 1;
           if (((int)L_sc < 1) || ((int)L_sc > g_loop_ub)) {
-            rtDynamicBoundsError((int)L_sc, 1, g_loop_ub, &ud_emlrtBCI);
+            rtDynamicBoundsError((int)L_sc, 1, g_loop_ub, &vf_emlrtBCI);
           }
 
           loop_ub = (int)L_sc;
@@ -11231,11 +11202,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
 
         loop_ub -= c_input_sizes_idx_1;
         if (loop_ub != b_loop_ub) {
-          rtSizeEq1DError(loop_ub, b_loop_ub, &lb_emlrtECI);
+          rtSizeEq1DError(loop_ub, b_loop_ub, &mc_emlrtECI);
         }
 
         for (i = 0; i < b_loop_ub; i++) {
-          irfg_data[c_input_sizes_idx_1 + i] = instrumented_variables_data[i];
+          irfg_data[c_input_sizes_idx_1 + i] = betag_data[i];
         }
       }
 
@@ -11263,16 +11234,21 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
         /* leave out the instrumented variable at h = 0 (see above) */
       }
 
-      corrcoef(errors_hg, tmp_data, input_sizes);
-      b_abs(tmp_data, input_sizes, b_tmp_data, result);
-      b_sum(b_tmp_data, result, c_tmp_data, input_sizes);
+      corrcoef(errors_hg, b_tmp_data, input_sizes);
+      b_abs(b_tmp_data, input_sizes, c_tmp_data, b_dummy_eq_size);
+      b_sum(c_tmp_data, b_dummy_eq_size, d_tmp_data, tmp_size);
       if (((int)(h + 1.0) < 1) || ((int)(h + 1.0) > f_loop_ub)) {
-        rtDynamicBoundsError((int)(h + 1.0), 1, f_loop_ub, &dm_emlrtBCI);
+        rtDynamicBoundsError((int)(h + 1.0), 1, f_loop_ub, &eo_emlrtBCI);
       }
 
-      corrhg_data[(int)(h + 1.0) - 1] = (c_sum(c_tmp_data, input_sizes) -
-        (double)errors_hg->size[1]) / ((double)(errors_hg->size[1] *
-        errors_hg->size[1] - errors_hg->size[1]) + 2.220446049250313E-16);
+      e_tmp_data.data = &d_tmp_data[0];
+      e_tmp_data.size = &tmp_size[0];
+      e_tmp_data.allocatedSize = 5;
+      e_tmp_data.numDimensions = 2;
+      e_tmp_data.canFreeData = false;
+      corrhg_data[(int)(h + 1.0) - 1] = (c_sum(&e_tmp_data) - (double)
+        errors_hg->size[1]) / ((double)(errors_hg->size[1] * errors_hg->size[1]
+        - errors_hg->size[1]) + 2.220446049250313E-16);
 
       /* corrcoef (same column correlations as corr) because MATLAB Coder does not support corr */
     }
@@ -11280,11 +11256,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     if (g > o_N0) {
       row = g - o_N0;
       if (row != (int)floor(row)) {
-        rtIntegerError(row, &me_emlrtDCI);
+        rtIntegerError(row, &pe_emlrtDCI);
       }
 
       if (((int)row < 1) || ((int)row > out->irfmm->size[0])) {
-        rtDynamicBoundsError((int)row, 1, out->irfmm->size[0], &em_emlrtBCI);
+        rtDynamicBoundsError((int)row, 1, out->irfmm->size[0], &fo_emlrtBCI);
       }
 
       result[0] = 1;
@@ -11292,7 +11268,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
       result[1] = out->irfmm->size[1];
       input_sizes[0] = 1;
       input_sizes[1] = g_loop_ub;
-      rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &dc_emlrtECI);
+      rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &ed_emlrtECI);
       for (i = 0; i < loop_ub; i++) {
         out->irfmm->data[((int)row + out->irfmm->size[0] * i) - 1] = irfg_data[i];
       }
@@ -11300,7 +11276,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
       if (o_smoothing == 1.0) {
         if (((int)row < 1) || ((int)row > out->irfdiffmm->size[0])) {
           rtDynamicBoundsError((int)row, 1, out->irfdiffmm->size[0],
-                               &fm_emlrtBCI);
+                               &go_emlrtBCI);
         }
 
         result[0] = 1;
@@ -11310,7 +11286,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
         input_sizes[0] = irfdiffg->size[1];
         c_input_sizes_idx_1 = irfdiffg->size[0];
         input_sizes[1] = irfdiffg->size[0];
-        rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &ec_emlrtECI);
+        rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &fd_emlrtECI);
         loop_ub = b_irfdiffg->size[0] * b_irfdiffg->size[1];
         b_irfdiffg->size[0] = irfdiffg->size[1];
         b_irfdiffg->size[1] = irfdiffg->size[0];
@@ -11329,7 +11305,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
       }
 
       if (((int)row < 1) || ((int)row > out->corrmm->size[0])) {
-        rtDynamicBoundsError((int)row, 1, out->corrmm->size[0], &gm_emlrtBCI);
+        rtDynamicBoundsError((int)row, 1, out->corrmm->size[0], &ho_emlrtBCI);
       }
 
       result[0] = 1;
@@ -11337,14 +11313,14 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
       result[1] = out->corrmm->size[1];
       input_sizes[0] = 1;
       input_sizes[1] = c_loop_ub;
-      rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &fc_emlrtECI);
+      rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &gd_emlrtECI);
       for (i = 0; i < loop_ub; i++) {
         out->corrmm->data[((int)row + out->corrmm->size[0] * i) - 1] =
           corrg_data[i];
       }
 
       if (((int)row < 1) || ((int)row > out->corr5mm->size[0])) {
-        rtDynamicBoundsError((int)row, 1, out->corr5mm->size[0], &hm_emlrtBCI);
+        rtDynamicBoundsError((int)row, 1, out->corr5mm->size[0], &io_emlrtBCI);
       }
 
       result[0] = 1;
@@ -11352,14 +11328,14 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
       result[1] = out->corr5mm->size[1];
       input_sizes[0] = 1;
       input_sizes[1] = c_loop_ub;
-      rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &gc_emlrtECI);
+      rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &hd_emlrtECI);
       for (i = 0; i < loop_ub; i++) {
         out->corr5mm->data[((int)row + out->corr5mm->size[0] * i) - 1] =
           corr5g_data[i];
       }
 
       if (((int)row < 1) || ((int)row > out->corr2mm->size[0])) {
-        rtDynamicBoundsError((int)row, 1, out->corr2mm->size[0], &im_emlrtBCI);
+        rtDynamicBoundsError((int)row, 1, out->corr2mm->size[0], &jo_emlrtBCI);
       }
 
       result[0] = 1;
@@ -11367,14 +11343,14 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
       result[1] = out->corr2mm->size[1];
       input_sizes[0] = 1;
       input_sizes[1] = c_loop_ub;
-      rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &hc_emlrtECI);
+      rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &id_emlrtECI);
       for (i = 0; i < loop_ub; i++) {
         out->corr2mm->data[((int)row + out->corr2mm->size[0] * i) - 1] =
           corr2g_data[i];
       }
 
       if (((int)row < 1) || ((int)row > out->corrhmm->size[0])) {
-        rtDynamicBoundsError((int)row, 1, out->corrhmm->size[0], &jm_emlrtBCI);
+        rtDynamicBoundsError((int)row, 1, out->corrhmm->size[0], &ko_emlrtBCI);
       }
 
       result[0] = 1;
@@ -11382,14 +11358,14 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
       result[1] = out->corrhmm->size[1];
       input_sizes[0] = 1;
       input_sizes[1] = f_loop_ub;
-      rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &ic_emlrtECI);
+      rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &jd_emlrtECI);
       for (i = 0; i < loop_ub; i++) {
         out->corrhmm->data[((int)row + out->corrhmm->size[0] * i) - 1] =
           corrhg_data[i];
       }
 
       if (((int)row < 1) || ((int)row > out->thetamm->size[0])) {
-        rtDynamicBoundsError((int)row, 1, out->thetamm->size[0], &km_emlrtBCI);
+        rtDynamicBoundsError((int)row, 1, out->thetamm->size[0], &lo_emlrtBCI);
       }
 
       result[0] = 1;
@@ -11397,7 +11373,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
       result[1] = out->thetamm->size[1];
       input_sizes[0] = 1;
       input_sizes[1] = h_loop_ub;
-      rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &jc_emlrtECI);
+      rtSubAssignSizeCheck(&result[0], 2, &input_sizes[0], 2, &kd_emlrtECI);
       for (i = 0; i < loop_ub; i++) {
         out->thetamm->data[((int)row + out->thetamm->size[0] * i) - 1] =
           thetag_data[i];
@@ -11407,17 +11383,15 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     g++;
   }
 
-  emxFree_real_T(&b_a);
+  emxFree_real_T(&b_Bayes_irfs);
   emxFree_real_T(&b_vjb);
   emxFree_real_T(&b_betag1);
-  emxFree_real_T(&b_endogenous_variables);
   emxFree_real_T(&b_expl_temp);
   emxFree_real_T(&c_shock_series);
   emxFree_boolean_T(&b_shock_series);
   emxFree_real_T(&b_irfdiffg);
   emxFree_boolean_T(&r);
   emxFree_real_T(&betagl1j_tmp);
-  emxFree_real_T(&a);
   emxFree_int32_T(&r6);
   emxFree_real_T(&r5);
   emxFree_real_T(&r4);
@@ -11475,7 +11449,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   Bayes_irfs_upper->size[0] = 0;
   Bayes_irfs_upper->size[1] = 0;
   if (expl_temp.h_max != expl_temp.h_max) {
-    rtIntegerError(expl_temp.h_max, &ne_emlrtDCI);
+    rtIntegerError(expl_temp.h_max, &qe_emlrtDCI);
   }
 
   for (m = 0; m < f_loop_ub; m++) {
@@ -11488,20 +11462,20 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
       if (((int)(L_sc + 1.0) < 1) || ((int)(L_sc + 1.0) >
            b_posterior_moments->size[0])) {
         rtDynamicBoundsError((int)(L_sc + 1.0), 1, b_posterior_moments->size[0],
-                             &vm_emlrtBCI);
+                             &wo_emlrtBCI);
       }
 
       b_loop_ub = (int)(L_sc + 1.0) - 1;
       if (((int)row < 1) || ((int)row > b_posterior_moments->size[0])) {
         rtDynamicBoundsError((int)row, 1, b_posterior_moments->size[0],
-                             &wm_emlrtBCI);
+                             &xo_emlrtBCI);
       }
 
       loop_ub = (int)row;
     }
 
     if (b_posterior_moments->size[1] < 1) {
-      rtDynamicBoundsError(1, 1, b_posterior_moments->size[1], &lm_emlrtBCI);
+      rtDynamicBoundsError(1, 1, b_posterior_moments->size[1], &mo_emlrtBCI);
     }
 
     b = ((Bayes_irfs->size[0] != 0) && (Bayes_irfs->size[1] != 0));
@@ -11554,18 +11528,18 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     b_input_sizes_idx_1 = c_input_sizes_idx_1 + sizes_idx_1;
     b_prmtr_lag_store->size[1] = b_input_sizes_idx_1;
     emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-    b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+    betag_data = b_prmtr_lag_store->data;
     for (b_i = 0; b_i < c_input_sizes_idx_1; b_i++) {
       for (i = 0; i < input_sizes_idx_1; i++) {
-        b_prmtr_lag_store_data[i + b_prmtr_lag_store->size[0] * b_i] =
-          Bayes_irfs_data[i + input_sizes_idx_1 * b_i];
+        betag_data[i + b_prmtr_lag_store->size[0] * b_i] = Bayes_irfs_data[i +
+          input_sizes_idx_1 * b_i];
       }
     }
 
     for (i = 0; i < sizes_idx_1; i++) {
       for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
-        b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] *
-          c_input_sizes_idx_1] = posterior_moments_data[b_i];
+        betag_data[b_i + b_prmtr_lag_store->size[0] * c_input_sizes_idx_1] =
+          posterior_moments_data[b_i];
       }
     }
 
@@ -11576,7 +11550,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     Bayes_irfs_data = Bayes_irfs->data;
     loop_ub = b_prmtr_lag_store->size[0] * b_prmtr_lag_store->size[1];
     for (i = 0; i < loop_ub; i++) {
-      Bayes_irfs_data[i] = b_prmtr_lag_store_data[i];
+      Bayes_irfs_data[i] = betag_data[i];
     }
 
     if (L_sc + 1.0 > row) {
@@ -11586,20 +11560,20 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
       if (((int)(L_sc + 1.0) < 1) || ((int)(L_sc + 1.0) >
            b_posterior_moments->size[0])) {
         rtDynamicBoundsError((int)(L_sc + 1.0), 1, b_posterior_moments->size[0],
-                             &tm_emlrtBCI);
+                             &uo_emlrtBCI);
       }
 
       b_input_sizes_idx_1 = (int)(L_sc + 1.0) - 1;
       if (((int)row < 1) || ((int)row > b_posterior_moments->size[0])) {
         rtDynamicBoundsError((int)row, 1, b_posterior_moments->size[0],
-                             &um_emlrtBCI);
+                             &vo_emlrtBCI);
       }
 
       loop_ub = (int)row;
     }
 
     if (b_posterior_moments->size[1] < 3) {
-      rtDynamicBoundsError(3, 1, b_posterior_moments->size[1], &mm_emlrtBCI);
+      rtDynamicBoundsError(3, 1, b_posterior_moments->size[1], &no_emlrtBCI);
     }
 
     b = ((Bayes_irfs_median->size[0] != 0) && (Bayes_irfs_median->size[1] != 0));
@@ -11653,18 +11627,18 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     b_input_sizes_idx_1 = c_input_sizes_idx_1 + sizes_idx_1;
     b_prmtr_lag_store->size[1] = b_input_sizes_idx_1;
     emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-    b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+    betag_data = b_prmtr_lag_store->data;
     for (i = 0; i < c_input_sizes_idx_1; i++) {
       for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
-        b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i] =
+        betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
           Bayes_irfs_median_data[b_i + input_sizes_idx_1 * i];
       }
     }
 
     for (i = 0; i < sizes_idx_1; i++) {
       for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
-        b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] *
-          c_input_sizes_idx_1] = posterior_moments_data[b_i];
+        betag_data[b_i + b_prmtr_lag_store->size[0] * c_input_sizes_idx_1] =
+          posterior_moments_data[b_i];
       }
     }
 
@@ -11675,7 +11649,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     Bayes_irfs_median_data = Bayes_irfs_median->data;
     loop_ub = b_prmtr_lag_store->size[0] * b_prmtr_lag_store->size[1];
     for (i = 0; i < loop_ub; i++) {
-      Bayes_irfs_median_data[i] = b_prmtr_lag_store_data[i];
+      Bayes_irfs_median_data[i] = betag_data[i];
     }
 
     if (L_sc + 1.0 > row) {
@@ -11685,20 +11659,20 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
       if (((int)(L_sc + 1.0) < 1) || ((int)(L_sc + 1.0) >
            b_posterior_moments->size[0])) {
         rtDynamicBoundsError((int)(L_sc + 1.0), 1, b_posterior_moments->size[0],
-                             &rm_emlrtBCI);
+                             &so_emlrtBCI);
       }
 
       b_loop_ub = (int)(L_sc + 1.0) - 1;
       if (((int)row < 1) || ((int)row > b_posterior_moments->size[0])) {
         rtDynamicBoundsError((int)row, 1, b_posterior_moments->size[0],
-                             &sm_emlrtBCI);
+                             &to_emlrtBCI);
       }
 
       loop_ub = (int)row;
     }
 
     if (b_posterior_moments->size[1] < 4) {
-      rtDynamicBoundsError(4, 1, b_posterior_moments->size[1], &nm_emlrtBCI);
+      rtDynamicBoundsError(4, 1, b_posterior_moments->size[1], &oo_emlrtBCI);
     }
 
     b = ((Bayes_irfs_lower->size[0] != 0) && (Bayes_irfs_lower->size[1] != 0));
@@ -11753,18 +11727,18 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     b_input_sizes_idx_1 = c_input_sizes_idx_1 + sizes_idx_1;
     b_prmtr_lag_store->size[1] = b_input_sizes_idx_1;
     emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-    b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+    betag_data = b_prmtr_lag_store->data;
     for (i = 0; i < c_input_sizes_idx_1; i++) {
       for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
-        b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i] =
+        betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
           Bayes_irfs_lower_data[b_i + input_sizes_idx_1 * i];
       }
     }
 
     for (i = 0; i < sizes_idx_1; i++) {
       for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
-        b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] *
-          c_input_sizes_idx_1] = posterior_moments_data[b_i];
+        betag_data[b_i + b_prmtr_lag_store->size[0] * c_input_sizes_idx_1] =
+          posterior_moments_data[b_i];
       }
     }
 
@@ -11775,7 +11749,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     Bayes_irfs_lower_data = Bayes_irfs_lower->data;
     loop_ub = b_prmtr_lag_store->size[0] * b_prmtr_lag_store->size[1];
     for (i = 0; i < loop_ub; i++) {
-      Bayes_irfs_lower_data[i] = b_prmtr_lag_store_data[i];
+      Bayes_irfs_lower_data[i] = betag_data[i];
     }
 
     if (L_sc + 1.0 > row) {
@@ -11785,20 +11759,20 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
       if (((int)(L_sc + 1.0) < 1) || ((int)(L_sc + 1.0) >
            b_posterior_moments->size[0])) {
         rtDynamicBoundsError((int)(L_sc + 1.0), 1, b_posterior_moments->size[0],
-                             &pm_emlrtBCI);
+                             &qo_emlrtBCI);
       }
 
       b_loop_ub = (int)(L_sc + 1.0) - 1;
       if (((int)row < 1) || ((int)row > b_posterior_moments->size[0])) {
         rtDynamicBoundsError((int)row, 1, b_posterior_moments->size[0],
-                             &qm_emlrtBCI);
+                             &ro_emlrtBCI);
       }
 
       loop_ub = (int)row;
     }
 
     if (b_posterior_moments->size[1] < 5) {
-      rtDynamicBoundsError(5, 1, b_posterior_moments->size[1], &om_emlrtBCI);
+      rtDynamicBoundsError(5, 1, b_posterior_moments->size[1], &po_emlrtBCI);
     }
 
     b = ((Bayes_irfs_upper->size[0] != 0) && (Bayes_irfs_upper->size[1] != 0));
@@ -11853,18 +11827,18 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     b_input_sizes_idx_1 = c_input_sizes_idx_1 + sizes_idx_1;
     b_prmtr_lag_store->size[1] = b_input_sizes_idx_1;
     emxEnsureCapacity_real_T(b_prmtr_lag_store, loop_ub);
-    b_prmtr_lag_store_data = b_prmtr_lag_store->data;
+    betag_data = b_prmtr_lag_store->data;
     for (i = 0; i < c_input_sizes_idx_1; i++) {
       for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
-        b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] * i] =
+        betag_data[b_i + b_prmtr_lag_store->size[0] * i] =
           Bayes_irfs_upper_data[b_i + input_sizes_idx_1 * i];
       }
     }
 
     for (i = 0; i < sizes_idx_1; i++) {
       for (b_i = 0; b_i < input_sizes_idx_1; b_i++) {
-        b_prmtr_lag_store_data[b_i + b_prmtr_lag_store->size[0] *
-          c_input_sizes_idx_1] = posterior_moments_data[b_i];
+        betag_data[b_i + b_prmtr_lag_store->size[0] * c_input_sizes_idx_1] =
+          posterior_moments_data[b_i];
       }
     }
 
@@ -11875,7 +11849,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
     Bayes_irfs_upper_data = Bayes_irfs_upper->data;
     loop_ub = b_prmtr_lag_store->size[0] * b_prmtr_lag_store->size[1];
     for (i = 0; i < loop_ub; i++) {
-      Bayes_irfs_upper_data[i] = b_prmtr_lag_store_data[i];
+      Bayes_irfs_upper_data[i] = betag_data[i];
     }
   }
 
@@ -12029,6 +12003,30 @@ void binary_expand_op_10(emxArray_real_T *in1, const emxArray_real_T *in2, int
         i1];
     }
   }
+}
+
+int binary_expand_op_11(double in1_data[], const double in2_data[], const int
+  in2_size[2], const emxArray_real_T *in3, int in4)
+{
+  const double *in3_data;
+  int i;
+  int in1_size;
+  int stride_0_0;
+  int stride_1_0;
+  in3_data = in3->data;
+  if (in4 == 1) {
+    in1_size = in2_size[1];
+  } else {
+    in1_size = in4;
+  }
+
+  stride_0_0 = (in2_size[1] != 1);
+  stride_1_0 = (in4 != 1);
+  for (i = 0; i < in1_size; i++) {
+    in1_data[i] = in2_data[i * stride_0_0] + in3_data[i * stride_1_0];
+  }
+
+  return in1_size;
 }
 
 void binary_expand_op_6(emxArray_real_T *in1, const emxArray_boolean_T *in2)

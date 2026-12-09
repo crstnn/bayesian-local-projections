@@ -23,10 +23,10 @@
 #include <string.h>
 
 /* Function Declarations */
-static void t_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void u_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
-static void t_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void u_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Row-vector input is only supported when the first two "
                   "inputs are vectors and non-scalar.");
@@ -39,7 +39,7 @@ static void t_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 
 void corrcoef(const emxArray_real_T *x, double r_data[], int r_size[2])
 {
-  static rtRunTimeErrorInfo n_emlrtRTEI = {
+  static rtRunTimeErrorInfo fb_emlrtRTEI = {
       50,        /* lineNo */
       "corrcoef" /* fName */
   };
@@ -58,7 +58,7 @@ void corrcoef(const emxArray_real_T *x, double r_data[], int r_size[2])
   int n;
   x_data = x->data;
   if ((x->size[0] == 1) && (x->size[1] != 1)) {
-    t_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    u_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
   }
   emxInit_real_T(&b_x, 2);
   n = x->size[0];
@@ -124,7 +124,7 @@ void corrcoef(const emxArray_real_T *x, double r_data[], int r_size[2])
   for (k = 0; k < i; k++) {
     s = r_data[k + r_size[0] * k];
     if (s < 0.0) {
-      u_rtErrorWithMessageID("sqrt", j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
+      v_rtErrorWithMessageID("sqrt", n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     d_data[k] = sqrt(s);
   }

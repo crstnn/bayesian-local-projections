@@ -17,7 +17,7 @@
 #include <string.h>
 
 /* Variable Definitions */
-static rtRunTimeErrorInfo i_emlrtRTEI = {
+static rtRunTimeErrorInfo k_emlrtRTEI = {
     122,          /* lineNo */
     "errOrWarnIf" /* fName */
 };
@@ -25,7 +25,7 @@ static rtRunTimeErrorInfo i_emlrtRTEI = {
 /* Function Declarations */
 static void p_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
-static void s_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+static void t_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 /* Function Definitions */
 static void p_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
@@ -44,7 +44,7 @@ static void p_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
   abort();
 }
 
-static void s_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+static void t_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(
       stderr,
@@ -77,15 +77,32 @@ void b_indexShapeCheck(const int matrixSize[2], const int indexSize[2])
       nonSingletonDimFound = true;
     }
     if (nonSingletonDimFound) {
-      s_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
+      t_rtErrorWithMessageID(k_emlrtRTEI.fName, k_emlrtRTEI.lineNo);
     }
+  }
+}
+
+void c_indexShapeCheck(const int matrixSize[2], int indexSize)
+{
+  bool nonSingletonDimFound;
+  nonSingletonDimFound = (matrixSize[0] != 1);
+  if (matrixSize[1] != 1) {
+    if (nonSingletonDimFound) {
+      nonSingletonDimFound = false;
+    } else {
+      nonSingletonDimFound = true;
+    }
+  }
+  if (nonSingletonDimFound && (indexSize != 1) &&
+      (((matrixSize[0] == 1) != (indexSize == 1)) || (matrixSize[1] != 1))) {
+    t_rtErrorWithMessageID(k_emlrtRTEI.fName, k_emlrtRTEI.lineNo);
   }
 }
 
 void indexShapeCheck(int matrixSize, const int indexSize[2])
 {
   if ((matrixSize == 1) && (indexSize[1] != 1)) {
-    p_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
+    p_rtErrorWithMessageID(k_emlrtRTEI.fName, k_emlrtRTEI.lineNo);
   }
 }
 

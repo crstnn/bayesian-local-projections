@@ -38,15 +38,56 @@ rtRunTimeErrorInfo h_emlrtRTEI = {
     "infocheck" /* fName */
 };
 
+rtRunTimeErrorInfo i_emlrtRTEI = {
+    58,                  /* lineNo */
+    "assertValidSizeArg" /* fName */
+};
+
 rtRunTimeErrorInfo j_emlrtRTEI = {
+    64,                  /* lineNo */
+    "assertValidSizeArg" /* fName */
+};
+
+rtRunTimeErrorInfo l_emlrtRTEI = {
+    88,                 /* lineNo */
+    "reshapeSizeChecks" /* fName */
+};
+
+rtRunTimeErrorInfo m_emlrtRTEI = {
+    81,                 /* lineNo */
+    "reshapeSizeChecks" /* fName */
+};
+
+rtRunTimeErrorInfo n_emlrtRTEI = {
     13,    /* lineNo */
     "sqrt" /* fName */
+};
+
+rtRunTimeErrorInfo q_emlrtRTEI = {
+    86,                 /* lineNo */
+    "reshapeSizeChecks" /* fName */
+};
+
+rtRunTimeErrorInfo r_emlrtRTEI = {
+    15,                    /* lineNo */
+    "assertCompatibleDims" /* fName */
+};
+
+rtRunTimeErrorInfo bb_emlrtRTEI = {
+    16,    /* lineNo */
+    "chol" /* fName */
 };
 
 const char cv[11] = {'d', 'i', 's', 't', 'u', 'r', 'b', 'a', 'n', 'c', 'e'};
 
 const char cv1[19] = {'L', 'A', 'P', 'A', 'C', 'K', 'E', '_', 'd', 'g',
                       'e', 't', 'r', 'f', '_', 'w', 'o', 'r', 'k'};
+
+const char cv2[11] = {'i', 'n', 'f', 'o', 'r', 'm', 'a', 't', 'i', 'v', 'e'};
+
+const char cv3[10] = {'p', 'e', 'r', 'c', 'e', 'n', 't', 'i', 'l', 'e'};
+
+const char cv4[9] = {'c', 'o', 'l', 'l', 'a', 'p', 's', 'e', 'd'};
 
 bool isInitialized_blp_webtool_entry = false;
 

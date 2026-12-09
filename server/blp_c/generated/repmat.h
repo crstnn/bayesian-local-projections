@@ -26,6 +26,10 @@ extern "C" {
 #endif
 
 /* Function Declarations */
+void b_repmat(double varargin_1, double varargin_2, emxArray_cell_wrap_0 *b);
+
+void c_repmat(double varargin_1, double varargin_2, emxArray_cell_wrap_21 *b);
+
 void repmat(const emxArray_real_T *a, double varargin_2, emxArray_real_T *b);
 
 #ifdef __cplusplus

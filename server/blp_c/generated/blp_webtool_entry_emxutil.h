@@ -29,6 +29,14 @@ extern "C" {
 extern void emxEnsureCapacity_boolean_T(emxArray_boolean_T *emxArray,
                                         int oldNumel);
 
+extern void emxEnsureCapacity_cell_wrap_0(emxArray_cell_wrap_0 *emxArray,
+                                          int oldNumel);
+
+extern void emxEnsureCapacity_cell_wrap_21(emxArray_cell_wrap_21 *emxArray,
+                                           int oldNumel);
+
+extern void emxEnsureCapacity_int16_T(emxArray_int16_T *emxArray, int oldNumel);
+
 extern void emxEnsureCapacity_int32_T(emxArray_int32_T *emxArray, int oldNumel);
 
 extern void emxEnsureCapacity_lapack_int(emxArray_lapack_int *emxArray,
@@ -36,17 +44,48 @@ extern void emxEnsureCapacity_lapack_int(emxArray_lapack_int *emxArray,
 
 extern void emxEnsureCapacity_real_T(emxArray_real_T *emxArray, int oldNumel);
 
-extern void emxFreeStruct_struct_T(b_struct_T *pStruct);
+extern void emxEnsureCapacity_uint32_T(emxArray_uint32_T *emxArray,
+                                       int oldNumel);
 
-extern void emxFreeStruct_struct_T1(d_struct_T *pStruct);
+extern void emxExpand_cell_wrap_0(emxArray_cell_wrap_0 *emxArray, int fromIndex,
+                                  int toIndex);
 
-extern void emxFreeStruct_struct_T2(c_struct_T *pStruct);
+extern void emxExpand_cell_wrap_21(emxArray_cell_wrap_21 *emxArray,
+                                   int fromIndex, int toIndex);
 
-extern void emxFreeStruct_struct_T3(f_struct_T *pStruct);
+extern void emxFreeStruct_cell_wrap_0(cell_wrap_0 *pStruct);
+
+extern void emxFreeStruct_cell_wrap_21(cell_wrap_21 *pStruct);
+
+extern void emxFreeStruct_cell_wrap_33(cell_wrap_33 *pStruct);
+
+extern void emxFreeStruct_struct_T(e_struct_T *pStruct);
+
+extern void emxFreeStruct_struct_T1(g_struct_T *pStruct);
+
+extern void emxFreeStruct_struct_T2(f_struct_T *pStruct);
+
+extern void emxFreeStruct_struct_T3(i_struct_T *pStruct);
 
 extern void emxFreeStruct_struct_T4(struct_T *pStruct);
 
+extern void emxFreeStruct_struct_T5(j_struct_T *pStruct);
+
+extern void emxFreeStruct_struct_T6(d_struct_T *pStruct);
+
+extern void emxFreeStruct_struct_T7(c_struct_T *pStruct);
+
+extern void emxFreeStruct_struct_T8(k_struct_T *pStruct);
+
+extern void emxFreeStruct_struct_T9(b_struct_T *pStruct);
+
 extern void emxFree_boolean_T(emxArray_boolean_T **pEmxArray);
+
+extern void emxFree_cell_wrap_0(emxArray_cell_wrap_0 **pEmxArray);
+
+extern void emxFree_cell_wrap_21(emxArray_cell_wrap_21 **pEmxArray);
+
+extern void emxFree_int16_T(emxArray_int16_T **pEmxArray);
 
 extern void emxFree_int32_T(emxArray_int32_T **pEmxArray);
 
@@ -54,24 +93,58 @@ extern void emxFree_lapack_int(emxArray_lapack_int **pEmxArray);
 
 extern void emxFree_real_T(emxArray_real_T **pEmxArray);
 
-extern void emxInitStruct_struct_T(b_struct_T *pStruct);
+extern void emxFree_uint32_T(emxArray_uint32_T **pEmxArray);
 
-extern void emxInitStruct_struct_T1(d_struct_T *pStruct);
+extern void emxInitStruct_cell_wrap_0(cell_wrap_0 *pStruct);
 
-extern void emxInitStruct_struct_T2(c_struct_T *pStruct);
+extern void emxInitStruct_cell_wrap_21(cell_wrap_21 *pStruct);
 
-extern void emxInitStruct_struct_T3(f_struct_T *pStruct);
+extern void emxInitStruct_cell_wrap_33(cell_wrap_33 *pStruct);
+
+extern void emxInitStruct_struct_T(e_struct_T *pStruct);
+
+extern void emxInitStruct_struct_T1(g_struct_T *pStruct);
+
+extern void emxInitStruct_struct_T2(f_struct_T *pStruct);
+
+extern void emxInitStruct_struct_T3(i_struct_T *pStruct);
 
 extern void emxInitStruct_struct_T4(struct_T *pStruct);
 
+extern void emxInitStruct_struct_T5(j_struct_T *pStruct);
+
+extern void emxInitStruct_struct_T6(d_struct_T *pStruct);
+
+extern void emxInitStruct_struct_T7(c_struct_T *pStruct);
+
+extern void emxInitStruct_struct_T8(k_struct_T *pStruct);
+
+extern void emxInitStruct_struct_T9(b_struct_T *pStruct);
+
 extern void emxInit_boolean_T(emxArray_boolean_T **pEmxArray,
                               int numDimensions);
+
+extern void emxInit_cell_wrap_0(emxArray_cell_wrap_0 **pEmxArray);
+
+extern void emxInit_cell_wrap_21(emxArray_cell_wrap_21 **pEmxArray);
+
+extern void emxInit_int16_T(emxArray_int16_T **pEmxArray);
 
 extern void emxInit_int32_T(emxArray_int32_T **pEmxArray, int numDimensions);
 
 extern void emxInit_lapack_int(emxArray_lapack_int **pEmxArray);
 
 extern void emxInit_real_T(emxArray_real_T **pEmxArray, int numDimensions);
+
+extern void emxInit_uint32_T(emxArray_uint32_T **pEmxArray);
+
+extern void emxReserve_real_T(emxArray_real_T *emxArray);
+
+extern void emxTrim_cell_wrap_0(emxArray_cell_wrap_0 *emxArray, int fromIndex,
+                                int toIndex);
+
+extern void emxTrim_cell_wrap_21(emxArray_cell_wrap_21 *emxArray, int fromIndex,
+                                 int toIndex);
 
 #ifdef __cplusplus
 }

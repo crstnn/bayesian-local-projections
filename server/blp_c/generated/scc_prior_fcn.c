@@ -22,20 +22,20 @@
 void scc_prior_fcn(double h, double scc_lags, double mean_decay,
                    double scc_offset, emxArray_real_T *m, emxArray_real_T *sd)
 {
-  static rtBoundsCheckInfo n_emlrtBCI = {
+  static rtBoundsCheckInfo oc_emlrtBCI = {
       31,             /* lineNo */
       "m",            /* aName */
       "scc_prior_fcn" /* fName */
   };
-  static rtDoubleCheckInfo d_emlrtDCI = {
+  static rtDoubleCheckInfo g_emlrtDCI = {
       27,             /* lineNo */
       "scc_prior_fcn" /* fName */
   };
-  static rtDoubleCheckInfo e_emlrtDCI = {
+  static rtDoubleCheckInfo h_emlrtDCI = {
       27,             /* lineNo */
       "scc_prior_fcn" /* fName */
   };
-  static rtDoubleCheckInfo f_emlrtDCI = {
+  static rtDoubleCheckInfo i_emlrtDCI = {
       28,             /* lineNo */
       "scc_prior_fcn" /* fName */
   };
@@ -78,11 +78,11 @@ void scc_prior_fcn(double h, double scc_lags, double mean_decay,
   n = h - first;
   /*  number of lagged disturbances */
   if (!(n >= 0.0)) {
-    rtNonNegativeError(n, &d_emlrtDCI);
+    rtNonNegativeError(n, &g_emlrtDCI);
   }
   i = (int)floor(n);
   if (n != i) {
-    rtIntegerError(n, &e_emlrtDCI);
+    rtIntegerError(n, &h_emlrtDCI);
   }
   i1 = (int)n;
   i2 = m->size[0];
@@ -90,7 +90,7 @@ void scc_prior_fcn(double h, double scc_lags, double mean_decay,
   emxEnsureCapacity_real_T(m, i2);
   m_data = m->data;
   if (i1 != i) {
-    rtIntegerError(n, &f_emlrtDCI);
+    rtIntegerError(n, &i_emlrtDCI);
   }
   i = sd->size[0];
   sd->size[0] = i1;
@@ -100,7 +100,7 @@ void scc_prior_fcn(double h, double scc_lags, double mean_decay,
     n = h - ((first + ((double)c + 1.0)) - 1.0);
     /*  lag of column c (n, ..., 1) */
     if ((int)((unsigned int)c + 1U) > i1) {
-      rtDynamicBoundsError((int)((unsigned int)c + 1U), 1, i1, &n_emlrtBCI);
+      rtDynamicBoundsError((int)((unsigned int)c + 1U), 1, i1, &oc_emlrtBCI);
     }
     m_data[c] = rt_powd_snf(mean_decay, n - 1.0);
     sd_data[c] = 0.3333333333333333 * (scc_offset + 1.0) / (n + scc_offset);

@@ -84,11 +84,11 @@ void c_dynamic_size_checks(const emxArray_real_T *a, const emxArray_real_T *b,
   }
 }
 
-void d_dynamic_size_checks(const emxArray_real_T *a, const int b_size[2],
+void d_dynamic_size_checks(const emxArray_real_T *a, const emxArray_real_T *b,
                            int innerDimA, int innerDimB)
 {
   if (innerDimA != innerDimB) {
-    if (((a->size[0] == 1) && (a->size[1] == 1)) || (b_size[1] == 1)) {
+    if (((a->size[0] == 1) && (a->size[1] == 1)) || (b->size[1] == 1)) {
       f_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
     } else {
       e_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);

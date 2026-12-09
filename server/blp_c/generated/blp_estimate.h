@@ -27,8 +27,8 @@ extern "C" {
 
 /* Function Declarations */
 void blp_estimate(const emxArray_real_T *endogenous_variables,
-                  const emxArray_real_T *shock, const b_struct_T *opts,
-                  d_struct_T *est);
+                  const emxArray_real_T *shock, const e_struct_T *opts,
+                  g_struct_T *est);
 
 #ifdef __cplusplus
 }

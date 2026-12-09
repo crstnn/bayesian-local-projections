@@ -30,6 +30,8 @@ void b_mean(const emxArray_real_T *x, emxArray_real_T *y);
 
 double c_mean(const emxArray_real_T *x);
 
+double d_mean(const emxArray_boolean_T *x);
+
 double mean(const emxArray_real_T *x);
 
 #ifdef __cplusplus
