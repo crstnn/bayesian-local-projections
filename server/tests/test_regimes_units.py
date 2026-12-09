@@ -88,6 +88,17 @@ def test_the_transition_variable_is_required_and_checked():
         parse_run_request(payload)
 
 
+def test_threshold_densities_are_converted_to_percentile_points():
+    from blp_api.results import _threshold_grid
+    value = np.linspace(0, 10, 11)        # a uniform density of 1/10 per unit over 0 to 10
+    p = np.linspace(0, 1, 11)             # spread evenly over the percentiles
+    G = np.column_stack([value, np.full(11, 0.1), np.full(11, 0.2), p])
+    grid = _threshold_grid(G)
+    assert np.allclose(grid["posterior_per_percentile"], 0.01)  # all the mass over 100 percentile points
+    assert np.allclose(grid["prior_per_percentile"], 0.02)
+    assert grid["percentile"][-1] == 100
+
+
 def test_the_transition_variable_changes_the_cache_key():
     a = parse_run_request(regimes_payload())
     payload = regimes_payload()
