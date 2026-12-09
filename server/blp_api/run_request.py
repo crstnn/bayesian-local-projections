@@ -11,8 +11,8 @@ from typing import Any
 
 import numpy as np
 
-from .options import MAX_CONTROLS, MAX_OBSERVATIONS, MAX_OUTLIERS, MAX_RESPONSES, ModelOptions, OptionsError, lost_observations, min_observations, parse_options, \
-    settings_vector
+from .options import MAX_CONTROLS, MAX_OBSERVATIONS, MAX_OUTLIERS, MAX_RESPONSES, THRESHOLD_PCT_RANGE, ModelOptions, OptionsError, \
+    lost_observations, min_observations, parse_options, regimes_settings_vector, settings_vector
 
 
 class RequestError(ValueError):
@@ -34,15 +34,22 @@ class RunInputs:
     shock_name: str
     control_names: list[str]
     periods: list[str]
+    transition: np.ndarray | None = None  # T, the state-dependent model's transition variable
+    transition_name: str = ""
 
     def cache_key(self) -> str:
         h = hashlib.sha256()
-        for arr in (self.endog, self.shock, self.bx, self.sign_restr, np.asarray(self.settings), self.dummies,
-                    self.dummy_eq):
+        arrays = [self.endog, self.shock, self.bx, self.sign_restr, np.asarray(self.settings), self.dummies,
+                  self.dummy_eq]
+        if self.transition is not None:
+            arrays.append(self.transition)
+        for arr in arrays:
             h.update(np.ascontiguousarray(arr, dtype=float).tobytes())
             h.update(str(arr.shape).encode())
-        h.update(json.dumps([self.response_names, self.response_units, self.shock_name,
-                             self.control_names, self.periods]).encode())
+        names = [self.response_names, self.response_units, self.shock_name, self.control_names, self.periods]
+        if self.transition is not None:
+            names += [self.options.model, self.transition_name]
+        h.update(json.dumps(names).encode())
         return h.hexdigest()
 
 
@@ -111,6 +118,17 @@ def parse_run_request(payload: Any) -> RunInputs:
         if np.ptp(r) == 0:
             raise RequestError(f"'{_name(responses_raw[i], 'response')}' is constant.")
 
+    transition, transition_name = None, ""
+    if options.model == "regimes":
+        transition_raw = payload.get("transition") or {}
+        if not isinstance(transition_raw, dict):
+            raise RequestError("The transition variable must be a JSON object with its 'values'.")
+        transition_name = _name(transition_raw, "transition variable")
+        transition = _vector(transition_raw.get("values"), transition_name, T)
+        if np.max(np.abs(transition)) > 1e100:
+            raise RequestError("Some values are too large to estimate with. Rescale the series (e.g. to billions).")
+        _check_threshold_settings(options, transition, transition_name)
+
     endog = np.column_stack([responses[i] for i in order])
     bx = np.column_stack(controls) if controls else np.zeros((T, 0))
     periods = payload.get("periods") or []
@@ -127,13 +145,43 @@ def parse_run_request(payload: Any) -> RunInputs:
         sign_restr=np.array([signs[i] for i in order], dtype=float),
         dummies=dummies,
         dummy_eq=dummy_eq,
-        settings=settings_vector(options),
+        settings=regimes_settings_vector(options) if options.model == "regimes" else settings_vector(options),
         response_names=[_name(responses_raw[i], f"response {i + 1}") for i in order],
         response_units=[str(responses_raw[i].get("units") or "")[:40] for i in order],
         shock_name=_name(shock_raw, "shock"),
         control_names=[_name(c, f"control {i + 1}") for i, c in enumerate(controls_raw)],
         periods=[str(p) for p in periods],
+        transition=transition,
+        transition_name=transition_name,
     )
+
+
+def _check_threshold_settings(options: ModelOptions, z: np.ndarray, name: str) -> None:
+    """The checks blp_regimes_estimate.m makes with error(): a value (fixed
+    threshold, or the informative prior's centre) must lie between the 10th and
+    90th percentiles of the transition variable, counting the share of
+    observations below it, with a tolerance of one observation."""
+    r = options.regimes
+    assert r is not None
+    if np.std(z) == 0:
+        raise RequestError(f"The transition variable '{name}' is constant.")
+    lo, hi = (x / 100 for x in THRESHOLD_PCT_RANGE)
+    tol = 1 / z.size
+
+    def share_below(value: float) -> float:
+        return float(np.sum(z < value)) / z.size
+
+    if not r.estimate_threshold and r.threshold == "value":
+        share = share_below(r.threshold_value)
+        if not lo - tol <= share <= hi + tol:
+            raise RequestError(f"A fixed threshold of {r.threshold_value:g} is at the {100 * share:.1f}th percentile "
+                               f"of '{name}'; it must be between the 10th and 90th percentiles, so that each "
+                               "regime has at least 10% of the observations.")
+    if r.estimate_threshold and r.threshold_prior == "informative" and r.prior_centre == "value":
+        share = share_below(r.prior_centre_value)
+        if not lo - tol <= share <= hi + tol:
+            raise RequestError(f"A prior centre of {r.prior_centre_value:g} is at the {100 * share:.1f}th percentile "
+                               f"of '{name}'; it must be between the 10th and 90th percentiles.")
 
 
 def _outliers(raw: Any, T: int, n_resp: int, options: ModelOptions) -> list[tuple[int, list[int]]]:

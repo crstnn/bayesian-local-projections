@@ -68,17 +68,76 @@ def _nan_to_none(a: np.ndarray) -> list:
     return [[_finite(x) for x in row] for row in a]
 
 
-def build_result(inputs: RunInputs, R: np.ndarray, S: np.ndarray, seconds: float) -> dict[str, Any]:
-    out = unpack(R, S)
+def unpack_regimes(R: np.ndarray, W: np.ndarray, G: np.ndarray, S: np.ndarray) -> dict[str, Any]:
+    """Split the state-dependent model's outputs (layout in
+    matlab-codegen/blp_regimes_entry.m). IRF arrays are
+    [variable][regime][horizon], regime 0 (low transition variable) first;
+    the regime differences (regime 0 minus regime 1) are [variable][horizon].
+    NaN (e.g. classical LP standard errors when a regression has no degrees
+    of freedom left) becomes None."""
+    S = np.asarray(S, dtype=float).ravel()
+    N, h_max, estimated = int(S[8]), int(S[9]), bool(S[10])
+    H = h_max + 1
+    R = np.asarray(R, dtype=float)
+    w = 2 * N
+    if R.shape != (H, 9 * w + 3 * N):
+        raise ValueError(f"Unexpected result shape {R.shape}, expected {(H, 9 * w + 3 * N)}")
+
+    def regime_block(i: int) -> list:
+        blk = R[:, i * w:(i + 1) * w]  # columns (variable j, regime r) -> 2j + r
+        return [_nan_to_none(blk[:, 2 * j:2 * j + 2].T) for j in range(N)]
+
+    def diff_block(i: int) -> list:
+        start = 9 * w + i * N
+        return _nan_to_none(R[:, start:start + N].T)
+
+    G = np.asarray(G, dtype=float).reshape(-1, 4) if np.size(G) else np.zeros((0, 4))
+    W = np.asarray(W, dtype=float).reshape(-1, 2)
+    return {
+        "model": "regimes",
+        "N": N,
+        "h_max": h_max,
+        "lp": {"point": regime_block(0), "lower": regime_block(1), "upper": regime_block(2)},
+        "lp_at_estimate": {"point": regime_block(3), "lower": regime_block(4), "upper": regime_block(5)},
+        "blp": {"mean": regime_block(6), "lower": regime_block(7), "upper": regime_block(8)},
+        "difference": {"mean": diff_block(0), "lower": diff_block(1), "upper": diff_block(2)},
+        "regime_weights": {"estimate": [_finite(x) for x in W[:, 0]], "start": [_finite(x) for x in W[:, 1]]},
+        "threshold": {
+            "estimated": estimated,
+            "value": _finite(S[0]),
+            "percentile": _finite(100 * S[1]),
+            "sd": _finite(S[2]) if estimated else None,
+            "start": _finite(S[3]),
+            "mass_near_ends": [_finite(S[4]), _finite(S[5])] if estimated else None,
+            "at_bound": bool(S[6]),
+            "few_observations": bool(S[7]),
+            "grid": {
+                "value": [_finite(x) for x in G[:, 0]],
+                "posterior": [_finite(x) for x in G[:, 1]],
+                "prior": [_finite(x) for x in G[:, 2]],
+                "percentile": [_finite(100 * x) for x in G[:, 3]],
+            } if estimated and G.shape[0] else None,
+        },
+    }
+
+
+def build_result(inputs: RunInputs, outputs: tuple[np.ndarray, ...], seconds: float) -> dict[str, Any]:
+    """The JSON result: (R, S) from the linear model, (R, W, G, S) from the state-dependent one."""
     opts = inputs.options
+    regimes = opts.model == "regimes"
+    out = unpack_regimes(*outputs) if regimes else unpack(*outputs)
     out["labels"] = {
         "responses": inputs.response_names,
         "units": inputs.response_units,
         "shock": inputs.shock_name,
         "controls": inputs.control_names,
-        "sides": ["positive shock", "negative shock"] if out["l"] == 2 else ["shock"],
         "periods": inputs.periods,
     }
+    if regimes:
+        out["labels"]["transition"] = inputs.transition_name
+        out["labels"]["regimes"] = [f"low {inputs.transition_name}", f"high {inputs.transition_name}"]
+    else:
+        out["labels"]["sides"] = ["positive shock", "negative shock"] if out["l"] == 2 else ["shock"]
     out["meta"] = {
         "options": opts.to_dict(),
         "coverage": opts.coverage,

@@ -21,7 +21,8 @@ addpath(code_dir, fullfile(code_dir, '_func'), here);
 csrc = fullfile(here, 'c');
 
 % Upper bounds match the web tool's limits: T unbounded, N <= 5, nbx <= 5,
-% at most 12 outlier dates.
+% at most 12 outlier dates. The library has two entry points: the linear
+% model (blp_webtool_entry.m) and the state-dependent one (blp_regimes_entry.m).
 args = {coder.typeof(0, [Inf 5], [1 1]), ...  % endog
         coder.typeof(0, [Inf 1], [1 0]), ...  % shock
         coder.typeof(0, [Inf 5], [1 1]), ...  % bx
@@ -29,6 +30,8 @@ args = {coder.typeof(0, [Inf 5], [1 1]), ...  % endog
         zeros(1, 20), ...                     % settings
         coder.typeof(0, [Inf 12], [1 1]), ... % dummies
         coder.typeof(0, [5 12],  [1 1])};     % dummy_eq
+% The state-dependent model: the same inputs plus the transition variable
+rargs = [args(1:2), {coder.typeof(0, [Inf 1], [1 0])}, args(3:4), {zeros(1, 21)}, args(6:7)];
 
 if any(strcmp(target, {'mex', 'all'}))
     cfg = coder.config('mex');
@@ -38,6 +41,8 @@ if any(strcmp(target, {'mex', 'all'}))
     fprintf('Building MEX in %s\n', out);
     codegen('-config', cfg, 'blp_webtool_entry', '-args', args, ...
         '-d', fullfile(out, 'codegen'), '-o', fullfile(out, 'blp_webtool_entry_mex'), '-report');
+    codegen('-config', cfg, 'blp_regimes_entry', '-args', rargs, ...
+        '-d', fullfile(out, 'codegen_regimes'), '-o', fullfile(out, 'blp_regimes_entry_mex'), '-report');
 end
 
 if any(strcmp(target, {'lib', 'all'}))
@@ -61,7 +66,9 @@ if any(strcmp(target, {'lib', 'all'}))
     cfg.CustomLAPACKCallback = 'openblas_lapack';
     out = fullfile(here, 'build', 'lib');
     fprintf('Generating C source in %s\n', out);
-    codegen('-config', cfg, 'blp_webtool_entry', '-args', args, '-d', out, '-report');
+    % One library with both entry points (they share the _func code); it is
+    % named after the first, so its initialize/terminate functions keep their names
+    codegen('-config', cfg, 'blp_webtool_entry', '-args', args, 'blp_regimes_entry', '-args', rargs, '-d', out, '-report');
 
     % Package every source/header the build needs (including MATLAB's
     % shared headers) into one flat folder.

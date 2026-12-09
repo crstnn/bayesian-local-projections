@@ -30,8 +30,33 @@ DEFAULT_PEAK = {"q": 6, "m": 18}
 FLEXIBILITY_CHOICES = [2, 4, 8, 12]
 DEFAULT_FLEXIBILITY = 8
 
+# State-dependent model: transition smoothness choices (James Morley, 9 Dec 2026)
+GAMMA_CHOICES = (0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5)
+DEFAULT_GAMMA = 3.0
+# A threshold or a prior centre must leave at least this share of observations in each regime
+THRESHOLD_PCT_RANGE = (10.0, 90.0)
+
 Identification = Literal["raw", "normalize", "iv"]
 Prior = Literal["shape", "uninformative"]
+Model = Literal["linear", "regimes"]
+Placement = Literal["default", "value", "percentile"]
+
+
+@dataclass(frozen=True)
+class RegimeOptions:
+    """Settings of the state-dependent model that users can change. The rest
+    (Beta prior tightness, flat-prior trimming, regime-difference prior, the
+    collapsed sampler and its grid) keep the defaults in blp_defaults.m."""
+    estimate_threshold: bool = True
+    # Fixed threshold, or the starting value when estimated: the default is the
+    # prior's centre (estimated) or the median (fixed)
+    threshold: Placement = "default"
+    threshold_value: float = 0.0
+    threshold_prior: Literal["informative", "flat"] = "informative"
+    # Centre of the informative prior: the default is the median
+    prior_centre: Placement = "default"
+    prior_centre_value: float = 0.0
+    gamma: float = DEFAULT_GAMMA
 
 
 class OptionsError(ValueError):
@@ -55,6 +80,8 @@ class ModelOptions:
     prior: Prior = "shape"
     impact_prior: bool = True
     prior_only: bool = False
+    model: Model = "linear"
+    regimes: RegimeOptions | None = None
 
     @property
     def coverage(self) -> float:
@@ -105,7 +132,27 @@ def parse_options(raw: dict[str, Any] | None) -> ModelOptions:
         raise OptionsError("Prior must be 'shape' or 'uninformative'.")
     values["prior"] = prior
 
+    model = raw.get("model", "linear")
+    if model not in ("linear", "regimes"):
+        raise OptionsError("Model must be 'linear' or 'regimes'.")
+    values["model"] = model
+    if model == "regimes":
+        values["regimes"] = _regime_options(raw.get("regimes"))
+
     opts = ModelOptions(**values)
+
+    if opts.model == "regimes":
+        # What the state-dependent code supports (BLP_gibbs_regimes_core.m)
+        if opts.identification == "iv":
+            raise OptionsError("LP-IV is not available for the state-dependent model.")
+        if opts.sign_asymmetry:
+            raise OptionsError("Sign asymmetry is not available for the state-dependent model.")
+        if opts.prior != "shape":
+            raise OptionsError("The state-dependent model uses the shape prior.")
+        if opts.prior_only:
+            raise OptionsError("Simulating from the prior is not available for the state-dependent model.")
+        if not opts.proxied:
+            raise OptionsError("The state-dependent model needs a proxied response variable.")
 
     if not opts.proxied:
         if opts.identification != "raw":
@@ -115,6 +162,39 @@ def parse_options(raw: dict[str, Any] | None) -> ModelOptions:
     if opts.identification == "iv" and opts.piger_stockwell:
         raise OptionsError("LP-IV is not available with the Piger-Stockwell long-difference specification.")
     return opts
+
+def _regime_options(raw: Any) -> RegimeOptions:
+    raw = raw if raw is not None else {}
+    if not isinstance(raw, dict):
+        raise OptionsError("The state-dependent settings must be a JSON object.")
+    values: dict[str, Any] = {}
+    if "estimate_threshold" in raw:
+        if not isinstance(raw["estimate_threshold"], bool):
+            raise OptionsError("Option 'estimate_threshold' must be true or false.")
+        values["estimate_threshold"] = raw["estimate_threshold"]
+    for kind, value in (("threshold", "threshold_value"), ("prior_centre", "prior_centre_value")):
+        placement = raw.get(kind, "default")
+        if placement not in ("default", "value", "percentile"):
+            raise OptionsError(f"Option '{kind}' must be 'default', 'value' or 'percentile'.")
+        values[kind] = placement
+        if placement != "default":
+            x = raw.get(value)
+            if isinstance(x, bool) or not isinstance(x, (int, float)) or x != x or abs(x) == float("inf"):
+                raise OptionsError(f"Option '{value}' must be a number.")
+            lo, hi = THRESHOLD_PCT_RANGE
+            if placement == "percentile" and not lo <= x <= hi:
+                raise OptionsError(f"Option '{value}' must be a percentile between {lo:g} and {hi:g}.")
+            values[value] = float(x)
+    prior = raw.get("threshold_prior", "informative")
+    if prior not in ("informative", "flat"):
+        raise OptionsError("Option 'threshold_prior' must be 'informative' or 'flat'.")
+    values["threshold_prior"] = prior
+    gamma = raw.get("gamma", DEFAULT_GAMMA)
+    if isinstance(gamma, bool) or not isinstance(gamma, (int, float)) or float(gamma) not in GAMMA_CHOICES:
+        raise OptionsError(f"Option 'gamma' must be one of {', '.join(f'{g:g}' for g in GAMMA_CHOICES)}.")
+    values["gamma"] = float(gamma)
+    return RegimeOptions(**values)
+
 
 def _int_option(raw: dict[str, Any], name: str, default: int, lo: int, hi: int) -> int:
     value = raw.get(name, default)
@@ -149,9 +229,43 @@ def settings_vector(opts: ModelOptions) -> list[float]:
     ]
 
 
+def regimes_settings_vector(opts: ModelOptions) -> list[float]:
+    """The 1x21 settings vector documented in blp_regimes_entry.m."""
+    r = opts.regimes or RegimeOptions()
+    placement = {"default": 0.0, "value": 1.0, "percentile": 2.0}
+    flat = r.threshold_prior == "flat"
+    centre = 0.0 if flat else placement[r.prior_centre]  # the flat prior has no centre
+    return [
+        float(opts.p),
+        float(opts.h_max),
+        float(opts.frequency == "m"),
+        float(opts.trend),
+        float(opts.piger_stockwell),
+        float(opts.leads),
+        float(opts.identification == "normalize"),
+        float(opts.impact_prior),
+        float(SEED),
+        float(BURN_IN),
+        float(KEEP),
+        float(PROGRESS_EVERY),
+        float(r.estimate_threshold),
+        placement[r.threshold],
+        r.threshold_value,
+        float(flat),
+        centre,
+        r.prior_centre_value,
+        r.gamma,
+        float(opts.peak),
+        float(opts.scc_lags),
+    ]
+
+
 def min_observations(opts: ModelOptions, n_resp: int, n_controls: int, n_outliers: int = 0) -> int:
     """Smallest sample length T for which the longest-horizon regression keeps
-    at least 10 residual degrees of freedom."""
+    at least 10 residual degrees of freedom (linear model), or for which the
+    classical comparison of the state-dependent model keeps at least one."""
+    if opts.model == "regimes":
+        return _min_observations_regimes(opts, n_resp, n_controls, n_outliers)
     k = 2 if opts.sign_asymmetry else 1
     per_lag = n_resp + n_controls + (k if opts.leads else 0)
     regressors = k + 1 + int(opts.trend) + n_controls + n_outliers + opts.p * per_lag
@@ -161,6 +275,24 @@ def min_observations(opts: ModelOptions, n_resp: int, n_controls: int, n_outlier
     if opts.identification == "iv":
         regressors += 2 if opts.sign_asymmetry else 1
     return regressors + 10 + lost_observations(opts)
+
+
+def _min_observations_regimes(opts: ModelOptions, n_resp: int, n_controls: int, n_outliers: int) -> int:
+    """Regressors of the classical state-dependent LP (CLP_logistic_smoothing_fcn.m)
+    at h_max: each regime has its own coefficients on the shock, intercept, trend
+    and controls and their lags; the leads and dummies are shared. The Gibbs
+    sampler's start-value regressions may have more regressors than this (they
+    also take lagged shocks), which the code allows: only their coefficients are used."""
+    k = 1
+    per_regime = k + 1 + int(opts.trend) + n_controls
+    if opts.piger_stockwell:
+        per_regime += opts.p * (1 + n_controls) + opts.p * (n_resp - 1)  # own lags differenced, others in levels
+    else:
+        per_regime += opts.p * (n_resp + n_controls + (k if opts.leads else 0))
+    regressors = 2 * per_regime + n_outliers
+    if opts.leads:
+        regressors += k * min(opts.p, opts.h_max)
+    return regressors + 1 + lost_observations(opts)
 
 
 def lost_observations(opts: ModelOptions) -> int:

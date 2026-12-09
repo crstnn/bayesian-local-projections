@@ -110,12 +110,14 @@ class ResultCache:
 # --- Running one estimation -----------------------------------------------------
 
 class Executor(Protocol):
+    """Runs one estimation: (R, S) for the linear model, (R, W, G, S) for the state-dependent one."""
     def __call__(self, inputs: RunInputs, progress: ProgressFn, cancel: threading.Event,
-                 max_seconds: float) -> tuple[np.ndarray, np.ndarray]: ...
+                 max_seconds: float) -> tuple[np.ndarray, ...]: ...
 
 
-def _child(endog, shock, bx, sign_restr, settings, dummies, dummy_eq, lib_path, out: "mp.Queue") -> None:
-    """Child process entry: run the C library, report progress and result."""
+def _child(endog, shock, bx, sign_restr, settings, dummies, dummy_eq, transition, lib_path, out: "mp.Queue") -> None:
+    """Child process entry: run the C library, report progress and result. A
+    transition variable selects the state-dependent model."""
     try:
         from .native import BLPLibrary  # imported here so the parent never loads the C library
 
@@ -128,8 +130,12 @@ def _child(endog, shock, bx, sign_restr, settings, dummies, dummy_eq, lib_path, 
                 out.put(("progress", g, total))
 
         lib = BLPLibrary(lib_path)
-        R, S = lib.run(endog, shock, bx, sign_restr, settings, dummies, dummy_eq, progress=progress)
-        out.put(("result", R, S))
+        if transition is None:
+            outputs = lib.run(endog, shock, bx, sign_restr, settings, dummies, dummy_eq, progress=progress)
+        else:
+            outputs = lib.run_regimes(endog, shock, transition, bx, sign_restr, settings, dummies, dummy_eq,
+                                      progress=progress)
+        out.put(("result", outputs))
     except Exception as exc:  # reported to the user as a failed run
         out.put(("error", f"{type(exc).__name__}: {exc}"))
 
@@ -141,12 +147,12 @@ class ProcessExecutor:
         self.lib_path = lib_path
 
     def __call__(self, inputs: RunInputs, progress: ProgressFn, cancel: threading.Event,
-                 max_seconds: float) -> tuple[np.ndarray, np.ndarray]:
+                 max_seconds: float) -> tuple[np.ndarray, ...]:
         ctx = mp.get_context("spawn")
         out: mp.Queue = ctx.Queue()
         proc = ctx.Process(target=_child, args=(inputs.endog, inputs.shock, inputs.bx, inputs.sign_restr,
-                                                inputs.settings, inputs.dummies, inputs.dummy_eq, self.lib_path,
-                                                out), daemon=True)
+                                                inputs.settings, inputs.dummies, inputs.dummy_eq, inputs.transition,
+                                                self.lib_path, out), daemon=True)
         started = time.monotonic()
         try:
             proc.start()
@@ -169,7 +175,7 @@ class ProcessExecutor:
                 if msg[0] == "progress":
                     progress(msg[1], msg[2])
                 elif msg[0] == "result":
-                    return msg[1], msg[2]
+                    return msg[1]
                 else:
                     log.error("Estimation failed: %s", msg[1])  # details for the operator, not the user
                     raise RunFailure("failed", "The estimation failed. Check the data and options and try again.")
@@ -393,7 +399,7 @@ class Scheduler:
 
         started = self.clock()
         try:
-            R, S = self.executor(job.inputs, progress, job.cancel, self.max_run_seconds)
+            outputs = self.executor(job.inputs, progress, job.cancel, self.max_run_seconds)
         except RunFailure as exc:
             if exc.code == "cancelled":
                 log.info("Run %s stopped after %.0f s: nobody is waiting for it", job.key[:12],
@@ -405,6 +411,6 @@ class Scheduler:
                 self.usage.record(self.clock() - started)
         seconds = self.clock() - started
         self.typical = 0.7 * self.typical + 0.3 * seconds
-        result = build_result(job.inputs, R, S, seconds)
+        result = build_result(job.inputs, outputs, seconds)
         self.cache.put(job.key, result)
         self._finish(job, {"type": "result", "cached": False, "result": result})

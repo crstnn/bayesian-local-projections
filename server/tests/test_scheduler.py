@@ -23,7 +23,7 @@ from tests.test_units import run_payload
 
 @pytest.fixture(autouse=True)
 def fake_results(monkeypatch):
-    monkeypatch.setattr(runner, "build_result", lambda inputs, R, S, seconds: {"h_max": inputs.options.h_max})
+    monkeypatch.setattr(runner, "build_result", lambda inputs, outputs, seconds: {"h_max": inputs.options.h_max})
 
 
 def inputs(h_max=4):

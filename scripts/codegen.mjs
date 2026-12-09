@@ -9,8 +9,8 @@
 //   1. MATLAB (headless): build_codegen('all') generates the MEX and the C in
 //      server/blp_c/generated; check_reference() compares the unchanged run
 //      script with the web tool's entry point (must be identical);
-//      export_fixtures() runs every test case in MATLAB and as MEX and writes
-//      server/tests/fixtures.
+//      export_fixtures() and export_regimes_fixtures() run every test case in
+//      MATLAB and as MEX and write server/tests/fixtures and fixtures_regimes.
 //   2. Compiles the generated C (server/blp_c/build_lib.py).
 //   3. Runs the backend tests against the new C and fixtures.
 //
@@ -76,6 +76,8 @@ const batch = libOnly
       "d = cell2mat(struct2cell(r)); assert(all(d == 0), 'check_reference: the entry point no longer matches the run script (max difference %g)', max(d));",
       'f = export_fixtures();',
       "bad = f([f.max_rel_diff] > 1e-4); assert(isempty(bad), 'export_fixtures: MEX differs from MATLAB in %s', strjoin({bad.name}, ', '));",
+      'g = export_regimes_fixtures();',
+      "bad = g([g.max_rel_diff] > 1e-4); assert(isempty(bad), 'export_regimes_fixtures: MEX differs from MATLAB in %s', strjoin({bad.name}, ', '));",
     ].join(' ');
 
 console.log(`\n=== ${libOnly ? 'MATLAB: generate C' : 'MATLAB: generate C, check against the run script, export test results'}`);
@@ -91,5 +93,5 @@ if (runTests) {
 
 console.log(`
 Done. Commit the MATLAB change first, then the regenerated files:
-  git add server/blp_c/generated server/tests/fixtures
+  git add server/blp_c/generated server/tests/fixtures server/tests/fixtures_regimes
   git commit -m "build(codegen): regenerate C and fixtures"`);

@@ -25,6 +25,9 @@ SOURCES = [
     # blp_estimate.m is the compiled estimation (the web tool's entry point calls it)
     ROOT / "matlab" / "blp_estimate.m",
     ROOT / "matlab" / "blp_defaults.m",
+    # the state-dependent model (blp_regimes_entry.m calls blp_regimes_estimate.m)
+    ROOT / "matlab" / "BLP_gibbs_regimes_core.m",
+    ROOT / "matlab" / "blp_regimes_estimate.m",
     # check_reference.m runs the NZ script against the web tool's entry point
     ROOT / "matlab" / "BLP_Gibbs_linear_NZ_run.m",
     ROOT / "matlab" / "data_NZ.xlsx",
