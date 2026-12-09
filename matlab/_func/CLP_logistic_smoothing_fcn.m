@@ -29,6 +29,7 @@ function [irf_store,se_store,prmtr_point_store] = CLP_logistic_smoothing_fcn(end
 %pmrtr_point_store        vector of point estimates for all regression parameters
 
 if nargin < 17 || isempty(trend), trend = 1; end
+coder.varsize('bh','seh','irf_store','se_store','prmtr_point_store','x_other_lags',[Inf Inf]); %MATLAB Coder: arrays grown in loops (no effect in MATLAB)
 
 T = length(endogenous_variables);
 N = size(endogenous_variables,2); %number of endogenous variables
@@ -157,10 +158,14 @@ if has_dummies(i)
     x=[x,dummies_all(p+1+h:T,dummy_eq(i,:))];
 end
 
-[b,u,~,se] = ols_fcn(y,x);
-
-if neweywest == 1
-    se = neweywest_fcn(x,b,u,h);
+if size(x,1) > size(x,2)
+    [b,u,~,se] = ols_fcn(y,x);
+    if neweywest == 1
+        se = neweywest_fcn(x,b,u,h);
+    end
+else %more regressors than observations: coefficients as in ols_fcn, standard errors undefined (MATLAB Coder: avoids the square root of a negative variance)
+    b = (x'*x)\(x'*y);
+    se = NaN(size(x,2),1);
 end
 
 if has_dummies(i)

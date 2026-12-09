@@ -95,6 +95,8 @@ controls                 = o.controls;
 block_exogenous_controls = o.block_exogenous_controls;
 
 shock_series = shock;
+coder.varsize('shock_series', [Inf 2], [1 1]);
+coder.varsize('norm_sign', [2 1], [1 0]);
 norm_sign = 1; %1 normalizes as a contractionary monetary policy shock
 shock_series_positive = shock_series.*(shock_series>0);
 shock_series_negative = shock_series.*(shock_series<0);
@@ -133,17 +135,15 @@ end
 if threshold_trim < 0 || threshold_trim >= 50
     error('opts.threshold_trim must be between 0 and 50 (percent of observations trimmed at each end, e.g. 10).');
 end
-threshold_lower = o.threshold_lower;
-if isempty(threshold_lower)
+if isempty(o.threshold_lower)
     if threshold_trim == 0, threshold_lower = min(regime_indicator); else, threshold_lower = prctile(regime_indicator,threshold_trim); end
 else
-    threshold_lower = threshold_lower/sigma_indicator; %original units -> standardized
+    threshold_lower = o.threshold_lower(1)/sigma_indicator; %original units -> standardized
 end
-threshold_upper = o.threshold_upper;
-if isempty(threshold_upper)
+if isempty(o.threshold_upper)
     if threshold_trim == 0, threshold_upper = max(regime_indicator); else, threshold_upper = prctile(regime_indicator,100-threshold_trim); end
 else
-    threshold_upper = threshold_upper/sigma_indicator;
+    threshold_upper = o.threshold_upper(1)/sigma_indicator;
 end
 
 estimate_threshold = o.estimate_threshold;
@@ -167,25 +167,25 @@ else
         error('Set only one of opts.threshold_prior_center_pct and opts.threshold_prior_center_value.');
     end
     if ~isempty(o.threshold_prior_center_pct)
-        if o.threshold_prior_center_pct < 10 || o.threshold_prior_center_pct > 90
+        if o.threshold_prior_center_pct(1) < 10 || o.threshold_prior_center_pct(1) > 90
             error('opts.threshold_prior_center_pct must be between 10 and 90 (a percentile, in percent: e.g. 50 for the median).');
         end
-        prior_center = o.threshold_prior_center_pct/100;
+        prior_center = o.threshold_prior_center_pct(1)/100;
     elseif ~isempty(o.threshold_prior_center_value)
-        prior_center = sum(transition_variable(:) < o.threshold_prior_center_value)/T_z; %percentile of this value (original units)
-        if prior_center < 0.1-tol_z || prior_center > 0.9+tol_z
-            error('opts.threshold_prior_center_value (%g) is at the %.1fth percentile of the transition variable; the prior must be centred between the 10th and 90th percentiles.', o.threshold_prior_center_value, 100*prior_center);
+        prior_center = sum(transition_variable(:) < o.threshold_prior_center_value(1))/T_z; %percentile of this value (original units)
+        if prior_center(1) < 0.1-tol_z || prior_center(1) > 0.9+tol_z
+            error('opts.threshold_prior_center_value (%g) is at the %.1fth percentile of the transition variable; the prior must be centred between the 10th and 90th percentiles.', o.threshold_prior_center_value(1), 100*prior_center(1));
         end
     elseif o.beta_center_zero == 1
         prior_center = zero_prctile; %percentile where the transition variable equals 0 (paper's baseline)
     else
         prior_center = a0_beta/(a0_beta+b0_beta); %the median with the default a0_beta = b0_beta = 100
     end
-    if estimate_threshold && (prior_center < 0.1-tol_z || prior_center > 0.9+tol_z)
-        error('The threshold prior must be centred between the 10th and 90th percentiles of the transition variable (here the %.1fth). Choose another centre, or use threshold_prior = ''flat''.', 100*prior_center);
+    if estimate_threshold && (prior_center(1) < 0.1-tol_z || prior_center(1) > 0.9+tol_z)
+        error('The threshold prior must be centred between the 10th and 90th percentiles of the transition variable (here the %.1fth). Choose another centre, or use threshold_prior = ''flat''.', 100*prior_center(1));
     end
     concentration = a0_beta+b0_beta;
-    a0_beta = prior_center*concentration;
+    a0_beta = prior_center(1)*concentration;
     b0_beta = concentration-a0_beta;
 end
 
@@ -197,18 +197,18 @@ if ~isempty(o.threshold_level) && ~isempty(o.threshold_level_pct)
     error('Set only one of opts.threshold_level (a value, original units) and opts.threshold_level_pct (a percentile, percent).');
 end
 if ~isempty(o.threshold_level_pct)
-    if ~estimate_threshold && (o.threshold_level_pct < 10 || o.threshold_level_pct > 90)
+    if ~estimate_threshold && (o.threshold_level_pct(1) < 10 || o.threshold_level_pct(1) > 90)
         error('opts.threshold_level_pct must be between 10 and 90 (percent), so that each regime has at least 10 percent of the observations.');
     end
-    threshold_level = prctile(regime_indicator, o.threshold_level_pct); %e.g., 20 for the business cycle
+    threshold_level = prctile(regime_indicator, o.threshold_level_pct(1)); %e.g., 20 for the business cycle
 elseif ~isempty(o.threshold_level)
-    threshold_level = o.threshold_level/sigma_indicator; %original units -> standardized (0 stays 0)
+    threshold_level = o.threshold_level(1)/sigma_indicator; %original units -> standardized (0 stays 0)
     share_below = sum(regime_indicator < threshold_level)/T_z;
     if ~estimate_threshold && (share_below < 0.1-tol_z || share_below > 0.9+tol_z)
-        error('opts.threshold_level (%g) is at the %.1fth percentile of the transition variable; an imposed threshold must be between the 10th and 90th percentiles.', o.threshold_level, 100*share_below);
+        error('opts.threshold_level (%g) is at the %.1fth percentile of the transition variable; an imposed threshold must be between the 10th and 90th percentiles.', o.threshold_level(1), 100*share_below);
     end
 elseif estimate_threshold && ~isempty(prior_center)
-    threshold_level = prctile(regime_indicator, 100*prior_center); %start at the prior's centre
+    threshold_level = prctile(regime_indicator, 100*prior_center(1)); %start at the prior's centre
 else
     threshold_level = prctile(regime_indicator, 50); %median
 end
@@ -392,9 +392,11 @@ end
 %original units (threshold_grid, threshold_post_density,
 %threshold_prior_density).
 threshold_prior_space = o.threshold_prior_space;
-threshold_grid = []; threshold_grid_p = []; threshold_grid_prctile = [];
-threshold_post_density = []; threshold_prior_density = [];
-threshold_post_density_p = []; threshold_prior_density_p = []; threshold_prior_p = []; threshold_prior_p_density = [];
+threshold_grid = zeros(0,1); threshold_grid_p = zeros(0,1); threshold_grid_prctile = zeros(0,1);
+threshold_post_density = zeros(0,1); threshold_prior_density = zeros(0,1);
+threshold_post_density_p = zeros(0,1); threshold_prior_density_p = zeros(0,1); threshold_prior_p = zeros(0,1); threshold_prior_p_density = zeros(0,1);
+coder.varsize('threshold_grid','threshold_grid_p','threshold_grid_prctile','threshold_post_density','threshold_prior_density', ...
+    'threshold_post_density_p','threshold_prior_density_p','threshold_prior_p','threshold_prior_p_density',[Inf 1],[1 0]); %MATLAB Coder: columns
 threshold_bound_mass = [NaN NaN]; threshold_at_bound = false;
 if estimate_threshold && ~isempty(result.threshold_grid)
     g = result.threshold_grid(:); wdt = result.threshold_grid_width(:); prob = result.threshold_grid_prob(:);
