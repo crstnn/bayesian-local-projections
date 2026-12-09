@@ -1,19 +1,20 @@
 import {
-  Box, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, MenuItem, Paper, Radio, RadioGroup, Stack,
+  Alert, Box, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, MenuItem, Paper, Radio, RadioGroup, Stack,
   TextField, Typography,
 } from '@mui/material';
 import { useState } from 'react';
 import { GAMMA_CHOICES, THRESHOLD_PCT_RANGE } from '../model/options';
 import { percentileOf, thresholdProblems } from '../model/regimes';
-import type { Placement, RegimeOptions } from '../types';
+import type { Frequency, Placement, RegimeOptions } from '../types';
 
 /** Settings of the state-dependent model (shown on the Specification step when
  * a transition variable is chosen). The ones James Morley chose for the web
  * tool; the rest keep the MATLAB code's defaults, listed at the bottom. */
-export default function RegimesPanel({ value, transition, onChange }: {
+export default function RegimesPanel({ value, transition, frequency, onChange }: {
   value: RegimeOptions;
   /** The transition variable over the sample (after its transform) */
   transition: { name: string; values: number[] };
+  frequency: Frequency;
   onChange: (patch: Partial<RegimeOptions>) => void;
 }) {
   const r = value;
@@ -90,7 +91,14 @@ export default function RegimesPanel({ value, transition, onChange }: {
           {GAMMA_CHOICES.map((g) => <MenuItem key={g} value={g}>{g.toFixed(1)}{g === 3 ? ' (paper)' : ''}</MenuItem>)}
         </TextField>
 
-        {problems.map((p) => <Typography key={p} variant="body2" color="error">{p}</Typography>)}
+        {problems.map((p) => <Alert key={p} severity="error">{p}</Alert>)}
+        {frequency === 'm' && r.estimate_threshold && (
+          <Alert severity="info">
+            Estimating the threshold with monthly data is demanding: with 12 lags and a 60-month horizon, only
+            small models (about two responses and 25 years of data) fit the web tool's time and memory limits. A
+            fixed threshold, fewer lags or a shorter horizon make it lighter; the MATLAB code has no limits.
+          </Alert>
+        )}
 
         <Typography variant="body2" color="text.secondary">
           Fixed here, as in the paper: the tightness of the Beta prior (a₀ = b₀ = 100), the 10% trimming at each end

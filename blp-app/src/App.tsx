@@ -141,7 +141,7 @@ export default function App() {
               <SpecificationStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions}
                                  regimes={regimes} />
               {transition && (
-                <RegimesPanel value={effectiveOptions.regimes} transition={transition}
+                <RegimesPanel value={effectiveOptions.regimes} transition={transition} frequency={data.frequency}
                               onChange={(patch) => changeOptions({ regimes: { ...options.regimes, ...patch } })} />
               )}
               <OutlierDates outliers={data.outliers} onChange={(next) => setData({ outliers: next })}
