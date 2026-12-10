@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.0 (2026-12-10)
+
+### Features
+
+- **ui:** start without a proxied variable for your own data (4a574bd)
+
 ## 0.20.2 (2026-12-08)
 
 ### Bug fixes
