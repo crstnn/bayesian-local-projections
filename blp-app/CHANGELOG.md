@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.21.1 (2026-12-10)
+
+### Refactoring
+
+- **ui:** build the data grid's role stripes in a typed helper (c298cbc)
+
+### Build
+
+- **deps:** update dependencies within their ranges (586844c)
+- **deps:** declare the updated versions in package.json (a0c0108)
+
 ## 0.21.0 (2026-12-10)
 
 ### Features
