@@ -292,17 +292,20 @@ What a visitor can send, and why it cannot run anything on the server:
   FRED goes to a fixed URL) and `POST /api/run` (JSON, at most 5 MB).
 * **Runs take numbers, not code.** `/api/run` accepts finite numbers, a few
   whitelisted options and short labels. Everything is validated and bounded
-  (1 to 5 responses, up to 5 controls, at most 2,000 observations, horizon and
-  lags within limits) before the compiled estimation code sees it. Nothing
-  from a request is evaluated, executed, passed to a shell or used as a path.
+  (1 to 4 responses, up to 5 controls, at most 2,000 observations, horizon and
+  lags within limits; for the state-dependent model also the threshold
+  settings, and at most 768 MB of working memory for its threshold sampler)
+  before the compiled estimation code sees it. Nothing from a request is
+  evaluated, executed, passed to a shell or used as a path.
 * **Isolation.** Each estimation runs in its own process, so state from one run
   never reaches another, and a crash ends only that run. The container runs as
   a non-root user, inside Cloud Run's sandbox, with one runtime service account
   that can read only the FRED key and the usage bucket.
 * **Abuse limits.** 30 runs per caller per hour (keyed on the address Google's
   front end records, which callers cannot forge), one run at a time per
-  instance and at most 4 instances, 9 minutes per run (`MAX_RUN_SECONDS`), the
-  usage budget and the spend cap. Failed runs return a generic message;
+  instance and at most 4 instances, 9 minutes per run (`MAX_RUN_SECONDS`; a run
+  whose pace shows it cannot finish in that time is stopped after its first
+  progress reports), the usage budget and the spend cap. Failed runs return a generic message;
   details go only to the server log.
 * **Secrets.** The FRED key is only in Secret Manager (production) and the
   gitignored `server/.env` (local). GitHub holds no Google keys: deploys use

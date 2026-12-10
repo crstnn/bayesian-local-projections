@@ -4,7 +4,9 @@ A web tool for the Bayesian local projections (BLP) of Javed and Morley (2026):
 impulse responses with shape priors and a control for serial correlation in the
 projection errors, with classical LP for comparison. Users enter their own data
 and/or FRED series, choose the specification and priors, and get impulse
-responses, prior simulations and serial-correlation diagnostics.
+responses, prior simulations and serial-correlation diagnostics. With a
+transition variable it estimates the paper's state-dependent model instead:
+responses in two regimes, with the threshold between them estimated or fixed.
 
 Estimation runs the original MATLAB implementation, compiled to C with MATLAB Coder.
 No MATLAB is needed to build or run the site.
@@ -17,7 +19,7 @@ Pages, estimation on Google Cloud Run; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.
 | Path | What |
 |---|---|
 | `matlab/` | Original MATLAB implementation (source of truth). Coder-related edits: `docs/MATLAB_CODER_CHANGES.md` |
-| `codegen-tools/` | Entry point for the web tool, code generation and test-fixture scripts (need MATLAB + MATLAB Coder) |
+| `codegen-tools/` | Entry points for the web tool (linear and state-dependent), code generation and test-fixture scripts (need MATLAB + MATLAB Coder) |
 | `server/blp_c/generated/` | Generated C (committed; regenerate, don't edit) |
 | `server/blp_api/` | Flask API: FRED proxy, data alignment, validation, streamed estimation runs |
 | `server/tests/` | Unit tests and the MATLAB-vs-backend closeness tests, with MATLAB result fixtures |
@@ -78,10 +80,12 @@ variable, or in the usual install folder) and the backend set up as above.
 
 1. Put the new files in `matlab/`. If anything fails to compile,
    see the rules in `docs/MATLAB_CODER_CHANGES.md`. The estimation is in
-   `blp_estimate.m`, which both run scripts and the web tool call, with every
-   default in `blp_defaults.m`, so nothing needs mirroring; only a new setting
-   the web tool should expose needs adding to `codegen-tools/blp_webtool_entry.m`
-   (and to `server/blp_api/options.py` and the web app's Specification step).
+   `blp_estimate.m` (`blp_regimes_estimate.m` for the state-dependent model),
+   which both run scripts and the web tool call, with every default in
+   `blp_defaults.m`, so nothing needs mirroring; only a new setting the web tool
+   should expose needs adding to its entry point in `codegen-tools/`
+   (`blp_webtool_entry.m` or `blp_regimes_entry.m`), to
+   `server/blp_api/options.py` and to the web app's Specification step.
 2. From the top level:
    ```bash
    npm run codegen
@@ -92,12 +96,14 @@ variable, or in the usual install folder) and the backend set up as above.
      stops unless every result is identical;
    * **L1:** runs every test case in MATLAB and as MEX, stops if they disagree,
      and writes the MATLAB results the backend is tested against
-     (`server/tests/fixtures/`);
+     (`server/tests/fixtures/`, and `fixtures_regimes/` for the
+     state-dependent model);
    * compiles the C and runs the backend tests against those results.
 
    `npm run codegen -- --no-tests` skips the last step; `-- --lib-only` only
    regenerates the C. The same steps by hand, in MATLAB from `codegen-tools/`:
-   `build_codegen('all')`, `check_reference()`, `export_fixtures()`.
+   `build_codegen('all')`, `check_reference()`, `export_fixtures()`,
+   `export_regimes_fixtures()`.
 3. Commit the MATLAB change, then the regenerated C and fixtures separately,
    e.g. `build(codegen): regenerate C and fixtures`.
 4. CI fails if the C or the fixtures are older than the MATLAB sources
