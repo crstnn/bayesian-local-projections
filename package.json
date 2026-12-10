@@ -11,9 +11,9 @@
     "check-live": "node scripts/py.mjs scripts/check_live.py"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
-    "concurrently": "^10.0.7",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "concurrently": "^10.1.0",
     "git-cliff": "2.14.2",
     "husky": "^9.1.7"
   }
