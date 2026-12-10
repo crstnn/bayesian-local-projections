@@ -100,15 +100,12 @@ export default function DataStep({ state, setState, setIdentification }: {
   const fileRef = useRef<HTMLInputElement>(null);
   const { frequency, table, specs, proxiedKey, dataset } = state;
 
-  /** New series list. The proxied variable stays while it is still a response;
-   * if it goes, the first response takes over. Choosing "no proxied variable"
-   * is kept as long as some series remain; it can only have been a choice if
-   * there was already a response to pick. */
+  /** New series list. There is no proxied variable until one is chosen (basic
+   * LP, the most common application; the NZ example chooses the OCR), and a
+   * chosen one stays while it is still a response. */
   const setSpecs = (next: SeriesSpec[], extra: Partial<DataState> = {}) => {
     const stillProxied = next.some((s) => s.key === proxiedKey && s.role === 'response');
-    const keepNone = proxiedKey === null && specs.some((s) => s.role === 'response') && next.length > 0;
-    const proxied = stillProxied ? proxiedKey : keepNone ? null : next.find((s) => s.role === 'response')?.key ?? null;
-    setState({ ...extra, specs: next, proxiedKey: proxied });
+    setState({ ...extra, specs: next, proxiedKey: stillProxied ? proxiedKey : null });
     setParseError(null);  // an earlier paste or upload error no longer applies
   };
   const update = (key: string, patch: Partial<SeriesSpec>) => {
@@ -495,8 +492,9 @@ export default function DataStep({ state, setState, setIdentification }: {
             </Stack>
           ) : (
             <Alert severity="info">
-              No proxied variable: only basic (unnormalized) LP is available, without LP-IV or the impact prior.
-              Choose Proxied on one of the responses to enable them.
+              No proxied variable: basic LP, with responses to a one-unit change in the shock series. If the shock
+              proxies for one of the responses (for example a monetary policy shock for the policy rate), choose
+              Proxied on it for unit-normalized responses, LP-IV and the impact prior.
             </Alert>
           )}
         </Collapse>
