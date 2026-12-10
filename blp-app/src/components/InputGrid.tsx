@@ -5,7 +5,7 @@ import PublicIcon from '@mui/icons-material/Public';
 import {
   Box, CircularProgress, IconButton, InputBase, Tooltip, Typography,
 } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import { alpha, type Theme } from '@mui/material/styles';
 import {
   DataGrid, gridFocusCellSelector, useGridApiRef, type GridColDef, type GridValidRowModel,
 } from '@mui/x-data-grid';
@@ -53,6 +53,14 @@ export interface GridActions {
 /** Pasted rows briefly light up. Two identical animations alternate so a
  * second paste over the same rows restarts the highlight. */
 const flashKeyframes = (color: string) => ({ from: { backgroundColor: color }, to: { backgroundColor: 'transparent' } });
+
+/** A stripe in each role's colour along the top of its columns. */
+function roleStripes(t: Theme): Record<string, { boxShadow: string }> {
+  const palette = (t.vars ?? t).palette;
+  return Object.fromEntries((['shock', 'response', 'control'] as const).map((r) => [
+    `& .col-role-${r}`, { boxShadow: `inset 0 3px 0 ${palette[ROLE_COLOR[r].split('.')[0] as 'primary'].main}` },
+  ]));
+}
 const FRED_FIELD = (key: string) => `fred:${key}`;
 
 /** A series' name in its header (its name everywhere else). Click it, or the
@@ -301,9 +309,7 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
       '& .row-fred-only': { color: 'text.secondary', bgcolor: alpha(t.palette.text.primary, 0.07) },
       '& .MuiDataGrid-columnHeader': { px: 1.25 },
       '& .MuiDataGrid-columnHeaderTitleContainerContent': { width: '100%' },
-      ...Object.fromEntries((['shock', 'response', 'control'] as const).map((r) => [
-        `& .col-role-${r}`, { boxShadow: `inset 0 3px 0 ${(t.vars ?? t).palette[ROLE_COLOR[r].split('.')[0] as 'primary'].main}` },
-      ])),
+      ...roleStripes(t),
     })}>
       <DataGrid
         getRowClassName={(params) => {
