@@ -1,0 +1,374 @@
+{
+ "about": "Threshold rules of the state-dependent model, checked by the app (regimes.test.ts) and the server (test_regimes_units.py). problem: text both messages contain, or null when the settings are accepted.",
+ "percentiles": {
+  "about": "prctile(values, p) in MATLAB R2026a",
+  "values": [
+   3,
+   1,
+   4,
+   1.5,
+   9,
+   2.5
+  ],
+  "p": [
+   0,
+   10,
+   25,
+   50,
+   90,
+   100
+  ],
+  "expected": [
+   1,
+   1.05,
+   1.5,
+   2.75,
+   8.5,
+   9
+  ]
+ },
+ "series": {
+  "ramp": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59,
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99
+  ],
+  "indicator": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "cases": [
+  {
+   "name": "estimated with the defaults",
+   "series": "ramp",
+   "regimes": {},
+   "problem": null
+  },
+  {
+   "name": "fixed at a value with exactly 10% below",
+   "series": "ramp",
+   "regimes": {
+    "estimate_threshold": false,
+    "threshold": "value",
+    "threshold_value": 10
+   },
+   "problem": null
+  },
+  {
+   "name": "fixed at a value with exactly 90% below",
+   "series": "ramp",
+   "regimes": {
+    "estimate_threshold": false,
+    "threshold": "value",
+    "threshold_value": 90
+   },
+   "problem": null
+  },
+  {
+   "name": "fixed at a value one observation short of 10%: 0.1 - 1/100 is just above 0.09 in floating point, as in MATLAB",
+   "series": "ramp",
+   "regimes": {
+    "estimate_threshold": false,
+    "threshold": "value",
+    "threshold_value": 9
+   },
+   "problem": "9.0%"
+  },
+  {
+   "name": "fixed at a value with 8% below",
+   "series": "ramp",
+   "regimes": {
+    "estimate_threshold": false,
+    "threshold": "value",
+    "threshold_value": 8
+   },
+   "problem": "8.0%"
+  },
+  {
+   "name": "fixed at a value with 92% below",
+   "series": "ramp",
+   "regimes": {
+    "estimate_threshold": false,
+    "threshold": "value",
+    "threshold_value": 92
+   },
+   "problem": "92.0%"
+  },
+  {
+   "name": "fixed at the 30th percentile",
+   "series": "ramp",
+   "regimes": {
+    "estimate_threshold": false,
+    "threshold": "percentile",
+    "threshold_value": 30
+   },
+   "problem": null
+  },
+  {
+   "name": "fixed at the default median",
+   "series": "ramp",
+   "regimes": {
+    "estimate_threshold": false
+   },
+   "problem": null
+  },
+  {
+   "name": "an indicator cannot have its threshold estimated",
+   "series": "indicator",
+   "regimes": {},
+   "problem": "2 distinct values"
+  },
+  {
+   "name": "an indicator fixed at its median leaves nothing below",
+   "series": "indicator",
+   "regimes": {
+    "estimate_threshold": false
+   },
+   "problem": "0.0%"
+  },
+  {
+   "name": "an indicator fixed at its 80th percentile (the value 1) has the zeros, 60%, below",
+   "series": "indicator",
+   "regimes": {
+    "estimate_threshold": false,
+    "threshold": "percentile",
+    "threshold_value": 80
+   },
+   "problem": null
+  },
+  {
+   "name": "an indicator fixed between its values",
+   "series": "indicator",
+   "regimes": {
+    "estimate_threshold": false,
+    "threshold": "value",
+    "threshold_value": 0.5
+   },
+   "problem": null
+  },
+  {
+   "name": "informative prior centred at a value with 95% below",
+   "series": "ramp",
+   "regimes": {
+    "prior_centre": "value",
+    "prior_centre_value": 95
+   },
+   "problem": "95.0th percentile"
+  },
+  {
+   "name": "the flat prior has no centre to check",
+   "series": "ramp",
+   "regimes": {
+    "threshold_prior": "flat",
+    "prior_centre": "value",
+    "prior_centre_value": 95
+   },
+   "problem": null
+  },
+  {
+   "name": "a starting value for an estimated threshold is not restricted",
+   "series": "ramp",
+   "regimes": {
+    "threshold": "value",
+    "threshold_value": 99
+   },
+   "problem": null
+  }
+ ]
+}
