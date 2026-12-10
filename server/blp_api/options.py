@@ -266,20 +266,33 @@ def regimes_settings_vector(opts: ModelOptions) -> list[float]:
     ]
 
 
+def _core_regressors(opts: ModelOptions, n_resp: int, n_controls: int, lagged_shocks: bool) -> int:
+    """Regressors every LP regression has for one set of coefficients: the
+    shock(s), intercept, trend and controls, and p lags of the responses and
+    controls (with long differences the own lags are differenced and the others
+    in levels: the same number) and, if `lagged_shocks`, of the shock(s)."""
+    k = 2 if opts.sign_asymmetry else 1
+    per_lag = n_resp + n_controls + (k if lagged_shocks else 0)
+    return k + 1 + int(opts.trend) + n_controls + opts.p * per_lag
+
+
 def min_observations(opts: ModelOptions, n_resp: int, n_controls: int, n_outliers: int = 0) -> int:
     """Smallest sample length T for which the longest-horizon regression keeps
     at least 10 residual degrees of freedom (linear model), or for which the
     classical comparison of the state-dependent model keeps at least one."""
-    if opts.model == "regimes":
-        return _min_observations_regimes(opts, n_resp, n_controls, n_outliers)
     k = 2 if opts.sign_asymmetry else 1
-    per_lag = n_resp + n_controls + (k if opts.leads else 0)
-    regressors = k + 1 + int(opts.trend) + n_controls + n_outliers + opts.p * per_lag
+    leads = k * min(opts.p, opts.h_max) if opts.leads else 0
+    if opts.model == "regimes":
+        # CLP_logistic_smoothing_fcn.m: each regime has its own core coefficients; the
+        # leads and dummies are shared. With long differences it leaves out the lagged
+        # shocks. The sampler's start-value regressions have more regressors than this,
+        # which the code allows: only their coefficients are used.
+        per_regime = _core_regressors(opts, n_resp, n_controls, opts.leads and not opts.piger_stockwell)
+        return 2 * per_regime + n_outliers + leads + 1 + lost_observations(opts)
+    regressors = _core_regressors(opts, n_resp, n_controls, opts.leads) + n_outliers + leads
     regressors += min(opts.scc_lags, opts.h_max)  # serial correlation controls (horizon h has min(h, K))
-    if opts.leads:
-        regressors += k * min(opts.p, opts.h_max)
     if opts.identification == "iv":
-        regressors += 2 if opts.sign_asymmetry else 1
+        regressors += k
     return regressors + 10 + lost_observations(opts)
 
 
@@ -291,36 +304,10 @@ def regimes_working_memory_mb(opts: ModelOptions, T: int, n_resp: int, n_control
     r = opts.regimes
     if r is None or not r.estimate_threshold:
         return 0.0
-    k = 1
-    n_x = k + 1 + int(opts.trend) + n_controls  # one regime's regressors in the sampler
-    if opts.piger_stockwell:
-        n_x += opts.p * (1 + n_controls) + opts.p * (n_resp - 1)
-    else:
-        n_x += opts.p * (n_resp + n_controls)
-    if opts.leads:
-        n_x += opts.p * k  # lagged shocks
-    lost = opts.p + int(opts.piger_stockwell)
+    n_x = _core_regressors(opts, n_resp, n_controls, opts.leads)  # one regime's, in the sampler
+    lost = lost_observations(opts) - opts.h_max
     rows = sum(max(T - lost - h, 0) for h in range(opts.h_max + 1))
     return 8 * n_resp * rows * n_x ** 2 / 2 ** 20
-
-
-def _min_observations_regimes(opts: ModelOptions, n_resp: int, n_controls: int, n_outliers: int) -> int:
-    """Regressors of the classical state-dependent LP (CLP_logistic_smoothing_fcn.m)
-    at h_max: each regime has its own coefficients on the shock, intercept, trend
-    and controls and their lags; the leads and dummies are shared. The Gibbs
-    sampler's start-value regressions may have more regressors than this (they
-    also take lagged shocks), which the code allows: only their coefficients are used."""
-    k = 1
-    per_regime = k + 1 + int(opts.trend) + n_controls
-    if opts.piger_stockwell:
-        per_regime += opts.p * (1 + n_controls) + opts.p * (n_resp - 1)  # own lags differenced, others in levels
-    else:
-        per_regime += opts.p * (n_resp + n_controls + (k if opts.leads else 0))
-    regressors = 2 * per_regime + n_outliers
-    if opts.leads:
-        regressors += k * min(opts.p, opts.h_max)
-    return regressors + 1 + lost_observations(opts)
-
 
 def lost_observations(opts: ModelOptions) -> int:
     """Observations at the start of the sample that the longest horizon's

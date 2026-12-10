@@ -38,6 +38,7 @@ def unpack(R: np.ndarray, S: np.ndarray) -> dict[str, Any]:
     orders = [int(o) for o in S[7:10]]  # [1, L+1, L+4] for L lagged previous-horizon disturbances
 
     out = {
+        "model": "linear",
         "l": l,
         "N": N,
         "h_max": h_max,

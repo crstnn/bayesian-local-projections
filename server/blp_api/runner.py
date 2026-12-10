@@ -115,9 +115,10 @@ class Executor(Protocol):
                  max_seconds: float) -> tuple[np.ndarray, ...]: ...
 
 
-def _child(endog, shock, bx, sign_restr, settings, dummies, dummy_eq, transition, lib_path, out: "mp.Queue") -> None:
+def _child(inputs: RunInputs, lib_path: str | None, out: "mp.Queue") -> None:
     """Child process entry: run the C library, report progress and result. A
     transition variable selects the state-dependent model."""
+    i = inputs
     try:
         from .native import BLPLibrary  # imported here so the parent never loads the C library
 
@@ -130,11 +131,12 @@ def _child(endog, shock, bx, sign_restr, settings, dummies, dummy_eq, transition
                 out.put(("progress", g, total))
 
         lib = BLPLibrary(lib_path)
-        if transition is None:
-            outputs = lib.run(endog, shock, bx, sign_restr, settings, dummies, dummy_eq, progress=progress)
+        if i.transition is None:
+            outputs = lib.run(i.endog, i.shock, i.bx, i.sign_restr, i.settings, i.dummies, i.dummy_eq,
+                              progress=progress)
         else:
-            outputs = lib.run_regimes(endog, shock, transition, bx, sign_restr, settings, dummies, dummy_eq,
-                                      progress=progress)
+            outputs = lib.run_regimes(i.endog, i.shock, i.transition, i.bx, i.sign_restr, i.settings, i.dummies,
+                                      i.dummy_eq, progress=progress)
         out.put(("result", outputs))
     except Exception as exc:  # reported to the user as a failed run
         out.put(("error", f"{type(exc).__name__}: {exc}"))
@@ -154,9 +156,7 @@ class ProcessExecutor:
                  max_seconds: float) -> tuple[np.ndarray, ...]:
         ctx = mp.get_context("spawn")
         out: mp.Queue = ctx.Queue()
-        proc = ctx.Process(target=_child, args=(inputs.endog, inputs.shock, inputs.bx, inputs.sign_restr,
-                                                inputs.settings, inputs.dummies, inputs.dummy_eq, inputs.transition,
-                                                self.lib_path, out), daemon=True)
+        proc = ctx.Process(target=_child, args=(inputs, self.lib_path, out), daemon=True)
         started = time.monotonic()
         first: tuple[float, int] | None = None  # time and draw of the first progress report
         try:

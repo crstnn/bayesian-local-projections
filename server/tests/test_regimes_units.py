@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import re
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -129,11 +133,28 @@ def test_the_transition_variable_changes_the_cache_key():
     assert parse_run_request(linear).transition is None
 
 
-def test_matlab_prctile_matches_matlab():
+# The same cases as the app's tests (blp-app/src/model/regimes.test.ts)
+RULES = json.loads((Path(__file__).resolve().parents[2]
+                    / "blp-app/src/model/__fixtures__/threshold_rules.json").read_text(encoding="utf-8"))
+
+
+def test_percentiles_match_matlab():
     from blp_api.run_request import matlab_prctile
-    x = np.array([3.0, 1.0, 4.0, 1.5, 9.0, 2.5])  # prctile(x, [0 10 25 50 90 100]) in MATLAB
-    got = [matlab_prctile(x, p) for p in (0, 10, 25, 50, 90, 100)]
-    assert np.allclose(got, [1.0, 1.05, 1.5, 2.75, 8.5, 9.0])
+    c = RULES["percentiles"]
+    got = [matlab_prctile(np.array(c["values"]), p) for p in c["p"]]
+    assert np.allclose(got, c["expected"], rtol=0, atol=1e-12)
+
+
+@pytest.mark.parametrize("case", RULES["cases"], ids=lambda c: c["name"])
+def test_threshold_rules_shared_with_the_app(case):
+    from blp_api.run_request import _check_threshold_settings
+    opts = parse_options({"model": "regimes", "regimes": case["regimes"]})
+    z = np.array(RULES["series"][case["series"]], dtype=float)
+    if case["problem"] is None:
+        _check_threshold_settings(opts, z, "debt")
+    else:
+        with pytest.raises(RequestError, match=re.escape(case["problem"])):
+            _check_threshold_settings(opts, z, "debt")
 
 
 def test_an_indicator_as_transition_variable_needs_a_fixed_threshold_between_its_values():
