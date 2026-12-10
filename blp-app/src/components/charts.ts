@@ -14,8 +14,9 @@ export interface BandSeries {
 
 /** Traces for one panel: a shaded credible/confidence band plus its center
  * line for each series. Bands are drawn first so lines sit on top. */
-/** 1 → '1st', 2 → '2nd', 3 → '3rd', 11 → '11th', 22 → '22nd'. */
+/** 1 → '1st', 2 → '2nd', 3 → '3rd', 11 → '11th', 22 → '22nd', 12.5 → '12.5th'. */
 export function ordinal(n: number): string {
+  if (!Number.isInteger(n)) return `${n}th`;
   const tens = n % 100;
   const suffix = tens >= 11 && tens <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
   return `${n}${suffix}`;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Dataset, SeriesSpec } from '../types';
+import type { Dataset, RegimeOptions, SeriesSpec } from '../types';
+import rules from './__fixtures__/threshold_rules.json';
 import { defaultOptions, defaultRegimeOptions } from './options';
 import { buildRunPayload } from './payload';
 import { matlabPrctile, percentileOf, thresholdProblems } from './regimes';
@@ -14,38 +15,25 @@ describe('threshold checks', () => {
     expect(percentileOf([], 1)).toBeNull();
   });
 
-  it('keeps a fixed threshold between the 10th and 90th percentiles, with one observation to spare', () => {
-    const fixed = { ...defaultRegimeOptions(), estimate_threshold: false, threshold: 'value' as const };
-    expect(thresholdProblems({ ...fixed, threshold_value: 10 }, z, 'debt')).toEqual([]);
-    expect(thresholdProblems({ ...fixed, threshold_value: 90 }, z, 'debt')).toEqual([]);
-    expect(thresholdProblems({ ...fixed, threshold_value: 8 }, z, 'debt')[0]).toMatch(/8\.0% of the observations of debt/);
-    expect(thresholdProblems({ ...fixed, threshold_value: 92 }, z, 'debt')).toHaveLength(1);
-  });
-
   it('computes percentiles as MATLAB does', () => {
-    // prctile([3 1 4 1.5 9 2.5], [0 10 25 50 90 100]) in MATLAB
-    const got = [0, 10, 25, 50, 90, 100].map((p) => matlabPrctile([3, 1, 4, 1.5, 9, 2.5], p));
-    [1, 1.05, 1.5, 2.75, 8.5, 9].forEach((want, i) => expect(got[i]).toBeCloseTo(want, 12));
+    const { values, p, expected } = rules.percentiles;
+    p.forEach((pct, i) => expect(matlabPrctile(values, pct)).toBeCloseTo(expected[i], 12));
   });
 
-  it('asks for a fixed threshold between the values of an indicator', () => {
-    const indicator = [...Array(60).fill(0), ...Array(40).fill(1)];
-    expect(thresholdProblems(defaultRegimeOptions(), indicator, 'recession')[0]).toMatch(/only 2 distinct values/);
+  // The same cases as the server's tests (server/tests/test_regimes_units.py)
+  it.each(rules.cases)('$name', (c) => {
+    const series = rules.series[c.series as keyof typeof rules.series];
+    const problems = thresholdProblems({ ...defaultRegimeOptions(), ...(c.regimes as Partial<RegimeOptions>) }, series, 'debt');
+    if (c.problem === null) expect(problems).toEqual([]);
+    else expect(problems[0]).toContain(c.problem);
+  });
+
+  it('says how to fix an indicator used as the transition variable', () => {
     const fixed = { ...defaultRegimeOptions(), estimate_threshold: false };
-    expect(thresholdProblems(fixed, indicator, 'recession')[0])
-      .toMatch(/50th percentile of recession \(0\).*0\.0%.*between them/);
-    expect(thresholdProblems({ ...fixed, threshold: 'value', threshold_value: 0.5 }, indicator, 'recession')).toEqual([]);
-  });
-
-  it('checks the prior centre only when the informative prior is used', () => {
-    const centre = { ...defaultRegimeOptions(), prior_centre: 'value' as const, prior_centre_value: 95 };
-    expect(thresholdProblems(centre, z, 'debt')[0]).toMatch(/prior centre/);
-    expect(thresholdProblems({ ...centre, threshold_prior: 'flat' }, z, 'debt')).toEqual([]);
-    // A value as the starting point of an estimated threshold is not restricted
-    expect(thresholdProblems({ ...defaultRegimeOptions(), threshold: 'value', threshold_value: 99 }, z, 'debt')).toEqual([]);
+    expect(thresholdProblems(fixed, rules.series.indicator, 'recession')[0])
+      .toMatch(/50th percentile of recession \(0\).*between them/);
   });
 });
-
 describe('the request for the state-dependent model', () => {
   const spec = (key: string, role: SeriesSpec['role']): SeriesSpec => ({
     key, name: key, role, source: 'upload', fredId: '', column: key, units: '',
