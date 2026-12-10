@@ -8,6 +8,7 @@ import { downloadText, regimeIrfRows, regimeWeightRows, toCsv } from '../model/e
 import { chartTokens } from '../theme';
 import type { RegimesResult } from '../types';
 import { bandTraces, PLOT_CONFIG, panelLayout, type BandSeries } from './charts';
+import ChartGrid from './ChartGrid';
 import { LoadBoundary } from './LoadBoundary';
 import { DrawsInfo } from './OptionControls';
 import Plot from './Plot';
@@ -60,7 +61,7 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
       <ThresholdSummary result={result} fmt={fmt} t={t} />
 
       <Typography variant="h6">Responses in each regime</Typography>
-      <Grid>
+      <ChartGrid>
         {labels.responses.map((name, j) => {
           const series: BandSeries[] = [0, 1].map((g) => ({
             name: `BLP · ${labels.regimes[g]}`, center: result.blp.mean[j][g], lower: result.blp.lower[j][g],
@@ -80,7 +81,7 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
             </Paper>
           );
         })}
-      </Grid>
+      </ChartGrid>
       <Typography variant="body2" color="text.secondary">
         Lines: posterior mean in each regime{showLp ? ' (solid) and classical LP point estimate (dashed)' : ''}.
         Shaded: {pct}% credible interval{showLp ? ' and confidence interval' : ''}. Responses to
@@ -89,7 +90,7 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
       </Typography>
 
       <Typography variant="h6">Difference: {low} minus {high}</Typography>
-      <Grid>
+      <ChartGrid>
         {labels.responses.map((name, j) => (
           <Paper key={name} variant="outlined" sx={{ p: 1 }}>
             <Plot config={PLOT_CONFIG} useResizeHandler style={{ width: '100%' }}
@@ -100,7 +101,7 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
                                            showLegend: false })} />
           </Paper>
         ))}
-      </Grid>
+      </ChartGrid>
       <Typography variant="body2" color="text.secondary">
         Posterior mean of the difference between the regimes' responses, with its {pct}% credible interval: where the
         band excludes zero, the response differs between the regimes.
@@ -194,17 +195,6 @@ function ThresholdSummary({ result, fmt, t }: {
         )}
       </Box>
     </Paper>
-  );
-}
-
-/** A group of charts, as on the linear results page. */
-function Grid({ children }: { children: ReactNode }) {
-  return (
-    <LoadBoundary what="These charts">
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr', xl: '1fr 1fr 1fr' } }}>
-        {children}
-      </Box>
-    </LoadBoundary>
   );
 }
 

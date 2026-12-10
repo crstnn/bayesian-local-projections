@@ -3,7 +3,7 @@ import {
   Alert, Box, Button, Chip, FormControlLabel, LinearProgress, Paper, Stack, Switch, Table, TableBody, TableCell,
   TableRow, Typography, useColorScheme,
 } from '@mui/material';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { runParams, track } from '../analytics';
 import { runEstimation, type RunPayload } from '../api';
 import { downloadText, irfRows, serialCorrelationRows, toCsv } from '../model/exports';
@@ -11,7 +11,7 @@ import { chartTokens } from '../theme';
 import type { BlpResult, RegimesResult } from '../types';
 import RegimesResults from './RegimesResults';
 import { bandTraces, ordinal, PLOT_CONFIG, panelLayout, type BandSeries } from './charts';
-import { LoadBoundary } from './LoadBoundary';
+import ChartGrid from './ChartGrid';
 import { DrawsInfo } from './OptionControls';
 import { FadeIn } from './Motion';
 import Plot from './Plot';
@@ -82,7 +82,7 @@ export default function ResultsStep({ payload }: { payload: RunPayload }) {
   const { result } = status;
   return (
     <FadeIn id="results">
-      {'model' in result && result.model === 'regimes' ? <RegimesResults result={result} /> : <Results result={result as BlpResult} />}
+      {result.model === 'regimes' ? <RegimesResults result={result} /> : <Results result={result} />}
     </FadeIn>
   );
 }
@@ -150,7 +150,7 @@ function Results({ result }: { result: BlpResult }) {
         </Stack>
       </Paper>
 
-      <Grid>
+      <ChartGrid>
         {labels.responses.map((name, j) => {
           const series: BandSeries[] = [];
           for (let s = 0; s < result.l; s++) {
@@ -172,7 +172,7 @@ function Results({ result }: { result: BlpResult }) {
             </Paper>
           );
         })}
-      </Grid>
+      </ChartGrid>
       <Typography variant="body2" color="text.secondary">
         Lines: {opts.prior_only ? 'prior' : 'posterior'} mean{showLp ? ' (solid) and classical LP point estimate (dashed)' : ''}.
         Shaded: {pct}% {bandWord}{showLp ? ' and confidence interval' : ''}. Responses to
@@ -182,7 +182,7 @@ function Results({ result }: { result: BlpResult }) {
       {result.comparison && (
         <>
           <Typography variant="h6">Positive minus negative shock</Typography>
-          <Grid>
+          <ChartGrid>
             {labels.responses.map((name, j) => (
               <Paper key={name} variant="outlined" sx={{ p: 1 }}>
                 <Plot config={PLOT_CONFIG} useResizeHandler style={{ width: '100%' }}
@@ -193,7 +193,7 @@ function Results({ result }: { result: BlpResult }) {
                                                showLegend: false })} />
               </Paper>
             ))}
-          </Grid>
+          </ChartGrid>
         </>
       )}
 
@@ -227,7 +227,7 @@ function SerialCorrelation({ result, x, unit, t }: {
           </Table>
         </Paper>
         {result.serial_correlation.map((sc) => (
-          <Grid key={sc.order}>
+          <ChartGrid key={sc.order}>
             {result.labels.responses.map((name, j) => (
               <Paper key={name} variant="outlined" sx={{ p: 1 }}>
                 <Plot config={PLOT_CONFIG} useResizeHandler style={{ width: '100%' }}
@@ -238,7 +238,7 @@ function SerialCorrelation({ result, x, unit, t }: {
                                                showLegend: false, height: 240 })} />
               </Paper>
             ))}
-          </Grid>
+          </ChartGrid>
         ))}
         <Typography variant="body2" color="text.secondary">
           Posterior means with 95% credible intervals. The {ordinal(next)} order is the lowest that
@@ -248,18 +248,6 @@ function SerialCorrelation({ result, x, unit, t }: {
         </Typography>
       </Stack>
     );
-}
-
-/** A group of charts. If Plotly can't be loaded the group shows one message;
- * the rest of the results, and the CSV files, stay usable. */
-function Grid({ children }: { children: ReactNode }) {
-  return (
-    <LoadBoundary what="These charts">
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr', xl: '1fr 1fr 1fr' } }}>
-        {children}
-      </Box>
-    </LoadBoundary>
-  );
 }
 
 function downloadIrfs(r: BlpResult) {

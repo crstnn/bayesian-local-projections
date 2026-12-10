@@ -4,8 +4,10 @@ import {
 } from '@mui/material';
 import { useState } from 'react';
 import { GAMMA_CHOICES, THRESHOLD_PCT_RANGE } from '../model/options';
-import { percentileOf, thresholdProblems } from '../model/regimes';
+import { matlabPrctile, percentileOf, thresholdProblems } from '../model/regimes';
 import type { Frequency, Placement, RegimeOptions } from '../types';
+import { ordinal } from './charts';
+import { useNumberText } from './useNumberText';
 
 /** Settings of the state-dependent model (shown on the Specification step when
  * a transition variable is chosen). The ones James Morley chose for the web
@@ -136,26 +138,20 @@ function PlacementField({ label, defaultText, values, placement, value, help, on
   onChange: (placement: Placement, value: number) => void;
 }) {
   const [lo, hi] = THRESHOLD_PCT_RANGE;
-  const [text, setText] = useState(String(value));
-  const [shown, setShown] = useState(value);
-  if (value !== shown) {  // changed elsewhere
-    setShown(value);
-    setText(String(value));
-  }
-  const parsed = text.trim() === '' ? NaN : Number(text);
-  const valid = Number.isFinite(parsed) && (placement !== 'percentile' || (parsed >= lo && parsed <= hi));
+  const field = useNumberText(value, (v) => placement !== 'percentile' || (v >= lo && v <= hi),
+                              (v) => onChange(placement, v));
+  const { parsed, valid } = field;
   const at = placement === 'value' && valid ? percentileOf(values, parsed) : null;
   const hint = placement === 'percentile'
-    ? (valid ? `The ${ordinalPct(parsed)} percentile` : `A percentile from ${lo} to ${hi}`)
+    ? (valid ? `The ${ordinalTenth(parsed)} percentile` : `A percentile from ${lo} to ${hi}`)
     : placement === 'value'
       ? (valid ? `At the ${at!.toFixed(1)}th percentile of the sample` : 'A number')
       : help ?? '';
 
   const choose = (p: Placement) => {
     // A sensible starting number for the new kind: 50 for a percentile, the median for a value
-    const start = p === 'percentile' ? 50 : p === 'value' ? round(median(values)) : value;
-    setText(String(start));
-    setShown(start);
+    const start = p === 'percentile' ? 50 : p === 'value' ? Number(matlabPrctile(values, 50).toPrecision(3)) : value;
+    field.show(start);
     onChange(p, start);
   };
   return (
@@ -168,19 +164,10 @@ function PlacementField({ label, defaultText, values, placement, value, help, on
           <MenuItem value="percentile">A percentile</MenuItem>
         </TextField>
         {placement !== 'default' && (
-          <TextField size="small" type="number" label={placement === 'value' ? 'Value' : 'Percentile'} value={text}
-                     error={!valid} sx={{ width: 260 }} helperText={hint}
+          <TextField size="small" type="number" label={placement === 'value' ? 'Value' : 'Percentile'}
+                     value={field.text} error={!valid} sx={{ width: 260 }} helperText={hint}
                      slotProps={{ htmlInput: placement === 'percentile' ? { min: lo, max: hi, step: 1 } : { step: 'any' } }}
-                     onChange={(e) => {
-                       setText(e.target.value);
-                       const v = Number(e.target.value);
-                       if (e.target.value.trim() !== '' && Number.isFinite(v)
-                           && (placement !== 'percentile' || (v >= lo && v <= hi))) {
-                         setShown(v);
-                         onChange(placement, v);
-                       }
-                     }}
-                     onBlur={() => { if (!valid) setText(String(value)); }} />
+                     onChange={(e) => field.onChange(e.target.value)} onBlur={field.onBlur} />
         )}
       </Stack>
       {placement === 'default' && help && <FormHelperText sx={{ ml: 1.5 }}>{help}</FormHelperText>}
@@ -188,26 +175,10 @@ function PlacementField({ label, defaultText, values, placement, value, help, on
   );
 }
 
-function median(values: number[]): number {
-  if (!values.length) return 0;
-  const s = [...values].sort((a, b) => a - b);
-  const m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-}
-
-function round(x: number): number {
-  return Number(x.toPrecision(3));
-}
-
-function ordinalPct(p: number): string {
-  const n = Math.round(p * 10) / 10;
-  if (!Number.isInteger(n)) return `${n}th`;
-  const mod100 = n % 100;
-  const suffix = mod100 >= 11 && mod100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
-  return `${n}${suffix}`;
-}
+/** 12 -> '12th', 12.5 -> '12.5th' */
+const ordinalTenth = (p: number) => ordinal(Math.round(p * 10) / 10);
 
 /** 'at 0' or 'at the 20th percentile', for the advanced setting's label */
 function describePlacement(placement: Placement, value: number): string {
-  return placement === 'percentile' ? `at the ${ordinalPct(value)} percentile` : `at ${value}`;
+  return placement === 'percentile' ? `at the ${ordinalTenth(value)} percentile` : `at ${value}`;
 }

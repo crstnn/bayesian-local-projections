@@ -134,7 +134,8 @@ async function runOnce(payload: RunPayload, onEvent: (e: RunEvent) => void, sign
       buffer = buffer.slice(nl + 1);
       if (!line) continue;
       const event = JSON.parse(line) as RunEvent;
-      if (event.type === 'result') return event.result;
+      // Results stored before the state-dependent model was added carry no model
+      if (event.type === 'result') return { ...event.result, model: event.result.model ?? 'linear' } as BlpResult | RegimesResult;
       if (event.type === 'error') throw new ApiError(event.message);
       onEvent(event);
     }

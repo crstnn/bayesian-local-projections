@@ -61,7 +61,7 @@ describe('runEstimation', () => {
     const events: RunEvent[] = [];
     const run = runEstimation(payload, (e) => events.push(e), new AbortController().signal);
     await vi.runAllTimersAsync();
-    await expect(run).resolves.toEqual({ ok: 1 });
+    await expect(run).resolves.toEqual({ ok: 1, model: 'linear' });  // a result stored without a model is linear
     expect(events).toEqual([
       { type: 'retrying', attempt: 1, of: 4, in_seconds: 5 },
       { type: 'retrying', attempt: 2, of: 4, in_seconds: 15 },
@@ -92,7 +92,7 @@ describe('runEstimation', () => {
       { type: 'result', cached: false, result: { ok: 2 } },
     ])));
     const events: RunEvent[] = [];
-    await expect(runEstimation(payload, (e) => events.push(e), new AbortController().signal)).resolves.toEqual({ ok: 2 });
+    await expect(runEstimation(payload, (e) => events.push(e), new AbortController().signal)).resolves.toEqual({ ok: 2, model: 'linear' });
     expect(events).toEqual([{ type: 'queued', position: 2, wait_seconds: 150 }, { type: 'started', shared: true }]);
   });
 });

@@ -133,6 +133,7 @@ type Bands2 = number[][]; // [variable][horizon]
 type Diagnostic2 = (number | null)[][]; // [variable][horizon]
 
 export interface BlpResult {
+  model: 'linear';
   l: number;
   N: number;
   h_max: number;

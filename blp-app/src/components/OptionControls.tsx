@@ -3,12 +3,13 @@ import {
   Box, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, Link, MenuItem, Paper, Radio, RadioGroup, Stack,
   Switch, TextField, Tooltip, Typography,
 } from '@mui/material';
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import {
   availability, DEFAULT_FLEXIBILITY, DEFAULT_H_MAX, DEFAULT_P, DEFAULT_PEAK, FLEXIBILITY_CHOICES, H_MAX_LIMIT, P_LIMIT,
   SCC_LAGS_LIMIT,
 } from '../model/options';
 import type { Frequency, Identification, ModelOptions } from '../types';
+import { useNumberText } from './useNumberText';
 
 interface Props {
   /** The options in effect (after the gating rules), for display. */
@@ -29,26 +30,12 @@ function WholeNumberField({ label, value, min, max, onCommit, helperText, sx }: 
   label: string; value: number; min: number; max: number; onCommit: (v: number) => void;
   helperText: ReactNode; sx?: object;
 }) {
-  const [text, setText] = useState(String(value));
-  const [shown, setShown] = useState(value);
-  if (value !== shown) {  // changed elsewhere (reset, frequency, another setting)
-    setShown(value);
-    setText(String(value));
-  }
-  const isValid = (t: string) => t.trim() !== '' && Number.isInteger(Number(t)) && Number(t) >= min && Number(t) <= max;
-  const valid = isValid(text);
+  const field = useNumberText(value, (v) => Number.isInteger(v) && v >= min && v <= max, onCommit);
   return (
-    <TextField type="number" size="small" label={label} value={text} sx={sx} error={!valid}
-               onChange={(e) => {
-                 setText(e.target.value);
-                 if (isValid(e.target.value)) {
-                   setShown(Number(e.target.value));
-                   onCommit(Number(e.target.value));
-                 }
-               }}
-               onBlur={() => { if (!valid) setText(String(value)); }}
+    <TextField type="number" size="small" label={label} value={field.text} sx={sx} error={!field.valid}
+               onChange={(e) => field.onChange(e.target.value)} onBlur={field.onBlur}
                slotProps={{ htmlInput: { min, max, step: 1 } }}
-               helperText={valid ? helperText : `A whole number from ${min} to ${max}`} />
+               helperText={field.valid ? helperText : `A whole number from ${min} to ${max}`} />
   );
 }
 
