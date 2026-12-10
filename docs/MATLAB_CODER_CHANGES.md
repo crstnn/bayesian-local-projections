@@ -54,6 +54,43 @@ h_max = 60 on the quarterly NZ data stops with the same error in both.
 | `_func/rndc.m` | `-ln(rand)` → `-log(rand)` | **Bug fix:** `ln` is not a MATLAB function (that branch is only reached when the chi-squared degrees of freedom equal 2). |
 | `BLP_gibbs_linear_core.m`, `_func/CLP_fcn.m`, `_func/CLP_diff_fcn.m` | `if block_exogenous_controls ~= 0` → `if ~isequal(block_exogenous_controls, 0)`, and the same for `if controls ~= 0` | **Bug fix:** `if` on a matrix is true only when every element is nonzero, so a control with a single exact zero was silently dropped. `block_exogenous_controls = 0` and `controls = 0` still mean no controls. |
 
+## The regime-switching code
+
+The web tool's state-dependent model runs `blp_regimes_estimate.m` and
+`BLP_gibbs_regimes_core.m` the same way, as generated C. The edits are of the
+same kinds as for the linear code, and none changes the run script's results:
+`BLP_Gibbs_regimes_NZ_run.m`'s settings and five variations (a fixed threshold
+by value and by percentile, the flat prior, a prior centred on a percentile,
+no smoothing without leads or dummies) give identical output in every field
+before and after.
+
+| File | Change | Why |
+|---|---|---|
+| `BLP_gibbs_regimes_core.m`, `blp_regimes_estimate.m`, `_func/CLP_logistic_smoothing_fcn.m`, `_func/CLP_logistic_smoothing_diff_fcn.m` | `coder.varsize(...)` declarations for arrays that grow in loops, and for the strings `threshold_sampler` and `grid_spacing` | As for the linear code. A string that changes length (`'collapsed'` to `'none'`) needs one too. |
+| `BLP_gibbs_regimes_core.m` | Variables that are only assigned under `if estimate_threshold`, `if collapsed`, `if smoothing == 1` and similar are given a value once before the branch | Coder requires every variable to be defined on every code path. They are always overwritten before use. |
+| `BLP_gibbs_regimes_core.m`, `blp_regimes_estimate.m` | Optional settings that are `[]` when not set (`threshold_level`, `threshold_level_pct`, `threshold_lower`, `threshold_upper`, `threshold_prior_center_pct`, `threshold_prior_center_value`) are tested with `isempty(o.x)` and read as `o.x(1)`, instead of being copied to a variable first; `prior_center` is read as `prior_center(1)` | Coder fixes a variable's size at its first assignment, so a variable that starts as `[]` cannot later hold a number, and it does not treat a value as scalar after an `isempty` check. |
+| `BLP_gibbs_regimes_core.m` | The cell arrays of precomputed matrices are created with `repmat({zeros(0,0)}, h_max+1, N)` (`zeros(0,1)` for column vectors) instead of `cell(h_max+1, N)`; `x_base`, `F0_base` and `F1_base` are created whether or not the threshold is estimated | Coder must be able to see that every cell is filled before it is read, which it cannot for a loop from 0 that writes `{hh+1,ii}`. Created filled, there is nothing to show. The loop overwrites every cell as before. |
+| `BLP_gibbs_regimes_core.m` | The `else` branch that sets `out.threshold_grid*` assigns the fields in the same order as the `if` branch, with `zeros(0,1)` instead of `[]` | Coder requires a struct's fields to be assigned in the same order and type on every path. `isempty` is still true. |
+| `blp_regimes_estimate.m` | The threshold grid outputs start as `zeros(0,1)` instead of `[]` | So `min` and `max` of them are scalars for Coder. `isempty` is still true when the threshold is fixed. |
+| `BLP_gibbs_regimes_core.m` | `threshold_grid(sel)` → `threshold_grid(sel(1))` | `find(..., 1)` can be empty as far as Coder knows; the line above already handles that case. |
+| `BLP_gibbs_regimes_core.m` | Progress block wrapped in `if ~coder.target('MATLAB') coder.ceval(...) else <unchanged> end` | The web tool's progress bar, as in the linear core. |
+| `_func/GEN_BETA.m` | `P0 = zeros(n)` before `if use_fusion` | Defined on every path for Coder. Only used with the regime-difference prior, which overwrites it. Shared with the linear code, whose results are unchanged. |
+| `_func/CLP_logistic_smoothing_fcn.m`, `_func/CLP_logistic_smoothing_diff_fcn.m` | When a regression has at least as many regressors as observations, the coefficients are computed as in `ols_fcn.m` and the standard errors are set to `NaN` | With the NZ settings the start-value regressions at the longest horizons have 80 to 82 regressors and 78 to 81 observations. The residual variance is then negative and its square root complex: MATLAB carries on (only the coefficients are used, as start values), but generated code stops. The coefficients are unchanged. |
+
+Two things noticed along the way, left as they are:
+
+* `CLP_logistic_smoothing_fcn.m` leaves out the lagged shocks with `ps = 1`,
+  unlike `CLP_logistic_smoothing_diff_fcn.m`, the sampler and the linear
+  `CLP_fcn.m`. With `smoothing = 0`, `ps = 1` and `leads = 1` the start values
+  then have a different length from what the sampler expects, and the run stops
+  in `GEN_SIG.m`. The web tool always uses the shape prior, so it does not reach
+  this.
+* `U_xb` is filled for every horizon but read only for the horizons in
+  `threshold_loglik_horizons` (0 by default). Filling only those would divide
+  its memory by `h_max + 1` (81 MB for the NZ settings; 0.8 GB for 360 months
+  with two responses and one control). The web tool refuses models that would
+  need more than 768 MB there.
+
 ## Older copies removed
 
 | File | Why it could go |
