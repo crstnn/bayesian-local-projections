@@ -11,7 +11,7 @@ import {
 } from '@mui/x-data-grid';
 import { memo, useEffect, useMemo, useRef, useState, type ClipboardEvent, type ReactNode } from 'react';
 import type { Table } from '../model/csv';
-import { changedRows, DATE_FIELD, hasDateColumn, NEW_COLUMN, pasteIntoTable, setCell, type Anchor } from '../model/gridPaste';
+import { changedRows, DATE_FIELD, hasDateColumn, NEW_COLUMN, pasteIntoTable, setCell, splitClipboard, type Anchor } from '../model/gridPaste';
 import {
   addedColumnIndex, dateOf, fredOnlyRanges, fredValue, gridRows, tableRowOf, type FredColumn,
 } from '../model/gridRows';
@@ -244,8 +244,11 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
     const text = e.clipboardData.getData('text/plain');
     if (!text) return;
     const focus = table || fred.length ? gridFocusCellSelector(apiRef) : null;
-    // Let a cell that is being edited receive the text like any input.
-    if (focus && apiRef.current?.getCellMode(focus.id, focus.field) === 'edit') return;
+    if (focus && apiRef.current?.getCellMode(focus.id, focus.field) === 'edit') {
+      // A single value goes into the cell being edited like any input; several cells fill the grid from it.
+      if (splitClipboard(text).flat().length < 2) return;
+      apiRef.current.stopCellEditMode({ id: focus.id, field: focus.field, ignoreModifications: true });
+    }
     e.preventDefault();
     try {
       // With only FRED series so far, values without dates of their own take FRED's dates.
@@ -329,6 +332,8 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
           return flash.rows.has(row) ? `row-flash-${flash.generation % 2}` : '';
         }}
         isCellEditable={(params) => tableRowOf(params.id) !== null && !params.field.startsWith('fred:')}
+        // Ctrl+V on a selected cell pastes into the grid (onPaste) instead of opening the cell for editing
+        onCellEditStart={(params, event) => { if (params.reason === 'pasteKeyDown') event.defaultMuiPrevented = true; }}
         apiRef={apiRef}
         rows={rows}
         columns={columns}
