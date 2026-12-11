@@ -26,7 +26,7 @@ args = {coder.typeof(0, [Inf 5], [1 1]), ...  % endog
         coder.typeof(0, [Inf 1], [1 0]), ...  % shock
         coder.typeof(0, [Inf 5], [1 1]), ...  % bx
         coder.typeof(0, [5 1],   [1 0]), ...  % sign_restr
-        zeros(1, 19), ...                     % settings
+        zeros(1, 20), ...                     % settings
         coder.typeof(0, [Inf 12], [1 1]), ... % dummies
         coder.typeof(0, [5 12],  [1 1])};     % dummy_eq
 

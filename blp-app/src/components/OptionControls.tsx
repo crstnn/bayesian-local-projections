@@ -4,7 +4,10 @@ import {
   Switch, TextField, Tooltip, Typography,
 } from '@mui/material';
 import { useState, type ReactNode } from 'react';
-import { availability, DEFAULT_H_MAX, DEFAULT_P, DEFAULT_PEAK, H_MAX_LIMIT, P_LIMIT, SCC_LAGS_LIMIT } from '../model/options';
+import {
+  availability, DEFAULT_FLEXIBILITY, DEFAULT_H_MAX, DEFAULT_P, DEFAULT_PEAK, FLEXIBILITY_CHOICES, H_MAX_LIMIT, P_LIMIT,
+  SCC_LAGS_LIMIT,
+} from '../model/options';
 import type { Frequency, Identification, ModelOptions } from '../types';
 
 interface Props {
@@ -150,7 +153,7 @@ export function PriorsStep({ options, frequency, onChange }: Props) {
               The benchmark informative prior: smooth impulse responses that shrink towards zero in the long run.
             </FormHelperText>
             <Collapse in={options.prior === 'shape'}>
-              <WholeNumberField label={`Peak horizon (${unit})`} value={options.peak} min={1} max={options.h_max}
+              <WholeNumberField label={`Peak horizon (${unit})`} value={options.peak} min={0} max={options.h_max}
                                 onCommit={(v) => set({ peak: v })} sx={{ ml: 4, mt: 2, mb: 1, width: 200 }}
                                 helperText={options.peak === defaultPeak
                            ? `As in the paper (${defaultPeak} ${unit})`
@@ -158,7 +161,19 @@ export function PriorsStep({ options, frequency, onChange }: Props) {
                                onClick={() => set({ peak: defaultPeak })}>reset</Link></>} />
               <FormHelperText sx={{ ml: 4, mb: 1, maxWidth: 560 }}>
                 Where the prior expects the response to be largest: it pulls towards growth up to this horizon
-                and decay after it.
+                and decay after it. With 0 it expects the largest response on impact.
+              </FormHelperText>
+              <TextField select size="small" label="Flexibility hyperparameter" value={options.flexibility}
+                         onChange={(e) => set({ flexibility: Number(e.target.value) })}
+                         sx={{ ml: 4, mt: 2, mb: 1, width: 200 }}
+                         helperText={options.flexibility === DEFAULT_FLEXIBILITY
+                           ? `As in the paper (${DEFAULT_FLEXIBILITY})`
+                           : <>Paper: {DEFAULT_FLEXIBILITY} · <Link component="button" type="button"
+                               onClick={() => set({ flexibility: DEFAULT_FLEXIBILITY })}>reset</Link></>}>
+                {FLEXIBILITY_CHOICES.map((v) => <MenuItem key={v} value={v}>{v}</MenuItem>)}
+              </TextField>
+              <FormHelperText sx={{ ml: 4, mb: 1, maxWidth: 560 }}>
+                How far the response may move from one horizon to the next: a larger value smooths less.
               </FormHelperText>
             </Collapse>
             <FormControlLabel value="uninformative" control={<Radio />} label="Uninformative" />

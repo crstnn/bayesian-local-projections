@@ -26,6 +26,9 @@ P_LIMIT = {"q": 4, "m": 12}
 SCC_LAGS_LIMIT = {"q": 9, "m": 24}
 # Shape-prior peak horizon: the paper's values (run script), in periods
 DEFAULT_PEAK = {"q": 6, "m": 18}
+# Shape-prior flexibility hyperparameter (lambda_smooth): a larger value smooths less
+FLEXIBILITY_CHOICES = [2, 4, 8, 12]
+DEFAULT_FLEXIBILITY = 8
 
 Identification = Literal["raw", "normalize", "iv"]
 Prior = Literal["shape", "uninformative"]
@@ -42,6 +45,7 @@ class ModelOptions:
     scc_lags: int = 1
     h_max: int = 20
     peak: int = 6
+    flexibility: int = DEFAULT_FLEXIBILITY
     trend: bool = True
     piger_stockwell: bool = False
     leads: bool = True
@@ -85,7 +89,11 @@ def parse_options(raw: dict[str, Any] | None) -> ModelOptions:
     values["p"] = _int_option(raw, "p", DEFAULT_P[frequency], 1, P_LIMIT[frequency])
     values["h_max"] = _int_option(raw, "h_max", DEFAULT_H_MAX[frequency], 1, H_MAX_LIMIT[frequency])
     values["scc_lags"] = _int_option(raw, "scc_lags", 1, 1, SCC_LAGS_LIMIT[frequency])
-    values["peak"] = _int_option(raw, "peak", min(DEFAULT_PEAK[frequency], values["h_max"]), 1, values["h_max"])
+    values["peak"] = _int_option(raw, "peak", min(DEFAULT_PEAK[frequency], values["h_max"]), 0, values["h_max"])
+    flexibility = raw.get("flexibility", DEFAULT_FLEXIBILITY)
+    if isinstance(flexibility, bool) or flexibility not in FLEXIBILITY_CHOICES:
+        raise OptionsError("Option 'flexibility' must be one of " + ", ".join(map(str, FLEXIBILITY_CHOICES)) + ".")
+    values["flexibility"] = int(flexibility)
 
     identification = raw.get("identification", "raw")
     if identification not in ("raw", "normalize", "iv"):
@@ -116,7 +124,7 @@ def _int_option(raw: dict[str, Any], name: str, default: int, lo: int, hi: int) 
 
 
 def settings_vector(opts: ModelOptions) -> list[float]:
-    """The 1x19 settings vector documented in blp_webtool_entry.m."""
+    """The 1x20 settings vector documented in blp_webtool_entry.m."""
     return [
         float(opts.p),
         float(opts.h_max),
@@ -137,6 +145,7 @@ def settings_vector(opts: ModelOptions) -> list[float]:
         float(PROGRESS_EVERY),
         float(opts.peak),
         float(opts.scc_lags),
+        float(opts.flexibility),
     ]
 
 

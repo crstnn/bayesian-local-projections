@@ -15,6 +15,9 @@ export const P_LIMIT: Record<Frequency, number> = { q: 4, m: 12 };
 export const SCC_LAGS_LIMIT: Record<Frequency, number> = { q: 9, m: 24 };
 /** Shape-prior peak horizon from the paper: 6 quarters, 18 months. */
 export const DEFAULT_PEAK: Record<Frequency, number> = { q: 6, m: 18 };
+/** Shape-prior flexibility hyperparameter (lambda_smooth in the MATLAB code). */
+export const FLEXIBILITY_CHOICES = [2, 4, 8, 12];
+export const DEFAULT_FLEXIBILITY = 8;
 
 /** Defaults of the MATLAB code (blp_defaults.m; see server/blp_api/options.py). */
 export function defaultOptions(frequency: Frequency): ModelOptions {
@@ -23,6 +26,7 @@ export function defaultOptions(frequency: Frequency): ModelOptions {
     scc_lags: 1,
     h_max: DEFAULT_H_MAX[frequency],
     peak: DEFAULT_PEAK[frequency],
+    flexibility: DEFAULT_FLEXIBILITY,
     trend: true,
     piger_stockwell: false,
     leads: true,
@@ -61,6 +65,6 @@ export function applyGating(opts: ModelOptions): ModelOptions {
   const avail = availability(next);
   if (avail.identification[next.identification]) next.identification = 'raw';
   if (avail.impactPrior) next.impact_prior = false;
-  next.peak = Math.min(Math.max(next.peak, 1), next.h_max); // the peak must lie within the horizon
+  next.peak = Math.min(Math.max(next.peak, 0), next.h_max); // the peak must lie within the horizon
   return next;
 }
