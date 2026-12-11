@@ -1,9 +1,24 @@
 import { detectDecimalMark, isHeaderRow, isText, parseNumber, parseTable, splitRows, type Table } from './csv';
+import { tablePeriod } from './gridRows';
+import type { Frequency } from '../types';
 
 /** Grid field of the date column (data columns use their header as field). */
 export const DATE_FIELD = '__date';
 
+/** Anchor field for a paste that goes into new columns at the right. */
+export const NEW_COLUMN = '__new';
+
 export interface Anchor { row: number; field: string }
+
+/** Whether pasted text brings its own dates: two or more columns, the first
+ * one a date (a plain number only when it reads as a year, like 2000.25). */
+export function hasDateColumn(text: string, frequency: Frequency): boolean {
+  const last = splitClipboard(text).filter((r) => r.some((c) => c !== '')).at(-1);
+  if (!last || last.length < 2 || !last[0].trim()) return false;
+  const n = Number(last[0]);
+  if (Number.isFinite(n)) return n >= 1000 && n < 3000;
+  return tablePeriod(last[0], frequency) !== null;
+}
 
 /** Split clipboard text from a spreadsheet (tab-separated) or a CSV, from any
  * OS or app: every line ending, a leading byte-order mark and a final newline
@@ -25,25 +40,27 @@ export function startsWithHeader(rows: string[][], fromDateColumn: boolean): boo
 /** Apply a paste. Into an empty grid it becomes the table (with or without a
  * header row). Into a table it fills cells from the selected cell, adding rows
  * as needed and new columns for cells past the last one; it never replaces the
- * table (Clear all data does that). */
-export function pasteIntoTable(table: Table | null, text: string, anchor: Anchor | null): Table {
+ * table (Clear all data does that). `taken` holds names new columns can't use
+ * (FRED series). */
+export function pasteIntoTable(table: Table | null, text: string, anchor: Anchor | null, taken: string[] = []): Table {
   if (!table) return parseTable(text);
   const rows = splitClipboard(text);
   if (!rows.length) return table;
   if (!anchor) throw new Error('Click the cell to paste into first. To start over with new data, use Clear all data.');
   // A header copied with the cells (e.g. a column with its name) isn't data: skip it
-  if (startsWithHeader(rows, anchor.field === DATE_FIELD)) rows.shift();
+  const header = startsWithHeader(rows, anchor.field === DATE_FIELD) ? rows.shift() : undefined;
   if (!rows.length) return table;
 
   const names = [...table.names];
-  const first = [DATE_FIELD, ...names].indexOf(anchor.field);
+  const first = anchor.field === NEW_COLUMN ? names.length + 1 : [DATE_FIELD, ...names].indexOf(anchor.field);
   if (first < 0) return table;
   const columns = Object.fromEntries(names.map((k) => [k, [...table.columns[k]]]));
   // Cells past the last column go into new columns, named like "Add series → Empty column".
   const width = Math.max(...rows.map((r) => r.length));
   for (let j = names.length + 1; j < first + width; j += 1) {
-    let name = 'New series';
-    for (let i = 2; name in columns; i += 1) name = `New series ${i}`;
+    const base = header?.[j - first]?.trim() || 'New series';  // a copied header names its new column
+    let name = base;
+    for (let i = 2; name in columns || taken.includes(name); i += 1) name = `${base} ${i}`;
     names.push(name);
     columns[name] = table.dates.map(() => null);
   }

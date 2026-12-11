@@ -11,7 +11,7 @@ import {
 } from '@mui/x-data-grid';
 import { memo, useEffect, useMemo, useRef, useState, type ClipboardEvent, type ReactNode } from 'react';
 import type { Table } from '../model/csv';
-import { changedRows, DATE_FIELD, pasteIntoTable, setCell } from '../model/gridPaste';
+import { changedRows, DATE_FIELD, hasDateColumn, NEW_COLUMN, pasteIntoTable, setCell, type Anchor } from '../model/gridPaste';
 import {
   addedColumnIndex, dateOf, fredOnlyRanges, fredValue, gridRows, tableRowOf, type FredColumn,
 } from '../model/gridRows';
@@ -243,17 +243,28 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
   const onPaste = (e: ClipboardEvent) => {
     const text = e.clipboardData.getData('text/plain');
     if (!text) return;
-    const focus = table ? gridFocusCellSelector(apiRef) : null;
+    const focus = table || fred.length ? gridFocusCellSelector(apiRef) : null;
     // Let a cell that is being edited receive the text like any input.
     if (focus && apiRef.current?.getCellMode(focus.id, focus.field) === 'edit') return;
     e.preventDefault();
-    const row = focus ? tableRowOf(focus.id) : null;
-    if (focus && (row === null || focus.field.startsWith('fred:'))) {
-      actions.onError('Paste into your own rows and columns: the grey cells come from FRED.');
-      return;
-    }
     try {
-      const next = pasteIntoTable(table, text, focus && row !== null ? { row, field: focus.field } : null);
+      // With only FRED series so far, values without dates of their own take FRED's dates.
+      const ownDates = !table && fred.length > 0 && !hasDateColumn(text, frequency);
+      const base: Table | null = ownDates
+        ? { dateColumn: 'date', dates: layout.map((r) => r.date), names: [], columns: {} } : table;
+      const row = !focus ? null : ownDates ? layout.findIndex((r) => r.id === focus.id) : tableRowOf(focus.id);
+      if (base && focus && (row === null || row < 0)) {
+        actions.onError('Paste into a row of your own table: the shaded rows only have FRED data.');
+        return;
+      }
+      if (ownDates && !focus) {
+        actions.onError('Click the cell where the first value goes, then paste.');
+        return;
+      }
+      // From a FRED column (read-only) the values go into new columns of your own.
+      const anchor: Anchor | null = focus && row !== null
+        ? { row, field: ownDates || focus.field.startsWith('fred:') ? NEW_COLUMN : focus.field } : null;
+      const next = pasteIntoTable(base, text, anchor, fred.map((f) => f.name));
       actions.onTableChange(next);
       actions.onError(null);
       // A first paste fades the whole grid in, so only later pastes highlight rows.
