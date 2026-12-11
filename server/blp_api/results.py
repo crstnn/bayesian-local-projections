@@ -71,7 +71,7 @@ def _nan_to_none(a: np.ndarray) -> list:
 
 def unpack_regimes(R: np.ndarray, W: np.ndarray, G: np.ndarray, S: np.ndarray) -> dict[str, Any]:
     """Split the state-dependent model's outputs (layout in
-    matlab-codegen/blp_regimes_entry.m). IRF arrays are
+    codegen-tools/blp_regimes_entry.m). IRF arrays are
     [variable][regime][horizon], regime 0 (low transition variable) first;
     the regime differences (regime 0 minus regime 1) are [variable][horizon].
     NaN (e.g. classical LP standard errors when a regression has no degrees

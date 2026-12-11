@@ -236,7 +236,7 @@ def settings_vector(opts: ModelOptions) -> list[float]:
 
 
 def regimes_settings_vector(opts: ModelOptions) -> list[float]:
-    """The 1x21 settings vector documented in blp_regimes_entry.m."""
+    """The 1x22 settings vector documented in blp_regimes_entry.m."""
     r = opts.regimes or RegimeOptions()
     placement = {"default": 0.0, "value": 1.0, "percentile": 2.0}
     flat = r.threshold_prior == "flat"
@@ -263,6 +263,7 @@ def regimes_settings_vector(opts: ModelOptions) -> list[float]:
         r.gamma,
         float(opts.peak),
         float(opts.scc_lags),
+        float(opts.flexibility),
     ]
 
 
