@@ -14,6 +14,7 @@ describe('options gating', () => {
   it('keeps the peak horizon within the maximum horizon', () => {
     expect(applyGating({ ...defaultOptions('q'), h_max: 4 }).peak).toBe(4);
     expect(applyGating({ ...defaultOptions('q'), peak: 3 }).peak).toBe(3);
+    expect(applyGating({ ...defaultOptions('q'), peak: 0 }).peak).toBe(0);
   });
 
   it('leaves the chosen options alone, so a short horizon on the way does not lose the peak', () => {

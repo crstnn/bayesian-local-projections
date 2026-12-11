@@ -4,7 +4,7 @@ C signature (server/blp_c/generated/blp_webtool_entry.h):
 
     void blp_webtool_entry(const emxArray_real_T *endog, const emxArray_real_T *shock,
                            const emxArray_real_T *bx, const double sign_restr_data[],
-                           const int sign_restr_size[1], const double settings[19],
+                           const int sign_restr_size[1], const double settings[20],
                            const emxArray_real_T *dummies, const double dummy_eq_data[],
                            const int dummy_eq_size[2], emxArray_real_T *R, double S[10]);
 
@@ -26,7 +26,7 @@ from typing import Callable
 
 import numpy as np
 
-N_SETTINGS = 19
+N_SETTINGS = 20
 N_SUMMARY = 10
 MAX_SIGN = 5
 MAX_DUMMIES = 12

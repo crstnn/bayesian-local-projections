@@ -14,7 +14,7 @@ function [R, S] = blp_webtool_entry(endog, shock, bx, sign_restr, settings, dumm
 %     shock      T x 1   shock / proxy series
 %     bx         T x nbx block exogenous controls (0 <= nbx <= 5)
 %     sign_restr N x 1   impact sign restriction per response (+1, -1, 0)
-%     settings   1 x 19  see the SETTINGS table below
+%     settings   1 x 20  see the SETTINGS table below
 %     dummies    T x d   one impulse dummy per outlier date (0 <= d <= 12)
 %     dummy_eq   N x d   1 where a dummy enters a response's equation, else 0
 %
@@ -29,9 +29,10 @@ function [R, S] = blp_webtool_entry(endog, shock, bx, sign_restr, settings, dumm
 %     1 p | 2 h_max | 3 monthly | 4 proxy_first | 5 trend | 6 ps_ld
 %     7 leads | 8 sign_asymmetry | 9 normalize | 10 iv | 11 smoothing
 %     12 impact_prior | 13 prior_only | 14 seed | 15 N0 | 16 MM
-%     17 progress_every | 18 peak (shape-prior peak horizon; 0 = the
-%     default for the frequency: 6 quarters or 18 months) | 19 scc_lags
+%     17 progress_every | 18 peak (shape-prior peak horizon; negative =
+%     the default for the frequency: 6 quarters or 18 months) | 19 scc_lags
 %     (number of lagged previous-horizon disturbances, K in the paper)
+%     20 lambda_smooth (shape-prior flexibility hyperparameter)
 %
 %   RESULT LAYOUT (column blocks of R, in order; w = l*N)
 %     LP point, LP lower, LP upper                       3 blocks of width w
@@ -66,11 +67,12 @@ opts.N0 = settings(15);
 opts.MM = settings(16);
 opts.print_every = settings(17);
 opts.scc_lags = settings(19);
+opts.lambda_smooth = settings(20);
 opts.verbose = false;
 opts.show_progress = true;           % progress reaches the web tool via coder.ceval
 % (Fields are only written here, never read: MATLAB Coder fixes a struct's
 % fields once one is read)
-if settings(18) > 0
+if settings(18) >= 0
     opts.peak = settings(18);        % user-chosen peak horizon
 elseif settings(3) ~= 0
     opts.peak = 18;                  % the monthly default in blp_defaults.m

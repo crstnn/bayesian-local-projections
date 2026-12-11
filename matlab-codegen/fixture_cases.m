@@ -10,9 +10,9 @@ function cases = fixture_cases()
 
 % settings: p h_max monthly proxy_first trend ps_ld leads sign_asym normalize
 %           iv smoothing impact_prior prior_only seed N0 MM progress_every peak
-%           scc_lags
+%           scc_lags lambda_smooth
 % 25 burn-in and 475 retained draws, as in the run scripts and the web tool.
-base = [4 20 0 1 1 0 1 0 0 0 1 1 0 9999 25 475 50 0 1];
+base = [4 20 0 1 1 0 1 0 0 0 1 1 0 9999 25 475 50 -1 1 8];
 fast = base;
 
 cases = struct('name', {}, 'data', {}, 'settings', {}, 'sign_restr', {}, ...
@@ -31,6 +31,9 @@ cases(end+1) = mk('nz_sign_asymmetry', set(fast, 8, 1));
 cases(end+1) = mk('nz_sign_asymmetry_iv', set(set(fast, 8, 1), 10, 1));
 cases(end+1) = mk('nz_uninformative', set(fast, 11, 0));
 cases(end+1) = mk('nz_peak_3', set(fast, 18, 3));
+cases(end+1) = mk('nz_peak_0', set(fast, 18, 0));
+cases(end+1) = mk('nz_lambda_smooth_2', set(fast, 20, 2));
+cases(end+1) = mk('nz_lambda_smooth_12', set(fast, 20, 12));
 cases(end+1) = mk('nz_scc_lags_4', set(fast, 19, 4));
 cases(end+1) = mk('nz_scc_lags_10', set(fast, 19, 10));
 cases(end+1) = mk('nz_iv_scc_lags_3', set(set(fast, 10, 1), 19, 3));

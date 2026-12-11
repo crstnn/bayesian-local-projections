@@ -47,8 +47,10 @@ export interface ModelOptions {
    * (K in the paper); horizon h uses min(h, K) */
   scc_lags: number;
   h_max: number;
-  /** Shape-prior peak horizon, in periods (1 to h_max) */
+  /** Shape-prior peak horizon, in periods (0 to h_max) */
   peak: number;
+  /** Shape-prior flexibility hyperparameter (lambda_smooth): a larger value smooths less */
+  flexibility: number;
   trend: boolean;
   piger_stockwell: boolean;
   leads: boolean;

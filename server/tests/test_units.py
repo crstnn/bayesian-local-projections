@@ -49,6 +49,7 @@ def test_defaults_follow_specification():
 def test_default_peak_stays_within_the_horizon():
     assert parse_options({"h_max": 4}).peak == 4
     assert parse_options({"h_max": 4, "peak": 2}).peak == 2
+    assert parse_options({"peak": 0}).peak == 0
 
 
 @pytest.mark.parametrize("raw,match", [
@@ -56,8 +57,9 @@ def test_default_peak_stays_within_the_horizon():
     ({"proxied": False}, "impact prior"),
     ({"identification": "iv", "piger_stockwell": True}, "Piger-Stockwell"),
     ({"h_max": 41}, "between 1 and 40"),
-    ({"h_max": 10, "peak": 11}, "'peak' must be a whole number between 1 and 10"),
-    ({"peak": 0}, "'peak'"),
+    ({"h_max": 10, "peak": 11}, "'peak' must be a whole number between 0 and 10"),
+    ({"peak": -1}, "'peak'"),
+    ({"flexibility": 6}, "'flexibility' must be one of 2, 4, 8, 12"),
     ({"p": 5}, "'p' must be a whole number between 1 and 4"),
     ({"frequency": "m", "p": 13}, "between 1 and 12"),
     ({"scc_lags": 10}, "'scc_lags' must be a whole number between 1 and 9"),
@@ -71,9 +73,10 @@ def test_gating_rules(raw, match):
 
 def test_settings_vector_layout():
     s = settings_vector(parse_options({"identification": "iv", "prior": "uninformative"}))
-    assert len(s) == 19 and s[9] == 1 and s[8] == 0 and s[10] == 0 and s[13] == 9999 and s[17] == 6
-    assert s[14:16] == [25, 475] and s[18] == 1
+    assert len(s) == 20 and s[9] == 1 and s[8] == 0 and s[10] == 0 and s[13] == 9999 and s[17] == 6
+    assert s[14:16] == [25, 475] and s[18] == 1 and s[19] == 8
     assert settings_vector(parse_options({"frequency": "m", "p": 12, "scc_lags": 24}))[18] == 24
+    assert settings_vector(parse_options({"peak": 0, "flexibility": 2}))[17:] == [0, 1, 2]
 
 
 def test_more_lagged_disturbances_need_a_longer_sample():
@@ -220,9 +223,9 @@ def test_the_app_and_the_server_share_limits_and_defaults():
     source = (Path(__file__).resolve().parents[2] / "blp-app/src/model/options.ts").read_text(encoding="utf-8")
     app = {}
     for name, value in re.findall(r"^export const ([A-Z_]+)[^=]*= ([^;]+);", source, re.M):
-        app[name] = json.loads(re.sub(r"(\w+):", r'"\1":', value)) if "{" in value else int(value)
+        app[name] = json.loads(re.sub(r"(\w+):", r'"\1":', value)) if value[0] in "{[" else int(value)
     names = ("MAX_RESPONSES", "MAX_CONTROLS", "MAX_OUTLIERS", "H_MAX_LIMIT", "DEFAULT_H_MAX", "DEFAULT_P", "P_LIMIT",
-             "SCC_LAGS_LIMIT", "DEFAULT_PEAK")
+             "SCC_LAGS_LIMIT", "DEFAULT_PEAK", "FLEXIBILITY_CHOICES", "DEFAULT_FLEXIBILITY")
     assert app == {name: getattr(options, name) for name in names}
 
 

@@ -23,7 +23,8 @@ def options_from_settings(s: list[float]) -> dict:
             "piger_stockwell": bool(s[5]), "leads": bool(s[6]), "sign_asymmetry": bool(s[7]),
             "identification": ident, "prior": "shape" if s[10] else "uninformative",
             "impact_prior": bool(s[11]), "prior_only": bool(s[12]),
-            "scc_lags": int(s[18]), **({"peak": int(s[17])} if s[17] > 0 else {})}
+            "scc_lags": int(s[18]), "flexibility": int(s[19]),
+            **({"peak": int(s[17])} if s[17] >= 0 else {})}
 
 
 def payload_from_fixture(fx: Fixture) -> dict:
@@ -61,7 +62,10 @@ def client(lib_path):
     return app.test_client()
 
 
-@pytest.mark.parametrize("name,orders", [("nz_baseline", [1, 2, 5]), ("nz_iv_scc_lags_3", [1, 4, 7])])
+@pytest.mark.parametrize("name,orders", [
+    ("nz_baseline", [1, 2, 5]), ("nz_iv_scc_lags_3", [1, 4, 7]), ("nz_peak_0", [1, 2, 5]),
+    ("nz_lambda_smooth_2", [1, 2, 5]),
+])
 def test_api_run_matches_matlab(client, name, orders):
     fx = Fixture.load(FIXTURES / f"{name}.json")
     assert fx.settings[14:16] == [BURN_IN, KEEP], f"{name} must use the web tool's draws"
