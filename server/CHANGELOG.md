@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.1 (2026-12-11)
+
+### Refactoring
+
+- rename the MATLAB folders to matlab and codegen-tools (2ac5ba9)
+
+### Build
+
+- **codegen:** regenerate C and fixtures (e7fa49f)
+
 ## 0.8.0 (2026-12-11)
 
 ### Features
