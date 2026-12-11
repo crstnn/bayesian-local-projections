@@ -24,20 +24,20 @@ def _current_source_hash() -> str:
 
 
 def test_fixtures_exist():
-    assert FIXTURE_PATHS, "no fixtures: run matlab-codegen/export_fixtures.m"
+    assert FIXTURE_PATHS, "no fixtures: run codegen-tools/export_fixtures.m"
 
 
 def test_generated_c_matches_matlab_sources():
     recorded = (ROOT / "server" / "blp_c" / "generated" / "SOURCE_HASH").read_text().strip()
     assert recorded == _current_source_hash(), (
-        "The MATLAB sources changed since the C was generated: run build_codegen('lib') in matlab-codegen/")
+        "The MATLAB sources changed since the C was generated: run build_codegen('lib') in codegen-tools/")
 
 
 @pytest.mark.parametrize("path", FIXTURE_PATHS, ids=lambda p: p.stem)
 def test_fixture_matches_matlab_sources(path: Path):
     fx = Fixture.load(path)
     assert fx.meta["source_hash"] == _current_source_hash(), (
-        f"{fx.name} was exported from older MATLAB sources: rerun export_fixtures in matlab-codegen/")
+        f"{fx.name} was exported from older MATLAB sources: rerun export_fixtures in codegen-tools/")
 
 
 @pytest.mark.parametrize("path", FIXTURE_PATHS, ids=lambda p: p.stem)

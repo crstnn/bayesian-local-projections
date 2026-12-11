@@ -122,7 +122,7 @@ or the release commit that follows it:
 
    | Component | Paths | Version file | Changelog | Tag |
    |---|---|---|---|---|
-   | API | `server/`, `linear-blp-matlab-code/`, `matlab-codegen/`, `scripts/source_hash.py` | `server/VERSION` | `server/CHANGELOG.md` | `api-v<version>` |
+   | API | `server/`, `matlab/`, `codegen-tools/`, `scripts/source_hash.py` | `server/VERSION` | `server/CHANGELOG.md` | `api-v<version>` |
    | Site | `blp-app/` | `blp-app/package.json` | `blp-app/CHANGELOG.md` | `web-v<version>` |
 
    The MATLAB code counts as the API because a model change regenerates

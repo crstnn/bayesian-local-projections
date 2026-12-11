@@ -16,7 +16,7 @@ end
 
 here = fileparts(mfilename('fullpath'));
 root = fileparts(here);
-code_dir = fullfile(root, 'linear-blp-matlab-code');
+code_dir = fullfile(root, 'matlab');
 addpath(code_dir, fullfile(code_dir, '_func'), here);
 csrc = fullfile(here, 'c');
 

@@ -3,7 +3,7 @@
 .DS_Store
 
 # MATLAB Coder build output (the generated C that ships is in server/blp_c/generated)
-matlab-codegen/build/
+codegen-tools/build/
 codegen/
 *.mexw64
 *.mexa64
@@ -32,4 +32,4 @@ coverage/
 *.tsbuildinfo
 
 # Written by the MATLAB run scripts
-linear-blp-matlab-code/results.txt
+matlab/results.txt

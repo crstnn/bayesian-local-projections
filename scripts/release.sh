@@ -19,7 +19,7 @@ export NO_COLOR=1
 
 # name | version file | paths (space-separated)
 COMPONENTS=(
-  "api|server/VERSION|server linear-blp-matlab-code matlab-codegen scripts/source_hash.py"
+  "api|server/VERSION|server matlab codegen-tools scripts/source_hash.py"
   "web|blp-app/package.json|blp-app"
 )
 

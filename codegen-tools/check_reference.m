@@ -10,7 +10,7 @@ function report = check_reference()
 
 here = fileparts(mfilename('fullpath'));
 root = fileparts(here);
-src = fullfile(root, 'linear-blp-matlab-code');
+src = fullfile(root, 'matlab');
 work = fullfile(tempdir, 'blp_l0_reference');
 if exist(work, 'dir'), rmdir(work, 's'); end
 copyfile(src, work);

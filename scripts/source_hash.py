@@ -2,7 +2,7 @@
 MATLAB fixtures are built from.
 
 Line endings are normalised so the hash is identical on Windows (CRLF) and
-Linux (LF). Used by matlab-codegen/build_codegen.m, export_fixtures.m and the
+Linux (LF). Used by codegen-tools/build_codegen.m, export_fixtures.m and the
 CI staleness check.
 """
 
@@ -21,16 +21,16 @@ def _posix(path: Path) -> str:
 
 
 SOURCES = [
-    ROOT / "linear-blp-matlab-code" / "BLP_gibbs_linear_core.m",
+    ROOT / "matlab" / "BLP_gibbs_linear_core.m",
     # blp_estimate.m is the compiled estimation (the web tool's entry point calls it)
-    ROOT / "linear-blp-matlab-code" / "blp_estimate.m",
-    ROOT / "linear-blp-matlab-code" / "blp_defaults.m",
+    ROOT / "matlab" / "blp_estimate.m",
+    ROOT / "matlab" / "blp_defaults.m",
     # check_reference.m runs the NZ script against the web tool's entry point
-    ROOT / "linear-blp-matlab-code" / "BLP_Gibbs_linear_NZ_run.m",
-    ROOT / "linear-blp-matlab-code" / "data_NZ.xlsx",
-    *sorted((ROOT / "linear-blp-matlab-code" / "_func").glob("*.m"), key=_posix),
-    *sorted((ROOT / "matlab-codegen").glob("*.m"), key=_posix),
-    *sorted((ROOT / "matlab-codegen" / "c").glob("*.[ch]"), key=_posix),
+    ROOT / "matlab" / "BLP_Gibbs_linear_NZ_run.m",
+    ROOT / "matlab" / "data_NZ.xlsx",
+    *sorted((ROOT / "matlab" / "_func").glob("*.m"), key=_posix),
+    *sorted((ROOT / "codegen-tools").glob("*.m"), key=_posix),
+    *sorted((ROOT / "codegen-tools" / "c").glob("*.[ch]"), key=_posix),
 ]
 
 

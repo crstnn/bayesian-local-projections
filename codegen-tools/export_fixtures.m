@@ -10,7 +10,7 @@ function report = export_fixtures(names)
 
 here = fileparts(mfilename('fullpath'));
 root = fileparts(here);
-code_dir = fullfile(root, 'linear-blp-matlab-code');
+code_dir = fullfile(root, 'matlab');
 addpath(code_dir, fullfile(code_dir, '_func'), here, fullfile(here, 'build', 'mex'));
 out_dir = fullfile(root, 'server', 'tests', 'fixtures');
 if ~exist(out_dir, 'dir'), mkdir(out_dir); end
