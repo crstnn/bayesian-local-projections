@@ -24,6 +24,7 @@ Pages, estimation on Google Cloud Run; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.
 | `blp-app/` | React 19 + Vite + MUI + Plotly frontend |
 | `.github/workflows/` | CI, releases, Cloud Run and GitHub Pages deploys |
 | `infra/gcp-setup.sh`, `docs/DEPLOYMENT.md` | Google Cloud setup and operations |
+| `docs/PERFORMANCE.md` | Run times on Cloud Run, the speed-ups made, and what FRED adds |
 
 ## Local development
 
