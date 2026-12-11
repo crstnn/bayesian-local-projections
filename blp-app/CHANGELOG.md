@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.22.0 (2026-12-11)
+
+### Features
+
+- allow a peak horizon of 0 and a choice of flexibility hyperparameter (cbd71ce)
+
+### Bug fixes
+
+- **ui:** paste columns into a table with FRED series (12d9c53)
+
 ## 0.21.2 (2026-12-11)
 
 ### Bug fixes

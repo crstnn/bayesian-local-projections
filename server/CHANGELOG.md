@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0 (2026-12-11)
+
+### Features
+
+- allow a peak horizon of 0 and a choice of flexibility hyperparameter (cbd71ce)
+
+### Build
+
+- **codegen:** regenerate C and fixtures (c919f3e)
+
 ## 0.7.2 (2026-12-11)
 
 ### Bug fixes
