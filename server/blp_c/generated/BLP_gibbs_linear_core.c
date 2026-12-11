@@ -2749,6 +2749,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   double o_gamma_lr;
   double o_h_max;
   double o_iv;
+  double o_lambda_smooth;
   double o_ld;
   double o_leads;
   double o_p;
@@ -2954,6 +2955,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   o_leads = expl_temp.leads;
   o_scc_lags = expl_temp.scc_lags;
   o_smoothing = expl_temp.smoothing;
+  o_lambda_smooth = expl_temp.lambda_smooth;
   o_gamma_lr = expl_temp.gamma_lr;
   o_peak = expl_temp.peak;
   o_base = expl_temp.base;
@@ -8653,7 +8655,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               b_input_sizes_idx_1 = (int)l;
             }
 
-            L_sc = 8.0 / ((o_base + o_peak) - h);
+            L_sc = o_lambda_smooth / ((o_base + o_peak) - h);
             loop_ub = sige2->size[0] * sige2->size[1];
             if (d_i > loop_ub) {
               rtDynamicBoundsError(d_i, 1, loop_ub, &kc_emlrtBCI);
@@ -8762,7 +8764,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               b_input_sizes_idx_1 = (int)l;
             }
 
-            L_sc = 8.0 / ((o_base + h) - o_peak);
+            L_sc = o_lambda_smooth / ((o_base + h) - o_peak);
             loop_ub = sige2->size[0] * sige2->size[1];
             if (d_i > loop_ub) {
               rtDynamicBoundsError(d_i, 1, loop_ub, &mc_emlrtBCI);
