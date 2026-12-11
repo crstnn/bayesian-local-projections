@@ -687,6 +687,7 @@ typedef struct {
   double MM;
   double print_every;
   double scc_lags;
+  double lambda_smooth;
   bool estimate_threshold;
   emxArray_real_T_1x1 threshold_level;
   emxArray_real_T_1x1 threshold_level_pct;
@@ -723,6 +724,7 @@ typedef struct {
   double scc_lags;
   double mean_decay;
   double scc_offset;
+  double lambda_smooth;
   double gamma_lr;
   double peak;
   double base;
