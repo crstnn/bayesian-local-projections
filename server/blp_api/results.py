@@ -1,5 +1,5 @@
 """Unpack the entry point's result matrix R and summary vector S (layout in
-matlab-codegen/blp_webtool_entry.m) into JSON for the frontend."""
+codegen-tools/blp_webtool_entry.m) into JSON for the frontend."""
 
 from __future__ import annotations
 

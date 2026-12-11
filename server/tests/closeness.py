@@ -1,5 +1,5 @@
 """Closeness checks between backend results and the MATLAB fixtures
-(server/tests/fixtures, written by matlab-codegen/export_fixtures.m).
+(server/tests/fixtures, written by codegen-tools/export_fixtures.m).
 
 Two levels:
 

@@ -1,6 +1,6 @@
 """Model options exposed in the web tool, their defaults, the gating rules
 from the original specification, and the settings vector passed to the
-MATLAB Coder entry point (matlab-codegen/blp_webtool_entry.m)."""
+MATLAB Coder entry point (codegen-tools/blp_webtool_entry.m)."""
 
 from __future__ import annotations
 

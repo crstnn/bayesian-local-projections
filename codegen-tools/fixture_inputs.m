@@ -7,7 +7,7 @@ function in = fixture_inputs(c, root)
 
 switch c.data
     case 'nz'
-        data = xlsread(fullfile(root, 'linear-blp-matlab-code', 'data_NZ.xlsx'), 'Main');
+        data = xlsread(fullfile(root, 'matlab', 'data_NZ.xlsx'), 'Main');
         time = data(:, 1);
         data = data(find(time == 2000.25):find(time == 2025.75), :);
         in.dates = data(:, 1);

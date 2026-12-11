@@ -16,8 +16,8 @@ Pages, estimation on Google Cloud Run; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.
 
 | Path | What |
 |---|---|
-| `linear-blp-matlab-code/` | Original MATLAB implementation (source of truth). Coder-related edits: `docs/MATLAB_CODER_CHANGES.md` |
-| `matlab-codegen/` | Entry point for the web tool, code generation and test-fixture scripts (need MATLAB + MATLAB Coder) |
+| `matlab/` | Original MATLAB implementation (source of truth). Coder-related edits: `docs/MATLAB_CODER_CHANGES.md` |
+| `codegen-tools/` | Entry point for the web tool, code generation and test-fixture scripts (need MATLAB + MATLAB Coder) |
 | `server/blp_c/generated/` | Generated C (committed; regenerate, don't edit) |
 | `server/blp_api/` | Flask API: FRED proxy, data alignment, validation, streamed estimation runs |
 | `server/tests/` | Unit tests and the MATLAB-vs-backend closeness tests, with MATLAB result fixtures |
@@ -76,11 +76,11 @@ documenting every setting. Real environment variables always win. Details and a
 Needs MATLAB with MATLAB Coder (found on `PATH`, in the `MATLAB` environment
 variable, or in the usual install folder) and the backend set up as above.
 
-1. Put the new files in `linear-blp-matlab-code/`. If anything fails to compile,
+1. Put the new files in `matlab/`. If anything fails to compile,
    see the rules in `docs/MATLAB_CODER_CHANGES.md`. The estimation is in
    `blp_estimate.m`, which both run scripts and the web tool call, with every
    default in `blp_defaults.m`, so nothing needs mirroring; only a new setting
-   the web tool should expose needs adding to `matlab-codegen/blp_webtool_entry.m`
+   the web tool should expose needs adding to `codegen-tools/blp_webtool_entry.m`
    (and to `server/blp_api/options.py` and the web app's Specification step).
 2. From the top level:
    ```bash
@@ -96,7 +96,7 @@ variable, or in the usual install folder) and the backend set up as above.
    * compiles the C and runs the backend tests against those results.
 
    `npm run codegen -- --no-tests` skips the last step; `-- --lib-only` only
-   regenerates the C. The same steps by hand, in MATLAB from `matlab-codegen/`:
+   regenerates the C. The same steps by hand, in MATLAB from `codegen-tools/`:
    `build_codegen('all')`, `check_reference()`, `export_fixtures()`.
 3. Commit the MATLAB change, then the regenerated C and fixtures separately,
    e.g. `build(codegen): regenerate C and fixtures`.
@@ -107,7 +107,7 @@ How it works: MATLAB Coder's `codegen` command turns the entry point and the
 code it calls into portable C for 64-bit Linux, generated on any OS (no Linux
 machine or VM needed); `packNGo` collects the sources and headers into one
 folder, which is committed. The server compiles it with gcc and needs no MATLAB. Matrix products and
-factorisations in the generated C call OpenBLAS (`matlab-codegen/openblas_blas.m`,
+factorisations in the generated C call OpenBLAS (`codegen-tools/openblas_blas.m`,
 `openblas_lapack.m`), on one thread.
 
 ## Commits and releases

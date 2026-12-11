@@ -60,7 +60,7 @@ if (!matlab) {
     + '  Linux:  MATLAB=/usr/local/MATLAB/R2026a/bin/matlab npm run codegen');
   process.exit(1);
 }
-// MATLAB calls Python (scripts/source_hash.py) through matlab-codegen/python_cmd.m.
+// MATLAB calls Python (scripts/source_hash.py) through codegen-tools/python_cmd.m.
 if (!existsSync(venvPython)) {
   console.error(NO_VENV);
   process.exit(1);
@@ -79,7 +79,7 @@ const batch = libOnly
     ].join(' ');
 
 console.log(`\n=== ${libOnly ? 'MATLAB: generate C' : 'MATLAB: generate C, check against the run script, export test results'}`);
-run(matlab, ['-batch', batch], { cwd: join(root, 'matlab-codegen'), env: { ...process.env, BLP_PYTHON: venvPython } });
+run(matlab, ['-batch', batch], { cwd: join(root, 'codegen-tools'), env: { ...process.env, BLP_PYTHON: venvPython } });
 
 console.log('\n=== Compile the generated C');
 run(venvPython, [join('blp_c', 'build_lib.py')], { cwd: server });
