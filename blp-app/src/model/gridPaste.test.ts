@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseTable, type Table } from './csv';
-import { changedRows, DATE_FIELD, pasteIntoTable, setCell, startsWithHeader } from './gridPaste';
+import { changedRows, DATE_FIELD, hasDateColumn, NEW_COLUMN, pasteIntoTable, setCell, startsWithHeader } from './gridPaste';
 
 const base = () => parseTable('date\tA\tB\n2000Q1\t1\t2\n2000Q2\t3\t4\n');
 
@@ -16,6 +16,15 @@ describe('pasteIntoTable', () => {
     expect(t.names).toEqual(['A', 'B']);
     expect(t.dates).toEqual(['1999Q4', '2000Q2']);
     expect(t.columns.A).toEqual([9, 3]);
+  });
+
+  it('puts values pasted from a read-only column into new columns, named by a copied header', () => {
+    const t = pasteIntoTable(base(), 'Shock\n0.5\n0.7\n', { row: 0, field: NEW_COLUMN }, ['Shock']);
+    expect(t.names).toEqual(['A', 'B', 'Shock 2']);
+    expect(t.columns['Shock 2']).toEqual([0.5, 0.7]);
+    const u = pasteIntoTable(base(), '5\t6\n', { row: 1, field: NEW_COLUMN });
+    expect(u.names).toEqual(['A', 'B', 'New series', 'New series 2']);
+    expect(u.columns['New series 2']).toEqual([null, 6]);
   });
 
   it('asks for a cell when none is selected', () => {
@@ -68,5 +77,15 @@ describe('changedRows', () => {
 
   it('finds nothing when the paste changed nothing', () => {
     expect(changedRows(base, { ...base, columns: { y: [1, 2] } })).toEqual([]);
+  });
+});
+
+describe('hasDateColumn', () => {
+  it('tells a table with dates from values alone', () => {
+    expect(hasDateColumn('date\tX\n2001Q1\t5\n', 'q')).toBe(true);
+    expect(hasDateColumn('2000.25,5\n2000.5,6\n', 'q')).toBe(true);
+    expect(hasDateColumn('0.5\n0.7\n', 'q')).toBe(false);
+    expect(hasDateColumn('0.5\t1.2\n0.7\t1.4\n', 'q')).toBe(false);
+    expect(hasDateColumn('Shock\tGDP\n0.5\t1.2\n', 'q')).toBe(false);
   });
 });
