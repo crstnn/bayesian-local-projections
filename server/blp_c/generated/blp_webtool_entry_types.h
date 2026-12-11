@@ -156,6 +156,7 @@ typedef struct {
   double MM;
   double print_every;
   double scc_lags;
+  double lambda_smooth;
   double peak;
   emxArray_real_T *dummies;
   emxArray_real_T_5x12 dummy_equations;
@@ -189,6 +190,7 @@ typedef struct {
   double mean_decay;
   double scc_offset;
   double smoothing;
+  double lambda_smooth;
   double gamma_lr;
   double peak;
   double base;
@@ -305,6 +307,7 @@ typedef struct {
   double mean_decay;
   double scc_offset;
   double smoothing;
+  double lambda_smooth;
   double gamma_lr;
   double peak;
   double base;
