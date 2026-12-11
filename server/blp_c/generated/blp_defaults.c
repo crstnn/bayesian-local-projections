@@ -498,6 +498,7 @@ void b_blp_defaults(const e_struct_T *opts, double T, const h_struct_T internal,
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
   o->lambda_smooth = opts->lambda_smooth;
+
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
   /* Small shared option-parsing helper used throughout both codebases (the */
@@ -1132,6 +1133,7 @@ void blp_defaults(const e_struct_T *opts, double T, f_struct_T *o)
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
   o->lambda_smooth = opts->lambda_smooth;
+
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
   /* Small shared option-parsing helper used throughout both codebases (the */
@@ -1755,6 +1757,7 @@ void c_blp_defaults(const i_struct_T *opts, f_struct_T *o)
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
   o->lambda_smooth = opts->lambda_smooth;
+
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
   /* Small shared option-parsing helper used throughout both codebases (the */
@@ -2322,6 +2325,19 @@ void d_blp_defaults(const j_struct_T *opts, double T, k_struct_T *o)
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
   /*  Shape prior and other priors */
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
+  o->lambda_smooth = opts->lambda_smooth;
+
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
   /* Small shared option-parsing helper used throughout both codebases (the */
@@ -3037,7 +3053,19 @@ void e_blp_defaults(const j_struct_T *opts, double T, c_struct_T *o)
   /* maintain. */
   /*  Shape prior and other priors */
   o->smoothing = 1.0;
-  o->lambda_smooth = 8.0;
+
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
+  o->lambda_smooth = opts->lambda_smooth;
 
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
@@ -3769,6 +3797,19 @@ void f_blp_defaults(const c_struct_T *opts, k_struct_T *o)
   o->scc_offset = opts->scc_offset;
 
   /*  Shape prior and other priors */
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
+  o->lambda_smooth = opts->lambda_smooth;
+
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
   /* Small shared option-parsing helper used throughout both codebases (the */
