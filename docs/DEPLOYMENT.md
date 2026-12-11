@@ -96,13 +96,20 @@ It prints five values for the next step. Running it again is safe.
 
 ### Custom domain (optional)
 
-1. **Settings > Pages > Custom domain**: enter it (e.g. `blp.example.org`), add the
-   DNS record GitHub shows (a `CNAME` to `<owner>.github.io`), wait for the check,
+1. At the DNS host, add the record: a `CNAME` to `<owner>.github.io` for a
+   subdomain (e.g. `blp.example.org`), or four `A` records for GitHub Pages'
+   addresses on the bare domain (see GitHub's Pages documentation).
+2. **Settings > Pages > Custom domain**: enter the domain, wait for the check,
    then tick **Enforce HTTPS**.
-2. In `blp-app/.env.production` set `VITE_BASE=/`, and add the domain to
-   `ALLOWED_ORIGINS` in `server/.env.production` (space-separated, origin only:
+3. In `blp-app/.env.production` set `VITE_BASE=/` and `VITE_SITE_URL` to the
+   new address (with a trailing slash), and add the domain to `ALLOWED_ORIGINS`
+   in `server/.env.production` (space-separated, origin only:
    `https://blp.example.org https://<owner>.github.io`). Push both; the API
-   and the site release and redeploy.
+   and the site release and redeploy. Do this after step 2 has worked: until
+   then the site is still served from `/<repo>/`.
+
+The live site uses `https://bayesianlocalprojections.com`. Further apps can use
+their own subdomains of it (a `CNAME` each, one repository per Pages site).
 
 ## Releases
 

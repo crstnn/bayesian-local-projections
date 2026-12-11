@@ -9,7 +9,7 @@ responses, prior simulations and serial-correlation diagnostics.
 Estimation runs the original MATLAB implementation, compiled to C with MATLAB Coder.
 No MATLAB is needed to build or run the site.
 
-Live at <https://crstnn.github.io/bayesian-local-projections/> (site on GitHub
+Live at <https://bayesianlocalprojections.com/> (site on GitHub
 Pages, estimation on Google Cloud Run; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
 ## Layout
