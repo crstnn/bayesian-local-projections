@@ -30,7 +30,7 @@ def regimes_payload(T: int = 103, regimes: dict | None = None, **options) -> dic
 def test_defaults_are_the_run_script_settings():
     s = regimes_settings_vector(parse_options({"model": "regimes", "piger_stockwell": True,
                                                "identification": "normalize"}))
-    assert len(s) == 21
+    assert len(s) == 22 and s[19:] == [6.0, 1.0, 8.0]
     assert s[12:19] == [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.0]  # estimated, informative prior centred at the median, gamma 3
 
 

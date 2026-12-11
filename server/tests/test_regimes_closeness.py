@@ -1,6 +1,6 @@
 """The state-dependent model: the compiled library (layer L2) and the full
 HTTP path (layer L3) reproduce the MATLAB results in
-server/tests/fixtures_regimes (written by matlab-codegen/export_regimes_fixtures.m)."""
+server/tests/fixtures_regimes (written by codegen-tools/export_regimes_fixtures.m)."""
 
 from __future__ import annotations
 
@@ -61,14 +61,14 @@ def blocks(R: np.ndarray, W: np.ndarray, G: np.ndarray, S: np.ndarray) -> dict[s
 
 
 def test_fixtures_exist():
-    assert FIXTURE_PATHS, "no fixtures: run matlab-codegen/export_regimes_fixtures.m"
+    assert FIXTURE_PATHS, "no fixtures: run codegen-tools/export_regimes_fixtures.m"
 
 
 @pytest.mark.parametrize("path", FIXTURE_PATHS, ids=lambda p: p.stem)
 def test_fixture_matches_matlab_sources(path: Path):
     fx = RegimesFixture.load(path)
     assert fx.meta["source_hash"] == _current_source_hash(), (
-        f"{fx.name} was exported from older MATLAB sources: rerun export_regimes_fixtures in matlab-codegen/")
+        f"{fx.name} was exported from older MATLAB sources: rerun export_regimes_fixtures in codegen-tools/")
 
 
 @pytest.mark.parametrize("path", FIXTURE_PATHS, ids=lambda p: p.stem)
@@ -107,7 +107,8 @@ def payload_from_fixture(fx: RegimesFixture) -> dict:
         "options": {"model": "regimes", "regimes": regimes, "p": int(s[0]), "h_max": int(s[1]),
                     "trend": bool(s[3]), "piger_stockwell": bool(s[4]), "leads": bool(s[5]),
                     "identification": "normalize" if s[6] else "raw", "impact_prior": bool(s[7]),
-                    "scc_lags": int(s[20]), **({"peak": int(s[19])} if s[19] > 0 else {})},
+                    "scc_lags": int(s[20]), "flexibility": int(s[21]),
+                    **({"peak": int(s[19])} if s[19] >= 0 else {})},
         "proxied_index": 0,
         "shock": {"name": "shock", "values": fx.shock.tolist()},
         "transition": {"name": "debt", "values": fx.transition.tolist()},
