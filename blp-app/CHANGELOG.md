@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.2 (2026-12-11)
+
+### Bug fixes
+
+- **deploy:** serve the site from bayesianlocalprojections.com (fa951ec)
+
 ## 0.21.1 (2026-12-10)
 
 ### Refactoring
