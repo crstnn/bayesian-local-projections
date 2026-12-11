@@ -96,7 +96,7 @@ void blp_webtool_entry(const emxArray_real_T *endog,
    * dummies, dummy_eq) */
   /*  */
   /*    Turns the web tool's numeric settings into options for blp_estimate.m */
-  /*    (in ../linear-blp-matlab-code, the single source of truth for the */
+  /*    (in ../matlab, the single source of truth for the */
   /*    econometrics) and packs its results into one matrix. Settings the web */
   /*    tool doesn't expose take their defaults in blp_defaults.m. */
   /*  */
