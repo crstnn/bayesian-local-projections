@@ -8,9 +8,35 @@ on:
 permissions:
   contents: read
 
+# Each job runs only when its component changed (scripts/ci-changes.sh). A job
+# skipped by `if:` counts as passed for the required checks on main, whereas a
+# workflow-level `paths:` filter would leave them pending. If the detection
+# itself fails, everything runs.
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      api: ${{ steps.changes.outputs.api }}
+      web: ${{ steps.changes.outputs.web }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # the PR's merge base, or the tags on the release commit
+      - id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            bash scripts/ci-changes.sh "$BASE" "$HEAD" | tee -a "$GITHUB_OUTPUT"
+          else
+            bash scripts/ci-changes.sh --release | tee -a "$GITHUB_OUTPUT"
+          fi
+
   backend:
     name: backend (MATLAB closeness tests)
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.api == 'true') }}
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -40,6 +66,8 @@ jobs:
           if-no-files-found: ignore
 
   frontend:
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.web == 'true') }}
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -59,6 +87,8 @@ jobs:
 
   docker:
     name: backend image builds and serves
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.api == 'true') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -105,21 +135,20 @@ jobs:
         if: always()
         run: docker logs api || true
 
-  portability:
-    # The npm scripts and the backend on the other desktop OSes (Linux is the
-    # backend job above): virtualenv lookup, C build, the run queue, and on
-    # macOS the HTTP/2 end-to-end test. No MATLAB here, so codegen must stop
-    # with a clear message.
-    name: scripts on ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+  # The npm scripts and the backend on the other desktop OSes (Linux is the
+  # backend job above): virtualenv lookup, C build, the run queue, and on
+  # macOS the HTTP/2 end-to-end test. No MATLAB here, so codegen must stop
+  # with a clear message. Two jobs rather than a matrix: a skipped matrix job
+  # reports one check, "scripts on ${{ matrix.os }}", not the required per-OS ones.
+  portability-windows:
+    name: scripts on windows-latest
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.api == 'true') }}
+    runs-on: windows-latest
     defaults:
       run:
         shell: bash
-    steps:
+    steps: &portability-steps
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
@@ -147,3 +176,13 @@ jobs:
           out=$(node scripts/codegen.mjs 2>&1); code=$?
           echo "$out"
           [ $code -eq 1 ] && echo "$out" | grep -q "MATLAB not found"
+
+  portability-macos:
+    name: scripts on macos-latest
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.api == 'true') }}
+    runs-on: macos-latest
+    defaults:
+      run:
+        shell: bash
+    steps: *portability-steps
