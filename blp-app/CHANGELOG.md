@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.22.1 (2026-12-11)
+
+### Bug fixes
+
+- **ui:** paste a copied column into the grid from a selected cell (5087381)
+
 ## 0.22.0 (2026-12-11)
 
 ### Features
