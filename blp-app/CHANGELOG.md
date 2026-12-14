@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.24.0 (2026-12-14)
+
+### Features
+
+- **ui:** send a run_estimation event to analytics when a run starts (52940c5)
+- **ui:** load Google Analytics directly instead of through Tag Manager (8c4ab01)
+
 ## 0.23.0 (2026-12-14)
 
 ### Features
