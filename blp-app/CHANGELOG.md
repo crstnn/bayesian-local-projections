@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.24.1 (2026-12-14)
+
+### Refactoring
+
+- **ui:** quieter header links (4e9722e)
+
 ## 0.24.0 (2026-12-14)
 
 ### Features
