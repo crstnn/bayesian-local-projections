@@ -4,6 +4,7 @@ import {
   TableRow, Typography, useColorScheme,
 } from '@mui/material';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { runParams, track } from '../analytics';
 import { runEstimation, type RunPayload } from '../api';
 import { downloadText, irfRows, serialCorrelationRows, toCsv } from '../model/exports';
 import { chartTokens } from '../theme';
@@ -45,6 +46,7 @@ export default function ResultsStep({ payload }: { payload: RunPayload }) {
   useEffect(() => {
     const c = new AbortController();
     ctrl.current = c;
+    track('run_estimation', runParams(payload));
     runEstimation(payload, (e) => {
       if (e.type === 'progress') update({ fraction: e.fraction, draw: e.draw, total: e.total, queued: false, retry: undefined });
       if (e.type === 'queued') update({ queued: true, position: e.position, waitSeconds: e.wait_seconds, retry: undefined });
