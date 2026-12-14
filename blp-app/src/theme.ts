@@ -29,7 +29,6 @@ export const theme = createTheme({
     h5: { fontWeight: 700, letterSpacing: '-0.01em' },
     h6: { fontWeight: 650, letterSpacing: '-0.01em' },
     subtitle1: { fontWeight: 650 },
-    overline: { fontWeight: 600, letterSpacing: '0.08em' },
     button: { textTransform: 'none', fontWeight: 600 },
   },
   components: {

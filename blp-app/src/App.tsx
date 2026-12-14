@@ -4,7 +4,7 @@ import BrightnessAutoOutlinedIcon from '@mui/icons-material/BrightnessAutoOutlin
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import {
-  Box, Button, Chip, Container, IconButton, Link, Paper, Stack, Step, StepButton, Stepper, Tooltip, Typography,
+  Box, Button, Container, IconButton, Link, Paper, Stack, Step, StepButton, Stepper, Tooltip, Typography,
   useColorScheme,
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
@@ -84,19 +84,20 @@ export default function App() {
             <Stack direction="row" spacing={2.5} sx={{ alignItems: 'flex-start' }}>
               <Box sx={{ display: { xs: 'none', sm: 'block' }, mt: 0.5 }}><Logo size={56} /></Box>
               <Box>
-                <Typography variant="overline" color="primary">Econometrics web tool</Typography>
-                <Typography variant="h4" component="h1" sx={{ mt: 0.5 }}>Bayesian Local Projections</Typography>
+                <Typography variant="h4" component="h1">Bayesian Local Projections</Typography>
                 <Typography variant="body1" color="text.secondary" sx={{ mt: 1, maxWidth: 760 }}>
                   Impulse responses from linear Bayesian local projections, with smooth shape priors and a control
                   for serial correlation in the projection errors, and classical local projections for comparison.
                 </Typography>
                 <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 2, flexWrap: 'wrap' }}>
-                  <Chip component="a" clickable href={PAPER_URL} target="_blank" rel="noopener noreferrer"
-                        icon={<ArticleOutlinedIcon />} label="Javed & Morley (2026)" variant="outlined" color="primary"
-                        size="small" sx={LINK_CHIP_SX} />
-                  <Chip component="a" clickable href={CODE_URL} target="_blank" rel="noopener noreferrer"
-                        icon={<CodeOutlinedIcon />} label="MATLAB code" variant="outlined" color="primary"
-                        size="small" sx={LINK_CHIP_SX} />
+                  <Button component="a" href={PAPER_URL} target="_blank" rel="noopener noreferrer" variant="outlined"
+                          size="small" startIcon={<ArticleOutlinedIcon />} sx={HEADER_LINK_SX}>
+                    Javed &amp; Morley (2026)
+                  </Button>
+                  <Button component="a" href={CODE_URL} target="_blank" rel="noopener noreferrer" variant="outlined"
+                          size="small" startIcon={<CodeOutlinedIcon />} sx={HEADER_LINK_SX}>
+                    MATLAB code
+                  </Button>
                 </Stack>
               </Box>
             </Stack>
@@ -179,7 +180,13 @@ export default function App() {
 const SITE = 'https://sites.google.com/site/jamescmorley';
 const PAPER_URL = `${SITE}/research#:~:text=Diminishing%20Monetary%20Potency,with%20Naveed%20Javed`;
 const CODE_URL = `${SITE}/code#:~:text=Diminishing%20Monetary%20Potency,developed%20in%20paper`;
-const LINK_CHIP_SX = { height: 28, fontSize: '0.875rem', '& .MuiChip-icon': { fontSize: 18, ml: 1 } };
+
+/** Quiet reference buttons, like a paper's PDF and code links: neutral border and text, small corners */
+const HEADER_LINK_SX = {
+  borderRadius: '6px', borderColor: 'divider', color: 'text.primary', fontWeight: 500,
+  '& .MuiButton-startIcon': { color: 'text.secondary' },
+  '&:hover': { borderColor: 'text.secondary', bgcolor: 'action.hover' },
+} as const;
 
 /** Cycles system → light → dark; the choice is remembered by MUI. */
 function ThemeToggle() {
