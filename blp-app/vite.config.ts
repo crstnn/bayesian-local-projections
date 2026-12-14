@@ -2,17 +2,17 @@ import react from '@vitejs/plugin-react';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-/** The Google tag (Analytics) at the top of <head>, as Google asks, when an ID
- * is set (production only: .env.production). */
+/** Google's standard Analytics snippet (gtag.js) at the top of <head>, when a
+ * measurement ID is set (production only: .env.production). */
 function googleTag(id: string | undefined): Plugin {
   return {
     name: 'google-tag',
     transformIndexHtml() {
       if (!id) return [];
-      if (!/^(GTM|G)-[A-Z0-9]+$/.test(id)) throw new Error(`VITE_GOOGLE_TAG_ID "${id}" is not a Google tag ID`);
+      if (!/^G-[A-Z0-9]+$/.test(id)) throw new Error(`VITE_GOOGLE_TAG_ID "${id}" is not a GA measurement ID (G-...)`);
       return [
-        { tag: 'script', attrs: { async: true, src: `https://www.googletagmanager.com/gtm.js?id=${id}` }, injectTo: 'head-prepend' },
-        { tag: 'script', children: "window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());", injectTo: 'head-prepend' },
+        { tag: 'script', attrs: { async: true, src: `https://www.googletagmanager.com/gtag/js?id=${id}` }, injectTo: 'head-prepend' },
+        { tag: 'script', children: `window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', '${id}');`, injectTo: 'head-prepend' },
       ];
     },
   };
