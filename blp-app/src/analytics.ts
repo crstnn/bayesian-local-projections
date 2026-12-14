@@ -2,11 +2,10 @@ import type { RunPayload } from './api';
 
 type Params = Record<string, string | number | boolean>;
 
-/** Pushes an event to Tag Manager's data layer, where a Custom Event trigger
- * forwards it to Google Analytics. The data layer exists only in production
- * builds (vite.config.ts), so this does nothing in development and tests. */
+/** Sends an event to Google Analytics. gtag() exists only in production builds
+ * (vite.config.ts), so this does nothing in development and tests. */
 export function track(event: string, params: Params): void {
-  (globalThis as { dataLayer?: unknown[] }).dataLayer?.push({ event, ...params });
+  (globalThis as { gtag?: (...args: unknown[]) => void }).gtag?.('event', event, params);
 }
 
 /** The settings of a run, never the series names or values. */

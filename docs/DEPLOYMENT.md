@@ -179,7 +179,7 @@ compiled into public JavaScript, so they must never contain secrets.
 | Concurrent runs, rate limit, run timeout | `server/.env.production` (`RUN_SLOTS`, `RUNS_PER_HOUR`, `MAX_RUN_SECONDS`) |
 | Backend URL used by the site | `blp-app/.env.production` `VITE_API_BASE_URL` |
 | Custom domain vs github.io path | `blp-app/.env.production` `VITE_BASE` |
-| Google Analytics (Google tag) | `blp-app/.env.production` `VITE_GOOGLE_TAG_ID` |
+| Google Analytics (measurement ID) | `blp-app/.env.production` `VITE_GOOGLE_TAG_ID` |
 | Production FRED key | Secret Manager: `gcloud secrets versions add fred-api-key --data-file=-` |
 | Your local FRED key | `server/.env` (gitignored) |
 

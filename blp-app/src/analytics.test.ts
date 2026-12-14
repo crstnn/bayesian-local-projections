@@ -5,11 +5,11 @@ import type { RunPayload } from './api';
 afterEach(() => vi.unstubAllGlobals());
 
 describe('track', () => {
-  it('pushes the event and its parameters to the data layer', () => {
-    const dataLayer: unknown[] = [];
-    vi.stubGlobal('dataLayer', dataLayer);
+  it('sends the event and its parameters to Google Analytics', () => {
+    const gtag = vi.fn();
+    vi.stubGlobal('gtag', gtag);
     track('run_estimation', { responses: 3 });
-    expect(dataLayer).toEqual([{ event: 'run_estimation', responses: 3 }]);
+    expect(gtag).toHaveBeenCalledWith('event', 'run_estimation', { responses: 3 });
   });
 
   it('does nothing without the Google tag (development builds)', () => {
