@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.23.0 (2026-12-14)
+
+### Features
+
+- add a sitemap and the Search Console verification tag (c79da7a)
+
 ## 0.22.1 (2026-12-11)
 
 ### Bug fixes
