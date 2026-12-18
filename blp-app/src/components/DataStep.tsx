@@ -525,7 +525,7 @@ export default function DataStep({ state, setState, setOptions }: {
           <Alert severity="info" icon={false} sx={{ mt: 1.5 }}>
             With a transition variable the tool estimates the <b>state-dependent model</b>: responses in two regimes,
             low and high {transition?.name ?? 'transition variable'}, with a smooth transition between them at a
-            threshold that is estimated or fixed (Specification step). Without one, it estimates the linear model.
+            threshold that is estimated or imposed (Specification step). Without one, it estimates the linear model.
           </Alert>
         </Collapse>
         <AnimatedList gap={1.5} side="top">
