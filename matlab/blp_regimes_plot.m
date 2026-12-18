@@ -106,7 +106,9 @@ ax_lp1(j) = subplot(2,N,j);
 h1=plot(0:1:h_max_ols, zz_ols, 'k-');
 hold on
 grpyat=[(0:1:h_max_ols)', irfs_lower(:,(j-1)*2+1); (h_max_ols:-1:0)' flipud(irfs_upper(:,(j-1)*2+1))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 grpyat2=[(0:1:h_max_ols)', irfs_lower(:,(j-1)*2+2); (h_max_ols:-1:0)' flipud(irfs_upper(:,(j-1)*2+2))];
+grpyat2 = grpyat2(all(isfinite(grpyat2),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 hpatch_lp1b=patch(grpyat2(:,1), grpyat2(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 alpha(0.4)
 hpatch_lp1a=patch(grpyat(:,1), grpyat(:,2), [0.4 0.4 0.4],'edgecolor',[0.4 0.4 0.4]);
@@ -136,7 +138,9 @@ ax_blp1(j) = subplot(2,N,N+j);
 h1=plot(0:1:h_max, zz, 'k-');
 hold on
 grpyat=[(0:1:h_max)', Bayes_irfs_lower(:,(j-1)*2+1); (h_max:-1:0)' flipud(Bayes_irfs_upper(:,(j-1)*2+1))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 grpyat2=[(0:1:h_max)', Bayes_irfs_lower(:,(j-1)*2+2); (h_max:-1:0)' flipud(Bayes_irfs_upper(:,(j-1)*2+2))];
+grpyat2 = grpyat2(all(isfinite(grpyat2),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 hpatch_blp1b=patch(grpyat2(:,1), grpyat2(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 alpha(0.4)
 hpatch_blp1a=patch(grpyat(:,1), grpyat(:,2), [0.4 0.4 0.4],'edgecolor',[0.4 0.4 0.4]);
@@ -199,7 +203,9 @@ ax_lp1b(j) = subplot(2,N,j);
 h1=plot(0:1:h_max_ols, zz_ols, 'k-');
 hold on
 grpyat=[(0:1:h_max_ols)', irfs_bayes_threshold_lower(:,(j-1)*2+1); (h_max_ols:-1:0)' flipud(irfs_bayes_threshold_upper(:,(j-1)*2+1))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 grpyat2=[(0:1:h_max_ols)', irfs_bayes_threshold_lower(:,(j-1)*2+2); (h_max_ols:-1:0)' flipud(irfs_bayes_threshold_upper(:,(j-1)*2+2))];
+grpyat2 = grpyat2(all(isfinite(grpyat2),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 hpatch_lp1bb=patch(grpyat2(:,1), grpyat2(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 alpha(0.4)
 hpatch_lp1ba=patch(grpyat(:,1), grpyat(:,2), [0.4 0.4 0.4],'edgecolor',[0.4 0.4 0.4]);
@@ -229,7 +235,9 @@ ax_blp1b(j) = subplot(2,N,N+j);
 h1=plot(0:1:h_max, zz, 'k-');
 hold on
 grpyat=[(0:1:h_max)', Bayes_irfs_lower(:,(j-1)*2+1); (h_max:-1:0)' flipud(Bayes_irfs_upper(:,(j-1)*2+1))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 grpyat2=[(0:1:h_max)', Bayes_irfs_lower(:,(j-1)*2+2); (h_max:-1:0)' flipud(Bayes_irfs_upper(:,(j-1)*2+2))];
+grpyat2 = grpyat2(all(isfinite(grpyat2),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 hpatch_blp1bb=patch(grpyat2(:,1), grpyat2(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 alpha(0.4)
 hpatch_blp1ba=patch(grpyat(:,1), grpyat(:,2), [0.4 0.4 0.4],'edgecolor',[0.4 0.4 0.4]);
@@ -314,6 +322,7 @@ ax_cmp1(j) = subplot(1,N,j);
 h1=plot(0:1:h_max, zz, 'k-');
 hold on
 grpyat=[(0:1:h_max)', Bayes_irfs_lower_compare(:,(j-1)*1+1); (h_max:-1:0)' flipud(Bayes_irfs_upper_compare(:,(j-1)*1+1))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 hpatch_cmp1=patch(grpyat(:,1), grpyat(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 alpha(0.3)
 hold on
@@ -364,7 +373,9 @@ ax_lpA1(j) = subplot(2,N,j);
 h1=plot(0:1:h_max_ols, zz_ols, 'k-');
 hold on
 grpyat=[(0:1:h_max_ols)', irfs_lower(:,(j-1)*2*k+1); (h_max_ols:-1:0)' flipud(irfs_upper(:,(j-1)*2*k+1))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 grpyat2=[(0:1:h_max_ols)', irfs_lower(:,(j-1)*2*k+k); (h_max_ols:-1:0)' flipud(irfs_upper(:,(j-1)*2*k+k))];
+grpyat2 = grpyat2(all(isfinite(grpyat2),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 hpatch_lpA=patch(grpyat2(:,1), grpyat2(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 alpha(0.4)
 patch(grpyat(:,1), grpyat(:,2), [0.4 0.4 0.4],'edgecolor',[0.4 0.4 0.4]);
@@ -394,7 +405,9 @@ ax_lpA2(j) = subplot(2,N,N+j);
 h1=plot(0:1:h_max_ols, zz_ols, 'k-');
 hold on
 grpyat=[(0:1:h_max_ols)', irfs_lower(:,(j-1)*2*k+k+1); (h_max_ols:-1:0)' flipud(irfs_upper(:,(j-1)*2*k+k+1))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 grpyat2=[(0:1:h_max_ols)', irfs_lower(:,(j-1)*2*k+k+k); (h_max_ols:-1:0)' flipud(irfs_upper(:,(j-1)*2*k+k+k))];
+grpyat2 = grpyat2(all(isfinite(grpyat2),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 patch(grpyat2(:,1), grpyat2(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 alpha(0.4)
 patch(grpyat(:,1), grpyat(:,2), [0.4 0.4 0.4],'edgecolor',[0.4 0.4 0.4]);
@@ -452,7 +465,9 @@ ax_lpB1(j) = subplot(2,N,j);
 h1=plot(0:1:h_max_ols, zz_ols, 'k-');
 hold on
 grpyat=[(0:1:h_max_ols)', irfs_bayes_threshold_lower(:,(j-1)*2*k+1); (h_max_ols:-1:0)' flipud(irfs_bayes_threshold_upper(:,(j-1)*2*k+1))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 grpyat2=[(0:1:h_max_ols)', irfs_bayes_threshold_lower(:,(j-1)*2*k+k); (h_max_ols:-1:0)' flipud(irfs_bayes_threshold_upper(:,(j-1)*2*k+k))];
+grpyat2 = grpyat2(all(isfinite(grpyat2),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 hpatch_lpB=patch(grpyat2(:,1), grpyat2(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 alpha(0.4)
 patch(grpyat(:,1), grpyat(:,2), [0.4 0.4 0.4],'edgecolor',[0.4 0.4 0.4]);
@@ -478,7 +493,9 @@ ax_lpB2(j) = subplot(2,N,N+j);
 h1=plot(0:1:h_max_ols, zz_ols, 'k-');
 hold on
 grpyat=[(0:1:h_max_ols)', irfs_bayes_threshold_lower(:,(j-1)*2*k+k+1); (h_max_ols:-1:0)' flipud(irfs_bayes_threshold_upper(:,(j-1)*2*k+k+1))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 grpyat2=[(0:1:h_max_ols)', irfs_bayes_threshold_lower(:,(j-1)*2*k+k+k); (h_max_ols:-1:0)' flipud(irfs_bayes_threshold_upper(:,(j-1)*2*k+k+k))];
+grpyat2 = grpyat2(all(isfinite(grpyat2),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 patch(grpyat2(:,1), grpyat2(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 alpha(0.4)
 patch(grpyat(:,1), grpyat(:,2), [0.4 0.4 0.4],'edgecolor',[0.4 0.4 0.4]);
@@ -527,7 +544,9 @@ h1=plot(0:1:h_max, zz, 'k-');
 
 hold on
 grpyat=[(0:1:h_max)', Bayes_irfs_lower(:,(j-1)*2*k+1); (h_max:-1:0)' flipud(Bayes_irfs_upper(:,(j-1)*2*k+1))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 grpyat2=[(0:1:h_max)', Bayes_irfs_lower(:,(j-1)*2*k+k); (h_max:-1:0)' flipud(Bayes_irfs_upper(:,(j-1)*2*k+k))];
+grpyat2 = grpyat2(all(isfinite(grpyat2),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 hpatch_blpC=patch(grpyat2(:,1), grpyat2(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 alpha(0.4)
 patch(grpyat(:,1), grpyat(:,2), [0.4 0.4 0.4],'edgecolor',[0.4 0.4 0.4]);
@@ -574,7 +593,9 @@ h1=plot(0:1:h_max, zz, 'k-');
 
 hold on
 grpyat=[(0:1:h_max)', Bayes_irfs_lower(:,(j-1)*2*k+k+1); (h_max:-1:0)' flipud(Bayes_irfs_upper(:,(j-1)*2*k+k+1))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 grpyat2=[(0:1:h_max)', Bayes_irfs_lower(:,(j-1)*2*k+k+k); (h_max:-1:0)' flipud(Bayes_irfs_upper(:,(j-1)*2*k+k+k))];
+grpyat2 = grpyat2(all(isfinite(grpyat2),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 patch(grpyat2(:,1), grpyat2(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 alpha(0.4)
 patch(grpyat(:,1), grpyat(:,2), [0.4 0.4 0.4],'edgecolor',[0.4 0.4 0.4]);
@@ -676,6 +697,7 @@ ax_cmpD1(j) = subplot(2,N,j);
 h1=plot(0:1:h_max, zz, 'k-');
 hold on
 grpyat=[(0:1:h_max)', Bayes_irfs_lower_compare(:,(j-1)*k+1); (h_max:-1:0)' flipud(Bayes_irfs_upper_compare(:,(j-1)*k+1))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 hpatch_cmpD=patch(grpyat(:,1), grpyat(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 alpha(0.3)
 hold on
@@ -701,6 +723,7 @@ ax_cmpD2(j) = subplot(2,N,N+j);
 h1=plot(0:1:h_max, zz, 'k-');
 hold on
 grpyat=[(0:1:h_max)', Bayes_irfs_lower_compare(:,(j-1)*k+k); (h_max:-1:0)' flipud(Bayes_irfs_upper_compare(:,(j-1)*k+k))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 patch(grpyat(:,1), grpyat(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 alpha(0.3)
 hold on
@@ -783,6 +806,7 @@ ax_cmpE1(j) = subplot(2,N,j);
 h1=plot(0:1:h_max, zz, 'k-');
 hold on
 grpyat=[(0:1:h_max)', Bayes_irfs_lower_compare(:,(j-1)*k+1); (h_max:-1:0)' flipud(Bayes_irfs_upper_compare(:,(j-1)*k+1))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 hpatch_cmpE=patch(grpyat(:,1), grpyat(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 alpha(0.3)
 hold on
@@ -807,6 +831,7 @@ ax_cmpE2(j) = subplot(2,N,N+j);
 h1=plot(0:1:h_max, zz, 'k-');
 hold on
 grpyat=[(0:1:h_max)', Bayes_irfs_lower_compare(:,(j-1)*k+k); (h_max:-1:0)' flipud(Bayes_irfs_upper_compare(:,(j-1)*k+k))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 patch(grpyat(:,1), grpyat(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 alpha(0.3)
 hold on
@@ -982,6 +1007,7 @@ ax_sc1(j) = subplot(3,N,j);
 h1=plot(0:1:h_max, zz, 'k-');
 hold on
 grpyat=[(0:1:h_max)', sc_lower(:,j); (h_max:-1:0)' flipud(sc_upper(:,j))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 hpatch_sc=patch(grpyat(:,1), grpyat(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 h2_sc=plot(0:1:h_max, sc_pe(:,j), 'b-','LineWidth', 1.4);
 hold on
@@ -1001,6 +1027,7 @@ ax_sc3(j) = subplot(3,N,N+j);
 h1=plot(0:1:h_max, zz, 'k-');
 hold on
 grpyat=[(0:1:h_max)', sc2_lower(:,j); (h_max:-1:0)' flipud(sc2_upper(:,j))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 patch(grpyat(:,1), grpyat(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 plot(0:1:h_max, sc2_pe(:,j), 'b-','LineWidth', 1.4);
 hold on
@@ -1019,6 +1046,7 @@ ax_sc2(j) = subplot(3,N,2*N+j);
 h1=plot(0:1:h_max, zz, 'k-');
 hold on
 grpyat=[(0:1:h_max)', sc5_lower(:,j); (h_max:-1:0)' flipud(sc5_upper(:,j))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 patch(grpyat(:,1), grpyat(:,2), [0.7 0.7 0.7],'edgecolor',[0.7 0.7 0.7]);
 h2=plot(0:1:h_max, sc5_pe(:,j), 'b-','LineWidth', 1.4);
 hold on
@@ -1070,6 +1098,7 @@ axis tight
 plot(dates,endogenous_variables(h_max+1:T,cf_var),'-r','LineWidth',2);
 hold on
 grpyat=[dates, counterfact_lower(h_max+1:T,cf_var); flipud(dates) flipud(counterfact_upper(h_max+1:T,cf_var))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 patch(grpyat(:,1), grpyat(:,2), [0.7 0.9 1],'edgecolor', [0.7 0.9 1]);
 alpha(0.3)
 hold on
@@ -1133,6 +1162,7 @@ ax_cf_bot = subplot(2,1,2);
 h_actual=plot(dates,endogenous_variables(h_max+1:T,cf_var),'-r','LineWidth',2);
 hold on
 grpyat=[dates, counterfact_lower(h_max+1:T,cf_var); flipud(dates) flipud(counterfact_upper(h_max+1:T,cf_var))];
+grpyat = grpyat(all(isfinite(grpyat),2),:); %drop horizons with NaN bands (e.g., classical LP not identified at long horizons)
 hpatch_cf=patch(grpyat(:,1), grpyat(:,2), [0.7 0.9 1],'edgecolor', [0.7 0.9 1]);
 alpha(0.3)
 hold on

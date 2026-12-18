@@ -10,23 +10,21 @@
 %Naveed Javed and James Morley, 2026, RBNZ Discussion Paper (forthcoming)
 %
 %Code allows for multiple shocks/instruments
-%Allows Autocorrelation Correction (AC) using controls, SUR inferences across horizons and possibly endogenous variables
+%Controls for serial correlation in the projection errors by including the
+%previous-horizon disturbance (drawn within the Gibbs sampler) as a control
 %Allows for BLP-IV estimation using a 2SLS Control Function (CF) approach
 %
 %Bayesian posterior bands are equal-tailed
 %
-%By including errors from all equations as controls for serial correlation
-%the system becomes SUR (same controls for a given horizon and errors at
-%different horizons should be uncorrelated. However, better to be
-%parsimonious in controls
+%This monthly example has a single response variable (log industrial
+%production) and a single shock series (the change in log TPU) that does
+%not proxy for the response variable (proxy_first = 0), so the IRFs are
+%unnormalized and there are no IV settings, sign restrictions, controls,
+%block exogenous controls or dummies. All of these are available (see
+%BLP_Gibbs_linear_NZ_run.m for the quarterly NZ application, which uses
+%them) and documented in blp_defaults.m
 %
-%Allows for Covid dummies in 2020Q2 and 2020Q3 to handle outliers in real GDP
-%Allows for ZLB dummies from 2020Q2 to 2021Q3 to handle ZLB on OCR
-%Allow for multiple instruments for OCR
-%Need to orthogonalize 1st stage residuals to make 2SLS and 2SLSCF equivalent
-%Allows block exogenous controls such as US variables for an SOE
-%
-%Set to run 25 burn-in and 475 additional draws (500 in total). Change to 1000 burn-in/3000 additional draws to exactly replicate paper, or increase them for more precise bands.
+%Set to run 25 burn-in and 475 additional draws (500 in total). Change to 1000 burn-in/3000 additional draws, as in the paper, or increase them for more precise bands.
 %
 %The estimation is in blp_estimate.m (any data and settings), the figures in
 %blp_plot.m and the summary in blp_report.m. This script sets up the monthly
@@ -36,7 +34,7 @@
 %blp_defaults.m. A misspelled option name stops with an error. results.txt
 %ends with the settings that matter for the run.
 %
-% Code last updated by James Morley on 5 December 2026
+% Code last updated by James Morley on 18 December 2026
 
 clear all
 close all
@@ -69,7 +67,7 @@ opts.sign_asymmetry = false; %set to true to select the two-shock (expansionary 
 
 opts.monthly = 1; %data frequency: 0 = quarterly (as in the NZ application), 1 = monthly. Switches the shape-prior hyperparameters (peak, base, gamma_lr) and the prior on extra lagged previous-horizon disturbances (mean_decay, scc_offset) to their recommended monthly values and the default h_max to 60 months (5 years) -- see GLOBAL SETTINGS and INFORMATIVE PRIORS below. All horizons (h_max, sign_lag, peak) are then in months.
 
-opts.proxy_first = 0; %1 (default) if the shock series is a proxy/instrument for the FIRST response variable in endogenous_variables (here the OCR) -- put the proxied variable first. Set to 0 if the shock series does not proxy for any response variable: basic (unnormalized) LP/BLP only, so normalize and iv must be 0, and the impact prior treats variable 1 like the other response variables
+opts.proxy_first = 0; %1 (default) if the shock series is a proxy/instrument for the FIRST response variable in endogenous_variables (e.g., the OCR in the NZ application) -- put the proxied variable first. Set to 0 if the shock series does not proxy for any response variable: basic (unnormalized) LP/BLP only, so normalize and iv must be 0, and the impact prior treats variable 1 like the other response variables
 
 opts.iv = 0; %set to 1 to consider LP-IV
 %A flat/diffuse prior on the first-stage can cause issues: with sign asymmetry, set at least minnesota_variance=1 below to keep BLP-IV close to LP-IV when other priors are left flat/diffuse -- this works by keeping the first-stage estimates well behaved.
@@ -101,7 +99,7 @@ opts.smoothing = 1; %set to 1 to estimate using changes in IRFs to impose smooth
     %IRFs are zero in the long run, set to 1 for prior mean for diff is zero),
     %peak = 6 (prior on peak impact period of shock), base = 12. Monthly
     %(monthly=1), hard-coded since gamma_lr needed a manual rounding judgment
-    %call -- see BLP_Gibbs_linear_NZ_prior_slow.m for the logic:
+    %call:
     %peak: 3x the quarterly peak, to land on the same real-time point (18)
     %base: quarterly base scaled by sqrt(3), then rounded (12*sqrt(3)=20.8->20)
     %gamma_lr: quarterly gamma_lr^(1/3) matches its half-life in months
@@ -132,11 +130,11 @@ opts.prior_iv=1; %set to 1 to impose a prior on first-stage instrument relations
     opts.iv_prior_var=0.5^2;
 
 opts.impact_prior=0; %set to 1 to impose prior of norm_sign on initial effects of shock on policy variable
-    opts.lambda_impact = 0.5; %set shrinkage on impact prior for OCR
+    opts.lambda_impact = 0.5; %set shrinkage on impact prior for the first (proxied) variable, e.g., the OCR in the NZ application
     opts.lambda_impact_others=15; %set shrinkage on impact priors for other variables, noting larger is less informative, but implies larger prior mean for IRFs when considering sign restrictions
 
 opts.sign_lag=-1; %restrictions below bind for horizons h=0,...,sign_lag (0 = impact only); set to -1 for no sign restrictions
-opts.sign_restrictions = -1; %used only if sign_lag >= 0: industrial production falls on impact after a rise in TPU. One entry per endogenous variable, in the column order of endogenous_variables: +1 = response non-negative, -1 = non-positive, 0 = unrestricted. Stated for a shock with norm_sign=+1 (here a contractionary shock) and flipped automatically for norm_sign=-1 (the expansionary side under sign_asymmetry). NZ default: OCR rises (truncated-normal TN+ impact prior; the restriction makes the others well-defined and never binds in the posterior draws for the NZ application), GDP and inflation fall, real TWI appreciates. Set to [] to fall back on the legacy restrictions hard-coded in GEN_BETA.m, which leave the OCR unrestricted.
+opts.sign_restrictions = -1; %used only if sign_lag >= 0: industrial production falls on impact after a rise in TPU. One entry per endogenous variable, in the column order of endogenous_variables: +1 = response non-negative, -1 = non-positive, 0 = unrestricted. Stated for a shock with norm_sign=+1 (here a rise in TPU) and flipped automatically for norm_sign=-1 (the other side under sign_asymmetry). In the NZ application (BLP_Gibbs_linear_NZ_run.m): OCR rises (truncated-normal TN+ impact prior; the restriction makes the others well-defined and never binds in the posterior draws for the NZ application), GDP and inflation fall, real TWI appreciates. Set to [] to fall back on the legacy restrictions hard-coded in GEN_BETA.m, which leave the OCR unrestricted.
 
 
 %% ADVANCED / LEGACY OPTIONS (not needed for the paper's specifications; defaults shown)

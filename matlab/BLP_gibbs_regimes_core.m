@@ -538,7 +538,7 @@ scc_shift = double(ld==1 && strcmp(scc_origin,'same'));   % extra rows before th
 errors_rows = T - (ld==1) + scc_shift;                    % 'same': T rows; 'next' (legacy): T-(ld==1)
 
 x_raw_base    = repmat({zeros(0,0)}, h_max+1, N);
-U_xb          = repmat({zeros(0,0)}, h_max+1, N); %only filled for threshold_sampler=='collapsed'
+U_xb          = repmat({zeros(0,0)}, h_max+1, N); %only filled for threshold_sampler=='collapsed', at threshold_loglik_horizons
 fus_base      = repmat({zeros(0,1)}, h_max+1, N); %regime-difference prior precision per regressor (all zero unless opts.lambda_regime_diff is finite)
 x_tail_regime = repmat({zeros(0,0)}, h_max+1, N);
 y_base        = repmat({zeros(0,1)}, h_max+1, N);
@@ -622,10 +622,13 @@ for hh = 0:h_max
             end
         end
         fus_base{hh+1,ii} = fus_hi;
-        if estimate_threshold && collapsed
+        if estimate_threshold && collapsed && ismember(hh, threshold_loglik_horizons)
             %per-observation outer products xb_t*xb_t', one row per t, so
             %xb'*diag(w)*xb for every grid candidate's weights w is a single
-            %matrix product (see collapsed_loglik_grid at the end of this file)
+            %matrix product (see collapsed_loglik_grid at the end of this file);
+            %only needed for the horizons whose regressions enter the threshold
+            %step (threshold_loglik_horizons: h=0 only in the paper), which
+            %saves memory by a factor of up to h_max+1
             U_xb{hh+1,ii} = reshape(xb .* permute(xb,[1 3 2]), size(xb,1), []);
         end
 
