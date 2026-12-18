@@ -3,7 +3,7 @@ import type { Dataset, RegimeOptions, SeriesSpec } from '../types';
 import rules from './__fixtures__/threshold_rules.json';
 import { defaultOptions, defaultRegimeOptions } from './options';
 import { buildRunPayload } from './payload';
-import { matlabPrctile, percentileOf, thresholdProblems } from './regimes';
+import { largestRegimeWeights, matlabPrctile, percentileOf, thresholdProblems } from './regimes';
 
 // 0, 1, ..., 99: a value v has v observations below it
 const z = Array.from({ length: 100 }, (_, i) => i);
@@ -70,5 +70,13 @@ describe('the request for the state-dependent model', () => {
     // Over the whole sample 15 is at the 15th percentile; from observation 10 on, at the 5.6th
     expect(() => buildRunPayload(dataset, specs, 'y', periods[0], periods[99], opts)).not.toThrow();
     expect(() => buildRunPayload(dataset, specs, 'y', periods[10], periods[99], opts)).toThrow(/5\.6% of the observations/);
+  });
+});
+
+describe('largestRegimeWeights', () => {
+  it('gives the largest weight on each regime, skipping missing values', () => {
+    const [low, high] = largestRegimeWeights([0.2, null, 0.82, 0.04]);
+    expect(low).toBeCloseTo(0.82);
+    expect(high).toBeCloseTo(0.96);
   });
 });

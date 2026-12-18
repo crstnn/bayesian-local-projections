@@ -5,6 +5,7 @@ import {
 } from '@mui/material';
 import { type ReactNode, useState } from 'react';
 import { downloadText, regimeIrfRows, regimeWeightRows, toCsv } from '../model/exports';
+import { largestRegimeWeights, REGIME_REACHED_WEIGHT } from '../model/regimes';
 import { chartTokens } from '../theme';
 import type { RegimesResult } from '../types';
 import { bandTraces, PLOT_CONFIG, panelLayout, withSparseDates, type BandSeries } from './charts';
@@ -139,6 +140,8 @@ function ThresholdSummary({ result, fmt, t }: {
        ['Starting value', fmt(th.start)]]
     : [['Imposed threshold', fmt(th.value)], ['Percentile of the transition variable', pctText(th.percentile)]];
   const grid = th.grid;
+  const most = largestRegimeWeights(result.regime_weights.estimate);
+  const unreached = ([[low, most[0]], [high, most[1]]] as [string, number][]).filter(([, w]) => w < REGIME_REACHED_WEIGHT);
   return (
     <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
       <Typography variant="subtitle1" sx={{ mb: 1 }}>Threshold ({labels.transition})</Typography>
@@ -162,6 +165,12 @@ function ThresholdSummary({ result, fmt, t }: {
               with a centre you choose.
             </Alert>
           )}
+          {unreached.map(([regime, most]) => (
+            <Alert key={regime} severity="warning" sx={{ mt: 2 }}>
+              No observation is firmly in the {regime} regime: the largest weight on it is {fmt(most, 2)}. Its
+              responses are an extrapolation beyond the sample.
+            </Alert>
+          ))}
           {th.few_observations && !th.at_bound && (
             <Alert severity="warning" sx={{ mt: 2 }}>
               The estimate leaves fewer than 10% of the observations in one regime, so that regime's responses rest on

@@ -66,3 +66,13 @@ export function thresholdProblems(r: RegimeOptions, transition: number[], name: 
 export function percentileOf(values: number[], value: number): number | null {
   return values.length ? 100 * shareBelow(values, value) : null;
 }
+
+/** A regime counts as reached when some observation has at least this weight on it. */
+export const REGIME_REACHED_WEIGHT = 0.9;
+
+/** The largest weight any observation puts on the low and on the high regime
+ * (weights are on the low regime; missing values are skipped). */
+export function largestRegimeWeights(weights: (number | null)[]): [number, number] {
+  const w = weights.filter((v): v is number => v !== null && Number.isFinite(v));
+  return w.length ? [Math.max(...w), 1 - Math.min(...w)] : [NaN, NaN];
+}
