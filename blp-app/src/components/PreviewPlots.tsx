@@ -1,17 +1,11 @@
 import { Box, useColorScheme } from '@mui/material';
 import type { Dataset } from '../types';
 import { chartTokens } from '../theme';
-import { PLOT_CONFIG, panelLayout } from './charts';
+import { PLOT_CONFIG, panelLayout, withSparseDates } from './charts';
 import { LoadBoundary } from './LoadBoundary';
 import Plot from './Plot';
 
 const ROLE: Record<string, string> = { shock: 'Shock', response: 'Response', control: 'Control' };
-
-/** Period labels are categories; show a handful, unrotated. */
-function withSparseDates(layout: object): object {
-  const l = layout as { xaxis: object };
-  return { ...l, xaxis: { ...l.xaxis, nticks: 6, tickangle: 0 } };
-}
 
 /** Small multiples of the aligned series, with the chosen sample shaded. */
 export default function PreviewPlots({ dataset, start, end }: { dataset: Dataset; start: string; end: string }) {

@@ -7,7 +7,7 @@ import { type ReactNode, useState } from 'react';
 import { downloadText, regimeIrfRows, regimeWeightRows, toCsv } from '../model/exports';
 import { chartTokens } from '../theme';
 import type { RegimesResult } from '../types';
-import { bandTraces, PLOT_CONFIG, panelLayout, type BandSeries } from './charts';
+import { bandTraces, PLOT_CONFIG, panelLayout, withSparseDates, type BandSeries } from './charts';
 import ChartGrid from './ChartGrid';
 import { LoadBoundary } from './LoadBoundary';
 import { DrawsInfo } from './OptionControls';
@@ -115,8 +115,8 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
                          name: th.estimated ? 'At the estimated threshold' : 'At the fixed threshold',
                          line: { color: t.series[0], width: 2 },
                          hovertemplate: '%{x}: %{y:.2f}<extra></extra>' }]}
-                layout={panelLayout(t, { title: `Weight on ${low}`, xTitle: '', yTitle: 'weight', yRange: [0, 1],
-                                         showLegend: false, height: 260 })} />
+                layout={withSparseDates(panelLayout(t, { title: `Weight on ${low}`, xTitle: '', yTitle: 'weight',
+                                                         yRange: [0, 1], showLegend: false, height: 260 }), 12)} />
         </Paper>
       </LoadBoundary>
       <Typography variant="body2" color="text.secondary">
