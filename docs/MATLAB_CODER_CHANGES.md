@@ -77,19 +77,11 @@ before and after.
 | `_func/GEN_BETA.m` | `P0 = zeros(n)` before `if use_fusion` | Defined on every path for Coder. Only used with the regime-difference prior, which overwrites it. Shared with the linear code, whose results are unchanged. |
 | `_func/CLP_logistic_smoothing_fcn.m`, `_func/CLP_logistic_smoothing_diff_fcn.m` | When a regression has at least as many regressors as observations, the coefficients are computed as in `ols_fcn.m` and the standard errors are set to `NaN` | With the NZ settings the start-value regressions at the longest horizons have 80 to 82 regressors and 78 to 81 observations. The residual variance is then negative and its square root complex: MATLAB carries on (only the coefficients are used, as start values), but generated code stops. The coefficients are unchanged. |
 
-Two things noticed along the way, left as they are:
-
-* `CLP_logistic_smoothing_fcn.m` leaves out the lagged shocks with `ps = 1`,
-  unlike `CLP_logistic_smoothing_diff_fcn.m`, the sampler and the linear
-  `CLP_fcn.m`. With `smoothing = 0`, `ps = 1` and `leads = 1` the start values
-  then have a different length from what the sampler expects, and the run stops
-  in `GEN_SIG.m`. The web tool always uses the shape prior, so it does not reach
-  this.
-* `U_xb` is filled for every horizon but read only for the horizons in
-  `threshold_loglik_horizons` (0 by default). Filling only those would divide
-  its memory by `h_max + 1` (81 MB for the NZ settings; 0.8 GB for 360 months
-  with two responses and one control). The web tool refuses models that would
-  need more than 768 MB there.
+These edits are in the code as of 18 December 2026, together with two changes
+made in response: the classical LP responses are `NaN` at horizons with at
+least as many regressors as observations, and `U_xb` is filled only for the
+horizons in `threshold_loglik_horizons`. The lagged shocks that
+`CLP_logistic_smoothing_fcn.m` left out with `ps = 1` are included as well.
 
 ## Older copies removed
 
