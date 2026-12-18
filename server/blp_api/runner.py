@@ -191,7 +191,7 @@ class ProcessExecutor:
                             raise RunFailure("timeout", "At its current pace this estimation would take about "
                                              f"{max(1, round(projected / 60))} minutes; the web tool allows "
                                              f"{max(1, round(max_seconds / 60))}. Try a shorter horizon, fewer "
-                                             "variables or lags, or (state-dependent model) a fixed threshold.")
+                                             "variables or lags, or (state-dependent model) an imposed threshold.")
                 elif msg[0] == "result":
                     return msg[1]
                 else:

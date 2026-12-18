@@ -38,7 +38,7 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
           <Chip color="secondary" variant="outlined" label={`State-dependent · transition: ${labels.transition}`} />
           <Chip label={`${labels.periods[0] ?? ''}–${labels.periods.at(-1) ?? ''} · ${meta.observations} obs.`} />
           <Chip label={`${pct}% equal-tailed bands`} />
-          <Chip label={th.estimated ? 'Threshold estimated' : 'Threshold fixed'} />
+          <Chip label={th.estimated ? 'Threshold estimated' : 'Threshold imposed'} />
           <Chip label={opts.identification === 'normalize' ? 'Unit-normalized' : 'Raw responses'} />
           {opts.piger_stockwell && <Chip label="Long differences (Piger-Stockwell)" />}
           <Chip variant="outlined" label={<>{meta.draws.keep} draws after {meta.draws.burn_in} burn-in · {meta.seconds}s<DrawsInfo /></>} />
@@ -112,7 +112,7 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
         <Paper variant="outlined" sx={{ p: 1 }}>
           <Plot config={PLOT_CONFIG} useResizeHandler style={{ width: '100%' }}
                 data={[{ type: 'scatter', mode: 'lines', x: labels.periods, y: result.regime_weights.estimate,
-                         name: th.estimated ? 'At the estimated threshold' : 'At the fixed threshold',
+                         name: th.estimated ? 'At the estimated threshold' : 'At the imposed threshold',
                          line: { color: t.series[0], width: 2 },
                          hovertemplate: '%{x}: %{y:.2f}<extra></extra>' }]}
                 layout={withSparseDates(panelLayout(t, { title: `Weight on ${low}`, xTitle: '', yTitle: 'weight',
@@ -137,7 +137,7 @@ function ThresholdSummary({ result, fmt, t }: {
        ['Percentile of the transition variable', pctText(th.percentile)],
        ['Posterior standard deviation', fmt(th.sd)],
        ['Starting value', fmt(th.start)]]
-    : [['Fixed threshold', fmt(th.value)], ['Percentile of the transition variable', pctText(th.percentile)]];
+    : [['Imposed threshold', fmt(th.value)], ['Percentile of the transition variable', pctText(th.percentile)]];
   const grid = th.grid;
   return (
     <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
