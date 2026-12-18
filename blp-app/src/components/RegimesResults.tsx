@@ -27,6 +27,7 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
   const pct = Math.round(meta.coverage * 100);
   const [low, high] = labels.regimes;
   const lp = th.estimated ? result.lp_at_estimate : result.lp;
+  const lpGaps = lp.point.some((byRegime) => byRegime.some((series) => series.some((v) => v === null)));
   // Four significant digits unless decimals are given: the transition variable can be on any scale
   const fmt = (v: number | null, d?: number) => (
     v === null ? 'n/a' : d === undefined ? String(Number(v.toPrecision(4))) : v.toFixed(d));
@@ -88,6 +89,7 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
         Shaded: {pct}% credible interval{showLp ? ' and confidence interval' : ''}. Responses to
         {opts.identification === 'raw' ? ` a one-unit change in ${labels.shock},` : ` a shock that raises ${labels.responses[0]} by one unit on impact,`}
         {' '}with all the weight on one regime: {low} (below the threshold) or {high}.
+        {showLp && lpGaps && ' The classical LP stops where its regression has at least as many regressors as observations.'}
       </Typography>
 
       <Typography variant="h6">Difference: {low} minus {high}</Typography>
