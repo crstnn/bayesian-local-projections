@@ -77,6 +77,12 @@ export function panelLayout(t: ChartTokens, opts: { title: string; xTitle: strin
   };
 }
 
+/** Period labels are categories; show a handful, unrotated. */
+export function withSparseDates(layout: object, nticks = 6): object {
+  const l = layout as { xaxis: object };
+  return { ...l, xaxis: { ...l.xaxis, nticks, tickangle: 0 } };
+}
+
 export const PLOT_CONFIG = {
   displaylogo: false,
   // No "Share chart" button: Plotly 4 shows it by default and it uploads the
