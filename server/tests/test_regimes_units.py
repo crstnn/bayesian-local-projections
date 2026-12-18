@@ -58,12 +58,12 @@ def test_gamma_takes_only_the_listed_values():
 
 def test_the_nz_example_has_just_enough_observations():
     # 4 responses, 3 controls, 2 outlier dates, long differences: the classical
-    # comparison at h_max = 20 has 74 regressors and 78 observations
+    # comparison at h = 0 has 78 regressors (38 per regime and the 2 dummies) and 98 observations
     opts = parse_options({"model": "regimes", "piger_stockwell": True, "identification": "normalize"})
-    assert min_observations(opts, 4, 3, 2) == 100
+    assert min_observations(opts, 4, 3, 2) == 84
     parse_run_request(regimes_payload(T=103))
-    with pytest.raises(RequestError, match="at least 100"):
-        parse_run_request({**regimes_payload(T=99), "outliers": [{"index": 80, "responses": [1]},
+    with pytest.raises(RequestError, match="at least 84"):
+        parse_run_request({**regimes_payload(T=83), "outliers": [{"index": 80, "responses": [1]},
                                                                 {"index": 81, "responses": [1]}]})
 
 
@@ -107,16 +107,17 @@ def test_models_too_large_to_estimate_the_threshold_are_refused():
     from blp_api.options import REGIMES_MEMORY_LIMIT_MB, regimes_working_memory_mb
     nz = parse_options({"model": "regimes", "piger_stockwell": True})
     monthly = parse_options({"model": "regimes", "frequency": "m", "piger_stockwell": True})
-    # Measured peaks: 164 MB for the NZ example, 929 MB for 360 months with 2 responses and 1 control
-    assert 70 < regimes_working_memory_mb(nz, 103, 4, 3) < 100
-    assert 750 < regimes_working_memory_mb(monthly, 360, 2, 1) < 850 and REGIMES_MEMORY_LIMIT_MB < 850
-    assert regimes_working_memory_mb(monthly, 480, 4, 3) > 8000
+    # Only the impact horizon is precomputed, so only the largest specifications reach the limit
+    assert 4 < regimes_working_memory_mb(nz, 103, 4, 3) < 5
+    assert regimes_working_memory_mb(monthly, 480, 4, 3) < 200
+    assert regimes_working_memory_mb(monthly, 2000, 4, 5) > REGIMES_MEMORY_LIMIT_MB
 
     rng = np.random.default_rng(2)
-    payload = regimes_payload(T=480)
+    payload = regimes_payload(T=2000)
     payload["frequency"] = "m"
-    payload["transition"]["values"] = rng.standard_normal(480).tolist()
-    with pytest.raises(RequestError, match="too large to estimate the threshold.*8,4.. MB"):
+    payload["transition"]["values"] = rng.standard_normal(2000).tolist()
+    payload["controls"] += [{"name": f"x{j}", "values": rng.standard_normal(2000).tolist()} for j in (3, 4)]
+    with pytest.raises(RequestError, match="too large to estimate the threshold.*99. MB"):
         parse_run_request(payload)
     # The fixed threshold needs none of that memory
     payload["options"]["regimes"] = {"estimate_threshold": False}

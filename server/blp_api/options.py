@@ -280,16 +280,16 @@ def _core_regressors(opts: ModelOptions, n_resp: int, n_controls: int, lagged_sh
 def min_observations(opts: ModelOptions, n_resp: int, n_controls: int, n_outliers: int = 0) -> int:
     """Smallest sample length T for which the longest-horizon regression keeps
     at least 10 residual degrees of freedom (linear model), or for which the
-    classical comparison of the state-dependent model keeps at least one."""
+    impact regression of the state-dependent model's classical comparison keeps
+    at least one."""
     k = 2 if opts.sign_asymmetry else 1
     leads = k * min(opts.p, opts.h_max) if opts.leads else 0
     if opts.model == "regimes":
-        # CLP_logistic_smoothing_fcn.m: each regime has its own core coefficients; the
-        # leads and dummies are shared. With long differences it leaves out the lagged
-        # shocks. The sampler's start-value regressions have more regressors than this,
-        # which the code allows: only their coefficients are used.
-        per_regime = _core_regressors(opts, n_resp, n_controls, opts.leads and not opts.piger_stockwell)
-        return 2 * per_regime + n_outliers + leads + 1 + lost_observations(opts)
+        # CLP_logistic_smoothing_fcn.m at h = 0 (no leads yet): each regime has its own
+        # core coefficients and the dummies are shared. The responses are scaled by this
+        # regression's impact; later horizons with too few observations come back as NaN.
+        per_regime = _core_regressors(opts, n_resp, n_controls, opts.leads)
+        return 2 * per_regime + n_outliers + 1 + lost_observations(opts) - opts.h_max
     regressors = _core_regressors(opts, n_resp, n_controls, opts.leads) + n_outliers + leads
     regressors += min(opts.scc_lags, opts.h_max)  # serial correlation controls (horizon h has min(h, K))
     if opts.identification == "iv":
@@ -299,15 +299,14 @@ def min_observations(opts: ModelOptions, n_resp: int, n_controls: int, n_outlier
 
 def regimes_working_memory_mb(opts: ModelOptions, T: int, n_resp: int, n_controls: int) -> float:
     """Megabytes the threshold sampler precomputes (BLP_gibbs_regimes_core.m, U_xb):
-    for every horizon and response, the outer products of each observation's
-    regressors, (observations x regressors^2) doubles. Nothing when the threshold
-    is fixed. Measured peaks are this plus about 100 MB."""
+    for each response at the impact horizon (threshold_loglik_horizons = 0), the
+    outer products of each observation's regressors, (observations x regressors^2)
+    doubles. Nothing when the threshold is fixed."""
     r = opts.regimes
     if r is None or not r.estimate_threshold:
         return 0.0
     n_x = _core_regressors(opts, n_resp, n_controls, opts.leads)  # one regime's, in the sampler
-    lost = lost_observations(opts) - opts.h_max
-    rows = sum(max(T - lost - h, 0) for h in range(opts.h_max + 1))
+    rows = max(T - (lost_observations(opts) - opts.h_max), 0)
     return 8 * n_resp * rows * n_x ** 2 / 2 ** 20
 
 def lost_observations(opts: ModelOptions) -> int:
