@@ -11,6 +11,7 @@ export function track(event: string, params: Params): void {
 /** The settings of a run, never the series names or values. */
 export function runParams(p: RunPayload): Params {
   return {
+    model: p.options.model,
     frequency: p.frequency,
     identification: p.options.identification,
     prior: p.options.prior,
