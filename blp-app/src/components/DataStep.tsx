@@ -78,7 +78,7 @@ export function roleProblems(specs: SeriesSpec[], proxiedKey: string | null): st
   if (count('shock') !== 1) problems.push('Mark exactly one series as the shock / proxy.');
   if (count('response') < 1 || count('response') > MAX_RESPONSES) problems.push(`Choose between 1 and ${MAX_RESPONSES} response variables.`);
   if (count('control') > MAX_CONTROLS) problems.push(`Choose at most ${MAX_CONTROLS} block exogenous controls.`);
-  if (count('transition') > 1) problems.push('Mark at most one series as the transition variable.');
+  if (count('transition') > 1) problems.push('Mark at most one series as the transition variable; leave other candidates as Not used.');
   if (proxiedKey && !specs.some((s) => s.key === proxiedKey && s.role === 'response')) {
     problems.push('The proxied variable must be one of the responses.');
   }
@@ -492,7 +492,7 @@ export default function DataStep({ state, setState, setOptions }: {
           <Typography variant="body2" color="text.secondary" sx={{ pb: 1 }}>
             Choose roles for your columns or add FRED series in the Data panel above. You need 1 shock series, 1
             to {MAX_RESPONSES} responses and up to {MAX_CONTROLS} block exogenous controls. A transition variable
-            (optional) switches to the state-dependent model.
+            (optional) switches to the state-dependent model; of several candidates, one takes the role at a time.
           </Typography>
         </Collapse>
         <AnimatedList>

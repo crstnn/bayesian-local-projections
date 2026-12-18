@@ -45,7 +45,7 @@ export function thresholdProblems(r: RegimeOptions, transition: number[], name: 
     const level = byValue ? r.threshold_value : matlabPrctile(transition, pct);
     const s = outside(level);
     if (s !== null) {
-      const how = byValue ? `A fixed threshold of ${r.threshold_value}`
+      const how = byValue ? `An imposed threshold of ${r.threshold_value}`
         : `The ${pct}th percentile of ${name} (${Number(level.toPrecision(4))}) as the threshold`;
       problems.push(`${how} has ${(100 * s).toFixed(1)}% of the observations of ${name} below it; it must be between `
         + '10% and 90%, so that each regime has at least 10% of the observations.'

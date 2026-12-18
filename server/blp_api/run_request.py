@@ -193,7 +193,7 @@ def _check_threshold_settings(options: ModelOptions, z: np.ndarray, name: str) -
                            f"(at least {MIN_TRANSITION_VALUES}). Fix the threshold instead, at a value between them.")
     if not r.estimate_threshold:
         if r.threshold == "value":
-            level, how = r.threshold_value, f"A fixed threshold of {r.threshold_value:g}"
+            level, how = r.threshold_value, f"An imposed threshold of {r.threshold_value:g}"
         else:
             # blp_regimes_estimate.m only checks a value; a percentile of a variable with many
             # equal values (the median of a 0/1 indicator, say) can leave a regime empty too

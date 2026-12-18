@@ -44,15 +44,15 @@ export default function RegimesPanel({ value, transition, frequency, onChange }:
             <FormHelperText sx={{ mt: -1, ml: 4 }}>
               Drawn with the other parameters (partially collapsed Gibbs step on a grid of candidates), as in the paper.
             </FormHelperText>
-            <FormControlLabel value="fix" control={<Radio />} label="Fix it" />
+            <FormControlLabel value="fix" control={<Radio />} label="Impose it" />
             <FormHelperText sx={{ mt: -1, ml: 4 }}>
-              Impose a value, for example 0 for a gap, or a percentile such as the 20th for business-cycle regimes.
+              Set a value, for example 0 for a gap, or a percentile such as the 20th for business-cycle regimes.
             </FormHelperText>
           </RadioGroup>
         </FormControl>
 
         <Collapse in={!r.estimate_threshold} unmountOnExit>
-          <PlacementField label="Fixed threshold" defaultText="The median" values={transition.values}
+          <PlacementField label="Imposed threshold" defaultText="The median" values={transition.values}
                           placement={r.threshold} value={r.threshold_value}
                           onChange={(placement, v) => onChange({ threshold: placement, threshold_value: v })} />
         </Collapse>
@@ -118,7 +118,7 @@ export default function RegimesPanel({ value, transition, frequency, onChange }:
           <Alert severity="info">
             Estimating the threshold with monthly data is demanding: with 12 lags and a 60-month horizon, only
             small models (about two responses and 25 years of data) fit the web tool's time and memory limits. A
-            fixed threshold, fewer lags or a shorter horizon make it lighter; the MATLAB code has no limits.
+            imposed threshold, fewer lags or a shorter horizon make it lighter; the MATLAB code has no limits.
           </Alert>
         )}
 
