@@ -64,7 +64,7 @@ void b_blp_defaults(const e_struct_T *opts, double T, const h_struct_T internal,
   /*      all), dummies1 zeros(T,1) and dummies2 zeros(T,1) (legacy: dummies */
   /*      for the first and the second variable's equation only, as for the ZLB */
   /*      and Covid dummies in the NZ application), sign_asymmetry false, monthly 0, proxy_first 1, */
-  /*      iv 0, p 4, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if */
+  /*      iv 0, p 4 / 12, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if */
   /*      prior_only), ld 0, ps 0, trend 1, prior_only 0, leads 1 */
   /*    Serial correlation control */
   /*      neweywest 1, ac 1, scc_lags 1 (number of lagged previous-horizon */
@@ -700,7 +700,7 @@ void blp_defaults(const e_struct_T *opts, double T, f_struct_T *o)
   /*      all), dummies1 zeros(T,1) and dummies2 zeros(T,1) (legacy: dummies */
   /*      for the first and the second variable's equation only, as for the ZLB */
   /*      and Covid dummies in the NZ application), sign_asymmetry false, monthly 0, proxy_first 1, */
-  /*      iv 0, p 4, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if */
+  /*      iv 0, p 4 / 12, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if */
   /*      prior_only), ld 0, ps 0, trend 1, prior_only 0, leads 1 */
   /*    Serial correlation control */
   /*      neweywest 1, ac 1, scc_lags 1 (number of lagged previous-horizon */
@@ -1334,7 +1334,7 @@ void c_blp_defaults(const i_struct_T *opts, f_struct_T *o)
   /*      all), dummies1 zeros(T,1) and dummies2 zeros(T,1) (legacy: dummies */
   /*      for the first and the second variable's equation only, as for the ZLB */
   /*      and Covid dummies in the NZ application), sign_asymmetry false, monthly 0, proxy_first 1, */
-  /*      iv 0, p 4, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if */
+  /*      iv 0, p 4 / 12, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if */
   /*      prior_only), ld 0, ps 0, trend 1, prior_only 0, leads 1 */
   /*    Serial correlation control */
   /*      neweywest 1, ac 1, scc_lags 1 (number of lagged previous-horizon */
@@ -1985,7 +1985,7 @@ void d_blp_defaults(const j_struct_T *opts, double T, k_struct_T *o)
   /*      all), dummies1 zeros(T,1) and dummies2 zeros(T,1) (legacy: dummies */
   /*      for the first and the second variable's equation only, as for the ZLB */
   /*      and Covid dummies in the NZ application), sign_asymmetry false, monthly 0, proxy_first 1, */
-  /*      iv 0, p 4, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if */
+  /*      iv 0, p 4 / 12, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if */
   /*      prior_only), ld 0, ps 0, trend 1, prior_only 0, leads 1 */
   /*    Serial correlation control */
   /*      neweywest 1, ac 1, scc_lags 1 (number of lagged previous-horizon */
@@ -2699,7 +2699,7 @@ void e_blp_defaults(const j_struct_T *opts, double T, c_struct_T *o)
   /*      all), dummies1 zeros(T,1) and dummies2 zeros(T,1) (legacy: dummies */
   /*      for the first and the second variable's equation only, as for the ZLB */
   /*      and Covid dummies in the NZ application), sign_asymmetry false, monthly 0, proxy_first 1, */
-  /*      iv 0, p 4, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if */
+  /*      iv 0, p 4 / 12, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if */
   /*      prior_only), ld 0, ps 0, trend 1, prior_only 0, leads 1 */
   /*    Serial correlation control */
   /*      neweywest 1, ac 1, scc_lags 1 (number of lagged previous-horizon */
@@ -3464,7 +3464,7 @@ void f_blp_defaults(const c_struct_T *opts, k_struct_T *o)
   /*      all), dummies1 zeros(T,1) and dummies2 zeros(T,1) (legacy: dummies */
   /*      for the first and the second variable's equation only, as for the ZLB */
   /*      and Covid dummies in the NZ application), sign_asymmetry false, monthly 0, proxy_first 1, */
-  /*      iv 0, p 4, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if */
+  /*      iv 0, p 4 / 12, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if */
   /*      prior_only), ld 0, ps 0, trend 1, prior_only 0, leads 1 */
   /*    Serial correlation control */
   /*      neweywest 1, ac 1, scc_lags 1 (number of lagged previous-horizon */
