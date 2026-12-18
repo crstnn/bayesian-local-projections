@@ -22,7 +22,7 @@ describe('runParams', () => {
     const payload = {
       frequency: 'quarterly',
       periods: ['2000Q1', '2000Q2', '2000Q3'],
-      options: { identification: 'normalize', prior: 'shape', h_max: 12 },
+      options: { model: 'regimes', identification: 'normalize', prior: 'shape', h_max: 12 },
       proxied_index: 0,
       shock: { name: 'Shock', values: [1, 2, 3] },
       responses: [{ name: 'GDP', units: '', values: [1, 2, 3], impact_sign: 0 }],
@@ -31,7 +31,7 @@ describe('runParams', () => {
     } as unknown as RunPayload;
     const params = runParams(payload);
     expect(params).toEqual({
-      frequency: 'quarterly', identification: 'normalize', prior: 'shape',
+      model: 'regimes', frequency: 'quarterly', identification: 'normalize', prior: 'shape',
       h_max: 12, responses: 1, controls: 0, periods: 3,
     });
     expect(JSON.stringify(params)).not.toMatch(/GDP|Shock/);
