@@ -276,7 +276,7 @@ export default function DataStep({ state, setState, setOptions }: {
       </Button>
       <Button variant="outlined" onClick={() => { void starters.current.loadExample(NZ_LINEAR); }}>Load the NZ example</Button>
       <Button variant="outlined" onClick={() => { void starters.current.loadExample(NZ_REGIMES); }}>
-        NZ state-dependent example
+        Load the NZ state-dependent example
       </Button>
       <Button startIcon={<PublicIcon />} onClick={() => setFredOpen(true)}>Start from FRED</Button>
     </Stack>
