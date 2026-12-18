@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bandTraces, ordinal, PLOT_CONFIG } from './charts';
+import { bandOutline, bandTraces, ordinal, PLOT_CONFIG } from './charts';
 
 describe('chart toolbar', () => {
   it("has no button that uploads a chart's data to Plotly Cloud", () => {
@@ -23,6 +23,13 @@ describe('serial correlation panels', () => {
                                                   upper: [null, 0.2, 0.3], color: '#000000' }], false) as
       { y: (number | null)[] }[];
     expect(line.y).toEqual([null, 0.1, 0.2]);
-    expect(band.y).toEqual([null, 0.2, 0.3, 0.1, 0, null]);
+    expect(band.y).toEqual([0.2, 0.3, 0.1, 0]);
+  });
+
+  it('closes a band where its bounds stop, and starts a new one after a gap', () => {
+    expect(bandOutline([0, 1, 2, 3], [0, 1, null, null], [2, 3, null, null]))
+      .toEqual({ x: [0, 1, 1, 0], y: [2, 3, 1, 0] });
+    expect(bandOutline([0, 1, 2, 3], [0, null, 1, 1], [2, null, 3, 3]))
+      .toEqual({ x: [0, 0, null, 2, 3, 3, 2], y: [2, 0, null, 3, 3, 1, 1] });
   });
 });

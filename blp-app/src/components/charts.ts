@@ -22,12 +22,33 @@ export function ordinal(n: number): string {
   return `${n}${suffix}`;
 }
 
+/** The outline of a band: along the upper bound and back along the lower one,
+ * as one closed shape per run of points that have both bounds (a gap splits it). */
+export function bandOutline(x: number[], lower: (number | null)[], upper: (number | null)[]):
+  { x: (number | null)[]; y: (number | null)[] } {
+  const out = { x: [] as (number | null)[], y: [] as (number | null)[] };
+  let run: number[] = [];
+  const close = () => {
+    if (!run.length) return;
+    if (out.x.length) { out.x.push(null); out.y.push(null); }
+    const back = [...run].reverse();
+    out.x.push(...run.map((i) => x[i]), ...back.map((i) => x[i]));
+    out.y.push(...run.map((i) => upper[i]), ...back.map((i) => lower[i]));
+    run = [];
+  };
+  x.forEach((_, i) => {
+    if (lower[i] === null || upper[i] === null) close();
+    else run.push(i);
+  });
+  close();
+  return out;
+}
+
 export function bandTraces(x: number[], series: BandSeries[], showLegend: boolean): object[] {
   const bands = series.map((s) => ({
     type: 'scatter',
     mode: 'lines',
-    x: [...x, ...[...x].reverse()],
-    y: [...s.upper, ...[...s.lower].reverse()],
+    ...bandOutline(x, s.lower, s.upper),
     fill: 'toself',
     fillcolor: withAlpha(s.color, s.bandAlpha ?? 0.18),
     line: { width: 0 },
