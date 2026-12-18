@@ -221,3 +221,40 @@ DUMMIES FOR ANY EQUATIONS (both models)
   consistent types for MATLAB Coder. ARp_fcn treats both as no dummies, so
   results are unchanged (checked: identical residuals and variances, levels
   and long differences).
+
+- 18 December 2026 (in response to Cristian's MATLAB Coder pull request for
+  the regime-switching code):
+  * MATLAB Coder edits from Cristian (no effect on results in MATLAB):
+    coder.varsize declarations for growing arrays; values set before
+    branches that only sometimes set them; optional settings read as
+    o.x(1) after the isempty check; cell arrays of precomputed matrices
+    created already filled (repmat({zeros(0,0)},...)); the progress block
+    wrapped as in the linear core; P0 defined before the fusion branch in
+    GEN_BETA.m (shared with the linear code). Files:
+    BLP_gibbs_regimes_core.m, blp_regimes_estimate.m, GEN_BETA.m,
+    CLP_logistic_smoothing_fcn.m, CLP_logistic_smoothing_diff_fcn.m.
+  * Classical state-dependent LP with more regressors than observations
+    (the last few horizons with the NZ settings): the coefficients are
+    still returned for the BLP initial values, with NaN standard errors
+    (Cristian), and the impulse responses from CLP_logistic_smoothing_fcn.m
+    are now reported as NaN at those horizons rather than as meaningless
+    numbers. Figures drop NaN horizons from the error bands.
+  * Bug fix: with ps = 1 and leads = 1, CLP_logistic_smoothing_fcn.m left
+    out the p lags of the shock that CLP_logistic_smoothing_diff_fcn.m, the
+    Gibbs sampler and CLP_fcn.m include. This only affected the classical
+    LP comparisons (and the BLP initial values with smoothing = 0, which
+    stopped in GEN_SIG.m). BLP results with the shape prior are unchanged
+    (checked: identical posterior draws for the baseline and the
+    sign-asymmetry cases). The classical LP estimates change, including
+    the unnormalized first-stage OLS impacts on the OCR. With two shock
+    series (sign asymmetry) and fiscal regimes, the classical LP is only
+    identified for horizons 0 to 3 with the NZ settings.
+  * U_xb (collapsed threshold sampler) is now only filled for the horizons
+    in threshold_loglik_horizons (h = 0 only in the paper), cutting its
+    memory by a factor of up to h_max+1. No effect on results.
+  * blp_defaults.m: the default lag order is now p = 12 when monthly = 1
+    (still 4 for quarterly data). Both run scripts set p themselves, so
+    their results are unchanged.
+  * BLP_Gibbs_linear_run.m: header comments reworded for the monthly
+    example; references to the no-longer-included
+    BLP_Gibbs_linear_NZ_prior_slow.m removed from the run scripts.

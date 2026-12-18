@@ -35,7 +35,7 @@ function o = blp_defaults(opts, T, internal, model) %#codegen
 %     all), dummies1 zeros(T,1) and dummies2 zeros(T,1) (legacy: dummies
 %     for the first and the second variable's equation only, as for the ZLB
 %     and Covid dummies in the NZ application), sign_asymmetry false, monthly 0, proxy_first 1,
-%     iv 0, p 4, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if
+%     iv 0, p 4 / 12, h_max 20 / 60, normalize 0, c_level 0.68 (0.99 if
 %     prior_only), ld 0, ps 0, trend 1, prior_only 0, leads 1
 %   Serial correlation control
 %     neweywest 1, ac 1, scc_lags 1 (number of lagged previous-horizon
@@ -172,10 +172,10 @@ end
 %% Frequency-dependent defaults
 if monthly
     h_max_d = 60;  gamma_lr_d = 0.999;  peak_d = 18;  base_d = 20;
-    mean_decay_d = 0.9;  scc_offset_d = 2;
+    mean_decay_d = 0.9;  scc_offset_d = 2;  p_d = 12;
 else
     h_max_d = 20;  gamma_lr_d = 0.99;   peak_d = 6;   base_d = 12;
-    mean_decay_d = 0.75; scc_offset_d = 0;
+    mean_decay_d = 0.75; scc_offset_d = 0;  p_d = 4;
 end
 %% Model-dependent defaults
 if regimes
@@ -203,7 +203,7 @@ o.sign_asymmetry           = getopt(opts, 'sign_asymmetry', false);
 o.monthly                  = monthly;
 o.proxy_first              = getopt(opts, 'proxy_first', 1);
 o.iv                       = getopt(opts, 'iv', 0);
-o.p                        = getopt(opts, 'p', 4);
+o.p                        = getopt(opts, 'p', p_d);
 o.h_max                    = getopt(opts, 'h_max', h_max_d);
 o.normalize                = getopt(opts, 'normalize', normalize_d);
 o.c_level                  = getopt(opts, 'c_level', c_level_d);

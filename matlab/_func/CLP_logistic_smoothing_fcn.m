@@ -97,6 +97,9 @@ j=1;
         if ~isequal(block_exogenous_controls,0)
             x=[x,block_exogenous_controls(p+1-j:T-h-j,:)]; %lags of Block Exogenous controls
         end
+        if leads==1
+            x=[x,shock_series(p+1-j:T-h-j,:)]; %lags of MP shocks (as in CLP_logistic_smoothing_diff_fcn.m and the sampler)
+        end
         j=j+1;
     end
 
@@ -178,8 +181,13 @@ if leads==1 && h>0
     se = se(1:length(se)-k*min(p_max,h));
 end
 
-bh=[bh;[b(1:k)',b(n_x+1:n_x+k)']];
-seh=[seh;[se(1:k)',se(n_x+1:n_x+k)']];
+if size(x,1) > size(x,2)
+    bh=[bh;[b(1:k)',b(n_x+1:n_x+k)']];
+    seh=[seh;[se(1:k)',se(n_x+1:n_x+k)']];
+else %impulse responses not identified with at least as many regressors as observations: reported as NaN (b is still kept below for initial values)
+    bh=[bh;NaN(1,2*k)];
+    seh=[seh;NaN(1,2*k)];
+end
 
 prmtr_point_store = [prmtr_point_store;b'];
 

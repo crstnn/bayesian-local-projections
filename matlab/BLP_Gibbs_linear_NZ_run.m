@@ -34,7 +34,7 @@
 %ends with the settings that matter for the run. BLP_Gibbs_linear_run.m is a monthly example
 %(U.S. industrial production and trade policy uncertainty).
 %
-% Code last updated by James Morley on 5 December 2026 
+% Code last updated by James Morley on 18 December 2026 
 
 clear all
 close all
@@ -120,7 +120,7 @@ opts.smoothing = 1; %set to 1 to estimate using changes in IRFs to impose smooth
     %IRFs are zero in the long run, set to 1 for prior mean for diff is zero),
     %peak = 6 (prior on peak impact period of shock), base = 12. Monthly
     %(monthly=1), hard-coded since gamma_lr needed a manual rounding judgment
-    %call -- see BLP_Gibbs_linear_NZ_prior_slow.m for the logic:
+    %call:
     %peak: 3x the quarterly peak, to land on the same real-time point (18)
     %base: quarterly base scaled by sqrt(3), then rounded (12*sqrt(3)=20.8->20)
     %gamma_lr: quarterly gamma_lr^(1/3) matches its half-life in months
