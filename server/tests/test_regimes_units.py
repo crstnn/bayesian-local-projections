@@ -77,6 +77,12 @@ def test_the_nz_example_has_just_enough_observations():
                                                                 {"index": 81, "responses": [1]}]})
 
 
+def test_a_small_model_still_needs_observations_at_the_longest_horizon():
+    # 2 responses, 1 lag: the impact regression needs 10 observations, the 20-quarter horizon 21 more than its 11
+    opts = parse_options({"model": "regimes", "p": 1, "trend": False, "leads": False})
+    assert min_observations(opts, 2, 0) == 1 + 20 + 10 + 1
+
+
 def test_a_fixed_threshold_must_leave_ten_percent_in_each_regime():
     # The transition variable runs evenly from -2 to 8 over 103 observations: 97 lie below 7.5 (94.2%)
     ok = {"estimate_threshold": False, "threshold": "value", "threshold_value": 0}
