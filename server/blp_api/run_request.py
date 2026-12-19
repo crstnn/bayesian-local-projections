@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 
 from .options import MAX_CONTROLS, MAX_OBSERVATIONS, MAX_OUTLIERS, MAX_RESPONSES, MIN_TRANSITION_VALUES, REGIMES_MEMORY_LIMIT_MB, THRESHOLD_PCT_RANGE, ModelOptions, \
-    OptionsError, regimes_working_memory_mb, \
+    OptionsError, regime_regressors, regimes_working_memory_mb, \
     lost_observations, min_observations, parse_options, regimes_settings_vector, settings_vector
 
 
@@ -129,6 +129,8 @@ def parse_run_request(payload: Any) -> RunInputs:
         if np.max(np.abs(transition)) > 1e100:
             raise RequestError("Some values are too large to estimate with. Rescale the series (e.g. to billions).")
         _check_threshold_settings(options, transition, transition_name)
+        _check_transition_variation(options, transition, transition_name, len(responses), len(controls),
+                                    len(outliers))
         memory = regimes_working_memory_mb(options, T, len(responses), len(controls))
         if memory > REGIMES_MEMORY_LIMIT_MB:
             raise RequestError(
@@ -212,6 +214,30 @@ def _check_threshold_settings(options: ModelOptions, z: np.ndarray, name: str) -
         if not lo - tol <= share <= hi + tol:
             raise RequestError(f"A prior centre of {r.prior_centre_value:g} is at the {100 * share:.1f}th percentile "
                                f"of '{name}'; it must be between the 10th and 90th percentiles.")
+
+
+def _check_transition_variation(options: ModelOptions, transition: np.ndarray, name: str, n_resp: int,
+                                n_controls: int, n_outliers: int) -> None:
+    """Observations with equal values of the transition variable have equal
+    regime weights, so they identify one set of coefficients, not two: each
+    horizon's classical regression needs more observations away from the most
+    common value than one regime has regressors, or the compiled code stops."""
+    regressors_per_regime = regime_regressors(options, n_resp, n_controls)
+    first_observation = lost_observations(options) - options.h_max
+    for horizon in range(options.h_max + 1):
+        sample = transition[first_observation:transition.size - horizon]
+        has_classical_regression = sample.size > 2 * regressors_per_regime + n_outliers
+        if not has_classical_regression:
+            continue
+        values, counts = np.unique(sample, return_counts=True)
+        most_common_value, most_common_count = values[counts.argmax()], counts.max()
+        observations_with_other_values = sample.size - most_common_count
+        if observations_with_other_values <= regressors_per_regime:
+            raise RequestError(
+                f"'{name}' equals {most_common_value:g} in {most_common_count} of the {sample.size} observations "
+                f"the model uses, which leaves {observations_with_other_values} with other values; these settings "
+                f"need more than {regressors_per_regime}, so that both regimes can be told apart. Use a transition "
+                "variable that varies more, or fewer lags, responses or controls.")
 
 
 def _outliers(raw: Any, T: int, n_resp: int, options: ModelOptions) -> list[tuple[int, list[int]]]:
