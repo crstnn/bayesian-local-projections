@@ -1,11 +1,10 @@
 import { Box, useColorScheme } from '@mui/material';
+import { ROLE_LABEL } from '../model/dataTable';
 import type { Dataset } from '../types';
 import { chartTokens } from '../theme';
 import { PLOT_CONFIG, panelLayout, withSparseDates } from './charts';
 import { LoadBoundary } from './LoadBoundary';
 import Plot from './Plot';
-
-const ROLE: Record<string, string> = { shock: 'Shock', response: 'Response', control: 'Control' };
 
 /** Small multiples of the aligned series, with the chosen sample shaded. */
 export default function PreviewPlots({ dataset, start, end }: { dataset: Dataset; start: string; end: string }) {
@@ -24,7 +23,7 @@ export default function PreviewPlots({ dataset, start, end }: { dataset: Dataset
                        line: { color: t.series[0], width: 2 },
                        hovertemplate: `%{x}: %{y:.3f}<extra></extra>` }]}
               layout={{
-                ...withSparseDates(panelLayout(t, { title: `${s.name} · ${ROLE[s.role]}`, xTitle: '', yTitle: s.units,
+                ...withSparseDates(panelLayout(t, { title: `${s.name} · ${ROLE_LABEL[s.role]}`, xTitle: '', yTitle: s.units,
                                                     showLegend: false, height: 220 })),
                 shapes: [{ type: 'rect', xref: 'x', yref: 'paper', x0: x[i0], x1: x[i1], y0: 0, y1: 1,
                            fillcolor: t.grid, opacity: 0.5, line: { width: 0 }, layer: 'below' }],
