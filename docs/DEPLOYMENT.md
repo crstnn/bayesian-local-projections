@@ -304,8 +304,7 @@ What a visitor can send, and why it cannot run anything on the server:
 * **Abuse limits.** 30 runs per caller per hour (keyed on the address Google's
   front end records, which callers cannot forge), one run at a time per
   instance and at most 4 instances, 9 minutes per run (`MAX_RUN_SECONDS`; a run
-  whose pace shows it cannot finish in that time is stopped after its first
-  progress reports), the usage budget and the spend cap. Failed runs return a generic message;
+  whose pace shows it would take more than twice that is stopped early), the usage budget and the spend cap. Failed runs return a generic message;
   details go only to the server log.
 * **Secrets.** The FRED key is only in Secret Manager (production) and the
   gitignored `server/.env` (local). GitHub holds no Google keys: deploys use

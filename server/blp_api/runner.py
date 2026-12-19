@@ -142,8 +142,15 @@ def _child(inputs: RunInputs, lib_path: str | None, out: "mp.Queue") -> None:
         out.put(("error", f"{type(exc).__name__}: {exc}"))
 
 
+# Shown when a run reaches the time limit (max_seconds)
+TIME_LIMIT_MESSAGE = "The estimation took too long and was stopped. Try a shorter horizon or fewer variables."
+
 # Draws between the first progress report and the first projection of the run's length
-PACE_DRAWS = 20
+# (past the burn-in), and how far over the limit a projection must be to stop the run
+# early. Early draws can be slower than the rest, so only a run that is clearly too
+# large is stopped early; any other runs until it finishes or reaches the limit.
+EARLY_STOP_AFTER_DRAWS = 60
+EARLY_STOP_TIMES_THE_LIMIT = 2.0
 
 
 class ProcessExecutor:
@@ -168,8 +175,7 @@ class ProcessExecutor:
                     msg = out.get(timeout=1.0)
                 except queue.Empty:
                     if time.monotonic() - started > max_seconds:
-                        raise RunFailure("timeout", "The estimation took too long and was stopped. Try a shorter "
-                                                    "horizon or fewer variables.")
+                        raise RunFailure("timeout", TIME_LIMIT_MESSAGE)
                     if not proc.is_alive():
                         # The compiled code stops the process on a numerical failure, e.g.
                         # a square root of a negative variance when regressors are collinear.
@@ -183,11 +189,13 @@ class ProcessExecutor:
                     # reports gives the total: stop a run that cannot finish in time
                     # now, not at the limit.
                     now, draw, total = time.monotonic(), msg[1], msg[2]
+                    if now - started > max_seconds:
+                        raise RunFailure("timeout", TIME_LIMIT_MESSAGE)
                     if first is None:
                         first = (now, draw)
-                    elif draw - first[1] >= PACE_DRAWS:
+                    elif draw - first[1] >= EARLY_STOP_AFTER_DRAWS:
                         projected = (now - started) + (now - first[0]) / (draw - first[1]) * (total - draw)
-                        if projected > max_seconds:
+                        if projected > EARLY_STOP_TIMES_THE_LIMIT * max_seconds:
                             raise RunFailure("timeout", "At its current pace this estimation would take about "
                                              f"{max(1, round(projected / 60))} minutes; the web tool allows "
                                              f"{max(1, round(max_seconds / 60))}. Try a shorter horizon, fewer "
