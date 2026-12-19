@@ -90,7 +90,7 @@ variable, or in the usual install folder) and the backend set up as above.
    ```bash
    npm run codegen
    ```
-   This runs MATLAB without its window and takes about 10 minutes plus tests:
+   This runs MATLAB without its window and takes about 40 minutes plus tests:
    * generates the MEX and the C (`server/blp_c/generated/`);
    * **L0:** runs the NZ run script and the web tool's entry point, and
      stops unless every result is identical;

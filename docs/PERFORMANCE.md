@@ -21,6 +21,20 @@ Client times include the round trip from Australia to `us-central1`, which is
 about 0.3 s per request. Estimation time depends on the data and the options:
 the number of observations, responses, controls, horizon and `K`.
 
+State-dependent model, the NZ example (the same data with cyclical debt as the
+transition variable, long differences, 25 burn-in and 475 retained draws), on
+the live site (api 0.9.0) on 19 December 2026, one run each, instance already
+warm:
+
+| Threshold | Estimation, reported by the server |
+|---|---|
+| Estimated, informative prior | 90 s |
+| Estimated, flat prior | 77 s |
+| Imposed | 22 s |
+
+An estimated threshold adds the threshold step to every draw, which is most of
+the difference from an imposed one.
+
 ## Where the time goes
 
 * **Draws.** A run is `N0 + MM` Gibbs draws and takes about the same time per
@@ -91,7 +105,7 @@ A FRED lookup is a request to the API, so it uses instance time like any other:
 
 ## Not yet measured
 
-* The state-dependent model on Cloud Run.
+* The state-dependent model on monthly data or with more than one run per case.
 * A run with more draws than the web tool's default.
 * The heaviest monthly cases (long samples, K near 24, several controls).
 * Cold-start timings after the current revision (the November figures predate
