@@ -54,8 +54,8 @@ class RegimeOptions:
     (Beta prior tightness, flat-prior trimming, regime-difference prior, the
     collapsed sampler and its grid) keep the defaults in blp_defaults.m."""
     estimate_threshold: bool = True
-    # Fixed threshold, or the starting value when estimated: the default is the
-    # prior's centre (estimated) or the median (fixed)
+    # The imposed threshold (default: the median). An estimated threshold starts at the
+    # prior's centre, or at the median with the flat prior (James Morley, 20 Dec 2026)
     threshold: Placement = "default"
     threshold_value: float = 0.0
     threshold_prior: Literal["informative", "flat"] = "informative"
@@ -241,6 +241,10 @@ def regimes_settings_vector(opts: ModelOptions) -> list[float]:
     placement = {"default": 0.0, "value": 1.0, "percentile": 2.0}
     flat = r.threshold_prior == "flat"
     centre = 0.0 if flat else placement[r.prior_centre]  # the flat prior has no centre
+    if r.estimate_threshold:
+        level, level_value = centre, (r.prior_centre_value if centre else 0.0)
+    else:
+        level, level_value = placement[r.threshold], r.threshold_value
     return [
         float(opts.p),
         float(opts.h_max),
@@ -255,8 +259,8 @@ def regimes_settings_vector(opts: ModelOptions) -> list[float]:
         float(KEEP),
         float(PROGRESS_EVERY),
         float(r.estimate_threshold),
-        placement[r.threshold],
-        r.threshold_value,
+        level,
+        level_value,
         float(flat),
         centre,
         r.prior_centre_value,

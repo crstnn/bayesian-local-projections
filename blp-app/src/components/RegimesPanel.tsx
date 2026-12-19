@@ -1,8 +1,7 @@
 import {
-  Alert, Box, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, Link, MenuItem, Paper, Radio, RadioGroup,
+  Alert, Box, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, MenuItem, Paper, Radio, RadioGroup,
   Stack, TextField, Typography,
 } from '@mui/material';
-import { useState } from 'react';
 import { GAMMA_CHOICES, THRESHOLD_PCT_RANGE } from '../model/options';
 import { matlabPrctile, percentileOf, thresholdProblems } from '../model/regimes';
 import type { Frequency, Placement, RegimeOptions } from '../types';
@@ -23,8 +22,6 @@ export default function RegimesPanel({ value, transition, frequency, onChange }:
   const name = transition.name;
   const problems = thresholdProblems(r, transition.values, name);
   const informative = r.threshold_prior === 'informative';
-  const [advanced, setAdvanced] = useState(false);
-  const startInUse = r.threshold !== 'default';
 
   return (
     <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
@@ -66,12 +63,13 @@ export default function RegimesPanel({ value, transition, frequency, onChange }:
                 <FormControlLabel value="informative" control={<Radio />} label="Informative (Beta)" />
                 <FormHelperText sx={{ mt: -1, ml: 4 }}>
                   A Beta prior on the threshold's percentile in {name}, centred where you choose below (the paper's
-                  baseline).
+                  baseline). The threshold draws start at the centre.
                 </FormHelperText>
                 <FormControlLabel value="flat" control={<Radio />} label="Flat" />
                 <FormHelperText sx={{ mt: -1, ml: 4 }}>
                   Every percentile between the 10th and the 90th equally likely. If the estimate piles up at an end,
-                  the results say so; the informative prior is then the better choice.
+                  the results say so; the informative prior is then the better choice. The threshold draws start at
+                  the median.
                 </FormHelperText>
               </RadioGroup>
             </FormControl>
@@ -80,29 +78,6 @@ export default function RegimesPanel({ value, transition, frequency, onChange }:
                               placement={r.prior_centre} value={r.prior_centre_value}
                               onChange={(placement, v) => onChange({ prior_centre: placement, prior_centre_value: v })} />
             </Collapse>
-            <Box>
-              {/* A collapsed section may hide the control but never a setting in use */}
-              {startInUse ? (
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-                  Advanced: starting value {describePlacement(r.threshold, r.threshold_value)}
-                </Typography>
-              ) : (
-                <Link component="button" type="button" variant="body2" onClick={() => setAdvanced((a) => !a)}
-                      aria-expanded={advanced} sx={{ mb: advanced ? 1.5 : 0 }}>
-                  {advanced ? 'Hide the starting value' : 'Advanced: starting value'}
-                </Link>
-              )}
-              <Collapse in={advanced || startInUse} unmountOnExit>
-                <PlacementField label="Starting value" values={transition.values}
-                                defaultText={informative ? "The prior's centre" : 'The median'}
-                                placement={r.threshold} value={r.threshold_value}
-                                help="Where the threshold draws start, and the threshold of the classical LP comparison."
-                                onChange={(placement, v) => {
-                                  setAdvanced(true);  // stays open if set back to the default
-                                  onChange({ threshold: placement, threshold_value: v });
-                                }} />
-              </Collapse>
-            </Box>
           </Stack>
         </Collapse>
 
@@ -133,8 +108,8 @@ export default function RegimesPanel({ value, transition, frequency, onChange }:
 }
 
 /** The default, a value of the transition variable, or a percentile of it. */
-function PlacementField({ label, defaultText, values, placement, value, help, onChange }: {
-  label: string; defaultText: string; values: number[]; placement: Placement; value: number; help?: string;
+function PlacementField({ label, defaultText, values, placement, value, onChange }: {
+  label: string; defaultText: string; values: number[]; placement: Placement; value: number;
   onChange: (placement: Placement, value: number) => void;
 }) {
   const [lo, hi] = THRESHOLD_PCT_RANGE;
@@ -146,7 +121,7 @@ function PlacementField({ label, defaultText, values, placement, value, help, on
     ? (valid ? `The ${ordinalTenth(parsed)} percentile` : `A percentile from ${lo} to ${hi}`)
     : placement === 'value'
       ? (valid ? `At the ${at!.toFixed(1)}th percentile of the sample` : 'A number')
-      : help ?? '';
+      : '';
 
   const choose = (p: Placement) => {
     // A sensible starting number for the new kind: 50 for a percentile, the median for a value
@@ -170,15 +145,9 @@ function PlacementField({ label, defaultText, values, placement, value, help, on
                      onChange={(e) => field.onChange(e.target.value)} onBlur={field.onBlur} />
         )}
       </Stack>
-      {placement === 'default' && help && <FormHelperText sx={{ ml: 1.5 }}>{help}</FormHelperText>}
     </Box>
   );
 }
 
 /** 12 -> '12th', 12.5 -> '12.5th' */
 const ordinalTenth = (p: number) => ordinal(Math.round(p * 10) / 10);
-
-/** 'at 0' or 'at the 20th percentile', for the advanced setting's label */
-function describePlacement(placement: Placement, value: number): string {
-  return placement === 'percentile' ? `at the ${ordinalTenth(value)} percentile` : `at ${value}`;
-}

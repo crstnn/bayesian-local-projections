@@ -82,7 +82,7 @@ It prints five values for the next step. Running it again is safe.
    to `main` as `fix(deploy): point the site at the Cloud Run API`. That
    releases the next site version and publishes it to Pages. (The site deploy
    refuses to publish while the URL is the placeholder.)
-3. Check: open the site and run the NZ example (Data step: **Load the NZ example**);
+3. Check: open the site and run the NZ example (Data step: **Load the NZ linear example**);
    `<service URL>/api/health` shows `"env":"production"`, the version, the usage
    and the run queue; both budgets appear under **Billing > Budgets & alerts**.
 4. Check what only the live service can show (uses one short run):

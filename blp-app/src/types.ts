@@ -70,8 +70,8 @@ export type Placement = 'default' | 'value' | 'percentile';
 /** The state-dependent model's settings that users can change (server/blp_api/options.py). */
 export interface RegimeOptions {
   estimate_threshold: boolean;
-  /** Fixed threshold, or the starting value when estimated. Default: the prior's centre
-   * (estimated) or the median (fixed) */
+  /** The imposed threshold (default: the median). An estimated threshold starts at the prior's
+   * centre, or at the median with the flat prior */
   threshold: Placement;
   threshold_value: number;
   threshold_prior: 'informative' | 'flat';

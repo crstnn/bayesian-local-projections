@@ -138,8 +138,7 @@ function ThresholdSummary({ result, fmt, t }: {
   const rows: [string, ReactNode][] = th.estimated
     ? [['Estimate (posterior mean)', fmt(th.value)],
        ['Percentile of the transition variable', pctText(th.percentile)],
-       ['Posterior standard deviation', fmt(th.sd)],
-       ['Starting value', fmt(th.start)]]
+       ['Posterior standard deviation', fmt(th.sd)]]
     : [['Imposed threshold', fmt(th.value)], ['Percentile of the transition variable', pctText(th.percentile)]];
   const grid = th.grid;
   const most = largestRegimeWeights(result.regime_weights.estimate);

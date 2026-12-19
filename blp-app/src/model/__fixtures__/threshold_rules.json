@@ -362,7 +362,7 @@
    "problem": null
   },
   {
-   "name": "a starting value for an estimated threshold is not restricted",
+   "name": "the imposed threshold's setting is not checked when the threshold is estimated",
    "series": "ramp",
    "regimes": {
     "threshold": "value",
