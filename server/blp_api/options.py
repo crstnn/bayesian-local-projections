@@ -240,7 +240,9 @@ def regimes_settings_vector(opts: ModelOptions) -> list[float]:
     r = opts.regimes or RegimeOptions()
     placement = {"default": 0.0, "value": 1.0, "percentile": 2.0}
     flat = r.threshold_prior == "flat"
-    centre = 0.0 if flat else placement[r.prior_centre]  # the flat prior has no centre
+    # The flat prior has no centre, and an imposed threshold no prior: blp_regimes_estimate.m
+    # would still check a centre given as a value
+    centre = 0.0 if flat or not r.estimate_threshold else placement[r.prior_centre]
     if r.estimate_threshold:
         level, level_value = centre, (r.prior_centre_value if centre else 0.0)
     else:
