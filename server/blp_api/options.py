@@ -307,6 +307,11 @@ def min_observations(opts: ModelOptions, n_resp: int, n_controls: int, n_outlier
     return regressors + 10 + lost_observations(opts)
 
 
+def regime_regressors(opts: ModelOptions, n_resp: int, n_controls: int) -> int:
+    """Regressors of one regime in the state-dependent model's regressions."""
+    return _core_regressors(opts, n_resp, n_controls, opts.leads)
+
+
 def regimes_working_memory_mb(opts: ModelOptions, T: int, n_resp: int, n_controls: int) -> float:
     """Megabytes the threshold sampler precomputes (BLP_gibbs_regimes_core.m, U_xb):
     for each response at the impact horizon (threshold_loglik_horizons = 0), the

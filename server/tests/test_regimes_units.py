@@ -182,9 +182,20 @@ def test_threshold_rules_shared_with_the_app(case):
             _check_threshold_settings(opts, z, "debt")
 
 
+def test_a_transition_variable_that_is_mostly_one_value_is_refused():
+    # 4 responses, 3 controls: 38 regressors per regime, and 98 observations at the impact horizon
+    opts = {"estimate_threshold": False, "threshold": "value", "threshold_value": 0.05}
+    payload = regimes_payload(regimes=opts)
+    payload["transition"]["values"] = [0.0] * 5 + [0.1 * j for j in range(1, 40)] + [0.0] * 59
+    assert parse_run_request(payload).transition is not None
+    payload["transition"]["values"] = [0.0] * 5 + [0.1 * j for j in range(1, 39)] + [0.0] * 60
+    with pytest.raises(RequestError, match=r"'debt' equals 0 in 60 of the 98 observations.*leaves 38.*more than 38"):
+        parse_run_request(payload)
+
+
 def test_an_indicator_as_transition_variable_needs_a_fixed_threshold_between_its_values():
     payload = regimes_payload()
-    payload["transition"]["values"] = ([0.0] * 60 + [1.0] * 43)
+    payload["transition"]["values"] = [0.0, 1.0] * 43 + [0.0] * 17
     with pytest.raises(RequestError, match="only 2 distinct values"):
         parse_run_request(payload)
     # Fixed at the default (the median, which is 0 here): nothing lies below it
