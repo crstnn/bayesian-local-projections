@@ -281,7 +281,7 @@ def min_observations(opts: ModelOptions, n_resp: int, n_controls: int, n_outlier
     """Smallest sample length T for which the longest-horizon regression keeps
     at least 10 residual degrees of freedom (linear model), or for which the
     impact regression of the state-dependent model's classical comparison keeps
-    at least one."""
+    at least one and its longest horizon keeps enough observations to run."""
     k = 2 if opts.sign_asymmetry else 1
     leads = k * min(opts.p, opts.h_max) if opts.leads else 0
     if opts.model == "regimes":
@@ -289,7 +289,11 @@ def min_observations(opts: ModelOptions, n_resp: int, n_controls: int, n_outlier
         # core coefficients and the dummies are shared. The responses are scaled by this
         # regression's impact; later horizons with too few observations come back as NaN.
         per_regime = _core_regressors(opts, n_resp, n_controls, opts.leads)
-        return 2 * per_regime + n_outliers + 1 + lost_observations(opts) - opts.h_max
+        impact = 2 * per_regime + n_outliers + 1 + lost_observations(opts) - opts.h_max
+        # With fewer observations at the longest horizon the compiled code stops or returns
+        # missing responses (found by running it: reliable from about 11 in several specifications)
+        longest = 10 + leads + min(opts.scc_lags, opts.h_max) + lost_observations(opts)
+        return max(impact, longest)
     regressors = _core_regressors(opts, n_resp, n_controls, opts.leads) + n_outliers + leads
     regressors += min(opts.scc_lags, opts.h_max)  # serial correlation controls (horizon h has min(h, K))
     if opts.identification == "iv":
