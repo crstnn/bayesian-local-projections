@@ -169,7 +169,7 @@ function ThresholdSummary({ result, fmt, t }: {
           )}
           {unreached.map(([regime, most]) => (
             <Alert key={regime} severity="warning" sx={{ mt: 2 }}>
-              No observation is firmly in the {regime} regime: the largest weight on it is {fmt(most, 2)}. Its
+              No observation is firmly in the {regime} regime: the largest weight on it is {fmt(Math.floor(most * 100) / 100, 2)}. Its
               responses are an extrapolation beyond the sample.
             </Alert>
           ))}
