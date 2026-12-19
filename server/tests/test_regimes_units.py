@@ -87,6 +87,14 @@ def test_a_fixed_threshold_must_leave_ten_percent_in_each_regime():
         parse_run_request(regimes_payload(regimes={"prior_centre": "value", "prior_centre_value": -1.9}))
 
 
+def test_an_imposed_threshold_sends_no_prior_centre():
+    centre = {"prior_centre": "value", "prior_centre_value": 50}
+    imposed = parse_run_request(regimes_payload(regimes={"estimate_threshold": False, **centre}))
+    assert imposed.settings[16] == 0
+    with pytest.raises(RequestError, match="prior centre"):
+        parse_run_request(regimes_payload(regimes=centre))
+
+
 def test_the_transition_variable_is_required_and_checked():
     payload = regimes_payload()
     del payload["transition"]
