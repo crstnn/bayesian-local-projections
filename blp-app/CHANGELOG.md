@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.25.0 (2026-12-19)
+
+### Features
+
+- **ui:** add the state-dependent model (2c9c961)
+- **ui:** show the state-dependent model's limits before a run (157c792)
+- **ui:** explain a disabled Estimate and tidy the state-dependent steps (a9bbc8f)
+- **ui:** report the model in the run_estimation event (ade3701)
+- **ui:** warn when no observation is firmly in a regime (aa4048a)
+
+### Bug fixes
+
+- **ui:** readable date labels on the regime weights chart (2cf7bbc)
+- **ui:** name the state-dependent example button like the linear one (d898d79)
+- **ui:** say imposed threshold, and that one of several candidates is the transition variable (65060ca)
+- **ui:** draw bands only where both bounds exist (fe39845)
+- **ui:** say imposed in the state-dependent note (f989e5a)
+- **ui:** say imposed in the progress note and round the reported weight down (e229575)
+
+### Refactoring
+
+- **api:** check the C binding against its headers and share the rules (c5df06c)
+- **ui:** share the number field, chart grid and ordinals (41cce72)
+
+### Documentation
+
+- note where the classical state-dependent LP stops (ba299e5)
+
 ## 0.24.1 (2026-12-14)
 
 ### Refactoring

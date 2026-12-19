@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.9.0 (2026-12-19)
+
+### Features
+
+- **api:** add the state-dependent model (7400c49)
+- **api:** threshold densities per percentile point (42f6610)
+- **api:** guard the state-dependent model's thresholds, memory and run time (565bb12)
+- **api:** peak of 0 and the flexibility hyperparameter in the state-dependent model (b560596)
+- **matlab:** update to the 18 December code (aea8b8c)
+
+### Bug fixes
+
+- **ui:** say imposed threshold, and that one of several candidates is the transition variable (65060ca)
+- **api:** size checks for the state-dependent model after the December code (d5b63c7)
+
+### Refactoring
+
+- **matlab:** let MATLAB Coder compile the regime-switching code (6c4f179)
+- **api:** check the C binding against its headers and share the rules (c5df06c)
+
+### Build
+
+- **codegen:** regenerate C and fixtures (c4ecdbf)
+- **codegen:** regenerate C and fixtures (81fda1d)
+- **codegen:** regenerate C and fixtures (bd24cac)
+
 ## 0.8.1 (2026-12-11)
 
 ### Refactoring
