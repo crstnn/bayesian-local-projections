@@ -332,15 +332,16 @@ def test_a_run_that_dies_suggests_the_usual_causes(monkeypatch):
     assert '"code":"failed"' in last and "move together exactly" in last
 
 
-@pytest.mark.parametrize("limit,stopped", [(100, True), (540, False)])
+@pytest.mark.parametrize("limit,stopped", [(100, True), (300, False), (540, False)])
 def test_a_run_too_slow_to_finish_is_stopped_early(monkeypatch, limit, stopped):
-    """One draw a second, 500 draws: known after two progress reports, not at the limit."""
+    """One draw a second, 500 draws: stopped after a few progress reports when that is more
+    than twice the limit; a run projected to be only somewhat over is left to run."""
     import blp_api.runner as runner
     from blp_api.runner import ProcessExecutor, ResultCache, Scheduler
 
     clock = [0.0]
     events = [(10.0, ("progress", 20, 500)), (30.0, ("progress", 40, 500)), (50.0, ("progress", 60, 500)),
-              (490.0, ("result", ()))]
+              (70.0, ("progress", 80, 500)), (490.0, ("result", ()))]
 
     class TimedQueue:
         def get(self, timeout):
@@ -363,7 +364,7 @@ def test_a_run_too_slow_to_finish_is_stopped_early(monkeypatch, limit, stopped):
     sched = Scheduler(1, ResultCache(), ProcessExecutor(None), max_run_seconds=limit, queue_wait=300)
     last = json.loads(list(sched.stream(parse_run_request(run_payload())))[-1])
     if stopped:
-        assert last["code"] == "timeout" and "about 8 minutes" in last["message"] and clock[0] == 30.0
+        assert last["code"] == "timeout" and "about 8 minutes" in last["message"] and clock[0] == 70.0
     else:
         assert last["type"] == "result"
 
