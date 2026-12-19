@@ -51,6 +51,16 @@ def test_unsupported_settings_are_rejected(raw, match):
         parse_options({"model": "regimes", **raw})
 
 
+def test_an_estimated_threshold_starts_at_the_prior_centre():
+    def settings(**regimes):
+        return regimes_settings_vector(parse_options({"model": "regimes", "regimes": regimes}))[12:18]
+    ignored = {"threshold": "value", "threshold_value": 7}
+    assert settings(prior_centre="value", prior_centre_value=1.5, **ignored) == [1, 1, 1.5, 0, 1, 1.5]
+    assert settings(prior_centre="percentile", prior_centre_value=30, **ignored) == [1, 2, 30, 0, 2, 30]
+    assert settings(threshold_prior="flat", prior_centre="value", prior_centre_value=1.5, **ignored) == [1, 0, 0, 1, 0, 1.5]
+    assert settings(estimate_threshold=False, **ignored)[:3] == [0, 1, 7]
+
+
 def test_gamma_takes_only_the_listed_values():
     for g in (0.5, 1, 1.5, 2, 2.5, 3, 3.5):
         assert parse_options({"model": "regimes", "regimes": {"gamma": g}}).regimes.gamma == float(g)

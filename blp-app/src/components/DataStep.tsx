@@ -66,10 +66,9 @@ const NZ_EXAMPLE = {
 const NZ_LINEAR = { roles: NZ_ROLES, options: { identification: 'normalize', piger_stockwell: false } as Partial<ModelOptions> };
 const NZ_REGIMES = {
   roles: { ...NZ_ROLES, Debt: 'transition' } as Record<string, ColumnRole>,
-  // Long differences, and the threshold starting at 0 with the prior centred at 0 (a gap)
+  // Long differences, and the prior centred at 0 (a gap)
   options: { identification: 'normalize', piger_stockwell: true,
-             regimes: { ...defaultRegimeOptions(), threshold: 'value', threshold_value: 0, prior_centre: 'value',
-                        prior_centre_value: 0 } } as Partial<ModelOptions>,
+             regimes: { ...defaultRegimeOptions(), prior_centre: 'value', prior_centre_value: 0 } } as Partial<ModelOptions>,
 };
 
 export function roleProblems(specs: SeriesSpec[], proxiedKey: string | null): string[] {
@@ -274,7 +273,7 @@ export default function DataStep({ state, setState, setOptions }: {
       <Button variant="contained" disableElevation startIcon={<UploadFileIcon />} onClick={() => fileRef.current?.click()}>
         Upload CSV
       </Button>
-      <Button variant="outlined" onClick={() => { void starters.current.loadExample(NZ_LINEAR); }}>Load the NZ example</Button>
+      <Button variant="outlined" onClick={() => { void starters.current.loadExample(NZ_LINEAR); }}>Load the NZ linear example</Button>
       <Button variant="outlined" onClick={() => { void starters.current.loadExample(NZ_REGIMES); }}>
         Load the NZ state-dependent example
       </Button>
