@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.5 (2026-12-20)
+
+### Bug fixes
+
+- **api:** refuse a transition variable that is mostly one value (8b5a0b8)
+
 ## 0.9.4 (2026-12-20)
 
 ### Bug fixes
