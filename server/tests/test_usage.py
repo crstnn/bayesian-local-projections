@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 
 from blp_api import create_app
 from blp_api.config import Config
+from blp_api import usage
 from blp_api.usage import UsageBudget
 from tests.closeness import FIXTURES, Fixture
 from tests.test_api_closeness import payload_from_fixture
@@ -93,3 +94,16 @@ def test_an_unavailable_folder_falls_back_to_memory(tmp_path):
     assert b.directory is None
     b.record(10)
     assert "today" in b.check()
+
+
+def test_other_instances_are_read_again_only_after_the_refresh_interval(tmp_path, monkeypatch):
+    clock = [1000.0]
+    monkeypatch.setattr(usage.time, "monotonic", lambda: clock[0])
+    one = at(UsageBudget(100, 1000, str(tmp_path), instance="one"), "2026-11-15T10:00")
+    two = at(UsageBudget(100, 1000, str(tmp_path), instance="two"), "2026-11-15T10:00")
+    one.record(30)
+    assert two.snapshot()["day_seconds"] == 30
+    one.record(30)
+    assert two.snapshot()["day_seconds"] == 30
+    clock[0] += usage.OTHER_INSTANCES_REFRESH_SECONDS + 1
+    assert two.snapshot()["day_seconds"] == 60
