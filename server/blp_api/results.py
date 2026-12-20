@@ -1,8 +1,12 @@
-"""Unpack the entry point's result matrix R and summary vector S (layout in
-codegen-tools/blp_webtool_entry.m) into JSON for the frontend."""
+"""Unpack the entry points' outputs into JSON for the frontend: the result
+matrix R and summary vector S of both models (layouts in
+codegen-tools/blp_webtool_entry.m and blp_regimes_entry.m), and the regime
+weights W and threshold grid G of the state-dependent one."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from enum import IntEnum
 from typing import Any
 
 import numpy as np
@@ -10,127 +14,232 @@ import numpy as np
 from .options import BURN_IN, KEEP, SEED
 from .run_request import RunInputs
 
+# The serial correlation bands are 95% in both models (blp_estimate.m; sc_bands in blp_regimes_entry.m)
+SERIAL_CORRELATION_COVERAGE = 0.95
+
+BAND = ("mean", "lower", "upper")
+# Serial correlation is reported at three orders, [1, L+1, L+4] for L = min(scc_lags, h_max)
+# lagged previous-horizon disturbances: a mean, lower and upper block for each
+N_SERIAL_CORRELATION_ORDERS = 3
+SERIAL_CORRELATION_BLOCKS = tuple(f"serial_correlation_{position}_{part}"
+                                  for position in range(N_SERIAL_CORRELATION_ORDERS) for part in BAND)
+
+# Column blocks of R, in the order the entry points write them. Linear model
+# (blp_webtool_entry.m): blocks with a column per response and shock side, then
+# blocks with a column per response.
+LINEAR_BY_SIDE_BLOCKS = ("lp_point", "lp_lower", "lp_upper", "blp_mean", "blp_median", "blp_lower", "blp_upper")
+LINEAR_BY_RESPONSE_BLOCKS = (*SERIAL_CORRELATION_BLOCKS, "comparison_mean", "comparison_lower", "comparison_upper")
+# State-dependent model (blp_regimes_entry.m): blocks with a column per response
+# and regime, then blocks with a column per response.
+REGIMES_BY_REGIME_BLOCKS = ("lp_point", "lp_lower", "lp_upper",
+                            "lp_at_estimate_point", "lp_at_estimate_lower", "lp_at_estimate_upper",
+                            "blp_mean", "blp_lower", "blp_upper")
+REGIMES_BY_RESPONSE_BLOCKS = ("difference_mean", "difference_lower", "difference_upper", *SERIAL_CORRELATION_BLOCKS)
+N_REGIMES = 2
+
+
+class LinearSummary(IntEnum):
+    """Positions in the linear model's summary vector S."""
+    AVG_ABS_CROSS_CORRELATION = 0
+    AVG_FIRST_ORDER_SERIAL_CORRELATION = 1
+    AVG_NEXT_ORDER_SERIAL_CORRELATION = 2
+    N_SIDES = 3            # 1, or 2 (positive and negative shock) with sign asymmetry
+    N_SHOCKS = 4
+    N_RESPONSES = 5
+    H_MAX = 6
+    FIRST_SERIAL_CORRELATION_ORDER = 7  # three orders from here
+
+
+class RegimesSummary(IntEnum):
+    """Positions in the state-dependent model's summary vector S."""
+    THRESHOLD = 0
+    THRESHOLD_PERCENTILE = 1  # as a share, 0 to 1
+    THRESHOLD_SD = 2
+    STARTING_THRESHOLD = 3
+    MASS_NEAR_LOWER_END = 4
+    MASS_NEAR_UPPER_END = 5
+    AT_BOUND = 6
+    FEW_OBSERVATIONS = 7
+    N_RESPONSES = 8
+    H_MAX = 9
+    ESTIMATED = 10
+    TRANSITION_SD = 11
+    AVG_ABS_CROSS_CORRELATION = 12
+    AVG_FIRST_ORDER_SERIAL_CORRELATION = 13
+    AVG_NEXT_ORDER_SERIAL_CORRELATION = 14
+    FIRST_SERIAL_CORRELATION_ORDER = 15  # three orders from here
+
+
+class GridColumn(IntEnum):
+    """Columns of the threshold grid G."""
+    VALUE = 0
+    POSTERIOR = 1
+    PRIOR = 2
+    PERCENTILE = 3  # as a share, 0 to 1
+
+
+class WeightColumn(IntEnum):
+    """Columns of the regime weights W (the weight on regime 0 over time)."""
+    AT_ESTIMATE = 0
+    AT_STARTING_THRESHOLD = 1
+
+
+class _ResultBlocks:
+    """The column blocks of R by name: `wide_names` blocks of `wide_width`
+    columns each, then `narrow_names` blocks of `narrow_width` columns."""
+
+    def __init__(self, R: np.ndarray, n_horizons: int, wide_names: tuple[str, ...], wide_width: int,
+                 narrow_names: tuple[str, ...], narrow_width: int):
+        self._first_column: dict[str, int] = {}
+        self._width: dict[str, int] = {}
+        next_column = 0
+        for names, width in ((wide_names, wide_width), (narrow_names, narrow_width)):
+            for name in names:
+                self._first_column[name] = next_column
+                self._width[name] = width
+                next_column += width
+        expected_shape = (n_horizons, next_column)
+        if R.shape != expected_shape:
+            raise ValueError(f"Unexpected result shape {R.shape}, expected {expected_shape}")
+        self._R = R
+
+    def __call__(self, name: str) -> np.ndarray:
+        first = self._first_column[name]
+        return self._R[:, first:first + self._width[name]]
+
 
 def unpack(R: np.ndarray, S: np.ndarray) -> dict[str, Any]:
-    """Split R into named arrays. IRF arrays are [variable][side][horizon];
-    serial-correlation and comparison arrays are [variable][horizon].
+    """Split the linear model's R into named arrays. IRF arrays are
+    [variable][side][horizon]; serial-correlation and comparison arrays are
+    [variable][horizon].
 
     A serial correlation that is not defined is NaN in R (with LP-IV, the
     proxied variable at horizon 0, where the first stage fixes the fit) and
     None here, since NaN is not valid JSON."""
     S = np.asarray(S, dtype=float).ravel()
-    l, N, h_max = int(S[3]), int(S[5]), int(S[6])
-    H = h_max + 1
-    R = np.asarray(R, dtype=float)
-    w = l * N
-    expected = 7 * w + 12 * N
-    if R.shape != (H, expected):
-        raise ValueError(f"Unexpected result shape {R.shape}, expected {(H, expected)}")
+    n_sides = int(S[LinearSummary.N_SIDES])
+    n_responses = int(S[LinearSummary.N_RESPONSES])
+    h_max = int(S[LinearSummary.H_MAX])
+    n_horizons = h_max + 1
+    blocks = _ResultBlocks(np.asarray(R, dtype=float), n_horizons,
+                           LINEAR_BY_SIDE_BLOCKS, n_sides * n_responses, LINEAR_BY_RESPONSE_BLOCKS, n_responses)
 
-    def irf_block(i: int) -> list:
-        blk = R[:, i * w:(i + 1) * w]  # columns ordered (variable j, side s) -> j*l + s
-        return blk.T.reshape(N, l, H).tolist()
+    def by_side(name: str) -> list:
+        # Columns are ordered (response, side): response * n_sides + side
+        return blocks(name).T.reshape(n_responses, n_sides, n_horizons).tolist()
 
-    def var_block(i: int) -> list:
-        start = 7 * w + i * N
-        return _nan_to_none(R[:, start:start + N].T)
+    def by_response(name: str) -> list:
+        return _nan_to_none(blocks(name).T)
 
-    out = {
-        "model": "linear",
-        "l": l,
-        "N": N,
-        "h_max": h_max,
-        "lp": {"point": irf_block(0), "lower": irf_block(1), "upper": irf_block(2)},
-        "blp": {"mean": irf_block(3), "median": irf_block(4), "lower": irf_block(5), "upper": irf_block(6)},
-        "serial_correlation": _serial_correlation(S[7:10], var_block),
-        "comparison": (
-            {"mean": var_block(9), "lower": var_block(10), "upper": var_block(11)} if l == 2 else None
-        ),
-        "summary": _summary(S[0:3]),
-    }
-    return out
-
-
-def _serial_correlation(orders: np.ndarray, block) -> list:
-    """Three orders, [1, L+1, L+4] for L lagged previous-horizon disturbances; block(i) is the i-th of their 9 blocks."""
-    return [{"order": int(order), "mean": block(3 * k), "lower": block(3 * k + 1), "upper": block(3 * k + 2)}
-            for k, order in enumerate(orders)]
-
-
-def _summary(avg: np.ndarray) -> dict[str, float | None]:
+    has_two_sides = n_sides == 2
+    comparison = {part: by_response(f"comparison_{part}") for part in BAND} if has_two_sides else None
     return {
-        "avg_abs_cross_correlation": _finite(avg[0]),
-        "avg_first_order_serial_correlation": _finite(avg[1]),
-        # Order L+1, averaged over horizons h >= L+1 (None if there are none)
-        "avg_next_order_serial_correlation": _finite(avg[2]),
+        "model": "linear",
+        "l": n_sides,
+        "N": n_responses,
+        "h_max": h_max,
+        "lp": {"point": by_side("lp_point"), "lower": by_side("lp_lower"), "upper": by_side("lp_upper")},
+        "blp": {"mean": by_side("blp_mean"), "median": by_side("blp_median"), "lower": by_side("blp_lower"),
+                "upper": by_side("blp_upper")},
+        "serial_correlation": _serial_correlation(S, LinearSummary.FIRST_SERIAL_CORRELATION_ORDER, by_response),
+        "comparison": comparison,
+        "summary": _summary(S, LinearSummary),
     }
 
 
-def _finite(x: float) -> float | None:
-    return float(x) if np.isfinite(x) else None
+def _serial_correlation(S: np.ndarray, first_order_position: int, by_response: Callable[[str], list]) -> list:
+    """The serial correlation by horizon at each of the three orders reported."""
+    orders = S[first_order_position:first_order_position + N_SERIAL_CORRELATION_ORDERS]
+    return [
+        {"order": int(order), **{part: by_response(f"serial_correlation_{position}_{part}") for part in BAND}}
+        for position, order in enumerate(orders)
+    ]
 
 
-def _nan_to_none(a: np.ndarray) -> list:
-    return [[_finite(x) for x in row] for row in a]
+def _summary(S: np.ndarray, positions: type[LinearSummary] | type[RegimesSummary]) -> dict[str, float | None]:
+    return {
+        "avg_abs_cross_correlation": _finite(S[positions.AVG_ABS_CROSS_CORRELATION]),
+        "avg_first_order_serial_correlation": _finite(S[positions.AVG_FIRST_ORDER_SERIAL_CORRELATION]),
+        # The second order reported (L+1), averaged over horizons h >= L+1 (None if there are none)
+        "avg_next_order_serial_correlation": _finite(S[positions.AVG_NEXT_ORDER_SERIAL_CORRELATION]),
+    }
+
+
+def _finite(value: float) -> float | None:
+    """NaN and infinities are not valid JSON."""
+    return float(value) if np.isfinite(value) else None
+
+
+def _nan_to_none(rows: np.ndarray) -> list:
+    return [[_finite(value) for value in row] for row in rows]
 
 
 def unpack_regimes(R: np.ndarray, W: np.ndarray, G: np.ndarray, S: np.ndarray) -> dict[str, Any]:
-    """Split the state-dependent model's outputs (layout in
-    codegen-tools/blp_regimes_entry.m). IRF arrays are
+    """Split the state-dependent model's outputs. IRF arrays are
     [variable][regime][horizon], regime 0 (low transition variable) first;
     the regime differences (regime 0 minus regime 1) are [variable][horizon].
     NaN (e.g. classical LP standard errors when a regression has no degrees
     of freedom left) becomes None."""
     S = np.asarray(S, dtype=float).ravel()
-    N, h_max, estimated = int(S[8]), int(S[9]), bool(S[10])
-    H = h_max + 1
-    R = np.asarray(R, dtype=float)
-    w = 2 * N
-    if R.shape != (H, 9 * w + 12 * N):
-        raise ValueError(f"Unexpected result shape {R.shape}, expected {(H, 9 * w + 12 * N)}")
+    n_responses = int(S[RegimesSummary.N_RESPONSES])
+    h_max = int(S[RegimesSummary.H_MAX])
+    estimated = bool(S[RegimesSummary.ESTIMATED])
+    blocks = _ResultBlocks(np.asarray(R, dtype=float), h_max + 1,
+                           REGIMES_BY_REGIME_BLOCKS, N_REGIMES * n_responses,
+                           REGIMES_BY_RESPONSE_BLOCKS, n_responses)
 
-    def regime_block(i: int) -> list:
-        blk = R[:, i * w:(i + 1) * w]  # columns (variable j, regime r) -> 2j + r
-        return [_nan_to_none(blk[:, 2 * j:2 * j + 2].T) for j in range(N)]
+    def by_regime(name: str) -> list:
+        # Columns are ordered (response, regime): response * 2 + regime
+        block = blocks(name)
+        return [_nan_to_none(block[:, N_REGIMES * response:N_REGIMES * (response + 1)].T)
+                for response in range(n_responses)]
 
-    def diff_block(i: int) -> list:
-        start = 9 * w + i * N
-        return _nan_to_none(R[:, start:start + N].T)
+    def by_response(name: str) -> list:
+        return _nan_to_none(blocks(name).T)
 
-    G = np.asarray(G, dtype=float).reshape(-1, 4) if np.size(G) else np.zeros((0, 4))
-    W = np.asarray(W, dtype=float).reshape(-1, 2)
+    n_grid_columns, n_weight_columns = len(GridColumn), len(WeightColumn)
+    G = np.asarray(G, dtype=float).reshape(-1, n_grid_columns) if np.size(G) else np.zeros((0, n_grid_columns))
+    W = np.asarray(W, dtype=float).reshape(-1, n_weight_columns)
+    has_grid = estimated and G.shape[0] > 0
+    mass_near_ends = [_finite(S[RegimesSummary.MASS_NEAR_LOWER_END]), _finite(S[RegimesSummary.MASS_NEAR_UPPER_END])]
     return {
         "model": "regimes",
-        "N": N,
+        "N": n_responses,
         "h_max": h_max,
-        "lp": {"point": regime_block(0), "lower": regime_block(1), "upper": regime_block(2)},
-        "lp_at_estimate": {"point": regime_block(3), "lower": regime_block(4), "upper": regime_block(5)},
-        "blp": {"mean": regime_block(6), "lower": regime_block(7), "upper": regime_block(8)},
-        "difference": {"mean": diff_block(0), "lower": diff_block(1), "upper": diff_block(2)},
-        "serial_correlation": _serial_correlation(S[15:18], lambda i: diff_block(3 + i)),
-        "summary": _summary(S[12:15]),
-        "regime_weights": {"estimate": [_finite(x) for x in W[:, 0]], "start": [_finite(x) for x in W[:, 1]]},
+        "lp": {"point": by_regime("lp_point"), "lower": by_regime("lp_lower"), "upper": by_regime("lp_upper")},
+        "lp_at_estimate": {"point": by_regime("lp_at_estimate_point"), "lower": by_regime("lp_at_estimate_lower"),
+                           "upper": by_regime("lp_at_estimate_upper")},
+        "blp": {"mean": by_regime("blp_mean"), "lower": by_regime("blp_lower"), "upper": by_regime("blp_upper")},
+        "difference": {part: by_response(f"difference_{part}") for part in BAND},
+        "serial_correlation": _serial_correlation(S, RegimesSummary.FIRST_SERIAL_CORRELATION_ORDER, by_response),
+        "summary": _summary(S, RegimesSummary),
+        "regime_weights": {
+            "estimate": [_finite(weight) for weight in W[:, WeightColumn.AT_ESTIMATE]],
+            "start": [_finite(weight) for weight in W[:, WeightColumn.AT_STARTING_THRESHOLD]],
+        },
         "threshold": {
             "estimated": estimated,
-            "value": _finite(S[0]),
-            "percentile": _finite(100 * S[1]),
-            "sd": _finite(S[2]) if estimated else None,
-            "start": _finite(S[3]),
-            "mass_near_ends": [_finite(S[4]), _finite(S[5])] if estimated else None,
-            "at_bound": bool(S[6]),
-            "few_observations": bool(S[7]),
-            "grid": _threshold_grid(G) if estimated and G.shape[0] else None,
+            "value": _finite(S[RegimesSummary.THRESHOLD]),
+            "percentile": _finite(100 * S[RegimesSummary.THRESHOLD_PERCENTILE]),
+            "sd": _finite(S[RegimesSummary.THRESHOLD_SD]) if estimated else None,
+            "start": _finite(S[RegimesSummary.STARTING_THRESHOLD]),
+            "mass_near_ends": mass_near_ends if estimated else None,
+            "at_bound": bool(S[RegimesSummary.AT_BOUND]),
+            "few_observations": bool(S[RegimesSummary.FEW_OBSERVATIONS]),
+            "grid": _threshold_grid(G) if has_grid else None,
         },
     }
 
 
-def _halfwidth(x: np.ndarray) -> np.ndarray:
-    """Width of the interval each point of an increasing grid stands for (as in blp_regimes_estimate.m)."""
-    w = np.ones_like(x)
-    if x.size >= 2:
-        w[1:-1] = (x[2:] - x[:-2]) / 2
-        w[0], w[-1] = (x[1] - x[0]) / 2, (x[-1] - x[-2]) / 2
-    return w
+def _grid_interval_widths(grid: np.ndarray) -> np.ndarray:
+    """Width of the interval each point of an increasing grid stands for: half
+    the distance to each neighbour (as in blp_regimes_estimate.m)."""
+    widths = np.ones_like(grid)
+    if grid.size >= 2:
+        widths[1:-1] = (grid[2:] - grid[:-2]) / 2
+        widths[0] = (grid[1] - grid[0]) / 2
+        widths[-1] = (grid[-1] - grid[-2]) / 2
+    return widths
 
 
 def _threshold_grid(G: np.ndarray) -> dict[str, list]:
@@ -138,44 +247,52 @@ def _threshold_grid(G: np.ndarray) -> dict[str, list]:
     unit of the transition variable, and per percentile point (the scale of
     the threshold figure in blp_regimes_plot.m, which is smooth where the
     candidates are evenly spaced in percentiles)."""
-    value, post, prior, p = G[:, 0], G[:, 1], G[:, 2], G[:, 3]
+    value = G[:, GridColumn.VALUE]
+    posterior = G[:, GridColumn.POSTERIOR]
+    prior = G[:, GridColumn.PRIOR]
+    percentile_share = G[:, GridColumn.PERCENTILE]
     with np.errstate(divide="ignore", invalid="ignore"):
-        per_point = _halfwidth(value) / _halfwidth(p) / 100  # original units per percentile point
+        units_per_percentile_point = _grid_interval_widths(value) / _grid_interval_widths(percentile_share) / 100
+
+    def finite(values: np.ndarray) -> list:
+        return [_finite(x) for x in values]
+
     return {
-        "value": [_finite(x) for x in value],
-        "posterior": [_finite(x) for x in post],
-        "prior": [_finite(x) for x in prior],
-        "percentile": [_finite(100 * x) for x in p],
-        "posterior_per_percentile": [_finite(x) for x in post * per_point],
-        "prior_per_percentile": [_finite(x) for x in prior * per_point],
+        "value": finite(value),
+        "posterior": finite(posterior),
+        "prior": finite(prior),
+        "percentile": finite(100 * percentile_share),
+        "posterior_per_percentile": finite(posterior * units_per_percentile_point),
+        "prior_per_percentile": finite(prior * units_per_percentile_point),
     }
 
 
 def build_result(inputs: RunInputs, outputs: tuple[np.ndarray, ...], seconds: float) -> dict[str, Any]:
     """The JSON result: (R, S) from the linear model, (R, W, G, S) from the state-dependent one."""
-    opts = inputs.options
-    regimes = opts.model == "regimes"
-    out = unpack_regimes(*outputs) if regimes else unpack(*outputs)
-    out["labels"] = {
+    options = inputs.options
+    is_regimes = options.model == "regimes"
+    result = unpack_regimes(*outputs) if is_regimes else unpack(*outputs)
+    labels = {
         "responses": inputs.response_names,
         "units": inputs.response_units,
         "shock": inputs.shock_name,
         "controls": inputs.control_names,
         "periods": inputs.periods,
     }
-    if regimes:
-        out["labels"]["transition"] = inputs.transition_name
-        out["labels"]["regimes"] = [f"low {inputs.transition_name}", f"high {inputs.transition_name}"]
+    if is_regimes:
+        labels["transition"] = inputs.transition_name
+        labels["regimes"] = [f"low {inputs.transition_name}", f"high {inputs.transition_name}"]
     else:
-        out["labels"]["sides"] = ["positive shock", "negative shock"] if out["l"] == 2 else ["shock"]
-    out["meta"] = {
-        "options": opts.to_dict(),
-        "coverage": opts.coverage,
-        "serial_correlation_coverage": 0.95,
+        labels["sides"] = ["positive shock", "negative shock"] if result["l"] == 2 else ["shock"]
+    result["labels"] = labels
+    result["meta"] = {
+        "options": options.to_dict(),
+        "coverage": options.coverage,
+        "serial_correlation_coverage": SERIAL_CORRELATION_COVERAGE,
         "sign_restrictions": inputs.sign_restr.astype(int).tolist(),
         "draws": {"burn_in": BURN_IN, "keep": KEEP},
         "seed": SEED,
         "observations": int(inputs.shock.size),
         "seconds": round(seconds, 2),
     }
-    return out
+    return result

@@ -115,35 +115,48 @@ class Executor(Protocol):
                  max_seconds: float) -> tuple[np.ndarray, ...]: ...
 
 
+# Seconds between progress reports sent from the child process (the last draw is always sent)
+PROGRESS_INTERVAL_SECONDS = 0.25
+
+
 def _child(inputs: RunInputs, lib_path: str | None, out: "mp.Queue") -> None:
     """Child process entry: run the C library, report progress and result. A
-    transition variable selects the state-dependent model."""
-    i = inputs
+    transition variable selects the state-dependent model. Messages to the
+    parent: ("progress", draw, total), ("result", outputs) or ("error", details)."""
     try:
         from .native import BLPLibrary  # imported here so the parent never loads the C library
 
-        last = [0.0]
+        last_report = 0.0
 
-        def progress(g: int, total: int) -> None:
+        def report_progress(draw: int, total: int) -> None:
+            nonlocal last_report
             now = time.monotonic()
-            if now - last[0] >= 0.25 or g == total:
-                last[0] = now
-                out.put(("progress", g, total))
+            if now - last_report >= PROGRESS_INTERVAL_SECONDS or draw == total:
+                last_report = now
+                out.put(("progress", draw, total))
 
-        lib = BLPLibrary(lib_path)
-        if i.transition is None:
-            outputs = lib.run(i.endog, i.shock, i.bx, i.sign_restr, i.settings, i.dummies, i.dummy_eq,
-                              progress=progress)
+        library = BLPLibrary(lib_path)
+        if inputs.transition is None:
+            outputs = library.run(inputs.endog, inputs.shock, inputs.bx, inputs.sign_restr, inputs.settings,
+                                  inputs.dummies, inputs.dummy_eq, progress=report_progress)
         else:
-            outputs = lib.run_regimes(i.endog, i.shock, i.transition, i.bx, i.sign_restr, i.settings, i.dummies,
-                                      i.dummy_eq, progress=progress)
+            outputs = library.run_regimes(inputs.endog, inputs.shock, inputs.transition, inputs.bx,
+                                          inputs.sign_restr, inputs.settings, inputs.dummies, inputs.dummy_eq,
+                                          progress=report_progress)
         out.put(("result", outputs))
-    except Exception as exc:  # reported to the user as a failed run
-        out.put(("error", f"{type(exc).__name__}: {exc}"))
+    except Exception as error:  # reported to the user as a failed run
+        out.put(("error", f"{type(error).__name__}: {error}"))
 
 
-# Shown when a run reaches the time limit (max_seconds)
+# What the user is told when a run ends without a result
 TIME_LIMIT_MESSAGE = "The estimation took too long and was stopped. Try a shorter horizon or fewer variables."
+CANCELLED_MESSAGE = "The estimation was cancelled."
+# The compiled code stops the process on a numerical failure, e.g. a square
+# root of a negative variance when regressors are collinear
+STOPPED_PART_WAY_MESSAGE = ("The estimation stopped part-way. This usually means some series move together exactly "
+                            "(for example a shock built from lags of a response) or the sign restrictions are too "
+                            "tight.")
+FAILED_MESSAGE = "The estimation failed. Check the data and options and try again."
 
 # Draws between the first progress report and the first projection of the run's length
 # (past the burn-in), and how far over the limit a projection must be to stop the run
@@ -151,6 +164,40 @@ TIME_LIMIT_MESSAGE = "The estimation took too long and was stopped. Try a shorte
 # large is stopped early; any other runs until it finishes or reaches the limit.
 EARLY_STOP_AFTER_DRAWS = 60
 EARLY_STOP_TIMES_THE_LIMIT = 2.0
+# How long the parent waits for a message before checking the time limit and the child again
+MESSAGE_WAIT_SECONDS = 1.0
+
+
+def _about_minutes(seconds: float) -> int:
+    return max(1, round(seconds / 60))
+
+
+class _PaceCheck:
+    """Stops a run early whose pace shows it would take far longer than the
+    limit. Draws take about the same time each, so the time between two
+    progress reports gives the run's length."""
+
+    def __init__(self, started: float, max_seconds: float):
+        self.started, self.max_seconds = started, max_seconds
+        self.first_report: tuple[float, int] | None = None  # time and draw
+
+    def check(self, now: float, draw: int, total: int) -> None:
+        if now - self.started > self.max_seconds:
+            raise RunFailure("timeout", TIME_LIMIT_MESSAGE)
+        if self.first_report is None:
+            self.first_report = (now, draw)
+            return
+        first_time, first_draw = self.first_report
+        draws_timed = draw - first_draw
+        if draws_timed < EARLY_STOP_AFTER_DRAWS:
+            return
+        seconds_per_draw = (now - first_time) / draws_timed
+        projected_seconds = (now - self.started) + seconds_per_draw * (total - draw)
+        if projected_seconds > EARLY_STOP_TIMES_THE_LIMIT * self.max_seconds:
+            raise RunFailure("timeout", f"At its current pace this estimation would take about "
+                             f"{_about_minutes(projected_seconds)} minutes; the web tool allows "
+                             f"{_about_minutes(self.max_seconds)}. Try a shorter horizon, fewer variables or lags, "
+                             "or (state-dependent model) an imposed threshold.")
 
 
 class ProcessExecutor:
@@ -161,54 +208,38 @@ class ProcessExecutor:
 
     def __call__(self, inputs: RunInputs, progress: ProgressFn, cancel: threading.Event,
                  max_seconds: float) -> tuple[np.ndarray, ...]:
-        ctx = mp.get_context("spawn")
-        out: mp.Queue = ctx.Queue()
-        proc = ctx.Process(target=_child, args=(inputs, self.lib_path, out), daemon=True)
+        context = mp.get_context("spawn")
+        messages: mp.Queue = context.Queue()
+        child = context.Process(target=_child, args=(inputs, self.lib_path, messages), daemon=True)
         started = time.monotonic()
-        first: tuple[float, int] | None = None  # time and draw of the first progress report
+        pace = _PaceCheck(started, max_seconds)
         try:
-            proc.start()
+            child.start()
             while True:
                 if cancel.is_set():
-                    raise RunFailure("cancelled", "The estimation was cancelled.")
+                    raise RunFailure("cancelled", CANCELLED_MESSAGE)
                 try:
-                    msg = out.get(timeout=1.0)
+                    kind, *content = messages.get(timeout=MESSAGE_WAIT_SECONDS)
                 except queue.Empty:
                     if time.monotonic() - started > max_seconds:
                         raise RunFailure("timeout", TIME_LIMIT_MESSAGE)
-                    if not proc.is_alive():
-                        # The compiled code stops the process on a numerical failure, e.g.
-                        # a square root of a negative variance when regressors are collinear.
-                        raise RunFailure("failed", "The estimation stopped part-way. This usually means some series "
-                                                   "move together exactly (for example a shock built from lags of a "
-                                                   "response) or the sign restrictions are too tight.")
+                    if not child.is_alive():
+                        raise RunFailure("failed", STOPPED_PART_WAY_MESSAGE)
                     continue
-                if msg[0] == "progress":
-                    progress(msg[1], msg[2])
-                    # Draws take about the same time each, so the pace between two
-                    # reports gives the total: stop a run that cannot finish in time
-                    # now, not at the limit.
-                    now, draw, total = time.monotonic(), msg[1], msg[2]
-                    if now - started > max_seconds:
-                        raise RunFailure("timeout", TIME_LIMIT_MESSAGE)
-                    if first is None:
-                        first = (now, draw)
-                    elif draw - first[1] >= EARLY_STOP_AFTER_DRAWS:
-                        projected = (now - started) + (now - first[0]) / (draw - first[1]) * (total - draw)
-                        if projected > EARLY_STOP_TIMES_THE_LIMIT * max_seconds:
-                            raise RunFailure("timeout", "At its current pace this estimation would take about "
-                                             f"{max(1, round(projected / 60))} minutes; the web tool allows "
-                                             f"{max(1, round(max_seconds / 60))}. Try a shorter horizon, fewer "
-                                             "variables or lags, or (state-dependent model) an imposed threshold.")
-                elif msg[0] == "result":
-                    return msg[1]
+                if kind == "progress":
+                    draw, total = content
+                    progress(draw, total)
+                    pace.check(time.monotonic(), draw, total)
+                elif kind == "result":
+                    (outputs,) = content
+                    return outputs
                 else:
-                    log.error("Estimation failed: %s", msg[1])  # details for the operator, not the user
-                    raise RunFailure("failed", "The estimation failed. Check the data and options and try again.")
+                    log.error("Estimation failed: %s", content[0])  # details for the operator, not the user
+                    raise RunFailure("failed", FAILED_MESSAGE)
         finally:
-            if proc.is_alive():
-                proc.terminate()
-                proc.join(timeout=5)
+            if child.is_alive():
+                child.terminate()
+                child.join(timeout=5)
 
 
 # --- Scheduling -----------------------------------------------------------------
@@ -225,13 +256,31 @@ class _Job:
         self.cancel = threading.Event()
 
 
-def _line(obj: Event) -> str:
-    return json.dumps(obj, separators=(",", ":")) + "\n"
+def _ndjson_line(event: Event) -> str:
+    return json.dumps(event, separators=(",", ":")) + "\n"
 
 
-def _minutes(seconds: float) -> str:
-    m = max(1, round(seconds / 60))
-    return "about a minute" if m == 1 else f"about {m} minutes"
+def _error_event(code: str, message: str, **details: Any) -> Event:
+    return {"type": "error", "code": code, "message": message, **details}
+
+
+def _result_event(result: dict[str, Any], cached: bool) -> Event:
+    return {"type": "result", "cached": cached, "result": result}
+
+
+def _wait_in_words(seconds: float) -> str:
+    minutes = _about_minutes(seconds)
+    return "about a minute" if minutes == 1 else f"about {minutes} minutes"
+
+
+# Below this share of draws done, a run's remaining time is estimated from the typical run instead
+MIN_FRACTION_FOR_PACE_ESTIMATE = 0.05
+# A running job is never estimated to have less than this share of a typical run left
+MIN_REMAINING_SHARE = 0.1
+# A heartbeat keeps the connection open when nothing else was sent for this long
+HEARTBEAT_SECONDS = 10
+# Weight of the latest run in the running estimate of a typical run's length
+LATEST_RUN_WEIGHT = 0.3
 
 
 class Scheduler:
@@ -243,8 +292,10 @@ class Scheduler:
                  poll: float = 2.0, clock: Callable[[], float] = time.monotonic):
         self.slots = max(1, slots)
         self.cache, self.executor, self.usage = cache, executor, usage
-        self.max_run_seconds, self.queue_wait, self.poll = max_run_seconds, queue_wait, poll
-        self.typical = typical_run_seconds  # updated from finished runs
+        self.max_run_seconds = max_run_seconds
+        self.max_queue_wait_seconds = queue_wait  # a longer expected wait is refused as busy
+        self.poll_seconds = poll                  # how often a waiting request checks its place in the queue
+        self.typical_run_seconds = typical_run_seconds  # updated from finished runs
         self.clock = clock
         self._cond = threading.Condition()
         self._queue: deque[_Job] = deque()
@@ -257,135 +308,148 @@ class Scheduler:
     def _ensure_workers(self) -> None:
         if not self._workers_started:
             self._workers_started = True
-            for i in range(self.slots):
-                threading.Thread(target=self._worker, name=f"blp-run-{i}", daemon=True).start()
+            for index in range(self.slots):
+                threading.Thread(target=self._worker, name=f"blp-run-{index}", daemon=True).start()
 
     # -- waiting-time estimate (call with the lock held) --
-    def _remaining(self, job: _Job, now: float) -> float:
+    def _seconds_left(self, job: _Job, now: float) -> float:
         elapsed = now - job.started
-        if job.fraction >= 0.05:
+        if job.fraction >= MIN_FRACTION_FOR_PACE_ESTIMATE:
             return max(0.0, elapsed / job.fraction - elapsed)
-        return max(self.typical - elapsed, 0.1 * self.typical)
+        return max(self.typical_run_seconds - elapsed, MIN_REMAINING_SHARE * self.typical_run_seconds)
 
-    def _wait_for(self, ahead: int) -> float:
-        """Estimated seconds until a job with `ahead` queued jobs in front starts."""
+    def _estimated_wait(self, jobs_ahead: int) -> float:
+        """Estimated seconds until a job with `jobs_ahead` queued jobs in front starts.
+        Each job ahead takes the slot that frees up first, for one typical run."""
         now = self.clock()
-        free = [self._remaining(j, now) for j in self._running] + [0.0] * (self.slots - len(self._running))
-        heapq.heapify(free)
-        for _ in range(ahead):
-            heapq.heappush(free, heapq.heappop(free) + self.typical)
-        return free[0]
+        idle_slots = self.slots - len(self._running)
+        slot_free_in = [self._seconds_left(job, now) for job in self._running] + [0.0] * idle_slots
+        heapq.heapify(slot_free_in)
+        for _ in range(jobs_ahead):
+            heapq.heappush(slot_free_in, heapq.heappop(slot_free_in) + self.typical_run_seconds)
+        return slot_free_in[0]
 
-    def _queue_status(self, job: _Job) -> Event:
-        ahead = self._queue.index(job)
-        return {"type": "queued", "position": ahead + 1, "wait_seconds": round(self._wait_for(ahead))}
+    def _queue_event(self, job: _Job) -> Event:
+        jobs_ahead = self._queue.index(job)
+        return {"type": "queued", "position": jobs_ahead + 1, "wait_seconds": round(self._estimated_wait(jobs_ahead))}
 
     def snapshot(self) -> dict[str, Any]:
         """Queue state for /api/health."""
         with self._cond:
             return {"slots": self.slots, "running": len(self._running), "queued": len(self._queue),
-                    "typical_seconds": round(self.typical)}
+                    "typical_seconds": round(self.typical_run_seconds)}
 
     # -- request side --
-    def stream(self, inputs: RunInputs, client: str = "") -> Iterator[str]:
+    def stream(self, inputs: RunInputs, run_id: str = "") -> Iterator[str]:
         """NDJSON lines for one request: queued/started/progress/heartbeat,
-        then a final result or error line. `client` identifies the browser
+        then a final result or error line. `run_id` identifies the browser
         run (resubmits after a dropped connection reuse it), so joining a job
         only counts as shared when someone else is waiting for it too."""
         key = inputs.cache_key()
         cached = self.cache.get(key)
         if cached is not None:
-            yield _line({"type": "result", "cached": True, "result": cached})
+            yield _ndjson_line(_result_event(cached, cached=True))
             return
 
-        sub: queue.Queue = queue.Queue()
-        status: Event | None = None
-        too_long: float | None = None
+        subscriber: queue.Queue = queue.Queue()
         with self._cond:  # never yield while holding the lock
-            job = self._jobs.get(key)
-            shared = job is not None and any(not client or c != client for c in job.clients.values())
-            if job is None:
-                wait = self._wait_for(len(self._queue))
-                if wait > self.queue_wait:
-                    too_long = wait
-                else:
-                    job = _Job(key, inputs)
-                    self._jobs[key] = job
-                    self._queue.append(job)
-                    self._ensure_workers()
-                    self._cond.notify()
-            if job is not None:
-                job.subscribers.add(sub)
-                job.clients[sub] = client
-                if job.state == "running":
-                    sub.put({"type": "started"})
-                    if job.last_progress:
-                        sub.put(job.last_progress)
-                elif len(self._running) >= self.slots:
-                    # Only report a queue when the job really waits: with a free
-                    # slot a worker picks it up at once and "started" follows.
-                    status = self._queue_status(job)
+            job, shared, queue_event, refused_wait = self._join_or_enqueue(key, inputs, subscriber, run_id)
         if job is None:
-            yield _line({"type": "error", "code": "busy", "wait_seconds": round(too_long or 0),
-                         "message": f"The server is busy: the wait is {_minutes(too_long or 0)}. "
-                                    "Please try again later."})
+            busy_message = f"The server is busy: the wait is {_wait_in_words(refused_wait)}. Please try again later."
+            yield _ndjson_line(_error_event("busy", busy_message, wait_seconds=round(refused_wait)))
             return
 
         try:
-            if status is not None:
-                yield _line(status)
+            if queue_event is not None:
+                yield _ndjson_line(queue_event)
             arrived = last_sent = self.clock()
             while True:
                 try:
-                    event = sub.get(timeout=self.poll)
+                    event = subscriber.get(timeout=self.poll_seconds)
                 except queue.Empty:
                     with self._cond:
-                        status = self._queue_status(job) if job.state == "queued" else None
+                        queue_event = self._queue_event(job) if job.state == "queued" else None
                     now = self.clock()
-                    if status is not None:
-                        if now - arrived > self.queue_wait:
-                            yield _line({"type": "error", "code": "busy",
-                                         "message": "The server is busier than expected. Please try again later."})
+                    if queue_event is not None:
+                        if now - arrived > self.max_queue_wait_seconds:
+                            yield _ndjson_line(_error_event(
+                                "busy", "The server is busier than expected. Please try again later."))
                             return
-                        yield _line(status)
+                        yield _ndjson_line(queue_event)
                         last_sent = now
-                    elif now - last_sent > 10:
-                        yield _line({"type": "heartbeat"})
+                    elif now - last_sent > HEARTBEAT_SECONDS:
+                        yield _ndjson_line({"type": "heartbeat"})
                         last_sent = now
                     continue
-                if event is None:
+                if event is None:  # the job finished: its last event was sent
                     return
                 if event["type"] == "started":
                     event = {**event, "shared": shared}
-                yield _line(event)
+                yield _ndjson_line(event)
                 last_sent = self.clock()
         finally:
             # Also runs when the client disconnects (the generator is closed):
             # a job nobody is waiting for leaves the queue or is stopped.
             with self._cond:
-                job.subscribers.discard(sub)
-                job.clients.pop(sub, None)
-                if not job.subscribers and job.state != "done":
-                    if job.state == "queued":
-                        self._queue.remove(job)
-                        self._jobs.pop(job.key, None)
-                    else:
-                        job.cancel.set()
+                self._leave(job, subscriber)
+
+    def _join_or_enqueue(self, key: str, inputs: RunInputs, subscriber: queue.Queue,
+                         run_id: str) -> tuple[_Job | None, bool, Event | None, float]:
+        """Join the job already queued or running for this request, or queue a
+        new one (call with the lock held). Returns the job (None when the wait
+        would be too long), whether someone else is waiting for it too, the
+        queue event to send first (None when the job starts at once), and the
+        refused wait in seconds."""
+        job = self._jobs.get(key)
+        shared = job is not None and _has_other_client(job, run_id)
+        if job is None:
+            wait = self._estimated_wait(len(self._queue))
+            if wait > self.max_queue_wait_seconds:
+                return None, False, None, wait
+            job = _Job(key, inputs)
+            self._jobs[key] = job
+            self._queue.append(job)
+            self._ensure_workers()
+            self._cond.notify()
+        job.subscribers.add(subscriber)
+        job.clients[subscriber] = run_id
+        queue_event = None
+        if job.state == "running":
+            subscriber.put({"type": "started"})
+            if job.last_progress:
+                subscriber.put(job.last_progress)
+        elif len(self._running) >= self.slots:
+            # Only report a queue when the job really waits: with a free
+            # slot a worker picks it up at once and "started" follows.
+            queue_event = self._queue_event(job)
+        return job, shared, queue_event, 0.0
+
+    def _leave(self, job: _Job, subscriber: queue.Queue) -> None:
+        """A request stops waiting for its job (call with the lock held)."""
+        job.subscribers.discard(subscriber)
+        job.clients.pop(subscriber, None)
+        if job.subscribers or job.state == "done":
+            return
+        if job.state == "queued":
+            self._queue.remove(job)
+            self._jobs.pop(job.key, None)
+        else:
+            job.cancel.set()
 
     # -- worker side --
     def _publish(self, job: _Job, event: Event | None) -> None:
         with self._cond:
-            for sub in job.subscribers:
-                sub.put(event)
+            for subscriber in job.subscribers:
+                subscriber.put(event)
 
     def _finish(self, job: _Job, event: Event) -> None:
         with self._cond:
             job.state = "done"
             self._running.discard(job)
             self._jobs.pop(job.key, None)
-            for sub in job.subscribers:
-                sub.put(event)
-                sub.put(None)
+            for subscriber in job.subscribers:
+                subscriber.put(event)
+                subscriber.put(None)
 
     def _worker(self) -> None:
         while True:
@@ -399,44 +463,49 @@ class Scheduler:
                 self._run(job)
             except Exception:  # never let a worker thread die
                 log.exception("Unexpected error in run %s", job.key)
-                self._finish(job, {"type": "error", "code": "failed",
-                                   "message": "The estimation failed. Please try again."})
+                self._finish(job, _error_event("failed", "The estimation failed. Please try again."))
 
     def _run(self, job: _Job) -> None:
         if job.cancel.is_set():  # everyone left just as it was picked up
-            self._finish(job, {"type": "error", "code": "cancelled", "message": "The estimation was cancelled."})
+            self._finish(job, _error_event("cancelled", CANCELLED_MESSAGE))
             return
         # Another instance may have finished the same request while this one waited.
         cached = self.cache.get(job.key)
         if cached is not None:
-            self._finish(job, {"type": "result", "cached": True, "result": cached})
+            self._finish(job, _result_event(cached, cached=True))
             return
         if self.usage is not None and (reason := self.usage.check()):
-            self._finish(job, {"type": "error", "code": "budget", "message": reason})
+            self._finish(job, _error_event("budget", reason))
             return
 
         self._publish(job, {"type": "started"})
 
-        def progress(g: int, total: int) -> None:
-            event = {"type": "progress", "draw": g, "total": total, "fraction": round(g / total, 4)}
+        def progress(draw: int, total: int) -> None:
+            event = {"type": "progress", "draw": draw, "total": total, "fraction": round(draw / total, 4)}
             with self._cond:
-                job.fraction, job.last_progress = g / total, event
+                job.fraction, job.last_progress = draw / total, event
             self._publish(job, event)
 
         started = self.clock()
         try:
             outputs = self.executor(job.inputs, progress, job.cancel, self.max_run_seconds)
-        except RunFailure as exc:
-            if exc.code == "cancelled":
+        except RunFailure as failure:
+            if failure.code == "cancelled":
                 log.info("Run %s stopped after %.0f s: nobody is waiting for it", job.key[:12],
                          self.clock() - started)
-            self._finish(job, {"type": "error", "code": exc.code, "message": exc.message})
+            self._finish(job, _error_event(failure.code, failure.message))
             return
         finally:
             if self.usage is not None:
                 self.usage.record(self.clock() - started)
         seconds = self.clock() - started
-        self.typical = 0.7 * self.typical + 0.3 * seconds
+        self.typical_run_seconds = (1 - LATEST_RUN_WEIGHT) * self.typical_run_seconds + LATEST_RUN_WEIGHT * seconds
         result = build_result(job.inputs, outputs, seconds)
         self.cache.put(job.key, result)
-        self._finish(job, {"type": "result", "cached": False, "result": result})
+        self._finish(job, _result_event(result, cached=False))
+
+
+def _has_other_client(job: _Job, run_id: str) -> bool:
+    """True if someone other than this browser run is already waiting for the job
+    (a request without a run id counts as someone else)."""
+    return any(not run_id or other != run_id for other in job.clients.values())
