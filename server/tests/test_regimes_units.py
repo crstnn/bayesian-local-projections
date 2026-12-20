@@ -193,6 +193,20 @@ def test_a_transition_variable_that_is_mostly_one_value_is_refused():
         parse_run_request(payload)
 
 
+def test_the_flat_prior_needs_a_range_between_the_10th_and_90th_percentiles():
+    payload = regimes_payload(regimes={"threshold_prior": "flat"}, p=1, h_max=4)
+    payload["responses"] = payload["responses"][:2]
+    payload["controls"] = []
+    values = [0.0] * 103
+    for position, value in zip(range(0, 103, 8), np.linspace(-3, 3, 13)):
+        values[position] = value  # 6 below zero and 6 above: the 10th and 90th percentiles are both 0
+    payload["transition"]["values"] = values
+    with pytest.raises(RequestError, match="both are 0.*informative prior"):
+        parse_run_request(payload)
+    payload["options"]["regimes"] = {"threshold_prior": "informative"}
+    assert parse_run_request(payload).transition is not None
+
+
 def test_an_indicator_as_transition_variable_needs_a_fixed_threshold_between_its_values():
     payload = regimes_payload()
     payload["transition"]["values"] = [0.0, 1.0] * 43 + [0.0] * 17

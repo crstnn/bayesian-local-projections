@@ -274,6 +274,17 @@ def _check_threshold_settings(options: ModelOptions, transition: np.ndarray, nam
         raise RequestError(f"'{name}' has only {distinct_values} distinct values, too few to estimate a threshold "
                            f"(at least {MIN_TRANSITION_VALUES}). Fix the threshold instead, at a value between them.")
 
+    lowest_percentile, highest_percentile = THRESHOLD_PCT_RANGE
+    if estimated and regime_options.threshold_prior == "flat":
+        # The flat prior searches between these percentiles (threshold_trim in blp_regimes_entry.m);
+        # when they are equal the range is empty and the compiled code stops
+        lowest = matlab_prctile(transition, lowest_percentile)
+        highest = matlab_prctile(transition, highest_percentile)
+        if lowest >= highest:
+            raise RequestError(f"With the flat prior the threshold is searched between the {lowest_percentile:g}th and "
+                               f"{highest_percentile:g}th percentiles of '{name}', and both are {lowest:g}: too many of "
+                               "its values are equal. Use the informative prior, or impose the threshold.")
+
     if not estimated:
         given_as_value = regime_options.threshold == "value"
         if given_as_value:
