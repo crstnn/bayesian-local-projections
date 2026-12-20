@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.25.2 (2026-12-20)
+
+### Bug fixes
+
+- **ui:** name the transition variable's role in its preview chart (5836a45)
+
 ## 0.25.1 (2026-12-20)
 
 ### Bug fixes
