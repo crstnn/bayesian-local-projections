@@ -110,7 +110,7 @@ def parse_run_request(payload: Any) -> RunInputs:
     n_observations = shock.size
     if n_observations > MAX_OBSERVATIONS:
         raise RequestError(f"The sample has {n_observations} observations; the web tool allows at most "
-                           f"{MAX_OBSERVATIONS}.")
+                           f"{MAX_OBSERVATIONS}. Choose a shorter sample.")
     response_names = [_display_name(raw, f"response {i + 1}") for i, raw in enumerate(responses_raw)]
     control_names = [_display_name(raw, f"control {i + 1}") for i, raw in enumerate(controls_raw)]
     responses = [_series_values(raw.get("values"), name, n_observations)
@@ -236,7 +236,7 @@ def _transition(payload: dict, options: ModelOptions, n_observations: int, n_res
         raise RequestError(
             f"This specification is too large to estimate the threshold in the web tool: it needs about "
             f"{memory_mb:,.0f} MB of working memory (the limit is {REGIMES_MEMORY_LIMIT_MB}). Use a shorter "
-            "horizon or sample, fewer lags, responses or controls, or fix the threshold. The MATLAB code "
+            "horizon or sample, fewer lags, responses or controls, or impose the threshold. The MATLAB code "
             "has no such limit.")
     return transition, name
 
@@ -272,7 +272,7 @@ def _check_threshold_settings(options: ModelOptions, transition: np.ndarray, nam
     distinct_values = np.unique(transition).size
     if estimated and distinct_values < MIN_TRANSITION_VALUES:
         raise RequestError(f"'{name}' has only {distinct_values} distinct values, too few to estimate a threshold "
-                           f"(at least {MIN_TRANSITION_VALUES}). Fix the threshold instead, at a value between them.")
+                           f"(at least {MIN_TRANSITION_VALUES}). Impose the threshold instead, at a value between them.")
 
     lowest_percentile, highest_percentile = THRESHOLD_PCT_RANGE
     if estimated and regime_options.threshold_prior == "flat":
@@ -298,7 +298,7 @@ def _check_threshold_settings(options: ModelOptions, transition: np.ndarray, nam
             percentile = regime_options.threshold_value if is_percentile else 50.0  # the default is the median
             threshold = matlab_prctile(transition, percentile)
             subject = f"The {percentile:g}th percentile of '{name}' ({threshold:g}) as the threshold"
-            hint = " Many of its values are equal: fix the threshold at a value between them instead."
+            hint = " Many of its values are equal: impose the threshold at a value between them instead."
         share = share_below(threshold)
         if not leaves_both_regimes(share):
             raise RequestError(f"{subject} has {100 * share:.1f}% of the observations of '{name}' below it; it must "
