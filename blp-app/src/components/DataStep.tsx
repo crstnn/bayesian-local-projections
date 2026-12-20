@@ -78,8 +78,9 @@ export default function DataStep({ state, setState, setOptions }: {
   const setTable = (next: Table, replacesAllData = !table) => {
     // A first paste gives every column a default role (the first column is the
     // shock); later pastes keep the roles of the columns that are still there.
-    // New data starts unnormalized and without the example's outlier dates.
-    setSpecs(syncSpecsToTable(specs, next, replacesAllData), replacesAllData ? { table: next, outliers: [] } : { table: next });
+    // New data starts unnormalized, over its full sample and without the example's outlier dates.
+    const freshStart = { table: next, outliers: [], sampleChosen: false };
+    setSpecs(syncSpecsToTable(specs, next, replacesAllData), replacesAllData ? freshStart : { table: next });
     if (replacesAllData) setOptions(OPTIONS_FOR_NEW_DATA);
     setDataTab('input');
   };
@@ -171,7 +172,7 @@ export default function DataStep({ state, setState, setOptions }: {
       const response = await fetch(NZ_EXAMPLE_URL);
       if (!response.ok) throw new Error('Could not load the example data.');
       const exampleTable = parseTable(await response.text());
-      setState({ frequency: 'q', table: exampleTable, ...nzExampleSeries(example, exampleTable) });
+      setState({ frequency: 'q', table: exampleTable, sampleChosen: false, ...nzExampleSeries(example, exampleTable) });
       setOptions(example.options);
       setParseError(null);
       setDataTab('input');
