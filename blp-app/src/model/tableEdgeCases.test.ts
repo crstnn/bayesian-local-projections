@@ -32,7 +32,7 @@ describe('pasted tables', () => {
   it('keeps columns with number-like names in their place, so default roles follow the columns', () => {
     const t = parseTable('date,rate,1,2\n2000Q1,5,1,2\n2000Q2,6,3,4');
     expect(t.names).toEqual(['rate', '1', '2']);
-    expect(syncSpecsToTable([], t).map((s) => [s.column, s.role]))
+    expect(syncSpecsToTable([], t, true).map((s) => [s.column, s.role]))
       .toEqual([['rate', 'shock'], ['1', 'response'], ['2', 'response']]);
   });
 
