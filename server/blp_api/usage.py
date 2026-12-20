@@ -16,6 +16,10 @@ many instances run. Without USAGE_DIR they live in memory (one process).
 The check can lag slightly: runs already in progress on other instances are
 only counted when they finish, and the mount caches file metadata for up to a
 minute. Overshoot is therefore at most about one run per instance.
+
+Every instance start leaves a file until the month ends, so the other
+instances' totals are read at most every OTHER_INSTANCES_REFRESH_SECONDS
+rather than on every check and health call.
 """
 
 from __future__ import annotations
@@ -24,11 +28,25 @@ import json
 import logging
 import os
 import threading
+import time
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 log = logging.getLogger(__name__)
+
+OTHER_INSTANCES_REFRESH_SECONDS = 30
+
+
+@dataclass(frozen=True)
+class _OtherInstances:
+    """The other instances' seconds for one UTC day and month, as last read."""
+    read_at: float  # time.monotonic()
+    day: str
+    month: str
+    day_seconds: float
+    month_seconds: float
 
 
 def _blank() -> dict:
@@ -55,6 +73,7 @@ class UsageBudget:
         self.instance = instance or f"{os.environ.get('K_REVISION', 'local')}-{uuid.uuid4().hex[:8]}"
         self._lock = threading.Lock()
         self._own = _blank()
+        self._others: _OtherInstances | None = None
 
     @staticmethod
     def _now() -> datetime:
@@ -72,15 +91,23 @@ class UsageBudget:
 
     def _totals(self, now: datetime) -> tuple[float, float]:
         own = self._roll(self._own, now)
-        day, month = own["day_seconds"], own["month_seconds"]
         if not self.directory:
-            return day, month
+            return own["day_seconds"], own["month_seconds"]
+        others = self._others
+        stale = (others is None or others.day != own["day"] or others.month != own["month"]
+                 or time.monotonic() - others.read_at > OTHER_INSTANCES_REFRESH_SECONDS)
+        if stale:
+            others = self._others = self._read_other_instances(own["day"], own["month"])
+        return own["day_seconds"] + others.day_seconds, own["month_seconds"] + others.month_seconds
+
+    def _read_other_instances(self, day: str, month: str) -> _OtherInstances:
+        day_seconds = month_seconds = 0.0
         try:
-            others = [p for p in self.directory.glob("*.json") if p.stem != self.instance]
+            paths = [p for p in self.directory.glob("*.json") if p.stem != self.instance]
         except OSError:
             log.warning("Could not list %s; counting this instance only", self.directory)
-            return day, month
-        for path in others:
+            paths = []
+        for path in paths:
             try:
                 state = json.loads(path.read_text(encoding="utf-8"))
             except FileNotFoundError:
@@ -88,16 +115,16 @@ class UsageBudget:
             except (OSError, ValueError):
                 log.warning("Could not read %s", path)
                 continue
-            if state.get("month") == own["month"]:
-                month += state.get("month_seconds", 0.0)
-                if state.get("day") == own["day"]:
-                    day += state.get("day_seconds", 0.0)
-            elif state.get("month", "") < own["month"]:
+            if state.get("month") == month:
+                month_seconds += state.get("month_seconds", 0.0)
+                if state.get("day") == day:
+                    day_seconds += state.get("day_seconds", 0.0)
+            elif state.get("month", "") < month:
                 try:  # from an earlier month: no longer counts
                     path.unlink()
                 except OSError:
                     pass
-        return day, month
+        return _OtherInstances(time.monotonic(), day, month, day_seconds, month_seconds)
 
     def _save(self) -> None:
         if not self.directory:
