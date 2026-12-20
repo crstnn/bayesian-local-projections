@@ -39,9 +39,9 @@ cd bayesian-local-projections
 PROJECT_ID=<project-id> GITHUB_REPO=crstnn/bayesian-local-projections bash infra/gcp-setup.sh
 ```
 
-While the repository is private, cloning asks for GitHub credentials. The
-script needs no other file, so it is simpler to upload `infra/gcp-setup.sh`
-(Cloud Shell's **⋮ > Upload**) and run `PROJECT_ID=... GITHUB_REPO=... bash gcp-setup.sh`.
+The script needs no other file, so uploading `infra/gcp-setup.sh` (Cloud
+Shell's **⋮ > Upload**) and running `PROJECT_ID=... GITHUB_REPO=... bash gcp-setup.sh`
+works too.
 
 It prompts for the FRED key (stored only in Secret Manager) and creates:
 
