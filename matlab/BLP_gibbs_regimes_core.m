@@ -395,6 +395,14 @@ if estimate_threshold
         else
             error('opts.grid_spacing must be ''level'' or ''percentile'' (got ''%s'').', grid_spacing);
         end
+        %Guard: the candidate range can collapse to a single value, e.g., with a
+        %flat prior when the transition variable has so many repeated values
+        %that its 10th and 90th percentiles coincide (reported by Cristian Corrado)
+        if griddy_ngrid < 2 || threshold_grid(end) <= threshold_grid(1)
+            error('BLP:degenerateThresholdGrid', ['The threshold search range collapses to a single value (%g), ' ...
+                'e.g., because the transition variable has many repeated values. Use the informative (Beta) ' ...
+                'prior on the threshold or impose a fixed threshold instead.'], threshold_grid(1));
+        end
         %Width of the interval each candidate represents (trapezoid rule:
         %half the distance to each neighbour) -- constant for 'level'
         threshold_grid_width = zeros(griddy_ngrid,1);
