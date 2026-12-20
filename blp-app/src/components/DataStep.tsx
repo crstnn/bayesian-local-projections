@@ -301,8 +301,8 @@ export default function DataStep({ state, setState, setOptions }: {
             </Select>
           </FormControl>
           <Typography variant="body2" color="text.secondary">
-            All series must share this frequency. FRED series are averaged to it; enter your own series already
-            transformed for the analysis (e.g. log real GDP).
+            All series must share this frequency. FRED series are averaged to it. Transforms (log, differencing,
+            scaling) are chosen for each series below.
           </Typography>
         </Stack>
       </Paper>

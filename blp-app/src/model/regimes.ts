@@ -23,7 +23,7 @@ export function matlabPrctile(values: number[], percentile: number): number {
 /** The checks the server makes (server/blp_api/run_request.py), which repeat
  * and extend those of blp_regimes_estimate.m:
  * - estimating a threshold needs enough distinct values of the transition variable;
- * - a fixed threshold, however it is given, must have 10% to 90% of the sample
+ * - an imposed threshold, however it is given, must have 10% to 90% of the sample
  *   below it (with a tolerance of one observation);
  * - so must a value given as the informative prior's centre. */
 export function thresholdProblems(options: RegimeOptions, transition: number[], name: string): string[] {
@@ -42,7 +42,7 @@ export function thresholdProblems(options: RegimeOptions, transition: number[], 
   const distinctValues = new Set(transition).size;
   if (options.estimate_threshold && distinctValues < MIN_TRANSITION_VALUES) {
     problems.push(`${name} has only ${distinctValues} distinct values, too few to estimate a threshold (at least `
-      + `${MIN_TRANSITION_VALUES}). Fix the threshold instead, at a value between them.`);
+      + `${MIN_TRANSITION_VALUES}). Impose the threshold instead, at a value between them.`);
   }
 
   if (options.estimate_threshold && options.threshold_prior === 'flat') {
@@ -67,7 +67,7 @@ export function thresholdProblems(options: RegimeOptions, transition: number[], 
         ? `An imposed threshold of ${options.threshold_value}`
         : `The ${percentile}th percentile of ${name} (${Number(threshold.toPrecision(4))}) as the threshold`;
       // A percentile can only fail when many values are equal (the median of a 0/1 indicator, say)
-      const hint = givenAsValue ? '' : ' Many of its values are equal: fix the threshold at a value between them instead.';
+      const hint = givenAsValue ? '' : ' Many of its values are equal: impose the threshold at a value between them instead.';
       problems.push(`${subject} has ${asPercent(share)}% of the observations of ${name} below it; it must be between `
         + '10% and 90%, so that each regime has at least 10% of the observations.' + hint);
     }

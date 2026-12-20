@@ -91,9 +91,9 @@ export default function RegimesPanel({ value, transition, frequency, onChange }:
         {problems.map((p) => <Alert key={p} severity="error">{p}</Alert>)}
         {frequency === 'm' && r.estimate_threshold && (
           <Alert severity="info">
-            Estimating the threshold with monthly data is demanding: with 12 lags and a 60-month horizon, only
-            small models (about two responses and 25 years of data) fit the web tool's time and memory limits. A
-            imposed threshold, fewer lags or a shorter horizon make it lighter; the MATLAB code has no limits.
+            Estimating the threshold with monthly data is demanding: long samples, many lags or a long horizon
+            can exceed the web tool's time and memory limits. An imposed threshold, fewer lags or a shorter horizon
+            make it lighter; the MATLAB code has no such limits.
           </Alert>
         )}
 

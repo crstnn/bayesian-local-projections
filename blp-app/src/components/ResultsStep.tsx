@@ -23,7 +23,8 @@ interface Running {
 type Status =
   | Running
   | { kind: 'done'; result: BlpResult | RegimesResult }
-  | { kind: 'error'; message: string };
+  | { kind: 'error'; message: string }
+  | { kind: 'cancelled' };
 
 /** Identifies this browser tab to the server, so a run that joins one this tab
  * started earlier (Run again, or React re-running the effect in development)
@@ -49,8 +50,8 @@ function progressPatch(event: RunEvent): Partial<Running> | null {
 const SHARED_RUN_NOTE = 'Someone else is running the same estimation, so you are sharing their run.';
 const LINEAR_RUN_NOTE = 'Typical runs take from under a minute to a few minutes depending on the horizon and number '
   + 'of variables.';
-const REGIMES_RUN_NOTE = 'The state-dependent model takes longer than the linear one: a few minutes with an estimated '
-  + 'threshold, less with an imposed one. A run that cannot finish in time stops early and says so.';
+const REGIMES_RUN_NOTE = 'The state-dependent model takes longer than the linear one: a minute or two with an '
+  + 'estimated threshold, less with an imposed one. A run that cannot finish in time stops early and says so.';
 
 function runNote(shared: boolean | undefined, model: RunPayload['options']['model']): string {
   if (shared) return SHARED_RUN_NOTE;
@@ -82,7 +83,7 @@ export default function ResultsStep({ payload }: { payload: RunPayload }) {
 
   const cancel = () => {
     abortControllerRef.current?.abort();
-    setStatus({ kind: 'error', message: 'Estimation cancelled.' });
+    setStatus({ kind: 'cancelled' });
   };
 
   if (status.kind === 'running') {
@@ -99,6 +100,7 @@ export default function ResultsStep({ payload }: { payload: RunPayload }) {
     );
   }
   if (status.kind === 'error') return <Alert severity="error">{status.message}</Alert>;
+  if (status.kind === 'cancelled') return <Alert severity="info">Estimation cancelled.</Alert>;
   const { result } = status;
   return (
     <FadeIn id="results">
