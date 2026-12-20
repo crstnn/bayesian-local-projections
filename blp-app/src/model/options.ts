@@ -21,6 +21,8 @@ export const DEFAULT_FLEXIBILITY = 8;
 
 /** Transition smoothness choices for the state-dependent model. */
 export const GAMMA_CHOICES = [0.5, 1, 1.5, 2, 2.5, 3, 3.5];
+/** The paper's transition smoothness. */
+export const DEFAULT_GAMMA = 3;
 /** A threshold or prior centre must leave at least 10% of the observations in each regime. */
 export const THRESHOLD_PCT_RANGE: [number, number] = [10, 90];
 /** Distinct values of the transition variable needed to estimate a threshold. */
@@ -35,7 +37,7 @@ export function defaultRegimeOptions(): RegimeOptions {
     threshold_prior: 'informative',
     prior_centre: 'default',
     prior_centre_value: 0,
-    gamma: 3,
+    gamma: DEFAULT_GAMMA,
   };
 }
 
