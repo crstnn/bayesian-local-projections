@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.4 (2026-12-20)
+
+### Bug fixes
+
+- **api:** stop a run early only when it would take twice the time limit (326cc68)
+
 ## 0.9.3 (2026-12-20)
 
 ### Bug fixes
