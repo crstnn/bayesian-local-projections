@@ -23,6 +23,11 @@ describe('exports', () => {
       .toBe('a,"b,c","say ""hi"""\n1,2.5,"x\ny"\n');
   });
 
+  it('keeps text that starts like a formula as text, but not negative numbers', () => {
+    expect(toCsv([['=SUM(A1)', '-GDP', '@x', 'GDP'], [-1.5, 0, 2, 3]]))
+      .toBe("'=SUM(A1),'-GDP,'@x,GDP\n-1.5,0,2,3\n");
+  });
+
   it('writes impulse responses in long format by variable, side and horizon', () => {
     const rows = irfRows(result);
     expect(rows).toHaveLength(1 + 2 * 2 * 2);
