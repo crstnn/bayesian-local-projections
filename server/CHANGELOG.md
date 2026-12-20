@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1 (2026-12-20)
+
+### Bug fixes
+
+- **ui:** name the linear example and start the threshold at the prior's centre (aabac97)
+
 ## 0.9.0 (2026-12-19)
 
 ### Features
