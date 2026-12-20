@@ -33,7 +33,7 @@ blp_regimes_entry(const emxArray_real_T *endog, const emxArray_real_T *shock,
                   const double settings[22], const emxArray_real_T *dummies,
                   const double dummy_eq_data[], const int dummy_eq_size[2],
                   emxArray_real_T *R, emxArray_real_T *W, double G_data[],
-                  int G_size[2], double S[12]);
+                  int G_size[2], double S[18]);
 
 #ifdef __cplusplus
 }
