@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.2 (2026-12-20)
+
+### Bug fixes
+
+- **api:** send no prior centre with an imposed threshold (73c28f1)
+
 ## 0.9.1 (2026-12-20)
 
 ### Bug fixes
