@@ -36,7 +36,7 @@ DEFAULT_GAMMA = 3.0
 # A threshold or a prior centre must leave at least this share of observations in each regime
 THRESHOLD_PCT_RANGE = (10.0, 90.0)
 # Estimating a threshold needs a transition variable with at least this many distinct
-# values (an indicator such as 0/1 leaves nothing to estimate: fix the threshold instead)
+# values (an indicator such as 0/1 leaves nothing to estimate: impose the threshold instead)
 MIN_TRANSITION_VALUES = 10
 # Working memory the threshold sampler may precompute (see regimes_working_memory_mb):
 # a run has a 2 GiB instance to itself, shared with the server process
