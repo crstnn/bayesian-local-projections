@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.28.0 (2026-12-20)
+
+### Features
+
+- **ui:** send every model setting with the run event (e125300)
+
 ## 0.27.0 (2026-12-20)
 
 ### Features
