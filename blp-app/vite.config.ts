@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import packageJson from './package.json';
 
 /** Google's standard Analytics snippet (gtag.js) at the top of <head>, when a
  * measurement ID is set (production only: .env.production). */
@@ -27,6 +28,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: env.VITE_BASE || '/',
     plugins: [react(), googleTag(env.VITE_GOOGLE_TAG_ID)],
+    define: { __APP_VERSION__: JSON.stringify(packageJson.version) },
     build: {
       chunkSizeWarningLimit: 5000,
       // 404.html is GitHub Pages' "not found" page

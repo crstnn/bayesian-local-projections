@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { API_BASE, ApiError, fredObservations, NetworkError, runEstimation, warmUp, type RunPayload } from './api';
+import { API_BASE, ApiError, fredObservations, NetworkError, runEstimation, serverVersion, warmUp, type RunPayload } from './api';
 import type { RunEvent } from './types';
 
 const payload = {} as RunPayload;
@@ -21,6 +21,13 @@ describe('warmUp', () => {
     warmUp();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith(`${API_BASE}/api/health`);
+  });
+
+  it('keeps the server version from the health check', async () => {
+    expect(serverVersion()).toBe('unknown');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{"status":"ok","version":"0.9.5"}')));
+    warmUp();
+    await vi.waitFor(() => expect(serverVersion()).toBe('0.9.5'));
   });
 
   it('ignores a server that cannot be reached', async () => {

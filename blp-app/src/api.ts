@@ -18,13 +18,23 @@ async function json<T>(resp: Response): Promise<T> {
   return body as T;
 }
 
+let apiVersion = 'unknown';
+
 /** Wake the server before it is needed. After about 15 idle minutes it shuts
  * down, and starting again takes 4-8 s (under half a second warm). Called when
  * the page loads, so it is up by the time the data is in, and again when the
  * FRED dialog opens, for a tab that has been left open. The answer is not
  * needed and any failure is ignored: lookups and runs report their own. */
 export function warmUp(): void {
-  fetch(`${API_BASE}/api/health`).catch(() => {});
+  fetch(`${API_BASE}/api/health`)
+    .then((response) => response.json())
+    .then((health: { version?: string }) => { if (health.version) apiVersion = health.version; })
+    .catch(() => {});
+}
+
+/** The server's version, as its health check reported it when the page loaded. */
+export function serverVersion(): string {
+  return apiVersion;
 }
 
 /** The server couldn't be reached (offline, or the service not answering): worth trying again. */
