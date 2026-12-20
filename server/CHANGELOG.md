@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.3 (2026-12-20)
+
+### Bug fixes
+
+- **api:** require observations at the longest horizon of the state-dependent model (f642c67)
+
 ## 0.9.2 (2026-12-20)
 
 ### Bug fixes
