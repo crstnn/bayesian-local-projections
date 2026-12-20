@@ -36,8 +36,13 @@ export function useFredSeries(ids: string[], frequency: Frequency, delay = FRED_
         try {
           fredCache.set(key, { status: 'ok', data: await fredObservations(id, frequency, ctrl.signal) });
         } catch (e) {
-          if (ctrl.signal.aborted) fredCache.delete(key);
-          else fredCache.set(key, { status: 'error', error: (e as Error).message, retryable: e instanceof NetworkError });
+          if (ctrl.signal.aborted) {
+            // The effect that replaced this one saw the entry as loading and skipped it: fetch it again
+            fredCache.delete(key);
+            setAttempt((a) => a + 1);
+          } else {
+            fredCache.set(key, { status: 'error', error: (e as Error).message, retryable: e instanceof NetworkError });
+          }
         }
         setVersion((v) => v + 1);
       });
