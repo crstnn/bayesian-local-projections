@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.28.4 (2026-12-20)
+
+### Bug fixes
+
+- **ui:** fetch a FRED series again when another change cut its first fetch off (cff9a58)
+- **ui:** keep year-on-year differences and annualised scales across a change of frequency (29836ad)
+- **ui:** give default roles only to a first paste, around the FRED series already there (27852fe)
+
 ## 0.28.3 (2026-12-20)
 
 ### Refactoring
