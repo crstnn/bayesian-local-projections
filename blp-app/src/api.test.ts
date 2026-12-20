@@ -75,6 +75,33 @@ describe('runEstimation', () => {
     ]);
   });
 
+  it('retries a gateway error from Cloud Run, but not the budget message from the API', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(new Response('<html>Service Unavailable</html>', { status: 503 }))
+      .mockResolvedValueOnce(streamResponse([{ type: 'result', cached: true, result: { ok: 3 } }])));
+    const run = runEstimation(payload, () => {}, new AbortController().signal);
+    await vi.runAllTimersAsync();
+    await expect(run).resolves.toEqual({ ok: 3, model: 'linear' });
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(
+      JSON.stringify({ error: 'The web tool has used its computing budget for today.' }),
+      { status: 503, headers: { 'content-type': 'application/json' } })));
+    await expect(runEstimation(payload, () => {}, new AbortController().signal))
+      .rejects.toThrow('computing budget');
+  });
+
+  it('submits again when a line of the stream arrives garbled', async () => {
+    vi.useFakeTimers();
+    const garbled = new Response('{"type":"queu\n', { status: 200, headers: { 'content-type': 'application/x-ndjson' } });
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(garbled)
+      .mockResolvedValueOnce(streamResponse([{ type: 'result', cached: true, result: { ok: 4 } }])));
+    const run = runEstimation(payload, () => {}, new AbortController().signal);
+    await vi.runAllTimersAsync();
+    await expect(run).resolves.toEqual({ ok: 4, model: 'linear' });
+  });
+
   it('does not retry the per-address limit, which says why', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(
       JSON.stringify({ error: 'Too many estimations from this address.' }),
