@@ -33,6 +33,7 @@ describe('runParams', () => {
     expect(params).toEqual({
       model: 'regimes', frequency: 'quarterly', identification: 'normalize', prior: 'shape',
       h_max: 12, responses: 1, controls: 0, periods: 3,
+      app_version: __APP_VERSION__, api_version: 'unknown',
     });
     expect(JSON.stringify(params)).not.toMatch(/GDP|Shock/);
   });

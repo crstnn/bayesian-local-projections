@@ -1,4 +1,4 @@
-import type { RunPayload } from './api';
+import { serverVersion, type RunPayload } from './api';
 
 type Params = Record<string, string | number | boolean>;
 
@@ -19,5 +19,7 @@ export function runParams(p: RunPayload): Params {
     responses: p.responses.length,
     controls: p.controls.length,
     periods: p.periods.length,
+    app_version: __APP_VERSION__,
+    api_version: serverVersion(),
   };
 }
