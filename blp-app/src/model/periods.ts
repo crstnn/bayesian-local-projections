@@ -73,3 +73,24 @@ export function periodLabel(period: number, frequency: Frequency): string {
   if (frequency === 'q') return `${Math.floor(period / 4)}Q${(period % 4) + 1}`;
   return `${Math.floor(period / 12)}-${String((period % 12) + 1).padStart(2, '0')}`;
 }
+
+/** Positions of a sample in a list of period labels, both inclusive. */
+export interface SampleRange {
+  first: number;
+  last: number;
+}
+
+/** Where the sample from `start` to `end` sits in `periods`; null when either
+ * label is not in the list or `end` comes before `start`. Each caller decides
+ * what to do without a valid sample. */
+export function sampleRange(periods: string[], start: string, end: string): SampleRange | null {
+  const first = periods.indexOf(start);
+  const last = periods.indexOf(end);
+  const isValid = first >= 0 && last >= first;
+  return isValid ? { first, last } : null;
+}
+
+/** The part of `values` inside a sample range. */
+export function sliceSample<T>(values: T[], range: SampleRange): T[] {
+  return values.slice(range.first, range.last + 1);
+}

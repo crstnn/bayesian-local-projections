@@ -1,6 +1,7 @@
 import type { RunPayload } from '../api';
 import type { Dataset, ModelOptions, SeriesSpec } from '../types';
 import { outlierPayload, outlierProblems, type Outlier } from './outliers';
+import { sampleRange, sliceSample } from './periods';
 import { thresholdProblems } from './regimes';
 
 /** Build the /api/run request from the aligned dataset, the series roles and
@@ -8,38 +9,49 @@ import { thresholdProblems } from './regimes';
 export function buildRunPayload(dataset: Dataset, specs: SeriesSpec[], proxiedKey: string | null,
                                 start: string, end: string, options: ModelOptions,
                                 outliers: Outlier[] = []): RunPayload {
-  const i0 = dataset.periods.indexOf(start);
-  const i1 = dataset.periods.indexOf(end);
-  if (i0 < 0 || i1 < i0) throw new Error('Choose a valid sample window.');
-  const slice = (v: number[]) => v.slice(i0, i1 + 1);
-  const byId = new Map(dataset.series.map((s) => [s.id, s]));
-  const pick = (role: SeriesSpec['role']) => specs.filter((s) => s.role === role && byId.has(s.key));
+  const sample = sampleRange(dataset.periods, start, end);
+  if (!sample) throw new Error('Choose a valid sample window.');
+  const seriesById = new Map(dataset.series.map((series) => [series.id, series]));
+  const specsWithRole = (role: SeriesSpec['role']) => (
+    specs.filter((spec) => spec.role === role && seriesById.has(spec.key)));
+  const assembled = (spec: SeriesSpec) => seriesById.get(spec.key)!;
+  const sampleValues = (spec: SeriesSpec) => sliceSample(assembled(spec).values, sample);
 
-  const shock = pick('shock')[0];
-  const responses = pick('response');
-  const proxiedIndex = proxiedKey ? responses.findIndex((s) => s.key === proxiedKey) : -1;
-  const periods = dataset.periods.slice(i0, i1 + 1);
-  const responseKeys = responses.map((s) => s.key);
-  const transition = pick('transition')[0];
-  const transitionValues = transition ? slice(byId.get(transition.key)!.values) : null;
+  const shock = specsWithRole('shock')[0];
+  const responses = specsWithRole('response');
+  const controls = specsWithRole('control');
+  const transition = specsWithRole('transition').at(0);
+  const proxiedIndex = proxiedKey ? responses.findIndex((spec) => spec.key === proxiedKey) : -1;
+  const hasProxied = proxiedIndex >= 0;
+  const periods = sliceSample(dataset.periods, sample);
+  const responseKeys = responses.map((spec) => spec.key);
+  const transitionValues = transition ? sampleValues(transition) : null;
+
   const problems = [
     ...outlierProblems(outliers, periods, responseKeys, options),
     ...(transition ? thresholdProblems(options.regimes, transitionValues!, transition.name) : []),
   ];
   if (problems.length) throw new Error(problems[0]);
-  const { regimes, ...linear } = options;
+
+  // A transition variable selects the state-dependent model; only that model takes the regime settings
+  const { regimes: regimeOptions, ...linearOptions } = options;
+  const modelOptions: RunPayload['options'] = transition
+    ? { ...linearOptions, proxied: hasProxied, model: 'regimes', regimes: regimeOptions }
+    : { ...linearOptions, proxied: hasProxied, model: 'linear' };
   return {
     frequency: dataset.frequency,
     periods,
-    options: transition
-      ? { ...linear, proxied: proxiedIndex >= 0, model: 'regimes', regimes }
-      : { ...linear, proxied: proxiedIndex >= 0, model: 'linear' },
+    options: modelOptions,
     ...(transition ? { transition: { name: transition.name, values: transitionValues! } } : {}),
-    proxied_index: proxiedIndex >= 0 ? proxiedIndex : null,
-    shock: { name: shock.name, values: slice(byId.get(shock.key)!.values) },
-    responses: responses.map((s) => ({ name: s.name, units: byId.get(s.key)!.units || s.units,
-                                       values: slice(byId.get(s.key)!.values), impact_sign: s.impactSign })),
-    controls: pick('control').map((s) => ({ name: s.name, values: slice(byId.get(s.key)!.values) })),
+    proxied_index: hasProxied ? proxiedIndex : null,
+    shock: { name: shock.name, values: sampleValues(shock) },
+    responses: responses.map((spec) => ({
+      name: spec.name,
+      units: assembled(spec).units || spec.units,
+      values: sampleValues(spec),
+      impact_sign: spec.impactSign,
+    })),
+    controls: controls.map((spec) => ({ name: spec.name, values: sampleValues(spec) })),
     outliers: outlierPayload(outliers, periods, responseKeys),
   };
 }

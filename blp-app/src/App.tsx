@@ -18,6 +18,7 @@ import RegimesPanel from './components/RegimesPanel';
 import ResultsStep from './components/ResultsStep';
 import { applyGating, defaultOptions, optionsForFrequency } from './model/options';
 import { buildRunPayload } from './model/payload';
+import { sampleRange, sliceSample } from './model/periods';
 import type { ModelOptions } from './types';
 
 const STEPS = [
@@ -84,21 +85,20 @@ export default function App() {
     }
   }, [dataReady, data, effectiveOptions]);
 
-  const samplePeriods = useMemo(() => {
-    const all = data.dataset?.periods ?? [];
-    return all.slice(Math.max(0, all.indexOf(data.sampleStart)), all.indexOf(data.sampleEnd) + 1 || undefined);
+  // The chosen sample within the aligned data; all of it while Start and End are not set yet
+  const sample = useMemo(() => {
+    const periods = data.dataset?.periods ?? [];
+    return sampleRange(periods, data.sampleStart, data.sampleEnd) ?? { first: 0, last: periods.length - 1 };
   }, [data.dataset, data.sampleStart, data.sampleEnd]);
+  const samplePeriods = useMemo(() => sliceSample(data.dataset?.periods ?? [], sample), [data.dataset, sample]);
   const responses = useMemo(
     () => data.specs.filter((spec) => spec.role === 'response').map(({ key, name }) => ({ key, name })),
     [data.specs]);
   // The transition variable over the chosen sample (the threshold checks use it)
   const transition = useMemo(() => {
-    const s = transitionSpec && data.dataset?.series.find((x) => x.id === transitionSpec.key);
-    if (!s || !data.dataset) return null;
-    const i0 = Math.max(0, data.dataset.periods.indexOf(data.sampleStart));
-    const i1 = data.dataset.periods.indexOf(data.sampleEnd);
-    return { name: s.name, values: s.values.slice(i0, i1 >= 0 ? i1 + 1 : undefined) };
-  }, [transitionSpec, data.dataset, data.sampleStart, data.sampleEnd]);
+    const series = transitionSpec && data.dataset?.series.find((candidate) => candidate.id === transitionSpec.key);
+    return series ? { name: series.name, values: sliceSample(series.values, sample) } : null;
+  }, [transitionSpec, data.dataset, sample]);
 
   /** The Data step is always open; the next two need usable data, and the results a request that can be built. */
   const canOpen = (target: number) => {
