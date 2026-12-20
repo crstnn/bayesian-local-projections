@@ -9,14 +9,15 @@ export function shareBelow(values: number[], value: number): number {
 /** MATLAB's prctile for a vector: the sorted values sit at the percentiles
  * 100*(i - 0.5)/n, with linear interpolation between them and the minimum or
  * maximum outside. */
-export function matlabPrctile(values: number[], p: number): number {
-  const s = [...values].sort((a, b) => a - b);
-  const n = s.length;
-  const pos = (p / 100) * n - 0.5;  // index (from 0) of the value at percentile p
-  if (pos <= 0) return s[0];
-  if (pos >= n - 1) return s[n - 1];
-  const i = Math.floor(pos);
-  return s[i] + (pos - i) * (s[i + 1] - s[i]);
+export function matlabPrctile(values: number[], percentile: number): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const count = sorted.length;
+  const position = (percentile / 100) * count - 0.5;  // index (from 0) of the value at this percentile
+  if (position <= 0) return sorted[0];
+  if (position >= count - 1) return sorted[count - 1];
+  const indexBelow = Math.floor(position);
+  const shareOfTheWayUp = position - indexBelow;
+  return sorted[indexBelow] + shareOfTheWayUp * (sorted[indexBelow + 1] - sorted[indexBelow]);
 }
 
 /** The checks the server makes (server/blp_api/run_request.py), which repeat
@@ -25,37 +26,47 @@ export function matlabPrctile(values: number[], p: number): number {
  * - a fixed threshold, however it is given, must have 10% to 90% of the sample
  *   below it (with a tolerance of one observation);
  * - so must a value given as the informative prior's centre. */
-export function thresholdProblems(r: RegimeOptions, transition: number[], name: string): string[] {
+export function thresholdProblems(options: RegimeOptions, transition: number[], name: string): string[] {
   if (!transition.length) return [];
-  const [lo, hi] = THRESHOLD_PCT_RANGE.map((x) => x / 100);
-  const tol = 1 / transition.length;
-  const outside = (v: number) => {
-    const s = shareBelow(transition, v);
-    return s < lo - tol || s > hi + tol ? s : null;
+  const [minShare, maxShare] = THRESHOLD_PCT_RANGE.map((percent) => percent / 100);
+  const oneObservation = 1 / transition.length;
+  /** The share of the sample below `value` when it leaves a regime too few observations, else null. */
+  const shareOutsideRange = (value: number): number | null => {
+    const share = shareBelow(transition, value);
+    const leavesBothRegimes = share >= minShare - oneObservation && share <= maxShare + oneObservation;
+    return leavesBothRegimes ? null : share;
   };
+  const asPercent = (share: number) => (100 * share).toFixed(1);
+
   const problems: string[] = [];
-  const distinct = new Set(transition).size;
-  if (r.estimate_threshold && distinct < MIN_TRANSITION_VALUES) {
-    problems.push(`${name} has only ${distinct} distinct values, too few to estimate a threshold (at least `
+  const distinctValues = new Set(transition).size;
+  if (options.estimate_threshold && distinctValues < MIN_TRANSITION_VALUES) {
+    problems.push(`${name} has only ${distinctValues} distinct values, too few to estimate a threshold (at least `
       + `${MIN_TRANSITION_VALUES}). Fix the threshold instead, at a value between them.`);
   }
-  if (!r.estimate_threshold) {
-    const byValue = r.threshold === 'value';
-    const pct = r.threshold === 'percentile' ? r.threshold_value : 50;
-    const level = byValue ? r.threshold_value : matlabPrctile(transition, pct);
-    const s = outside(level);
-    if (s !== null) {
-      const how = byValue ? `An imposed threshold of ${r.threshold_value}`
-        : `The ${pct}th percentile of ${name} (${Number(level.toPrecision(4))}) as the threshold`;
-      problems.push(`${how} has ${(100 * s).toFixed(1)}% of the observations of ${name} below it; it must be between `
-        + '10% and 90%, so that each regime has at least 10% of the observations.'
-        + (byValue ? '' : ' Many of its values are equal: fix the threshold at a value between them instead.'));
+
+  if (!options.estimate_threshold) {
+    const givenAsValue = options.threshold === 'value';
+    const percentile = options.threshold === 'percentile' ? options.threshold_value : 50;  // the default is the median
+    const threshold = givenAsValue ? options.threshold_value : matlabPrctile(transition, percentile);
+    const share = shareOutsideRange(threshold);
+    if (share !== null) {
+      const subject = givenAsValue
+        ? `An imposed threshold of ${options.threshold_value}`
+        : `The ${percentile}th percentile of ${name} (${Number(threshold.toPrecision(4))}) as the threshold`;
+      // A percentile can only fail when many values are equal (the median of a 0/1 indicator, say)
+      const hint = givenAsValue ? '' : ' Many of its values are equal: fix the threshold at a value between them instead.';
+      problems.push(`${subject} has ${asPercent(share)}% of the observations of ${name} below it; it must be between `
+        + '10% and 90%, so that each regime has at least 10% of the observations.' + hint);
     }
   }
-  if (r.estimate_threshold && r.threshold_prior === 'informative' && r.prior_centre === 'value') {
-    const s = outside(r.prior_centre_value);
-    if (s !== null) {
-      problems.push(`A prior centre of ${r.prior_centre_value} is at the ${(100 * s).toFixed(1)}th percentile of `
+
+  const centreGivenAsValue = options.estimate_threshold && options.threshold_prior === 'informative'
+    && options.prior_centre === 'value';
+  if (centreGivenAsValue) {
+    const share = shareOutsideRange(options.prior_centre_value);
+    if (share !== null) {
+      problems.push(`A prior centre of ${options.prior_centre_value} is at the ${asPercent(share)}th percentile of `
         + `${name}; it must be between the 10th and 90th percentiles.`);
     }
   }

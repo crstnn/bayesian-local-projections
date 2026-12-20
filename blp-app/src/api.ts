@@ -68,87 +68,101 @@ export interface RunPayload {
   outliers: { index: number; responses: number[] }[];
 }
 
-/** Waits between retries when every server instance is busy (seconds). */
-const CAPACITY_BACKOFF = [5, 15, 30, 60];
+/** The stream of a run ended without a result (e.g. the server restarted during a deploy). */
+class StreamEndedError extends Error {}
+
+/** Waits between retries when every server instance is busy. */
+const CAPACITY_BACKOFF_SECONDS = [5, 15, 30, 60];
+/** Wait before submitting again after a lost stream; doubled for the second time, and so on. */
+const RESUBMIT_WAIT_MS = 2000;
 
 /** Run an estimation, streaming progress events. If the stream breaks off
  * (e.g. a server restart during a deploy) the same request is submitted again:
  * results are deterministic, so the answer is unchanged. If the server is busy
  * or unreachable, it waits and tries again a few times. */
-export async function runEstimation(payload: RunPayload, onEvent: (e: RunEvent) => void,
+export async function runEstimation(payload: RunPayload, onEvent: (event: RunEvent) => void,
                                     signal: AbortSignal, maxResubmits = 2,
                                     runId: string = crypto.randomUUID()): Promise<BlpResult | RegimesResult> {
-  let dropped = 0;
-  let refused = 0;
+  let streamsLost = 0;
+  let capacityRefusals = 0;
   for (;;) {
     try {
       return await runOnce(payload, onEvent, signal, runId);
-    } catch (err) {
-      if (signal.aborted) throw err;
-      if (err instanceof CapacityError || err instanceof TypeError) {
-        if (refused >= CAPACITY_BACKOFF.length) {
+    } catch (error) {
+      if (signal.aborted) throw error;
+      const serverBusyOrUnreachable = error instanceof CapacityError || error instanceof TypeError;
+      if (serverBusyOrUnreachable) {
+        if (capacityRefusals >= CAPACITY_BACKOFF_SECONDS.length) {
           throw new ApiError('The server is busy or could not be reached. Please try again in a few minutes.');
         }
-        const wait = CAPACITY_BACKOFF[refused++];
-        onEvent({ type: 'retrying', attempt: refused, of: CAPACITY_BACKOFF.length, in_seconds: wait });
-        await sleep(wait * 1000, signal);
+        const waitSeconds = CAPACITY_BACKOFF_SECONDS[capacityRefusals];
+        capacityRefusals += 1;
+        onEvent({ type: 'retrying', attempt: capacityRefusals, of: CAPACITY_BACKOFF_SECONDS.length,
+                  in_seconds: waitSeconds });
+        await sleep(waitSeconds * 1000, signal);
         continue;
       }
-      const lost = err instanceof ApiError && err.message === 'stream-ended';
-      if (!lost || dropped >= maxResubmits) {
-        throw err instanceof ApiError && err.message === 'stream-ended'
-          ? new ApiError('The connection to the server was lost. Please run the estimation again.')
-          : err;
+      if (!(error instanceof StreamEndedError)) throw error;
+      if (streamsLost >= maxResubmits) {
+        throw new ApiError('The connection to the server was lost. Please run the estimation again.');
       }
-      dropped++;
+      streamsLost += 1;
       onEvent({ type: 'queued' });
-      await sleep(2000 * dropped, signal);
+      await sleep(RESUBMIT_WAIT_MS * streamsLost, signal);
     }
   }
 }
 
-function sleep(ms: number, signal: AbortSignal): Promise<void> {
+function sleep(milliseconds: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
-    const t = setTimeout(resolve, ms);
-    signal.addEventListener('abort', () => { clearTimeout(t); reject(new DOMException('Aborted', 'AbortError')); },
-                            { once: true });
+    const timer = setTimeout(resolve, milliseconds);
+    const stopWaiting = () => {
+      clearTimeout(timer);
+      reject(new DOMException('Aborted', 'AbortError'));
+    };
+    signal.addEventListener('abort', stopWaiting, { once: true });
   });
+}
+
+/** The non-empty lines of a streamed response, as they arrive. */
+async function* readLines(body: NonNullable<Response['body']>): AsyncGenerator<string> {
+  const reader = body.pipeThrough(new TextDecoderStream()).getReader();
+  let unfinishedLine = '';
+  for (;;) {
+    const { value: chunk, done } = await reader.read();
+    if (done) return;
+    const lines = (unfinishedLine + chunk).split('\n');
+    unfinishedLine = lines.pop() ?? '';
+    for (const line of lines) {
+      if (line.trim()) yield line.trim();
+    }
+  }
 }
 
 /** `runId` stays the same across resubmits of one run, so the server can tell
  * a resubmission joining its own earlier request from someone else's run. */
-async function runOnce(payload: RunPayload, onEvent: (e: RunEvent) => void, signal: AbortSignal,
+async function runOnce(payload: RunPayload, onEvent: (event: RunEvent) => void, signal: AbortSignal,
                        runId: string): Promise<BlpResult | RegimesResult> {
-  const resp = await fetch(`${API_BASE}/api/run`, {
+  const response = await fetch(`${API_BASE}/api/run`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Run-Id': runId },
     body: JSON.stringify(payload),
     signal,
   });
-  if (resp.status === 429 && !(resp.headers.get('content-type') ?? '').includes('json')) {
-    throw new CapacityError();
+  const isJson = (response.headers.get('content-type') ?? '').includes('json');
+  if (response.status === 429 && !isJson) throw new CapacityError();
+  if (!response.ok || !response.body) {
+    await json(response);  // throws the server's own error message when there is one
+    throw new ApiError(`Request failed (${response.status}).`);
   }
-  if (!resp.ok || !resp.body) {
-    await json(resp);
-    throw new ApiError(`Request failed (${resp.status}).`);
-  }
-  const reader = resp.body.pipeThrough(new TextDecoderStream()).getReader();
-  let buffer = '';
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buffer += value;
-    let nl: number;
-    while ((nl = buffer.indexOf('\n')) >= 0) {
-      const line = buffer.slice(0, nl).trim();
-      buffer = buffer.slice(nl + 1);
-      if (!line) continue;
-      const event = JSON.parse(line) as RunEvent;
+  for await (const line of readLines(response.body)) {
+    const event = JSON.parse(line) as RunEvent;
+    if (event.type === 'error') throw new ApiError(event.message);
+    if (event.type === 'result') {
       // Results stored before the state-dependent model was added carry no model
-      if (event.type === 'result') return { ...event.result, model: event.result.model ?? 'linear' } as BlpResult | RegimesResult;
-      if (event.type === 'error') throw new ApiError(event.message);
-      onEvent(event);
+      return { ...event.result, model: event.result.model ?? 'linear' } as BlpResult | RegimesResult;
     }
+    onEvent(event);
   }
-  throw new ApiError('stream-ended');
+  throw new StreamEndedError();
 }

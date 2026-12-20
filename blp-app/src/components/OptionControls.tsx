@@ -20,7 +20,7 @@ interface Props {
    * doesn't overwrite the chosen peak. */
   onChange: (patch: Partial<ModelOptions>) => void;
   /** A transition variable is chosen: the state-dependent model */
-  regimes?: boolean;
+  stateDependent?: boolean;
 }
 
 /** A whole-number field that can be edited freely: what's typed stays in the
@@ -50,9 +50,9 @@ function Toggle({ label, help, checked, disabled, onChange }: {
   );
 }
 
-export function SpecificationStep({ options, frequency, onChange, regimes = false }: Props) {
+export function SpecificationStep({ options, frequency, onChange, stateDependent = false }: Props) {
   const set = onChange;
-  const avail = availability(options, regimes);
+  const avail = availability(options, stateDependent);
   const unit = frequency === 'q' ? 'quarters' : 'months';
   const maxK = SCC_LAGS_LIMIT[frequency];
   const idOptions: { value: Identification; label: string; help: string }[] = [
@@ -127,9 +127,9 @@ export function DrawsInfo() {
   );
 }
 
-export function PriorsStep({ options, frequency, onChange, regimes = false }: Props) {
+export function PriorsStep({ options, frequency, onChange, stateDependent = false }: Props) {
   const set = onChange;
-  const avail = availability(options, regimes);
+  const avail = availability(options, stateDependent);
   const unit = frequency === 'q' ? 'quarters' : 'months';
   const defaultPeak = Math.min(DEFAULT_PEAK[frequency], options.h_max);
   return (
