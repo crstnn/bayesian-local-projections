@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.26.0 (2026-12-20)
+
+### Features
+
+- **ui:** send the web and API versions with each run event (5972897)
+
 ## 0.25.2 (2026-12-20)
 
 ### Bug fixes
