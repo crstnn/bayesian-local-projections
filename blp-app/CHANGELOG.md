@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.26.1 (2026-12-20)
+
+### Bug fixes
+
+- **ui:** redraw the site mark with clean edges (9e95fb1)
+
 ## 0.26.0 (2026-12-20)
 
 ### Features
