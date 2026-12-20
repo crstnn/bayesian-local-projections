@@ -20,9 +20,13 @@ import type { Frequency, Role } from '../types';
 import { FadeIn } from './Motion';
 import { ROLE_COLOR, RolePicker } from './RolePicker';
 
-const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 10, useGrouping: false });
+const cellNumberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 10, useGrouping: false });
 const FLASH_MS = 1600;
-const PAGE = 100;  // rows per page (the MIT data grid's maximum)
+const ROWS_PER_PAGE = 100;  // the MIT data grid's maximum
+/** The page that holds a row; the first page when there is no such row. */
+const pageOfRow = (rowIndex: number) => (rowIndex > 0 ? Math.floor(rowIndex / ROWS_PER_PAGE) : 0);
+/** Wait for the grid to lay out new rows or columns before scrolling to them. */
+const AFTER_LAYOUT_MS = 50;
 
 /** A FRED series as a column of the data table. */
 export interface FredGridColumn {
@@ -55,13 +59,18 @@ export interface GridActions {
 const flashKeyframes = (color: string) => ({ from: { backgroundColor: color }, to: { backgroundColor: 'transparent' } });
 
 /** A stripe in each role's colour along the top of its columns. */
-function roleStripes(t: Theme): Record<string, { boxShadow: string }> {
-  const palette = (t.vars ?? t).palette;
-  return Object.fromEntries((['shock', 'response', 'control', 'transition'] as const).map((r) => [
-    `& .col-role-${r}`, { boxShadow: `inset 0 3px 0 ${palette[ROLE_COLOR[r].split('.')[0] as 'primary'].main}` },
-  ]));
+function roleStripes(theme: Theme): Record<string, { boxShadow: string }> {
+  const palette = (theme.vars ?? theme).palette;
+  return Object.fromEntries((['shock', 'response', 'control', 'transition'] as const).map((role) => {
+    // ROLE_COLOR is a theme path such as 'primary.main': its first part is the palette entry
+    const paletteEntry = ROLE_COLOR[role].split('.')[0] as 'primary';
+    return [`& .col-role-${role}`, { boxShadow: `inset 0 3px 0 ${palette[paletteEntry].main}` }];
+  }));
 }
-const FRED_FIELD = (key: string) => `fred:${key}`;
+/** A FRED series' column in the grid is named after the series' key. */
+const FRED_FIELD_PREFIX = 'fred:';
+const fredField = (key: string) => `${FRED_FIELD_PREFIX}${key}`;
+const isFredField = (field: string) => field.startsWith(FRED_FIELD_PREFIX);
 
 /** A series' name in its header (its name everywhere else). Click it, or the
  * pencil, to rename; Enter or leaving the field saves, Escape cancels. */
@@ -122,7 +131,7 @@ function DeleteButton({ label, onDelete }: { label: string; onDelete: () => void
   );
 }
 
-/** Header layout shared by pasted and FRED columns: name and delete on top, role below. */
+/** Header displayRows shared by pasted and FRED columns: name and delete on top, role below. */
 function Header({ children, role }: { children: ReactNode; role: ReactNode }) {
   return (
     // Keep clicks and keys in the header's controls instead of the grid's navigation
@@ -152,40 +161,40 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
   const [flash, setFlash] = useState<{ rows: Set<number>; generation: number }>({ rows: new Set(), generation: 0 });
   useEffect(() => {
     if (!flash.rows.size) return;
-    const timer = setTimeout(() => setFlash((f) => ({ ...f, rows: new Set() })), FLASH_MS);
+    const timer = setTimeout(() => setFlash((current) => ({ ...current, rows: new Set() })), FLASH_MS);
     return () => clearTimeout(timer);
   }, [flash]);
   const names = useMemo(() => table?.names ?? [], [table]);
   const fredData = useMemo(() => fred.flatMap((f) => (f.data ? [{ ...f.data, key: f.key }] : [])), [fred]);
-  const layout = useMemo(() => gridRows(table, fredData, frequency), [table, fredData, frequency]);
-  const fredOnly = useMemo(() => fredOnlyRanges(layout), [layout]);
+  const displayRows = useMemo(() => gridRows(table, fredData, frequency), [table, fredData, frequency]);
+  const fredOnlyDateRanges = useMemo(() => fredOnlyRanges(displayRows), [displayRows]);
 
   // FRED series can add many rows before your own dates; open the page where
   // your rows start, on first showing and whenever that changes (paging by
   // hand is kept otherwise).
-  const firstOwnRow = layout.findIndex((r) => r.tableRow !== null);
-  const [page, setPage] = useState(() => (firstOwnRow > 0 ? Math.floor(firstOwnRow / PAGE) : 0));
+  const firstOwnRow = displayRows.findIndex((row) => row.tableRow !== null);
+  const [page, setPage] = useState(() => pageOfRow(firstOwnRow));
   const [shownFirstOwnRow, setShownFirstOwnRow] = useState(firstOwnRow);
   if (firstOwnRow !== shownFirstOwnRow) {
     setShownFirstOwnRow(firstOwnRow);
-    setPage(firstOwnRow > 0 ? Math.floor(firstOwnRow / PAGE) : 0);
+    setPage(pageOfRow(firstOwnRow));
   }
   useEffect(() => {
     if (firstOwnRow <= 0) return;
     // After the page's rows are laid out: scroll by whole rows to your first one.
     const timer = setTimeout(() => {
       const row = apiRef.current?.rootElementRef?.current?.querySelector('.MuiDataGrid-row');
-      if (row) apiRef.current?.scroll({ top: (firstOwnRow % PAGE) * row.getBoundingClientRect().height });
-    }, 50);
+      if (row) apiRef.current?.scroll({ top: (firstOwnRow % ROWS_PER_PAGE) * row.getBoundingClientRect().height });
+    }, AFTER_LAYOUT_MS);
     return () => clearTimeout(timer);
   }, [firstOwnRow, apiRef]);
 
-  const rows = useMemo<GridValidRowModel[]>(() => layout.map((r) => ({
+  const rows = useMemo<GridValidRowModel[]>(() => displayRows.map((r) => ({
     id: r.id, [DATE_FIELD]: r.date, label: r.label, tableRow: r.tableRow, period: r.period,
     ...(table && r.tableRow !== null ? Object.fromEntries(names.map((c) => [c, table.columns[c][r.tableRow!]])) : {}),
-  })), [layout, table, names]);
+  })), [displayRows, table, names]);
 
-  const numberCell = (value: number | null) => (value === null || value === undefined ? '' : number.format(value));
+  const numberCell = (value: number | null) => (value === null || value === undefined ? '' : cellNumberFormat.format(value));
 
   const columns = useMemo<GridColDef[]>(() => [
     // Every date shows in one format (2000Q2, 2000-04); editing starts from the date as entered,
@@ -206,7 +215,7 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
       ),
     })),
     ...fred.map((f): GridColDef => ({
-      field: FRED_FIELD(f.key), headerName: f.name, type: 'number', editable: false, sortable: false, minWidth: 190,
+      field: fredField(f.key), headerName: f.name, type: 'number', editable: false, sortable: false, minWidth: 190,
       flex: 1, cellClassName: 'col-fred', headerClassName: `col-role-${f.role}`,
       description: f.title,
       valueGetter: (_v, row) => (f.data ? fredValue(f.data, row.period as number | null) : null),
@@ -236,12 +245,12 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
     shownFields.current = fieldsKey;
     if (added < 0) return;
     // After the new column is laid out
-    const timer = setTimeout(() => apiRef.current?.scrollToIndexes?.({ colIndex: added }), 50);
+    const timer = setTimeout(() => apiRef.current?.scrollToIndexes?.({ colIndex: added }), AFTER_LAYOUT_MS);
     return () => clearTimeout(timer);
   }, [fieldsKey, apiRef]);
 
-  const onPaste = (e: ClipboardEvent) => {
-    const text = e.clipboardData.getData('text/plain');
+  const onPaste = (event: ClipboardEvent) => {
+    const text = event.clipboardData.getData('text/plain');
     if (!text) return;
     const focus = table || fred.length ? gridFocusCellSelector(apiRef) : null;
     if (focus && apiRef.current?.getCellMode(focus.id, focus.field) === 'edit') {
@@ -249,31 +258,37 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
       if (splitClipboard(text).flat().length < 2) return;
       apiRef.current.stopCellEditMode({ id: focus.id, field: focus.field, ignoreModifications: true });
     }
-    e.preventDefault();
+    event.preventDefault();
     try {
-      // With only FRED series so far, values without dates of their own take FRED's dates.
-      const ownDates = !table && fred.length > 0 && !hasDateColumn(text, frequency);
-      const base: Table | null = ownDates
-        ? { dateColumn: 'date', dates: layout.map((r) => r.date), names: [], columns: {} } : table;
-      const row = !focus ? null : ownDates ? layout.findIndex((r) => r.id === focus.id) : tableRowOf(focus.id);
+      // With only FRED series so far, pasted values without dates of their own take FRED's dates.
+      const borrowsFredDates = !table && fred.length > 0 && !hasDateColumn(text, frequency);
+      const base: Table | null = borrowsFredDates
+        ? { dateColumn: 'date', dates: displayRows.map((r) => r.date), names: [], columns: {} } : table;
+      // The focused row counts in the grid's rows when FRED's dates are borrowed, else in your own table
+      let row: number | null = null;
+      if (focus) {
+        row = borrowsFredDates ? displayRows.findIndex((r) => r.id === focus.id) : tableRowOf(focus.id);
+      }
       if (base && focus && (row === null || row < 0)) {
         actions.onError('Paste into a row of your own table: the shaded rows only have FRED data.');
         return;
       }
-      if (ownDates && !focus) {
+      if (borrowsFredDates && !focus) {
         actions.onError('Click the cell where the first value goes, then paste.');
         return;
       }
       // From a FRED column (read-only) the values go into new columns of your own.
       const anchor: Anchor | null = focus && row !== null
-        ? { row, field: ownDates || focus.field.startsWith('fred:') ? NEW_COLUMN : focus.field } : null;
+        ? { row, field: borrowsFredDates || isFredField(focus.field) ? NEW_COLUMN : focus.field } : null;
       const next = pasteIntoTable(base, text, anchor, fred.map((f) => f.name));
       actions.onTableChange(next);
       actions.onError(null);
       // A first paste fades the whole grid in, so only later pastes highlight rows.
-      if (table) setFlash((f) => ({ rows: new Set(changedRows(table, next)), generation: f.generation + 1 }));
-    } catch (err) {
-      actions.onError((err as Error).message);
+      if (table) {
+        setFlash((current) => ({ rows: new Set(changedRows(table, next)), generation: current.generation + 1 }));
+      }
+    } catch (error) {
+      actions.onError((error as Error).message);
     }
   };
 
@@ -305,9 +320,9 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
 
   return (
     <FadeIn id="grid">
-    {fredOnly.length > 0 && (
+    {fredOnlyDateRanges.length > 0 && (
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        Shaded rows ({fredOnly.map(([a, b]) => (a === b ? a : `${a}–${b}`)).join(' and ')}) only have FRED data. They
+        Shaded rows ({fredOnlyDateRanges.map(([first, last]) => (first === last ? first : `${first}–${last}`)).join(' and ')}) only have FRED data. They
         aren't part of your table, and go if the FRED series that reach them are deleted.
       </Typography>
     )}
@@ -331,7 +346,7 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
           if (row === null) return 'row-fred-only';
           return flash.rows.has(row) ? `row-flash-${flash.generation % 2}` : '';
         }}
-        isCellEditable={(params) => tableRowOf(params.id) !== null && !params.field.startsWith('fred:')}
+        isCellEditable={(params) => tableRowOf(params.id) !== null && !isFredField(params.field)}
         // Ctrl+V on a selected cell pastes into the grid (onPaste) instead of opening the cell for editing
         onCellEditStart={(params, event) => { if (params.reason === 'pasteKeyDown') event.defaultMuiPrevented = true; }}
         apiRef={apiRef}
@@ -342,9 +357,9 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
         disableRowSelectionOnClick
         disableColumnMenu
         hideFooterSelectedRowCount
-        paginationModel={{ page, pageSize: PAGE }}
+        paginationModel={{ page, pageSize: ROWS_PER_PAGE }}
         onPaginationModelChange={(m) => setPage(m.page)}
-        pageSizeOptions={[PAGE]}
+        pageSizeOptions={[ROWS_PER_PAGE]}
         processRowUpdate={(next, prev) => {
           const row = tableRowOf(next.id);
           if (row === null || !table) return prev;
