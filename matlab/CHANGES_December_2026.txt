@@ -258,3 +258,11 @@ DUMMIES FOR ANY EQUATIONS (both models)
   * BLP_Gibbs_linear_run.m: header comments reworded for the monthly
     example; references to the no-longer-included
     BLP_Gibbs_linear_NZ_prior_slow.m removed from the run scripts.
+
+- 20 December 2026:
+  * BLP_gibbs_regimes_core.m: clear error message when the threshold
+    search range collapses to a single value (e.g., a flat prior with
+    trimming when the transition variable has so many repeated values
+    that its 10th and 90th percentiles coincide), instead of an indexing
+    error (reported by Cristian Corrado). The message suggests the
+    informative (Beta) prior or a fixed threshold. No effect on results.
