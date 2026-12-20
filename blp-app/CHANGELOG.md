@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.28.3 (2026-12-20)
+
+### Refactoring
+
+- **ui:** split the Data step and move its logic to the model (04209c5)
+
 ## 0.28.2 (2026-12-20)
 
 ### Refactoring
