@@ -12,16 +12,270 @@
 /* Include files */
 #include "blp_regimes_entry.h"
 #include "any.h"
+#include "assertValidSizeArg.h"
 #include "blp_regimes_estimate.h"
 #include "blp_webtool_entry_data.h"
 #include "blp_webtool_entry_emxutil.h"
 #include "blp_webtool_entry_initialize.h"
 #include "blp_webtool_entry_rtwutil.h"
 #include "blp_webtool_entry_types.h"
+#include "moments_fcn.h"
 #include "rt_nonfinite.h"
 #include <string.h>
 
+/* Function Declarations */
+static void sc_bands(const emxArray_real_T *draws, double N, double H,
+                     emxArray_real_T *B);
+
 /* Function Definitions */
+static void sc_bands(const emxArray_real_T *draws, double N, double H,
+                     emxArray_real_T *B)
+{
+  static rtBoundsCheckInfo oc_emlrtBCI = {
+      144,       /* lineNo */
+      "m",       /* aName */
+      "sc_bands" /* fName */
+  };
+  static rtBoundsCheckInfo pc_emlrtBCI = {
+      144,       /* lineNo */
+      "m",       /* aName */
+      "sc_bands" /* fName */
+  };
+  static rtBoundsCheckInfo qc_emlrtBCI = {
+      144,       /* lineNo */
+      "m",       /* aName */
+      "sc_bands" /* fName */
+  };
+  emxArray_real_T *b_m;
+  emxArray_real_T *b_varargin_2;
+  emxArray_real_T *m;
+  emxArray_real_T *varargin_1;
+  emxArray_real_T *varargin_3;
+  double *b_m_data;
+  double *m_data;
+  double *varargin_1_data;
+  double *varargin_2_data;
+  double *varargin_3_data;
+  int N_tmp;
+  int i;
+  int i1;
+  int n;
+  int n_tmp;
+  int u0;
+  int varargin_2;
+  signed char b_input_sizes_idx_1;
+  signed char input_sizes_idx_1;
+  signed char sizes_idx_1;
+  bool b;
+  bool empty_non_axis_sizes;
+  /*  Mean and 95% band of a serial correlation by horizon, as blp_estimate.m */
+  /*  reports them for the linear model (moments_fcn rows: N per horizon) */
+  emxInit_real_T(&m, 2);
+  b_moments_fcn(draws, m);
+  m_data = m->data;
+  if (m->size[1] < 1) {
+    rtDynamicBoundsError(1, 1, m->size[1], &qc_emlrtBCI);
+  }
+  assertValidSizeArg(N);
+  assertValidSizeArg(H);
+  n_tmp = m->size[0];
+  n = m->size[0];
+  if (m->size[0] < 1) {
+    n = 1;
+  }
+  u0 = m->size[0];
+  if (u0 >= n) {
+    n = u0;
+  }
+  if ((int)N > n) {
+    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+  }
+  if ((int)H > n) {
+    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+  }
+  varargin_2 = (int)H;
+  if ((int)H < 0) {
+    x_rtErrorWithMessageID(q_emlrtRTEI.fName, q_emlrtRTEI.lineNo);
+  }
+  N_tmp = (int)N * (int)H;
+  if (N_tmp != m->size[0]) {
+    q_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
+  }
+  if (m->size[1] < 4) {
+    rtDynamicBoundsError(4, 1, m->size[1], &pc_emlrtBCI);
+  }
+  assertValidSizeArg(N);
+  assertValidSizeArg(H);
+  n = m->size[0];
+  if (m->size[0] < 1) {
+    n = 1;
+  }
+  u0 = m->size[0];
+  if (u0 >= n) {
+    n = u0;
+  }
+  if ((int)N > n) {
+    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+  }
+  if ((int)H > n) {
+    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+  }
+  if (N_tmp != m->size[0]) {
+    q_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
+  }
+  if (m->size[1] < 5) {
+    rtDynamicBoundsError(5, 1, m->size[1], &oc_emlrtBCI);
+  }
+  assertValidSizeArg(N);
+  assertValidSizeArg(H);
+  n = m->size[0];
+  if (m->size[0] < 1) {
+    n = 1;
+  }
+  u0 = m->size[0];
+  if (u0 >= n) {
+    n = u0;
+  }
+  if ((int)N > n) {
+    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+  }
+  if ((int)H > n) {
+    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+  }
+  if (N_tmp != m->size[0]) {
+    q_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
+  }
+  emxInit_real_T(&b_m, 1);
+  n = b_m->size[0];
+  b_m->size[0] = m->size[0];
+  emxEnsureCapacity_real_T(b_m, n);
+  b_m_data = b_m->data;
+  for (i = 0; i < n_tmp; i++) {
+    b_m_data[i] = m_data[i];
+  }
+  N_tmp = (int)N;
+  u0 = (int)N;
+  emxInit_real_T(&varargin_1, 2);
+  n = varargin_1->size[0] * varargin_1->size[1];
+  varargin_1->size[0] = varargin_2;
+  varargin_1->size[1] = N_tmp;
+  emxEnsureCapacity_real_T(varargin_1, n);
+  varargin_1_data = varargin_1->data;
+  for (i = 0; i < N_tmp; i++) {
+    for (i1 = 0; i1 < varargin_2; i1++) {
+      varargin_1_data[i1 + varargin_1->size[0] * i] = b_m_data[i + u0 * i1];
+    }
+  }
+  n = b_m->size[0];
+  b_m->size[0] = m->size[0];
+  emxEnsureCapacity_real_T(b_m, n);
+  b_m_data = b_m->data;
+  for (i = 0; i < n_tmp; i++) {
+    b_m_data[i] = m_data[i + m->size[0] * 3];
+  }
+  emxInit_real_T(&b_varargin_2, 2);
+  n = b_varargin_2->size[0] * b_varargin_2->size[1];
+  b_varargin_2->size[0] = varargin_2;
+  b_varargin_2->size[1] = N_tmp;
+  emxEnsureCapacity_real_T(b_varargin_2, n);
+  varargin_2_data = b_varargin_2->data;
+  for (i = 0; i < N_tmp; i++) {
+    for (i1 = 0; i1 < varargin_2; i1++) {
+      varargin_2_data[i1 + b_varargin_2->size[0] * i] =
+          b_m_data[i + N_tmp * i1];
+    }
+  }
+  n = b_m->size[0];
+  b_m->size[0] = m->size[0];
+  emxEnsureCapacity_real_T(b_m, n);
+  b_m_data = b_m->data;
+  for (i = 0; i < n_tmp; i++) {
+    b_m_data[i] = m_data[i + m->size[0] * 4];
+  }
+  emxFree_real_T(&m);
+  emxInit_real_T(&varargin_3, 2);
+  n = varargin_3->size[0] * varargin_3->size[1];
+  varargin_3->size[0] = varargin_2;
+  varargin_3->size[1] = N_tmp;
+  emxEnsureCapacity_real_T(varargin_3, n);
+  varargin_3_data = varargin_3->data;
+  for (i = 0; i < N_tmp; i++) {
+    for (i1 = 0; i1 < varargin_2; i1++) {
+      varargin_3_data[i1 + varargin_3->size[0] * i] = b_m_data[i + N_tmp * i1];
+    }
+  }
+  emxFree_real_T(&b_m);
+  b = ((varargin_1->size[0] != 0) && (varargin_1->size[1] != 0));
+  if (b) {
+    u0 = (int)H;
+  } else {
+    u0 = varargin_2;
+    if (b_varargin_2->size[0] > (int)H) {
+      u0 = b_varargin_2->size[0];
+    }
+    if (varargin_3->size[0] > u0) {
+      u0 = varargin_2;
+    }
+  }
+  if ((varargin_1->size[0] != u0) &&
+      ((varargin_1->size[0] != 0) && (varargin_1->size[1] != 0))) {
+    rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
+  }
+  if ((b_varargin_2->size[0] != u0) &&
+      ((b_varargin_2->size[0] != 0) && (b_varargin_2->size[1] != 0))) {
+    rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
+  }
+  if ((varargin_3->size[0] != u0) &&
+      ((varargin_3->size[0] != 0) && (varargin_3->size[1] != 0))) {
+    rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
+  }
+  empty_non_axis_sizes = (u0 == 0);
+  if (empty_non_axis_sizes || b) {
+    input_sizes_idx_1 = (signed char)varargin_1->size[1];
+  } else {
+    input_sizes_idx_1 = 0;
+  }
+  if (empty_non_axis_sizes || b) {
+    b_input_sizes_idx_1 = (signed char)b_varargin_2->size[1];
+  } else {
+    b_input_sizes_idx_1 = 0;
+  }
+  if (empty_non_axis_sizes || b) {
+    sizes_idx_1 = (signed char)varargin_3->size[1];
+  } else {
+    sizes_idx_1 = 0;
+  }
+  n = B->size[0] * B->size[1];
+  B->size[0] = u0;
+  B->size[1] = (input_sizes_idx_1 + b_input_sizes_idx_1) + sizes_idx_1;
+  emxEnsureCapacity_real_T(B, n);
+  m_data = B->data;
+  n = input_sizes_idx_1;
+  for (i = 0; i < n; i++) {
+    for (i1 = 0; i1 < u0; i1++) {
+      m_data[i1 + B->size[0] * i] = varargin_1_data[i1 + u0 * i];
+    }
+  }
+  emxFree_real_T(&varargin_1);
+  n = b_input_sizes_idx_1;
+  for (i = 0; i < n; i++) {
+    for (i1 = 0; i1 < u0; i1++) {
+      m_data[i1 + B->size[0] * (i + input_sizes_idx_1)] =
+          varargin_2_data[i1 + u0 * i];
+    }
+  }
+  emxFree_real_T(&b_varargin_2);
+  n = sizes_idx_1;
+  for (i = 0; i < n; i++) {
+    for (i1 = 0; i1 < u0; i1++) {
+      m_data[i1 +
+             B->size[0] * ((i + input_sizes_idx_1) + b_input_sizes_idx_1)] =
+          varargin_3_data[i1 + u0 * i];
+    }
+  }
+  emxFree_real_T(&varargin_3);
+}
+
 void blp_regimes_entry(const emxArray_real_T *endog,
                        const emxArray_real_T *shock, const emxArray_real_T *tv,
                        const emxArray_real_T *bx,
@@ -30,10 +284,13 @@ void blp_regimes_entry(const emxArray_real_T *endog,
                        const emxArray_real_T *dummies,
                        const double dummy_eq_data[], const int dummy_eq_size[2],
                        emxArray_real_T *R, emxArray_real_T *W, double G_data[],
-                       int G_size[2], double S[12])
+                       int G_size[2], double S[18])
 {
   static d_struct_T b_expl_temp;
   emxArray_boolean_T c_sign_restr_data;
+  emxArray_real_T *varargin_13;
+  emxArray_real_T *varargin_14;
+  emxArray_real_T *varargin_15;
   j_struct_T expl_temp;
   const double *bx_data;
   const double *dummies_data;
@@ -43,6 +300,9 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   double level_pct_data;
   double opts_peak;
   double *R_data;
+  double *W_data;
+  double *varargin_14_data;
+  double *varargin_15_data;
   int b_input_sizes_idx_1;
   int b_sign_restr_size;
   int c_input_sizes_idx_1;
@@ -51,12 +311,15 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   int f_input_sizes_idx_1;
   int i;
   int i1;
+  int i10;
   int i2;
   int i3;
   int i4;
   int i5;
   int i6;
   int i7;
+  int i8;
+  int i9;
   int input_sizes_idx_1;
   int level_pct_size_idx_0;
   int opts_sign_lag;
@@ -66,6 +329,9 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   signed char i_input_sizes_idx_1;
   signed char j_input_sizes_idx_1;
   signed char k_input_sizes_idx_1;
+  signed char l_input_sizes_idx_1;
+  signed char m_input_sizes_idx_1;
+  signed char n_input_sizes_idx_1;
   signed char sizes_idx_1;
   bool b_sign_restr_data[5];
   bool b;
@@ -102,7 +368,8 @@ void blp_regimes_entry(const emxArray_real_T *endog,
    * 0 */
   /*  */
   /*    Outputs */
-  /*      R  (h_max+1) x (18*N + 3*N) result blocks, see RESULT LAYOUT below */
+  /*      R  (h_max+1) x (18*N + 3*N + 9*N) result blocks, see RESULT LAYOUT
+   * below */
   /*      W  T x 2   weight on regime 0 over time: at the estimated (or fixed)
    */
   /*                 threshold, then at the starting/calibrated threshold */
@@ -111,13 +378,16 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   /*                 density (both per original unit) and the grid's percentile
    */
   /*                 (0 to 1); n = 0 when the threshold is fixed */
-  /*      S  1 x 12  [threshold, its percentile (0 to 1), posterior sd,
+  /*      S  1 x 18  [threshold, its percentile (0 to 1), posterior sd,
    * starting/ */
   /*                 calibrated threshold, posterior mass near the lower and the
    */
   /*                 upper end, piles up at an end (0/1), fewer than 10% of */
   /*                 observations in a regime (0/1), N, h_max, */
-  /*                 estimate_threshold, sd of the transition variable] */
+  /*                 estimate_threshold, sd of the transition variable, */
+  /*                 avg_corrh, avg_corr1, avg_corr2, sc_orders(1:3)] (the last
+   */
+  /*                 six as in blp_webtool_entry.m) */
   /*  */
   /*    SETTINGS (index: name) */
   /*      1 p | 2 h_max | 3 monthly | 4 trend | 5 ps_ld | 6 leads | 7 normalize
@@ -139,6 +409,8 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   /*      BLP mean, lower, upper                                        3 x 2N
    */
   /*      BLP regime 0 minus regime 1: mean, lower, upper               3 x N */
+  /*      Serial correlation of the residuals at each of sc_orders: */
+  /*      mean, lower, upper (95%)                                      9 x N */
   /*  Optional settings are empty when not set: variable-size, so
    * blp_regimes_estimate */
   /*  can test them with isempty (a fixed [] could not hold a value) */
@@ -281,6 +553,15 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   emxInitStruct_struct_T6(&b_expl_temp);
   blp_regimes_estimate(endog, shock, tv, &expl_temp, &b_expl_temp);
   emxFreeStruct_struct_T5(&expl_temp);
+  emxInit_real_T(&varargin_13, 2);
+  sc_bands(b_expl_temp.corrmm, endog->size[1], settings[1] + 1.0, varargin_13);
+  W_data = varargin_13->data;
+  emxInit_real_T(&varargin_14, 2);
+  sc_bands(b_expl_temp.corr2mm, endog->size[1], settings[1] + 1.0, varargin_14);
+  varargin_14_data = varargin_14->data;
+  emxInit_real_T(&varargin_15, 2);
+  sc_bands(b_expl_temp.corr5mm, endog->size[1], settings[1] + 1.0, varargin_15);
+  varargin_15_data = varargin_15->data;
   b = ((b_expl_temp.irfs->size[0] != 0) && (b_expl_temp.irfs->size[1] != 0));
   if (b) {
     result = b_expl_temp.irfs->size[0];
@@ -317,6 +598,12 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   } else if ((b_expl_temp.irfs_diff_regimes_upper->size[0] != 0) &&
              (b_expl_temp.irfs_diff_regimes_upper->size[1] != 0)) {
     result = b_expl_temp.irfs_diff_regimes_upper->size[0];
+  } else if ((varargin_13->size[0] != 0) && (varargin_13->size[1] != 0)) {
+    result = varargin_13->size[0];
+  } else if ((varargin_14->size[0] != 0) && (varargin_14->size[1] != 0)) {
+    result = varargin_14->size[0];
+  } else if ((varargin_15->size[0] != 0) && (varargin_15->size[1] != 0)) {
+    result = varargin_15->size[0];
   } else {
     result = b_expl_temp.irfs->size[0];
     if (b_expl_temp.irfs_lower->size[0] > b_expl_temp.irfs->size[0]) {
@@ -351,6 +638,15 @@ void blp_regimes_entry(const emxArray_real_T *endog,
     }
     if (b_expl_temp.irfs_diff_regimes_upper->size[0] > result) {
       result = b_expl_temp.irfs_diff_regimes_upper->size[0];
+    }
+    if (varargin_13->size[0] > result) {
+      result = varargin_13->size[0];
+    }
+    if (varargin_14->size[0] > result) {
+      result = varargin_14->size[0];
+    }
+    if (varargin_15->size[0] > result) {
+      result = varargin_15->size[0];
     }
   }
   if ((b_expl_temp.irfs->size[0] != result) &&
@@ -410,6 +706,18 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   if ((b_expl_temp.irfs_diff_regimes_upper->size[0] != result) &&
       ((b_expl_temp.irfs_diff_regimes_upper->size[0] != 0) &&
        (b_expl_temp.irfs_diff_regimes_upper->size[1] != 0))) {
+    rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
+  }
+  if ((varargin_13->size[0] != result) &&
+      ((varargin_13->size[0] != 0) && (varargin_13->size[1] != 0))) {
+    rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
+  }
+  if ((varargin_14->size[0] != result) &&
+      ((varargin_14->size[0] != 0) && (varargin_14->size[1] != 0))) {
+    rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
+  }
+  if ((varargin_15->size[0] != result) &&
+      ((varargin_15->size[0] != 0) && (varargin_15->size[1] != 0))) {
     rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
   }
   empty_non_axis_sizes = (result == 0);
@@ -486,7 +794,26 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   if (empty_non_axis_sizes ||
       ((b_expl_temp.irfs_diff_regimes_upper->size[0] != 0) &&
        (b_expl_temp.irfs_diff_regimes_upper->size[1] != 0))) {
-    sizes_idx_1 = (signed char)b_expl_temp.irfs_diff_regimes_upper->size[1];
+    l_input_sizes_idx_1 =
+        (signed char)b_expl_temp.irfs_diff_regimes_upper->size[1];
+  } else {
+    l_input_sizes_idx_1 = 0;
+  }
+  if (empty_non_axis_sizes ||
+      ((varargin_13->size[0] != 0) && (varargin_13->size[1] != 0))) {
+    m_input_sizes_idx_1 = (signed char)varargin_13->size[1];
+  } else {
+    m_input_sizes_idx_1 = 0;
+  }
+  if (empty_non_axis_sizes ||
+      ((varargin_14->size[0] != 0) && (varargin_14->size[1] != 0))) {
+    n_input_sizes_idx_1 = (signed char)varargin_14->size[1];
+  } else {
+    n_input_sizes_idx_1 = 0;
+  }
+  if (empty_non_axis_sizes ||
+      ((varargin_15->size[0] != 0) && (varargin_15->size[1] != 0))) {
+    sizes_idx_1 = (signed char)varargin_15->size[1];
   } else {
     sizes_idx_1 = 0;
   }
@@ -499,109 +826,142 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   i4 = i3 + f_input_sizes_idx_1;
   i5 = i4 + g_input_sizes_idx_1;
   i6 = i5 + h_input_sizes_idx_1;
-  R->size[1] = (((i6 + i_input_sizes_idx_1) + j_input_sizes_idx_1) +
-                k_input_sizes_idx_1) +
+  i7 = i6 + i_input_sizes_idx_1;
+  i8 = i7 + j_input_sizes_idx_1;
+  i9 = i8 + k_input_sizes_idx_1;
+  R->size[1] = (((i9 + l_input_sizes_idx_1) + m_input_sizes_idx_1) +
+                n_input_sizes_idx_1) +
                sizes_idx_1;
   emxEnsureCapacity_real_T(R, opts_sign_lag);
   R_data = R->data;
   for (i = 0; i < d_input_sizes_idx_1; i++) {
-    for (i7 = 0; i7 < result; i7++) {
-      R_data[i7 + R->size[0] * i] = b_expl_temp.irfs->data[i7 + result * i];
+    for (i10 = 0; i10 < result; i10++) {
+      R_data[i10 + R->size[0] * i] = b_expl_temp.irfs->data[i10 + result * i];
     }
   }
   for (i = 0; i < c_input_sizes_idx_1; i++) {
-    for (i7 = 0; i7 < result; i7++) {
-      R_data[i7 + R->size[0] * (i + d_input_sizes_idx_1)] =
-          b_expl_temp.irfs_lower->data[i7 + result * i];
+    for (i10 = 0; i10 < result; i10++) {
+      R_data[i10 + R->size[0] * (i + d_input_sizes_idx_1)] =
+          b_expl_temp.irfs_lower->data[i10 + result * i];
     }
   }
   for (i = 0; i < b_input_sizes_idx_1; i++) {
-    for (i7 = 0; i7 < result; i7++) {
-      R_data[i7 +
+    for (i10 = 0; i10 < result; i10++) {
+      R_data[i10 +
              R->size[0] * ((i + d_input_sizes_idx_1) + c_input_sizes_idx_1)] =
-          b_expl_temp.irfs_upper->data[i7 + result * i];
+          b_expl_temp.irfs_upper->data[i10 + result * i];
     }
   }
   for (i = 0; i < input_sizes_idx_1; i++) {
-    for (i7 = 0; i7 < result; i7++) {
-      R_data[i7 +
+    for (i10 = 0; i10 < result; i10++) {
+      R_data[i10 +
              R->size[0] * (((i + d_input_sizes_idx_1) + c_input_sizes_idx_1) +
                            b_input_sizes_idx_1)] =
-          b_expl_temp.irfs_bayes_threshold->data[i7 + result * i];
+          b_expl_temp.irfs_bayes_threshold->data[i10 + result * i];
     }
   }
   for (i = 0; i < e_input_sizes_idx_1; i++) {
-    for (i7 = 0; i7 < result; i7++) {
-      R_data[i7 +
+    for (i10 = 0; i10 < result; i10++) {
+      R_data[i10 +
              R->size[0] * ((((i + d_input_sizes_idx_1) + c_input_sizes_idx_1) +
                             b_input_sizes_idx_1) +
                            input_sizes_idx_1)] =
-          b_expl_temp.irfs_bayes_threshold_lower->data[i7 + result * i];
+          b_expl_temp.irfs_bayes_threshold_lower->data[i10 + result * i];
     }
   }
   for (i = 0; i < f_input_sizes_idx_1; i++) {
-    for (i7 = 0; i7 < result; i7++) {
-      R_data[i7 +
+    for (i10 = 0; i10 < result; i10++) {
+      R_data[i10 +
              R->size[0] * ((((i + level_pct_size_idx_0) + b_input_sizes_idx_1) +
                             input_sizes_idx_1) +
                            e_input_sizes_idx_1)] =
-          b_expl_temp.irfs_bayes_threshold_upper->data[i7 + result * i];
+          b_expl_temp.irfs_bayes_threshold_upper->data[i10 + result * i];
     }
   }
   opts_sign_lag = g_input_sizes_idx_1;
   for (i = 0; i < opts_sign_lag; i++) {
-    for (i7 = 0; i7 < result; i7++) {
-      R_data[i7 + R->size[0] *
-                      ((((i + i1) + input_sizes_idx_1) + e_input_sizes_idx_1) +
-                       f_input_sizes_idx_1)] =
-          b_expl_temp.Bayes_irfs->data[i7 + result * i];
+    for (i10 = 0; i10 < result; i10++) {
+      R_data[i10 + R->size[0] *
+                       ((((i + i1) + input_sizes_idx_1) + e_input_sizes_idx_1) +
+                        f_input_sizes_idx_1)] =
+          b_expl_temp.Bayes_irfs->data[i10 + result * i];
     }
   }
   opts_sign_lag = h_input_sizes_idx_1;
   for (i = 0; i < opts_sign_lag; i++) {
-    for (i7 = 0; i7 < result; i7++) {
-      R_data[i7 + R->size[0] * ((((i + i2) + e_input_sizes_idx_1) +
-                                 f_input_sizes_idx_1) +
-                                g_input_sizes_idx_1)] =
-          b_expl_temp.Bayes_irfs_lower->data[i7 + result * i];
+    for (i10 = 0; i10 < result; i10++) {
+      R_data[i10 + R->size[0] * ((((i + i2) + e_input_sizes_idx_1) +
+                                  f_input_sizes_idx_1) +
+                                 g_input_sizes_idx_1)] =
+          b_expl_temp.Bayes_irfs_lower->data[i10 + result * i];
     }
   }
   opts_sign_lag = i_input_sizes_idx_1;
   for (i = 0; i < opts_sign_lag; i++) {
-    for (i7 = 0; i7 < result; i7++) {
-      R_data[i7 + R->size[0] * ((((i + i3) + f_input_sizes_idx_1) +
-                                 g_input_sizes_idx_1) +
-                                h_input_sizes_idx_1)] =
-          b_expl_temp.Bayes_irfs_upper->data[i7 + result * i];
+    for (i10 = 0; i10 < result; i10++) {
+      R_data[i10 + R->size[0] * ((((i + i3) + f_input_sizes_idx_1) +
+                                  g_input_sizes_idx_1) +
+                                 h_input_sizes_idx_1)] =
+          b_expl_temp.Bayes_irfs_upper->data[i10 + result * i];
     }
   }
   opts_sign_lag = j_input_sizes_idx_1;
   for (i = 0; i < opts_sign_lag; i++) {
-    for (i7 = 0; i7 < result; i7++) {
-      R_data[i7 + R->size[0] * ((((i + i4) + g_input_sizes_idx_1) +
-                                 h_input_sizes_idx_1) +
-                                i_input_sizes_idx_1)] =
-          b_expl_temp.irfs_diff_regimes->data[i7 + result * i];
+    for (i10 = 0; i10 < result; i10++) {
+      R_data[i10 + R->size[0] * ((((i + i4) + g_input_sizes_idx_1) +
+                                  h_input_sizes_idx_1) +
+                                 i_input_sizes_idx_1)] =
+          b_expl_temp.irfs_diff_regimes->data[i10 + result * i];
     }
   }
   opts_sign_lag = k_input_sizes_idx_1;
   for (i = 0; i < opts_sign_lag; i++) {
-    for (i7 = 0; i7 < result; i7++) {
-      R_data[i7 + R->size[0] * ((((i + i5) + h_input_sizes_idx_1) +
-                                 i_input_sizes_idx_1) +
-                                j_input_sizes_idx_1)] =
-          b_expl_temp.irfs_diff_regimes_lower->data[i7 + result * i];
+    for (i10 = 0; i10 < result; i10++) {
+      R_data[i10 + R->size[0] * ((((i + i5) + h_input_sizes_idx_1) +
+                                  i_input_sizes_idx_1) +
+                                 j_input_sizes_idx_1)] =
+          b_expl_temp.irfs_diff_regimes_lower->data[i10 + result * i];
     }
   }
+  opts_sign_lag = l_input_sizes_idx_1;
+  for (i = 0; i < opts_sign_lag; i++) {
+    for (i10 = 0; i10 < result; i10++) {
+      R_data[i10 + R->size[0] * ((((i + i6) + i_input_sizes_idx_1) +
+                                  j_input_sizes_idx_1) +
+                                 k_input_sizes_idx_1)] =
+          b_expl_temp.irfs_diff_regimes_upper->data[i10 + result * i];
+    }
+  }
+  opts_sign_lag = m_input_sizes_idx_1;
+  for (i = 0; i < opts_sign_lag; i++) {
+    for (i10 = 0; i10 < result; i10++) {
+      R_data[i10 + R->size[0] * ((((i + i7) + j_input_sizes_idx_1) +
+                                  k_input_sizes_idx_1) +
+                                 l_input_sizes_idx_1)] =
+          W_data[i10 + result * i];
+    }
+  }
+  emxFree_real_T(&varargin_13);
+  opts_sign_lag = n_input_sizes_idx_1;
+  for (i = 0; i < opts_sign_lag; i++) {
+    for (i10 = 0; i10 < result; i10++) {
+      R_data[i10 + R->size[0] * ((((i + i8) + k_input_sizes_idx_1) +
+                                  l_input_sizes_idx_1) +
+                                 m_input_sizes_idx_1)] =
+          varargin_14_data[i10 + result * i];
+    }
+  }
+  emxFree_real_T(&varargin_14);
   d_input_sizes_idx_1 = sizes_idx_1;
   for (i = 0; i < d_input_sizes_idx_1; i++) {
-    for (i7 = 0; i7 < result; i7++) {
-      R_data[i7 + R->size[0] * ((((i + i6) + i_input_sizes_idx_1) +
-                                 j_input_sizes_idx_1) +
-                                k_input_sizes_idx_1)] =
-          b_expl_temp.irfs_diff_regimes_upper->data[i7 + result * i];
+    for (i10 = 0; i10 < result; i10++) {
+      R_data[i10 + R->size[0] * ((((i + i9) + l_input_sizes_idx_1) +
+                                  m_input_sizes_idx_1) +
+                                 n_input_sizes_idx_1)] =
+          varargin_15_data[i10 + result * i];
     }
   }
+  emxFree_real_T(&varargin_15);
   if (b_expl_temp.regime_weights->size[0] !=
       b_expl_temp.regime_weights_bayes->size[0]) {
     rtErrorWithMessageID(emlrtRTEI.fName, emlrtRTEI.lineNo);
@@ -611,13 +971,13 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   W->size[0] = b_expl_temp.regime_weights_bayes->size[0];
   W->size[1] = 2;
   emxEnsureCapacity_real_T(W, opts_sign_lag);
-  R_data = W->data;
+  W_data = W->data;
   for (i = 0; i < d_input_sizes_idx_1; i++) {
-    R_data[i] = b_expl_temp.regime_weights_bayes->data[i];
+    W_data[i] = b_expl_temp.regime_weights_bayes->data[i];
   }
   opts_sign_lag = b_expl_temp.regime_weights->size[0];
   for (i = 0; i < opts_sign_lag; i++) {
-    R_data[i + W->size[0]] = b_expl_temp.regime_weights->data[i];
+    W_data[i + W->size[0]] = b_expl_temp.regime_weights->data[i];
   }
   if (b_expl_temp.threshold_post_density.size[0] !=
       b_expl_temp.threshold_grid.size[0]) {
@@ -662,6 +1022,12 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   S[9] = settings[1];
   S[10] = opts_estimate_threshold;
   S[11] = b_expl_temp.sigma_indicator;
+  S[12] = b_expl_temp.avg_corrhmm;
+  S[13] = b_expl_temp.avg_corrmm;
+  S[14] = b_expl_temp.avg_corr2mm;
+  S[15] = b_expl_temp.sc_orders[0];
+  S[16] = b_expl_temp.sc_orders[1];
+  S[17] = b_expl_temp.sc_orders[2];
   emxFreeStruct_struct_T6(&b_expl_temp);
 }
 
