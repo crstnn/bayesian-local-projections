@@ -6,15 +6,19 @@ name: Release
 #   "chore(release): ..." commit plus a tag per component, with the deploy key.
 #   Nothing is deployed from here.
 # * That release commit: CI runs on it, and only then deploy.yml deploys the
-#   versions tagged on it. So what is deployed is always the release commit,
-#   tested as it is. A release commit never makes another one, so this can't loop.
+#   latest versions it contains that are not live yet. So what is deployed has
+#   always passed CI as part of a release commit. A release commit never makes
+#   another one, so this can't loop.
 # No release pull requests.
 on:
   push:
     branches: [main]
 
+# GitHub keeps one waiting run per group and a newer one replaces it. Release
+# commits get their own group, so a later merge can't replace one; a later
+# release commit can, and it deploys the replaced one's versions too.
 concurrency:
-  group: release
+  group: release-${{ startsWith(github.event.head_commit.message, 'chore(release):') && 'deploy' || 'tag' }}
   cancel-in-progress: false
 
 permissions:
@@ -61,15 +65,21 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # the tags on this commit say which versions it released
-      - name: Deploy the versions released by this commit
+      - name: Deploy the latest versions in this commit that are not live
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          api="$(git tag --points-at HEAD 'api-v*' | sed 's/^api-v//')"
-          web="$(git tag --points-at HEAD 'web-v*' | sed 's/^web-v//')"
+          latest_tag() { git tag --list "$1-v*" --merged HEAD --sort=-v:refname | head -1 | sed "s/^$1-v//"; }
+          setting() { sed -n "s/^$1=//p" blp-app/.env.production; }
+          api="$(latest_tag api)"
+          web="$(latest_tag web)"
+          live_api="$(curl -fsS --max-time 60 "$(setting VITE_API_BASE_URL)/api/health" | jq -r .version || true)"
+          live_web="$(curl -fsS --max-time 30 "$(setting VITE_SITE_URL)version.txt" || true)"
+          [[ "$api" == "$live_api" ]] && api=""
+          [[ "$web" == "$live_web" ]] && web=""
           if [[ -z "$api$web" ]]; then
-            echo "::error::This release commit has no api-v or web-v tag."
-            exit 1
+            echo "CI passed on the release commit; its versions are already live." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
           gh workflow run deploy.yml --ref main -f api="$api" -f web="$web"
-          echo "CI passed on the release commit; started Deploy (api: ${api:-none}, web: ${web:-none})." >> "$GITHUB_STEP_SUMMARY"
+          echo "CI passed on the release commit; started Deploy (api: ${api:-live}, web: ${web:-live})." >> "$GITHUB_STEP_SUMMARY"

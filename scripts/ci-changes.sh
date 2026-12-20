@@ -2,7 +2,8 @@
 # Which CI jobs a change needs: prints api=true|false and web=true|false.
 #
 #   scripts/ci-changes.sh <base> <head>   a pull request: files changed in base...head
-#   scripts/ci-changes.sh --release       a release commit: the api-v/web-v tags on HEAD
+#   scripts/ci-changes.sh --release       a release commit: everything, since its run
+#                                         may also deploy an earlier release's versions
 #
 # Paths match COMPONENTS in scripts/release.sh. A file outside both that CI or
 # the build depends on (workflows, root npm files, the other scripts, anything
@@ -13,10 +14,7 @@ cd "$(git rev-parse --show-toplevel)"
 api=false web=false
 
 if [[ "${1:-}" == "--release" ]]; then
-  git tag --points-at HEAD | grep -q '^api-v' && api=true
-  git tag --points-at HEAD | grep -q '^web-v' && web=true
-  # A release commit always has a tag; if not, test everything.
-  [[ $api == false && $web == false ]] && api=true web=true
+  api=true web=true
 else
   while IFS= read -r f; do
     case "$f" in

@@ -53,6 +53,10 @@ jobs:
           fi
       - run: npm ci
       - run: npm run build
+      - name: Record the version, so a release can tell whether it is live
+        env:
+          VERSION: ${{ inputs.version }}
+        run: echo "$VERSION" > dist/version.txt
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
