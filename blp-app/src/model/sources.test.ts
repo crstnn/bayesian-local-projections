@@ -36,6 +36,17 @@ describe('pasted columns and series', () => {
     expect(roles).toEqual({ gdp: 'response', cpi: 'response' });
   });
 
+  it('starts a file that replaces the data afresh, with one series per column, keeping FRED series', () => {
+    const fred = { ...newSpec('fred', 'GDPC1', '', 'control'), fredId: 'GDPC1' };
+    const first = table(['gdp', 'cpi']);
+    const specs = [...setColumnRole(syncSpecsToTable([], first, true), 'cpi', 'control'), fred];
+    const replacement = table(['gdp', 'cpi', 'oil']);
+    const synced = syncSpecsToTable(specs, replacement, true);
+    expect(synced.filter((s) => s.source === 'upload').map((s) => s.column)).toEqual(['gdp', 'cpi', 'oil']);
+    expect(columnRoles(synced, replacement)).toEqual({ gdp: 'shock', cpi: 'response', oil: 'response' });
+    expect(synced).toContain(fred);
+  });
+
   it('gives no default roles to a later paste or edit, even when every column is unused', () => {
     const t = table(['shock', 'gdp']);
     expect(syncSpecsToTable([], t, false)).toEqual([]);

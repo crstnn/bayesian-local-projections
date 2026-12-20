@@ -49,14 +49,16 @@ export function setColumnRole(specs: SeriesSpec[], column: string, role: ColumnR
 }
 
 /** After new or edited data: series of columns that are gone are dropped, the
- * rest keep their settings, and new columns start unused. A first paste into an
- * empty table (`isFirstData`) gives its columns default roles. */
+ * rest keep their settings, and new columns start unused. Data that replaces
+ * everything (`isFirstData`: a first paste, or a file) starts its
+ * columns afresh with default roles, keeping only the FRED series. */
 export function syncSpecsToTable(specs: SeriesSpec[], table: Table | null, isFirstData: boolean): SeriesSpec[] {
   const names = table ? table.names : [];
   const kept = specs.filter((s) => s.source !== 'upload' || names.includes(s.column));
   if (!table || !isFirstData) return kept;
-  const roles = defaultColumnRoles(names.length, kept);
-  return [...kept, ...names.flatMap((column, index) => {
+  const fredSpecs = specs.filter((s) => s.source !== 'upload');
+  const roles = defaultColumnRoles(names.length, fredSpecs);
+  return [...fredSpecs, ...names.flatMap((column, index) => {
     const role = roles[index];
     return role === 'unused' ? [] : [newSpec('upload', column, column, role)];
   })];
