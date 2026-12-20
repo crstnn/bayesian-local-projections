@@ -153,9 +153,11 @@ def test_unpack_layout():
     H, w = h_max + 1, l * N
     R = np.arange(H * (7 * w + 12 * N), dtype=float).reshape(H, -1)
     R[0, 7 * w] = np.nan
+    R[1, 0] = np.nan  # the classical LP point of the first variable and side, at horizon 1
     out = unpack(R, np.array([0.1, 0.2, np.nan, l, l, N, h_max, 1, 4, 7]))
     # variable j=1, side s=0 of the BLP mean block (block 3) is column 3*w + 1*l + 0
     assert out["blp"]["mean"][1][0] == R[:, 3 * w + 2].tolist()
+    assert out["lp"]["point"][0][0][1] is None
     assert [sc["order"] for sc in out["serial_correlation"]] == [1, 4, 7]
     assert out["serial_correlation"][1]["lower"][2] == R[:, 7 * w + 4 * N + 2].tolist()
     first = out["serial_correlation"][0]["mean"][0]
