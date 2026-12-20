@@ -183,7 +183,7 @@ export function PriorsStep({ options, frequency, onChange, stateDependent = fals
       </Paper>
       <Typography variant="body2" color="text.secondary">
         Fixed here: Minnesota-type prior on residual variances, serial correlation control using previous-horizon
-        disturbances, 25 burn-in and 475 retained Gibbs draws (seed 9999), 68% equal-tailed bands.
+        disturbances, 25 burn-in and 475 retained Gibbs draws (seed 9999), 68% equal-tailed bands (99% for the priors alone).
         <DrawsInfo />
       </Typography>
     </Stack>
