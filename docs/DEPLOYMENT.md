@@ -138,12 +138,14 @@ or the release commit that follows it:
    thing allowed to push to `main` directly. A merge that releases nothing
    (docs, CI, tests) stops here.
 2. **CI on the release commit.** Pushing the release commit runs the workflow
-   again; this time it skips the release step and runs CI on the release commit
-   itself, exactly as it will be deployed.
+   again; this time it skips the release step and runs all of CI on the release
+   commit itself, exactly as it will be deployed.
 3. **Deploy** (`.github/workflows/deploy.yml`), once CI has passed, with the
-   versions tagged on the release commit, so the deploy's result shows on the
-   `chore(release)` commit. It deploys each released component from its tag, the
-   API first. The API image is tagged with its version and `/api/health`
+   latest version of each component in the release commit that is not live yet
+   (the API's `/api/health` and the site's `version.txt` say what is live), so
+   the deploy's result shows on the `chore(release)` commit. A release whose own
+   run was replaced in the queue by a later release commit is deployed by that
+   later run. It deploys each component from its tag, the API first. The API image is tagged with its version and `/api/health`
    reports it. If CI fails on a release commit, nothing is deployed; the fix is a
    new pull request, which makes the next version.
 
