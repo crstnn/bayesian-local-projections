@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.28.6 (2026-12-20)
+
+### Bug fixes
+
+- **ui:** use the full sample of newly loaded data, not the window chosen for the old data (8dffeda)
+- **ui:** readable PNG charts in dark mode, and CSV files that open cleanly in Excel (0ff6742)
+- **ui:** retry a run when Cloud Run answers 502, 503 or 504, or a stream line arrives garbled (bad9bdc)
+- **ui:** say "impose the threshold" throughout, and correct the run time, transform and band notes (73a67f8)
+
 ## 0.28.5 (2026-12-20)
 
 ### Bug fixes

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.4 (2026-12-20)
+
+### Bug fixes
+
+- **api:** read the other instances' usage files every 30 s, not on every check (f9e294e)
+- **api:** send a value the linear model leaves undefined as null, not as invalid JSON (12db4ff)
+- **api:** say "impose the threshold" in messages, and say what to do about a sample that is too long (e4580be)
+
 ## 0.10.3 (2026-12-20)
 
 ### Bug fixes
