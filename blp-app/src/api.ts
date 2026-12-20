@@ -6,11 +6,13 @@ export const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined
 
 export class ApiError extends Error {}
 
-/** Cloud Run itself refused the request (every instance busy): worth retrying.
- * The API's own 429 (per-address limit) carries a JSON error and is not. Cloud
- * Run's refusal usually has no CORS headers, so the browser reports it as a
- * failed fetch (TypeError), which is retried the same way. */
+/** Cloud Run itself refused the request (every instance busy, or one starting
+ * or being replaced during a deploy): worth retrying. The API's own 429 and 503
+ * (per-address limit, budget) carry a JSON error and are not. Cloud Run's
+ * refusal usually has no CORS headers, so the browser reports it as a failed
+ * fetch (TypeError), which is retried the same way. */
 class CapacityError extends Error {}
+const CLOUD_RUN_REFUSAL_STATUSES = [429, 502, 503, 504];
 
 async function json<T>(resp: Response): Promise<T> {
   const body = await resp.json().catch(() => ({}));
@@ -150,13 +152,18 @@ async function runOnce(payload: RunPayload, onEvent: (event: RunEvent) => void, 
     signal,
   });
   const isJson = (response.headers.get('content-type') ?? '').includes('json');
-  if (response.status === 429 && !isJson) throw new CapacityError();
+  if (CLOUD_RUN_REFUSAL_STATUSES.includes(response.status) && !isJson) throw new CapacityError();
   if (!response.ok || !response.body) {
     await json(response);  // throws the server's own error message when there is one
     throw new ApiError(`Request failed (${response.status}).`);
   }
   for await (const line of readLines(response.body)) {
-    const event = JSON.parse(line) as RunEvent;
+    let event: RunEvent;
+    try {
+      event = JSON.parse(line) as RunEvent;
+    } catch {
+      throw new StreamEndedError();  // a line cut off or garbled on the way: submit again
+    }
     if (event.type === 'error') throw new ApiError(event.message);
     if (event.type === 'result') {
       // Results stored before the state-dependent model was added carry no model
