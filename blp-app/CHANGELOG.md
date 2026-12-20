@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.27.0 (2026-12-20)
+
+### Features
+
+- serial correlation results for the state-dependent model (0d3fd1b)
+
 ## 0.26.1 (2026-12-20)
 
 ### Bug fixes

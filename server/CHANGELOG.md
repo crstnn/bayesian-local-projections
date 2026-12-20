@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0 (2026-12-20)
+
+### Features
+
+- serial correlation results for the state-dependent model (0d3fd1b)
+
+### Build
+
+- **codegen:** regenerate C and fixtures (d2e1cd8)
+
 ## 0.9.5 (2026-12-20)
 
 ### Bug fixes
