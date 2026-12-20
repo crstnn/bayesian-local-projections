@@ -45,6 +45,18 @@ export function thresholdProblems(options: RegimeOptions, transition: number[], 
       + `${MIN_TRANSITION_VALUES}). Fix the threshold instead, at a value between them.`);
   }
 
+  if (options.estimate_threshold && options.threshold_prior === 'flat') {
+    // The flat prior searches between these percentiles; when they are equal the range is empty
+    const [lowestPercentile, highestPercentile] = THRESHOLD_PCT_RANGE;
+    const lowest = matlabPrctile(transition, lowestPercentile);
+    const highest = matlabPrctile(transition, highestPercentile);
+    if (lowest >= highest) {
+      problems.push(`With the flat prior the threshold is searched between the ${lowestPercentile}th and `
+        + `${highestPercentile}th percentiles of ${name}, and both are ${Number(lowest.toPrecision(4))}: too many of `
+        + 'its values are equal. Use the informative prior, or impose the threshold.');
+    }
+  }
+
   if (!options.estimate_threshold) {
     const givenAsValue = options.threshold === 'value';
     const percentile = options.threshold === 'percentile' ? options.threshold_value : 50;  // the default is the median
