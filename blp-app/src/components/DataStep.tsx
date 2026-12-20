@@ -79,7 +79,7 @@ export default function DataStep({ state, setState, setOptions }: {
     // A first paste gives every column a default role (the first column is the
     // shock); later pastes keep the roles of the columns that are still there.
     // New data starts unnormalized and without the example's outlier dates.
-    setSpecs(syncSpecsToTable(specs, next), replacesAllData ? { table: next, outliers: [] } : { table: next });
+    setSpecs(syncSpecsToTable(specs, next, replacesAllData), replacesAllData ? { table: next, outliers: [] } : { table: next });
     if (replacesAllData) setOptions(OPTIONS_FOR_NEW_DATA);
     setDataTab('input');
   };

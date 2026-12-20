@@ -14,12 +14,20 @@ export function newSpec(source: Source, name: string, column = '', role: Role = 
     transform: { ...NO_TRANSFORM }, impactSign: 0 };
 }
 
-/** Roles for a first paste: the first column is the shock, then responses
- * up to their limit, then controls up to theirs; later columns start unused. */
-export function defaultColumnRole(index: number): ColumnRole {
-  if (index === 0) return 'shock';
-  if (index <= MAX_RESPONSES) return 'response';
-  return index <= MAX_RESPONSES + MAX_CONTROLS ? 'control' : 'unused';
+/** Roles for the columns of a first paste, in order: the shock, then responses
+ * up to their limit, then controls up to theirs, counting the roles that the
+ * series already there (from FRED) take; later columns start unused. */
+export function defaultColumnRoles(columnCount: number, existing: SeriesSpec[]): ColumnRole[] {
+  const taken = (role: Role) => existing.filter((spec) => spec.role === role).length;
+  let shocksLeft = 1 - taken('shock');
+  let responsesLeft = MAX_RESPONSES - taken('response');
+  let controlsLeft = MAX_CONTROLS - taken('control');
+  return Array.from({ length: columnCount }, (): ColumnRole => {
+    if (shocksLeft > 0) { shocksLeft -= 1; return 'shock'; }
+    if (responsesLeft > 0) { responsesLeft -= 1; return 'response'; }
+    if (controlsLeft > 0) { controlsLeft -= 1; return 'control'; }
+    return 'unused';
+  });
 }
 
 /** The role of each pasted column, from the series that use it. */
@@ -41,15 +49,16 @@ export function setColumnRole(specs: SeriesSpec[], column: string, role: ColumnR
 }
 
 /** After new or edited data: series of columns that are gone are dropped, the
- * rest keep their settings, and new columns start unused. A first paste (no
- * pasted series yet) gives every column its default role. */
-export function syncSpecsToTable(specs: SeriesSpec[], table: Table | null): SeriesSpec[] {
+ * rest keep their settings, and new columns start unused. A first paste into an
+ * empty table (`isFirstData`) gives its columns default roles. */
+export function syncSpecsToTable(specs: SeriesSpec[], table: Table | null, isFirstData: boolean): SeriesSpec[] {
   const names = table ? table.names : [];
   const kept = specs.filter((s) => s.source !== 'upload' || names.includes(s.column));
-  if (!table || specs.some((s) => s.source === 'upload')) return kept;
-  return [...kept, ...names.flatMap((c, i) => {
-    const role = defaultColumnRole(i);
-    return role === 'unused' ? [] : [newSpec('upload', c, c, role)];
+  if (!table || !isFirstData) return kept;
+  const roles = defaultColumnRoles(names.length, kept);
+  return [...kept, ...names.flatMap((column, index) => {
+    const role = roles[index];
+    return role === 'unused' ? [] : [newSpec('upload', column, column, role)];
   })];
 }
 
