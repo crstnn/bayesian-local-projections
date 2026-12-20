@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.3 (2026-12-20)
+
+### Bug fixes
+
+- **api:** refuse a flat prior when the transition's 10th and 90th percentiles are equal (c10bc2c)
+- **api:** give a request a fresh run when its run is being stopped (1a94960)
+
 ## 0.10.2 (2026-12-20)
 
 ### Refactoring

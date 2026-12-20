@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.28.5 (2026-12-20)
+
+### Bug fixes
+
+- **api:** refuse a flat prior when the transition's 10th and 90th percentiles are equal (c10bc2c)
+
 ## 0.28.4 (2026-12-20)
 
 ### Bug fixes
