@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.28.2 (2026-12-20)
+
+### Refactoring
+
+- **ui:** clearer names in the API client, App and the model files (20206b5)
+- **ui:** one helper for where the sample sits in the periods (49aaeb9)
+
 ## 0.28.1 (2026-12-20)
 
 ### Refactoring
