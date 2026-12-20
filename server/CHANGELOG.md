@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.2 (2026-12-20)
+
+### Refactoring
+
+- **api:** clearer names and smaller functions in the request, results, options and run code (d50c3f4)
+
 ## 0.10.1 (2026-12-20)
 
 ### Refactoring
