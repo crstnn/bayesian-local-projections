@@ -35,8 +35,6 @@ def unpack(R: np.ndarray, S: np.ndarray) -> dict[str, Any]:
         start = 7 * w + i * N
         return _nan_to_none(R[:, start:start + N].T)
 
-    orders = [int(o) for o in S[7:10]]  # [1, L+1, L+4] for L lagged previous-horizon disturbances
-
     out = {
         "model": "linear",
         "l": l,
@@ -44,21 +42,28 @@ def unpack(R: np.ndarray, S: np.ndarray) -> dict[str, Any]:
         "h_max": h_max,
         "lp": {"point": irf_block(0), "lower": irf_block(1), "upper": irf_block(2)},
         "blp": {"mean": irf_block(3), "median": irf_block(4), "lower": irf_block(5), "upper": irf_block(6)},
-        "serial_correlation": [
-            {"order": order, "mean": var_block(3 * k), "lower": var_block(3 * k + 1), "upper": var_block(3 * k + 2)}
-            for k, order in enumerate(orders)
-        ],
+        "serial_correlation": _serial_correlation(S[7:10], var_block),
         "comparison": (
             {"mean": var_block(9), "lower": var_block(10), "upper": var_block(11)} if l == 2 else None
         ),
-        "summary": {
-            "avg_abs_cross_correlation": _finite(S[0]),
-            "avg_first_order_serial_correlation": _finite(S[1]),
-            # Order orders[1] = L+1, averaged over horizons h >= L+1 (None if there are none)
-            "avg_next_order_serial_correlation": _finite(S[2]),
-        },
+        "summary": _summary(S[0:3]),
     }
     return out
+
+
+def _serial_correlation(orders: np.ndarray, block) -> list:
+    """Three orders, [1, L+1, L+4] for L lagged previous-horizon disturbances; block(i) is the i-th of their 9 blocks."""
+    return [{"order": int(order), "mean": block(3 * k), "lower": block(3 * k + 1), "upper": block(3 * k + 2)}
+            for k, order in enumerate(orders)]
+
+
+def _summary(avg: np.ndarray) -> dict[str, float | None]:
+    return {
+        "avg_abs_cross_correlation": _finite(avg[0]),
+        "avg_first_order_serial_correlation": _finite(avg[1]),
+        # Order L+1, averaged over horizons h >= L+1 (None if there are none)
+        "avg_next_order_serial_correlation": _finite(avg[2]),
+    }
 
 
 def _finite(x: float) -> float | None:
@@ -81,8 +86,8 @@ def unpack_regimes(R: np.ndarray, W: np.ndarray, G: np.ndarray, S: np.ndarray) -
     H = h_max + 1
     R = np.asarray(R, dtype=float)
     w = 2 * N
-    if R.shape != (H, 9 * w + 3 * N):
-        raise ValueError(f"Unexpected result shape {R.shape}, expected {(H, 9 * w + 3 * N)}")
+    if R.shape != (H, 9 * w + 12 * N):
+        raise ValueError(f"Unexpected result shape {R.shape}, expected {(H, 9 * w + 12 * N)}")
 
     def regime_block(i: int) -> list:
         blk = R[:, i * w:(i + 1) * w]  # columns (variable j, regime r) -> 2j + r
@@ -102,6 +107,8 @@ def unpack_regimes(R: np.ndarray, W: np.ndarray, G: np.ndarray, S: np.ndarray) -
         "lp_at_estimate": {"point": regime_block(3), "lower": regime_block(4), "upper": regime_block(5)},
         "blp": {"mean": regime_block(6), "lower": regime_block(7), "upper": regime_block(8)},
         "difference": {"mean": diff_block(0), "lower": diff_block(1), "upper": diff_block(2)},
+        "serial_correlation": _serial_correlation(S[15:18], lambda i: diff_block(3 + i)),
+        "summary": _summary(S[12:15]),
         "regime_weights": {"estimate": [_finite(x) for x in W[:, 0]], "start": [_finite(x) for x in W[:, 1]]},
         "threshold": {
             "estimated": estimated,

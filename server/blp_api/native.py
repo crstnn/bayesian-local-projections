@@ -14,7 +14,7 @@ C signatures (server/blp_c/generated/blp_webtool_entry.h, blp_regimes_entry.h):
                            const double settings[22], const emxArray_real_T *dummies,
                            const double dummy_eq_data[], const int dummy_eq_size[2],
                            emxArray_real_T *R, emxArray_real_T *W, double G_data[],
-                           int G_size[2], double S[12]);
+                           int G_size[2], double S[18]);
 
 Arrays are column-major (MATLAB order). The generated emxAPI functions create
 and free emxArrays so ownership stays with the library's own allocator.
@@ -39,7 +39,7 @@ import numpy as np
 N_SETTINGS = 20
 N_SUMMARY = 10
 N_REGIME_SETTINGS = 22
-N_REGIME_SUMMARY = 12
+N_REGIME_SUMMARY = 18
 # The threshold grid's rows: Coder bounds them by blp_defaults.m's griddy_ngrid (2000),
 # so G is a fixed buffer of that many rows (the collapsed sampler fills 150 at most)
 MAX_GRID = 2000

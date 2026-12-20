@@ -29,7 +29,7 @@ export function irfRows(r: BlpResult): Cell[][] {
 /** Serial correlation diagnostics in long format, for the three orders
  * reported (1, 2 and 5 with one lagged disturbance). A statistic that is not
  * defined is left empty. */
-export function serialCorrelationRows(r: BlpResult): Cell[][] {
+export function serialCorrelationRows(r: Pick<BlpResult, 'serial_correlation' | 'h_max'> & { labels: { responses: string[] } }): Cell[][] {
   const rows: Cell[][] = [['variable', 'order', 'horizon', 'mean', 'lower_95', 'upper_95']];
   r.serial_correlation.forEach((sc) => {
     r.labels.responses.forEach((name, j) => {

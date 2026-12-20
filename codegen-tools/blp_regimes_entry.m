@@ -19,17 +19,19 @@ function [R, W, G, S] = blp_regimes_entry(endog, shock, tv, bx, sign_restr, sett
 %     dummy_eq   N x d   1 where a dummy enters a response's equation, else 0
 %
 %   Outputs
-%     R  (h_max+1) x (18*N + 3*N) result blocks, see RESULT LAYOUT below
+%     R  (h_max+1) x (18*N + 3*N + 9*N) result blocks, see RESULT LAYOUT below
 %     W  T x 2   weight on regime 0 over time: at the estimated (or fixed)
 %                threshold, then at the starting/calibrated threshold
 %     G  n x 4   threshold grid (original units), posterior density, prior
 %                density (both per original unit) and the grid's percentile
 %                (0 to 1); n = 0 when the threshold is fixed
-%     S  1 x 12  [threshold, its percentile (0 to 1), posterior sd, starting/
+%     S  1 x 18  [threshold, its percentile (0 to 1), posterior sd, starting/
 %                calibrated threshold, posterior mass near the lower and the
 %                upper end, piles up at an end (0/1), fewer than 10% of
 %                observations in a regime (0/1), N, h_max,
-%                estimate_threshold, sd of the transition variable]
+%                estimate_threshold, sd of the transition variable,
+%                avg_corrh, avg_corr1, avg_corr2, sc_orders(1:3)] (the last
+%                six as in blp_webtool_entry.m)
 %
 %   SETTINGS (index: name)
 %     1 p | 2 h_max | 3 monthly | 4 trend | 5 ps_ld | 6 leads | 7 normalize
@@ -46,6 +48,8 @@ function [R, W, G, S] = blp_regimes_entry(endog, shock, tv, bx, sign_restr, sett
 %     LP point, lower, upper at the estimated threshold             3 x 2N
 %     BLP mean, lower, upper                                        3 x 2N
 %     BLP regime 0 minus regime 1: mean, lower, upper               3 x N
+%     Serial correlation of the residuals at each of sc_orders:
+%     mean, lower, upper (95%)                                      9 x N
 
 % Optional settings are empty when not set: variable-size, so blp_regimes_estimate
 % can test them with isempty (a fixed [] could not hold a value)
@@ -116,15 +120,26 @@ else
 end
 
 est = blp_regimes_estimate(endog, shock, tv, opts);
+N = size(endog, 2);
+H = opts.h_max + 1;
 
 R = [est.irfs, est.irfs_lower, est.irfs_upper, ...
      est.irfs_bayes_threshold, est.irfs_bayes_threshold_lower, est.irfs_bayes_threshold_upper, ...
      est.Bayes_irfs, est.Bayes_irfs_lower, est.Bayes_irfs_upper, ...
-     est.irfs_diff_regimes, est.irfs_diff_regimes_lower, est.irfs_diff_regimes_upper];
+     est.irfs_diff_regimes, est.irfs_diff_regimes_lower, est.irfs_diff_regimes_upper, ...
+     sc_bands(est.corrmm, N, H), sc_bands(est.corr2mm, N, H), sc_bands(est.corr5mm, N, H)];
 W = [est.regime_weights_bayes(:), est.regime_weights(:)];
 G = [est.threshold_grid(:), est.threshold_post_density(:), est.threshold_prior_density(:), est.threshold_grid_p(:)];
 S = [est.threshold_original_units, est.threshold_prctile, est.threshold_sd_original, ...
      est.threshold_level_fixed_original, est.threshold_bound_mass(1), est.threshold_bound_mass(2), ...
      double(est.threshold_at_bound), double(est.threshold_few_obs), size(endog, 2), opts.h_max, ...
-     double(opts.estimate_threshold), est.sigma_indicator];
+     double(opts.estimate_threshold), est.sigma_indicator, ...
+     est.avg_corrhmm, est.avg_corrmm, est.avg_corr2mm, est.sc_orders];
+end
+
+function B = sc_bands(draws, N, H)
+% Mean and 95% band of a serial correlation by horizon, as blp_estimate.m
+% reports them for the linear model (moments_fcn rows: N per horizon)
+m = moments_fcn(draws, 0.95);
+B = [reshape(m(:,1), N, H)', reshape(m(:,4), N, H)', reshape(m(:,5), N, H)'];
 end

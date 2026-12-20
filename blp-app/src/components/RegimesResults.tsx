@@ -4,7 +4,7 @@ import {
   useColorScheme,
 } from '@mui/material';
 import { type ReactNode, useState } from 'react';
-import { downloadText, regimeIrfRows, regimeWeightRows, toCsv } from '../model/exports';
+import { downloadText, regimeIrfRows, regimeWeightRows, serialCorrelationRows, toCsv } from '../model/exports';
 import { largestRegimeWeights, REGIME_REACHED_WEIGHT } from '../model/regimes';
 import { chartTokens } from '../theme';
 import type { RegimesResult } from '../types';
@@ -13,6 +13,7 @@ import ChartGrid from './ChartGrid';
 import { LoadBoundary } from './LoadBoundary';
 import { DrawsInfo } from './OptionControls';
 import Plot from './Plot';
+import SerialCorrelation from './SerialCorrelation';
 
 /** Results of the state-dependent model: responses in each regime, their
  * difference, the threshold and the regime weights over the sample. */
@@ -20,6 +21,7 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
   const { mode, systemMode } = useColorScheme();
   const t = chartTokens((mode === 'system' ? systemMode : mode) === 'dark' ? 'dark' : 'light');
   const [showLp, setShowLp] = useState(false);
+  const [showSc, setShowSc] = useState(false);
   const { labels, meta, threshold: th } = result;
   const opts = meta.options;
   const x = Array.from({ length: result.h_max + 1 }, (_, h) => h);
@@ -48,6 +50,8 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
         <Stack direction="row" spacing={3} useFlexGap sx={{ mt: 2, flexWrap: 'wrap', rowGap: 0.5 }}>
           <FormControlLabel control={<Switch checked={showLp} onChange={(e) => setShowLp(e.target.checked)} />}
                             label={`Compare with classical LP${th.estimated ? ' at the estimated threshold' : ''} (Newey-West)`} />
+          <FormControlLabel control={<Switch checked={showSc} onChange={(e) => setShowSc(e.target.checked)} />}
+                            label="Serial correlation diagnostics" />
           <Box sx={{ flexGrow: 1 }} />
           <Button startIcon={<DownloadIcon />}
                   onClick={() => downloadText('blp_regimes_impulse_responses.csv', toCsv(regimeIrfRows(result)))}>
@@ -56,6 +60,10 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
           <Button startIcon={<DownloadIcon />}
                   onClick={() => downloadText('blp_regimes_threshold_weights.csv', toCsv(regimeWeightRows(result)))}>
             Threshold and weights (CSV)
+          </Button>
+          <Button startIcon={<DownloadIcon />}
+                  onClick={() => downloadText('blp_regimes_serial_correlation.csv', toCsv(serialCorrelationRows(result)))}>
+            Diagnostics (CSV)
           </Button>
         </Stack>
       </Paper>
@@ -126,6 +134,8 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
         1 when {labels.transition} is well below the threshold, 0 when well above it, with γ = {opts.regimes?.gamma ?? 3} setting
         how quickly it moves between the two.
       </Typography>
+
+      {showSc && <SerialCorrelation result={result} x={x} unit={unit} t={t} />}
     </Stack>
   );
 }
