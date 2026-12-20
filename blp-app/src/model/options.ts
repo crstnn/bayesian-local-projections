@@ -41,6 +41,18 @@ export function defaultRegimeOptions(): RegimeOptions {
   };
 }
 
+/** A change of frequency resets the settings counted in periods to that frequency's defaults,
+ * and keeps the serial correlation lags within its limit. */
+export function optionsForFrequency(options: ModelOptions, frequency: Frequency): ModelOptions {
+  return {
+    ...options,
+    p: DEFAULT_P[frequency],
+    h_max: DEFAULT_H_MAX[frequency],
+    peak: DEFAULT_PEAK[frequency],
+    scc_lags: Math.min(options.scc_lags, SCC_LAGS_LIMIT[frequency]),
+  };
+}
+
 /** Defaults of the MATLAB code (blp_defaults.m; see server/blp_api/options.py). */
 export function defaultOptions(frequency: Frequency): ModelOptions {
   return {
@@ -70,32 +82,32 @@ export interface Availability {
   priorOnly: string | null;
 }
 
-const NOT_FOR_REGIMES = 'Not available for the state-dependent model.';
+const NOT_FOR_STATE_DEPENDENT = 'Not available for the state-dependent model.';
 
 /** Which options are available, with the reason when they are not. Mirrors
  * the server's gating rules so the UI never sends an invalid combination.
- * `regimes`: a transition variable is chosen (the state-dependent model). */
-export function availability(opts: ModelOptions, regimes = false): Availability {
+ * `stateDependent`: a transition variable is chosen. */
+export function availability(opts: ModelOptions, stateDependent = false): Availability {
   const noProxy = opts.proxied ? null : 'Needs a proxied response variable (Data step).';
-  const regimesOnly = regimes ? NOT_FOR_REGIMES : null;
+  const notForStateDependent = stateDependent ? NOT_FOR_STATE_DEPENDENT : null;
   return {
     identification: {
       raw: null,
       normalize: noProxy,
-      iv: noProxy ?? regimesOnly ?? (opts.piger_stockwell ? 'Not available with the Piger-Stockwell specification.' : null),
+      iv: noProxy ?? notForStateDependent ?? (opts.piger_stockwell ? 'Not available with the Piger-Stockwell specification.' : null),
     },
     impactPrior: noProxy,
-    signAsymmetry: regimesOnly,
-    uninformative: regimesOnly,
-    priorOnly: regimesOnly,
+    signAsymmetry: notForStateDependent,
+    uninformative: notForStateDependent,
+    priorOnly: notForStateDependent,
   };
 }
 
 /** Bring options back into a valid state after a change elsewhere
  * (e.g. removing the proxied variable or switching on Piger-Stockwell). */
-export function applyGating(opts: ModelOptions, regimes = false): ModelOptions {
+export function applyGating(opts: ModelOptions, stateDependent = false): ModelOptions {
   const next = { ...opts };
-  const avail = availability(next, regimes);
+  const avail = availability(next, stateDependent);
   if (avail.identification[next.identification]) next.identification = 'raw';
   if (avail.impactPrior) next.impact_prior = false;
   if (avail.signAsymmetry) next.sign_asymmetry = false;

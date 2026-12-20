@@ -16,7 +16,7 @@ import { FadeIn } from './components/Motion';
 import OutlierDates from './components/OutlierDates';
 import RegimesPanel from './components/RegimesPanel';
 import ResultsStep from './components/ResultsStep';
-import { applyGating, defaultOptions, DEFAULT_H_MAX, DEFAULT_P, DEFAULT_PEAK, SCC_LAGS_LIMIT } from './model/options';
+import { applyGating, defaultOptions, optionsForFrequency } from './model/options';
 import { buildRunPayload } from './model/payload';
 import type { ModelOptions } from './types';
 
@@ -27,33 +27,49 @@ const STEPS = [
   { label: 'Results', caption: 'Impulse responses' },
 ];
 
-const initialData: DataState = {
-  frequency: 'q', table: null, specs: [], proxiedKey: null, dataset: null, sampleStart: '', sampleEnd: '', sampleChosen: false, outliers: [],
+/** Positions of the steps in STEPS */
+const STEP = { data: 0, specification: 1, priors: 2, results: 3 } as const;
+const STATE_DEPENDENT_SPECIFICATION_CAPTION = 'Lags, horizon, threshold';
+
+const INITIAL_DATA: DataState = {
+  frequency: 'q',
+  table: null,
+  specs: [],
+  proxiedKey: null,
+  dataset: null,
+  sampleStart: '',
+  sampleEnd: '',
+  sampleChosen: false,
+  outliers: [],
 };
 
+const mergePatch = (state: DataState, patch: Partial<DataState>): DataState => ({ ...state, ...patch });
+
 export default function App() {
-  const [step, setStep] = useState(0);
-  const [data, setData] = useReducer((s: DataState, patch: Partial<DataState>) => ({ ...s, ...patch }), initialData);
+  const [step, setStep] = useState<number>(STEP.data);
+  const [data, setData] = useReducer(mergePatch, INITIAL_DATA);
   const [options, setOptions] = useState<ModelOptions>(defaultOptions('q'));
   const [runId, setRunId] = useState(0);
 
   const setDataPatch = (patch: Partial<DataState>) => {
-    if (patch.frequency && patch.frequency !== data.frequency) {
-      const f = patch.frequency;
-      setOptions((o) => ({ ...o, p: DEFAULT_P[f], h_max: DEFAULT_H_MAX[f], peak: DEFAULT_PEAK[f],
-                           scc_lags: Math.min(o.scc_lags, SCC_LAGS_LIMIT[f]) }));
+    const newFrequency = patch.frequency;
+    if (newFrequency && newFrequency !== data.frequency) {
+      setOptions((current) => optionsForFrequency(current, newFrequency));
     }
     setData(patch);
   };
 
   // `options` holds the choices as made; the gating rules (proxied variable
   // chosen on the Data step, peak within the horizon, ...) apply on use.
-  const changeOptions = (patch: Partial<ModelOptions>) => setOptions((o) => ({ ...o, ...patch }));
+  const changeOptions = (patch: Partial<ModelOptions>) => setOptions((current) => ({ ...current, ...patch }));
+  const changeRegimeOptions = (patch: Partial<ModelOptions['regimes']>) => (
+    changeOptions({ regimes: { ...options.regimes, ...patch } }));
   // A transition variable switches to the state-dependent model
-  const transitionSpec = data.specs.find((s) => s.role === 'transition') ?? null;
-  const regimes = !!transitionSpec;
+  const transitionSpec = data.specs.find((spec) => spec.role === 'transition') ?? null;
+  const stateDependent = !!transitionSpec;
   const effectiveOptions = useMemo(
-    () => applyGating({ ...options, proxied: !!data.proxiedKey }, regimes), [options, data.proxiedKey, regimes]);
+    () => applyGating({ ...options, proxied: !!data.proxiedKey }, stateDependent),
+    [options, data.proxiedKey, stateDependent]);
 
   const dataReady = !!data.dataset && roleProblems(data.specs, data.proxiedKey).length === 0;
   // The request, or why it can't be built yet (an outlier date or threshold setting
@@ -63,8 +79,8 @@ export default function App() {
     try {
       return { payload: buildRunPayload(data.dataset, data.specs, data.proxiedKey, data.sampleStart, data.sampleEnd,
                                         effectiveOptions, data.outliers), payloadError: null };
-    } catch (e) {
-      return { payload: null, payloadError: (e as Error).message };
+    } catch (error) {
+      return { payload: null, payloadError: (error as Error).message };
     }
   }, [dataReady, data, effectiveOptions]);
 
@@ -72,8 +88,9 @@ export default function App() {
     const all = data.dataset?.periods ?? [];
     return all.slice(Math.max(0, all.indexOf(data.sampleStart)), all.indexOf(data.sampleEnd) + 1 || undefined);
   }, [data.dataset, data.sampleStart, data.sampleEnd]);
-  const responses = useMemo(() => data.specs.filter((s) => s.role === 'response').map(({ key, name }) => ({ key, name })),
-                            [data.specs]);
+  const responses = useMemo(
+    () => data.specs.filter((spec) => spec.role === 'response').map(({ key, name }) => ({ key, name })),
+    [data.specs]);
   // The transition variable over the chosen sample (the threshold checks use it)
   const transition = useMemo(() => {
     const s = transitionSpec && data.dataset?.series.find((x) => x.id === transitionSpec.key);
@@ -83,9 +100,14 @@ export default function App() {
     return { name: s.name, values: s.values.slice(i0, i1 >= 0 ? i1 + 1 : undefined) };
   }, [transitionSpec, data.dataset, data.sampleStart, data.sampleEnd]);
 
-  const canOpen = (i: number) => i === 0 || (i < 3 ? dataReady : !!payload);
+  /** The Data step is always open; the next two need usable data, and the results a request that can be built. */
+  const canOpen = (target: number) => {
+    if (target === STEP.data) return true;
+    return target === STEP.results ? !!payload : dataReady;
+  };
+  const startRun = () => setRunId((current) => current + 1);
 
-  const width = step === 3 ? 'xl' : 'lg';
+  const width = step === STEP.results ? 'xl' : 'lg';
 
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
@@ -123,12 +145,13 @@ export default function App() {
       <Container maxWidth={width} sx={{ flexGrow: 1 }}>
         <Paper variant="outlined" sx={{ px: { xs: 1, sm: 3 }, py: 3, mb: 4 }}>
           <Stepper nonLinear activeStep={step} alternativeLabel>
-            {STEPS.map(({ label, caption }, i) => (
-              <Step key={label} completed={i < step && canOpen(i + 1)}>
-                <StepButton disabled={!canOpen(i)} onClick={() => setStep(i)}
+            {STEPS.map(({ label, caption }, index) => (
+              <Step key={label} completed={index < step && canOpen(index + 1)}>
+                <StepButton disabled={!canOpen(index)} onClick={() => setStep(index)}
                             optional={<Typography variant="caption" color="text.secondary"
                                                   sx={{ display: { xs: 'none', sm: 'block' } }}>
-                                        {regimes && i === 1 ? 'Lags, horizon, threshold' : caption}
+                                        {stateDependent && index === STEP.specification
+                                          ? STATE_DEPENDENT_SPECIFICATION_CAPTION : caption}
                                       </Typography>}>
                   {label}
                 </StepButton>
@@ -138,35 +161,36 @@ export default function App() {
         </Paper>
 
         <FadeIn id={step}>
-          {step === 0 && <DataStep state={data} setState={setDataPatch}
-                                   setOptions={changeOptions} />}
-          {step === 1 && (
+          {step === STEP.data && <DataStep state={data} setState={setDataPatch} setOptions={changeOptions} />}
+          {step === STEP.specification && (
             <Stack spacing={3}>
               <SpecificationStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions}
-                                 regimes={regimes} />
+                                 stateDependent={stateDependent} />
               {transition && (
                 <RegimesPanel value={effectiveOptions.regimes} transition={transition} frequency={data.frequency}
-                              onChange={(patch) => changeOptions({ regimes: { ...options.regimes, ...patch } })} />
+                              onChange={changeRegimeOptions} />
               )}
               <OutlierDates outliers={data.outliers} onChange={(next) => setData({ outliers: next })}
                             periods={samplePeriods} responses={responses} options={effectiveOptions} />
             </Stack>
           )}
-          {step === 2 && <PriorsStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions}
-                                     regimes={regimes} />}
-          {step === 3 && payload && <ResultsStep key={runId} payload={payload} />}
+          {step === STEP.priors && (
+            <PriorsStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions}
+                        stateDependent={stateDependent} />
+          )}
+          {step === STEP.results && payload && <ResultsStep key={runId} payload={payload} />}
         </FadeIn>
 
         <Stack direction="row" spacing={2} sx={{ mt: 4, pt: 3, borderTop: 1, borderColor: 'divider',
                                                   justifyContent: 'space-between' }}>
-          <Box>{step > 0 && <Button variant="outlined" onClick={() => setStep(step - 1)}>Back</Button>}</Box>
+          <Box>{step > STEP.data && <Button variant="outlined" onClick={() => setStep(step - 1)}>Back</Button>}</Box>
           <Box>
-            {step < 2 && (
+            {step < STEP.priors && (
               <Button variant="contained" size="large" disabled={!canOpen(step + 1)} onClick={() => setStep(step + 1)}>
                 Next: {STEPS[step + 1].label}
               </Button>
             )}
-            {step === 2 && (
+            {step === STEP.priors && (
               <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
                 {payloadError && (
                   <Typography variant="body2" color="error" sx={{ maxWidth: 520, textAlign: 'right' }}>
@@ -174,12 +198,12 @@ export default function App() {
                   </Typography>
                 )}
                 <Button variant="contained" size="large" disabled={!payload} sx={{ flexShrink: 0 }}
-                        onClick={() => { setRunId((r) => r + 1); setStep(3); }}>
+                        onClick={() => { startRun(); setStep(STEP.results); }}>
                   Estimate
                 </Button>
               </Stack>
             )}
-            {step === 3 && <Button variant="outlined" onClick={() => setRunId((r) => r + 1)}>Run again</Button>}
+            {step === STEP.results && <Button variant="outlined" onClick={startRun}>Run again</Button>}
           </Box>
         </Stack>
       </Container>
