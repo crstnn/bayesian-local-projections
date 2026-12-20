@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0 (2026-12-20)
+
+### Bug fixes
+
+- **matlab:** stop with a clear message when the threshold search range collapses (224be46)
+
+### Build
+
+- **codegen:** regenerate C and fixtures (abd726e)
+
 ## 0.10.4 (2026-12-20)
 
 ### Bug fixes
