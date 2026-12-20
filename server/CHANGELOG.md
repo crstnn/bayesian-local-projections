@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.1 (2026-12-20)
+
+### Refactoring
+
+- **ui:** clearer names and smaller parts in the results pages (34febe3)
+
 ## 0.10.0 (2026-12-20)
 
 ### Features
