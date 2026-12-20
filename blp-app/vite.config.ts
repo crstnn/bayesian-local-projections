@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
-import packageJson from './package.json';
+import packageJson from './package.json' with { type: 'json' };
 
 /** Google's standard Analytics snippet (gtag.js) at the top of <head>, when a
  * measurement ID is set (production only: .env.production). */
