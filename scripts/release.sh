@@ -10,6 +10,11 @@
 # belong to the API: a model change regenerates server/blp_c, which ships in
 # the API image. docs/test/ci/chore commits never release anything, even when
 # they touch a component's paths.
+#
+# A footer "Release-As: <component> <version>" in any commit since the
+# component's last tag (whatever paths it touches) releases that component as
+# exactly that version, e.g. "Release-As: api 1.0.0". It must be higher than
+# the last version.
 set -euo pipefail
 
 DRY_RUN=false
@@ -63,6 +68,17 @@ bump_level() {
   echo "${names[$level]}"
 }
 
+# The version a "Release-As: <name> <version>" footer asks for since <tag>
+# (the newest such footer), or nothing.
+release_as() {  # <name> <tag>
+  git log --format='%B' "$2..HEAD" \
+    | sed -n -E "s/^Release-As: $1 ([0-9]+\.[0-9]+\.[0-9]+)[[:space:]]*$/\1/p" | head -n1
+}
+
+is_higher() {  # <version> <than version>
+  [[ "$1" != "$2" && "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n1)" == "$1" ]]
+}
+
 next_version() {  # <version> <major|minor|patch>
   local major minor patch
   IFS=. read -r major minor patch <<< "$1"
@@ -96,14 +112,25 @@ for entry in "${COMPONENTS[@]}"; do
     version="$current"  # first release: ship the version already in the file
     echo "$name: first release, $version"
   else
-    git log --format='%B%x00' "$last_tag..HEAD" -- "${pathspec[@]}" > "$work/commits"
-    level="$(bump_level < "$work/commits")"
-    if [[ "$level" == none ]]; then
-      echo "$name: nothing to release since $last_tag"
-      continue
+    last_version="${last_tag#"$name"-v}"
+    requested="$(release_as "$name" "$last_tag")"
+    if [[ -n "$requested" ]]; then
+      if ! is_higher "$requested" "$last_version"; then
+        echo "::error::Release-As: $name $requested is not higher than $last_version." >&2
+        exit 1
+      fi
+      version="$requested"
+      echo "$name: Release-As, $last_version -> $version"
+    else
+      git log --format='%B%x00' "$last_tag..HEAD" -- "${pathspec[@]}" > "$work/commits"
+      level="$(bump_level < "$work/commits")"
+      if [[ "$level" == none ]]; then
+        echo "$name: nothing to release since $last_tag"
+        continue
+      fi
+      version="$(next_version "$last_version" "$level")"
+      echo "$name: $level bump, $last_version -> $version"
     fi
-    version="$(next_version "${last_tag#"$name"-v}" "$level")"
-    echo "$name: $level bump, ${last_tag#"$name"-v} -> $version"
   fi
 
   tag="$name-v$version"
