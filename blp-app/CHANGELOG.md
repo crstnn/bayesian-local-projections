@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.28.7 (2026-12-20)
+
+### Bug fixes
+
+- **ui:** offer to try again only after an error or a cancel, not during or after a run (710ecc9)
+
 ## 0.28.6 (2026-12-20)
 
 ### Bug fixes
