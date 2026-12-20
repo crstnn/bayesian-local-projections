@@ -401,6 +401,10 @@ class Scheduler:
         queue event to send first (None when the job starts at once), and the
         refused wait in seconds."""
         job = self._jobs.get(key)
+        if job is not None and job.cancel.is_set():
+            # Being stopped because everyone left: a new request (such as the same browser
+            # resubmitting after a dropped connection) gets a fresh run, not the stopped one
+            job = None
         shared = job is not None and _has_other_client(job, run_id)
         if job is None:
             wait = self._estimated_wait(len(self._queue))
@@ -446,7 +450,8 @@ class Scheduler:
         with self._cond:
             job.state = "done"
             self._running.discard(job)
-            self._jobs.pop(job.key, None)
+            if self._jobs.get(job.key) is job:  # a fresh run of the same request may have replaced it
+                self._jobs.pop(job.key)
             for subscriber in job.subscribers:
                 subscriber.put(event)
                 subscriber.put(None)

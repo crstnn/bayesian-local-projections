@@ -369,3 +369,28 @@ def test_a_finished_result_reaches_the_browser_through_the_asgi_adapter(monkeypa
     text = b"".join(m.get("body", b"") for m in sent[1:]).decode()
     assert json.loads(text)["cached"] is True
     assert sent[-1] == {"type": "http.response.body", "body": b"", "more_body": False}
+
+
+def test_a_resubmit_just_after_a_disconnect_gets_a_fresh_run():
+    """The browser drops the stream and resubmits at once, while the abandoned run
+    is still being stopped: the resubmit must not get that run's 'cancelled'."""
+    let_first_run_stop = threading.Event()
+    calls = []
+
+    def run(inputs, progress, cancel, max_seconds):
+        calls.append(cancel)
+        progress(1, 2)
+        if len(calls) == 1:  # the abandoned run: it takes a while to stop
+            while not cancel.is_set():
+                time.sleep(0.01)
+            let_first_run_stop.wait(5)
+            raise runner.RunFailure("cancelled", "cancelled")
+        return np.zeros(1), np.zeros(1)
+
+    s = scheduler(run, slots=2)
+    Client(s, inputs(4), stop_after="progress", client="run-1").final()
+    wait_until(lambda: calls and calls[0].is_set())
+    resubmit = Client(s, inputs(4), client="run-1")
+    wait_until(lambda: len(calls) == 2)
+    let_first_run_stop.set()
+    assert resubmit.final()["type"] == "result", resubmit.types()
