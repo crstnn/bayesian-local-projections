@@ -9,7 +9,7 @@ import {
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { useMemo, useReducer, useState } from 'react';
-import DataStep, { roleProblems, type DataState } from './components/DataStep';
+import DataStep, { type DataState } from './components/DataStep';
 import { PriorsStep, SpecificationStep } from './components/OptionControls';
 import Logo from './components/Logo';
 import { FadeIn } from './components/Motion';
@@ -19,6 +19,7 @@ import ResultsStep from './components/ResultsStep';
 import { applyGating, defaultOptions, optionsForFrequency } from './model/options';
 import { buildRunPayload } from './model/payload';
 import { sampleRange, sliceSample } from './model/periods';
+import { roleProblems } from './model/sources';
 import type { ModelOptions } from './types';
 
 const STEPS = [

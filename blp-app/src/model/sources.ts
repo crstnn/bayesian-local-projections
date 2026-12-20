@@ -87,3 +87,83 @@ export function renameColumn(table: Table, specs: SeriesSpec[], from: string, to
     specs: specs.map((s) => (s.source === 'upload' && s.column === from ? { ...s, column: name, name } : s)),
   };
 }
+
+/** What the Data step says when the series' roles are not yet usable (none: an empty list). */
+export function roleProblems(specs: SeriesSpec[], proxiedKey: string | null): string[] {
+  const countWithRole = (role: Role) => specs.filter((spec) => spec.role === role).length;
+  const responseCount = countWithRole('response');
+  const transitionCount = countWithRole('transition');
+  const proxiedIsAResponse = specs.some((spec) => spec.key === proxiedKey && spec.role === 'response');
+  const names = specs.map((spec) => spec.name.trim());
+
+  const problems: string[] = [];
+  if (countWithRole('shock') !== 1) problems.push('Mark exactly one series as the shock / proxy.');
+  if (responseCount < 1 || responseCount > MAX_RESPONSES) {
+    problems.push(`Choose between 1 and ${MAX_RESPONSES} response variables.`);
+  }
+  if (countWithRole('control') > MAX_CONTROLS) {
+    problems.push(`Choose at most ${MAX_CONTROLS} block exogenous controls.`);
+  }
+  if (transitionCount > 1) {
+    problems.push('Mark at most one series as the transition variable; leave other candidates as Not used.');
+  }
+  if (proxiedKey && !proxiedIsAResponse) problems.push('The proxied variable must be one of the responses.');
+  if (transitionCount === 1 && !proxiedKey) {
+    problems.push('The state-dependent model needs a proxied response variable: choose Proxied on one of the responses.');
+  }
+  if (names.some((name) => !name)) problems.push('Give every series a name.');
+  if (new Set(names).size !== names.length) problems.push('Series names must be distinct.');
+  if (specs.some((spec) => spec.source === 'fred' && !spec.fredId.trim())) {
+    problems.push('Enter a FRED ID for every FRED series.');
+  }
+  if (specs.some((spec) => spec.source === 'upload' && !spec.column)) {
+    problems.push('Choose a data column for every uploaded series.');
+  }
+  return problems;
+}
+
+/** Why a name can't be used (or null): every column and series has its own name.
+ * `exceptKey` is the series being renamed, which may keep its name. */
+export function nameProblem(name: string, table: Table | null, specs: SeriesSpec[],
+                            exceptKey: string | null): string | null {
+  const trimmed = name.trim();
+  if (!trimmed) return 'A series needs a name.';
+  const isColumnName = (table ? table.names : []).includes(trimmed);
+  const isOtherSeriesName = specs.some((spec) => spec.key !== exceptKey && spec.name.trim() === trimmed);
+  return isColumnName || isOtherSeriesName ? `There is already a series called '${trimmed}'.` : null;
+}
+
+/** '1 shock · 4 responses · 3 controls · transition variable', or what is needed when there are no series. */
+export function roleSummary(specs: SeriesSpec[]): string {
+  if (!specs.length) return `1 shock, 1 to ${MAX_RESPONSES} responses, up to ${MAX_CONTROLS} controls.`;
+  const countWithRole = (role: Role) => specs.filter((spec) => spec.role === role).length;
+  const counted = (role: Role) => {
+    const count = countWithRole(role);
+    return `${count} ${role}${count === 1 ? '' : 's'}`;
+  };
+  const parts = [counted('shock'), counted('response'), counted('control')];
+  if (countWithRole('transition')) parts.push('transition variable');
+  return parts.join(' · ');
+}
+
+/** Remove a pasted column and the series that used it; the other columns keep
+ * their roles. The table is null once its last column is gone. */
+export function removeColumn(table: Table, specs: SeriesSpec[], column: string):
+  { table: Table | null; specs: SeriesSpec[] } {
+  const remainingNames = table.names.filter((name) => name !== column);
+  const remainingColumns = Object.fromEntries(remainingNames.map((name) => [name, table.columns[name]]));
+  return {
+    table: remainingNames.length ? { ...table, names: remainingNames, columns: remainingColumns } : null,
+    specs: specs.filter((spec) => !(spec.source === 'upload' && spec.column === column)),
+  };
+}
+
+/** A new, empty column at the right, named 'New series' (or 'New series 2', ...).
+ * Without a table yet, the new one takes `datesWithoutTable` (the FRED series' dates). */
+export function addEmptyColumn(table: Table | null, datesWithoutTable: string[], specs: SeriesSpec[]): Table {
+  const base: Table = table ?? { dateColumn: 'date', dates: datesWithoutTable, names: [], columns: {} };
+  let name = 'New series';
+  for (let suffix = 2; nameProblem(name, base, specs, null); suffix += 1) name = `New series ${suffix}`;
+  const emptyValues = base.dates.map(() => null);
+  return { ...base, names: [...base.names, name], columns: { ...base.columns, [name]: emptyValues } };
+}

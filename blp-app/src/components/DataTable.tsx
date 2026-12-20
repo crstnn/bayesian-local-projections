@@ -6,6 +6,8 @@ import { buildTableModel, ROLE_LABEL, tableCsv, type TableRow } from '../model/d
 import { downloadText } from '../model/exports';
 import type { Dataset } from '../types';
 
+const ROWS_PER_PAGE = 100;  // the MIT data grid's maximum
+
 const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 6 });
 
 /** Read-only spreadsheet view of the aligned dataset: every series after FRED
@@ -60,8 +62,8 @@ export default function DataTable({ dataset, start, end }: { dataset: Dataset; s
           columnHeaderHeight={56}
           disableRowSelectionOnClick
           disableColumnMenu
-          initialState={{ pagination: { paginationModel: { pageSize: 100 } } }}
-          pageSizeOptions={[100]}
+          initialState={{ pagination: { paginationModel: { pageSize: ROWS_PER_PAGE } } }}
+          pageSizeOptions={[ROWS_PER_PAGE]}
           getRowClassName={(p) => (p.row.inSample ? '' : 'out-of-sample')}
           sx={{ '& .out-of-sample': { opacity: 0.45 }, '& .MuiDataGrid-columnHeaderTitleContainerContent': { width: '100%' } }}
         />
