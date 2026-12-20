@@ -2,10 +2,10 @@ import {
   Alert, Box, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, MenuItem, Paper, Radio, RadioGroup,
   Stack, TextField, Typography,
 } from '@mui/material';
-import { GAMMA_CHOICES, THRESHOLD_PCT_RANGE } from '../model/options';
+import { ordinalToOneDecimal } from '../model/format';
+import { DEFAULT_GAMMA, GAMMA_CHOICES, THRESHOLD_PCT_RANGE } from '../model/options';
 import { matlabPrctile, percentileOf, thresholdProblems } from '../model/regimes';
 import type { Frequency, Placement, RegimeOptions } from '../types';
-import { ordinal } from './charts';
 import { useNumberText } from './useNumberText';
 
 /** Settings of the state-dependent model (shown on the Specification step when
@@ -85,7 +85,7 @@ export default function RegimesPanel({ value, transition, frequency, onChange }:
                    onChange={(e) => onChange({ gamma: Number(e.target.value) })}
                    helperText="How sharply the weight moves from one regime to the other as the transition variable
                                crosses the threshold: higher is sharper. The paper uses 3 (2.5 and 3.5 as robustness checks).">
-          {GAMMA_CHOICES.map((g) => <MenuItem key={g} value={g}>{g.toFixed(1)}{g === 3 ? ' (paper)' : ''}</MenuItem>)}
+          {GAMMA_CHOICES.map((g) => <MenuItem key={g} value={g}>{g.toFixed(1)}{g === DEFAULT_GAMMA ? ' (paper)' : ''}</MenuItem>)}
         </TextField>
 
         {problems.map((p) => <Alert key={p} severity="error">{p}</Alert>)}
@@ -118,7 +118,7 @@ function PlacementField({ label, defaultText, values, placement, value, onChange
   const { parsed, valid } = field;
   const at = placement === 'value' && valid ? percentileOf(values, parsed) : null;
   const hint = placement === 'percentile'
-    ? (valid ? `The ${ordinalTenth(parsed)} percentile` : `A percentile from ${lo} to ${hi}`)
+    ? (valid ? `The ${ordinalToOneDecimal(parsed)} percentile` : `A percentile from ${lo} to ${hi}`)
     : placement === 'value'
       ? (valid ? `At the ${at!.toFixed(1)}th percentile of the sample` : 'A number')
       : '';
@@ -148,6 +148,3 @@ function PlacementField({ label, defaultText, values, placement, value, onChange
     </Box>
   );
 }
-
-/** 12 -> '12th', 12.5 -> '12.5th' */
-const ordinalTenth = (p: number) => ordinal(Math.round(p * 10) / 10);

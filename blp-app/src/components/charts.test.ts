@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { bandOutline, bandTraces, ordinal, PLOT_CONFIG } from './charts';
+import { ordinal } from '../model/format';
+import { bandOutline, bandTraces, PLOT_CONFIG } from './charts';
 
 describe('chart toolbar', () => {
   it("has no button that uploads a chart's data to Plotly Cloud", () => {

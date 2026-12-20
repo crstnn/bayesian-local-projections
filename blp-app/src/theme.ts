@@ -1,4 +1,4 @@
-import { createTheme } from '@mui/material/styles';
+import { createTheme, useColorScheme } from '@mui/material/styles';
 
 export const theme = createTheme({
   cssVariables: { colorSchemeSelector: 'class' },
@@ -91,7 +91,18 @@ export function chartTokens(mode: 'light' | 'dark'): ChartTokens {
         grid: '#e1e0d9', baseline: '#c3c2b7', zero: '#75746f', surface: '#fcfcfb' };
 }
 
+/** The chart colours for the colour mode in use (light, dark, or the system's). */
+export function useChartTokens(): ChartTokens {
+  const { mode, systemMode } = useColorScheme();
+  const resolvedMode = mode === 'system' ? systemMode : mode;
+  return chartTokens(resolvedMode === 'dark' ? 'dark' : 'light');
+}
+
+/** '#2a78d6' with alpha 0.18 → 'rgba(42, 120, 214, 0.18)'. */
 export function withAlpha(hex: string, alpha: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+  const rgb = parseInt(hex.slice(1), 16);
+  const red = (rgb >> 16) & 255;
+  const green = (rgb >> 8) & 255;
+  const blue = rgb & 255;
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
 }

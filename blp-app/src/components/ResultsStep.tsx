@@ -1,20 +1,12 @@
-import DownloadIcon from '@mui/icons-material/Download';
-import {
-  Alert, Box, Button, Chip, FormControlLabel, LinearProgress, Paper, Stack, Switch, Typography, useColorScheme,
-} from '@mui/material';
+import { Alert, Button, LinearProgress, Paper, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { runParams, track } from '../analytics';
 import { runEstimation, type RunPayload } from '../api';
-import { downloadText, irfRows, serialCorrelationRows, toCsv } from '../model/exports';
-import { chartTokens } from '../theme';
-import type { BlpResult, RegimesResult } from '../types';
-import RegimesResults from './RegimesResults';
-import SerialCorrelation from './SerialCorrelation';
-import { bandTraces, PLOT_CONFIG, panelLayout, type BandSeries } from './charts';
-import ChartGrid from './ChartGrid';
-import { DrawsInfo } from './OptionControls';
+import { ordinal } from '../model/format';
+import type { BlpResult, RegimesResult, RunEvent } from '../types';
+import LinearResults from './LinearResults';
 import { FadeIn } from './Motion';
-import Plot from './Plot';
+import RegimesResults from './RegimesResults';
 
 interface Running {
   kind: 'running';
@@ -38,43 +30,71 @@ type Status =
  * is not reported as someone else's. */
 const TAB_ID = crypto.randomUUID();
 
+/** What a server event changes in the progress display (null: nothing). */
+function progressPatch(event: RunEvent): Partial<Running> | null {
+  switch (event.type) {
+    case 'progress':
+      return { fraction: event.fraction, draw: event.draw, total: event.total, queued: false, retry: undefined };
+    case 'queued':
+      return { queued: true, position: event.position, waitSeconds: event.wait_seconds, retry: undefined };
+    case 'started':
+      return { queued: false, shared: event.shared, retry: undefined };
+    case 'retrying':
+      return { retry: { attempt: event.attempt, of: event.of, inSeconds: event.in_seconds } };
+    default:
+      return null;
+  }
+}
+
+const SHARED_RUN_NOTE = 'Someone else is running the same estimation, so you are sharing their run.';
+const LINEAR_RUN_NOTE = 'Typical runs take from under a minute to a few minutes depending on the horizon and number '
+  + 'of variables.';
+const REGIMES_RUN_NOTE = 'The state-dependent model takes longer than the linear one: a few minutes with an estimated '
+  + 'threshold, less with an imposed one. A run that cannot finish in time stops early and says so.';
+
+function runNote(shared: boolean | undefined, model: RunPayload['options']['model']): string {
+  if (shared) return SHARED_RUN_NOTE;
+  return model === 'regimes' ? REGIMES_RUN_NOTE : LINEAR_RUN_NOTE;
+}
+
+const INITIAL_STATUS: Status = { kind: 'running', fraction: 0, draw: 0, total: 0, queued: false };
+
 /** Runs one estimation on mount; the parent remounts it (via `key`) to run again. */
 export default function ResultsStep({ payload }: { payload: RunPayload }) {
-  const [status, setStatus] = useState<Status>({ kind: 'running', fraction: 0, draw: 0, total: 0, queued: false });
-  const update = (patch: Partial<Running>) => setStatus((s) => (s.kind === 'running' ? { ...s, ...patch } : s));
-  const ctrl = useRef<AbortController | null>(null);
+  const [status, setStatus] = useState<Status>(INITIAL_STATUS);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    const c = new AbortController();
-    ctrl.current = c;
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
+    const showProgress = (event: RunEvent) => {
+      const patch = progressPatch(event);
+      if (patch) setStatus((current) => (current.kind === 'running' ? { ...current, ...patch } : current));
+    };
     track('run_estimation', runParams(payload));
-    runEstimation(payload, (e) => {
-      if (e.type === 'progress') update({ fraction: e.fraction, draw: e.draw, total: e.total, queued: false, retry: undefined });
-      if (e.type === 'queued') update({ queued: true, position: e.position, waitSeconds: e.wait_seconds, retry: undefined });
-      if (e.type === 'started') update({ queued: false, shared: e.shared, retry: undefined });
-      if (e.type === 'retrying') update({ retry: { attempt: e.attempt, of: e.of, inSeconds: e.in_seconds } });
-    }, c.signal, undefined, TAB_ID)
+    runEstimation(payload, showProgress, abortController.signal, undefined, TAB_ID)
       .then((result) => setStatus({ kind: 'done', result }))
-      .catch((err: Error) => { if (!c.signal.aborted) setStatus({ kind: 'error', message: err.message }); });
-    return () => c.abort();
+      .catch((error: Error) => {
+        if (!abortController.signal.aborted) setStatus({ kind: 'error', message: error.message });
+      });
+    return () => abortController.abort();
   }, [payload]);
 
+  const cancel = () => {
+    abortControllerRef.current?.abort();
+    setStatus({ kind: 'error', message: 'Estimation cancelled.' });
+  };
+
   if (status.kind === 'running') {
+    const drawsKnown = status.total > 0 && !status.queued;
     return (
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
         <Typography sx={{ mb: 1.5 }}>{runningTitle(status)}</Typography>
-        <LinearProgress variant={status.total && !status.queued ? 'determinate' : 'indeterminate'}
-                        value={status.fraction * 100} />
+        <LinearProgress variant={drawsKnown ? 'determinate' : 'indeterminate'} value={status.fraction * 100} />
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
-          {status.shared
-            ? 'Someone else is running the same estimation, so you are sharing their run.'
-            : payload.options.model === 'regimes'
-              ? 'The state-dependent model takes longer than the linear one: a few minutes with an estimated threshold, less with an imposed one. A run that cannot finish in time stops early and says so.'
-              : 'Typical runs take from under a minute to a few minutes depending on the horizon and number of variables.'}
+          {runNote(status.shared, payload.options.model)}
         </Typography>
-        <Button sx={{ mt: 2 }} onClick={() => { ctrl.current?.abort(); setStatus({ kind: 'error', message: 'Estimation cancelled.' }); }}>
-          Cancel
-        </Button>
+        <Button sx={{ mt: 2 }} onClick={cancel}>Cancel</Button>
       </Paper>
     );
   }
@@ -82,130 +102,26 @@ export default function ResultsStep({ payload }: { payload: RunPayload }) {
   const { result } = status;
   return (
     <FadeIn id="results">
-      {result.model === 'regimes' ? <RegimesResults result={result} /> : <Results result={result} />}
+      {result.model === 'regimes' ? <RegimesResults result={result} /> : <LinearResults result={result} />}
     </FadeIn>
   );
 }
 
-const ORDINAL = ['', 'next', '2nd', '3rd'];
-
-function minutes(seconds: number): string {
-  const m = Math.max(1, Math.round(seconds / 60));
-  return m === 1 ? 'about a minute' : `about ${m} minutes`;
+function aboutMinutes(seconds: number): string {
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  return minutes === 1 ? 'about a minute' : `about ${minutes} minutes`;
 }
 
-function runningTitle(s: Running): string {
-  if (s.retry) {
-    return `The server is busy or could not be reached. Trying again in ${s.retry.inSeconds} s `
-      + `(attempt ${s.retry.attempt} of ${s.retry.of})…`;
+/** The line above the progress bar: retrying, the place in the queue, or the draw reached. */
+function runningTitle(status: Running): string {
+  if (status.retry) {
+    const { inSeconds, attempt, of } = status.retry;
+    return `The server is busy or could not be reached. Trying again in ${inSeconds} s (attempt ${attempt} of ${of})…`;
   }
-  if (s.queued) {
-    if (!s.position) return 'Waiting for the server…';
-    const place = s.position === 1 ? 'You are next in line' : `You are ${ORDINAL[s.position] ?? `${s.position}th`} in line`;
-    return s.waitSeconds ? `${place}: ${minutes(s.waitSeconds)} until your run starts.` : `${place}.`;
+  if (status.queued) {
+    if (!status.position) return 'Waiting for the server…';
+    const place = status.position === 1 ? 'You are next in line' : `You are ${ordinal(status.position)} in line`;
+    return status.waitSeconds ? `${place}: ${aboutMinutes(status.waitSeconds)} until your run starts.` : `${place}.`;
   }
-  return s.total ? `Gibbs sampling: draw ${s.draw} of ${s.total}` : 'Starting the estimation…';
-}
-
-function Results({ result }: { result: BlpResult }) {
-  const { mode, systemMode } = useColorScheme();
-  const t = chartTokens((mode === 'system' ? systemMode : mode) === 'dark' ? 'dark' : 'light');
-  const [showLp, setShowLp] = useState(false);
-  const [showSc, setShowSc] = useState(false);
-  const { labels, meta } = result;
-  const opts = meta.options;
-  const H = result.h_max + 1;
-  const x = Array.from({ length: H }, (_, h) => h);
-  const unit = opts.frequency === 'q' ? 'quarters' : 'months';
-  const pct = Math.round(meta.coverage * 100);
-  const bayes = opts.prior_only ? 'Prior' : 'BLP';
-  const bandWord = opts.prior_only ? 'prior interval' : 'credible interval';
-  const method = opts.identification === 'iv' ? '-IV' : '';
-
-  return (
-    <Stack spacing={3}>
-      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
-        {/* useFlexGap: spacing as a gap, so rows that wrap on a narrow screen start at the left edge too */}
-        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
-          <Chip label={`${labels.periods[0] ?? ''}–${labels.periods.at(-1) ?? ''} · ${meta.observations} obs.`} />
-          <Chip label={`${pct}% equal-tailed bands`} />
-          <Chip label={opts.prior === 'shape' ? 'Shape prior' : 'Uninformative prior'} />
-          <Chip label={{ raw: 'Raw responses', normalize: 'Unit-normalized', iv: 'LP-IV' }[opts.identification]} />
-          {opts.piger_stockwell && <Chip label="Long differences (Piger-Stockwell)" />}
-          {opts.sign_asymmetry && <Chip label="Sign asymmetry" />}
-          {opts.scc_lags > 1 && <Chip label={`${opts.scc_lags} serial correlation control lags`} />}
-          {opts.prior_only && <Chip color="warning" label="Simulated from the prior" />}
-          <Chip variant="outlined" label={<>{meta.draws.keep} draws after {meta.draws.burn_in} burn-in · {meta.seconds}s<DrawsInfo /></>} />
-        </Stack>
-        <Stack direction="row" spacing={3} useFlexGap sx={{ mt: 2, flexWrap: 'wrap', rowGap: 0.5 }}>
-          <FormControlLabel control={<Switch checked={showLp} onChange={(e) => setShowLp(e.target.checked)} />}
-                            label={`Compare with classical LP${method} (Newey-West)`} />
-          <FormControlLabel control={<Switch checked={showSc} onChange={(e) => setShowSc(e.target.checked)} />}
-                            disabled={opts.prior_only} label="Serial correlation diagnostics" />
-          <Box sx={{ flexGrow: 1 }} />
-          <Button startIcon={<DownloadIcon />} onClick={() => downloadIrfs(result)}>Impulse responses (CSV)</Button>
-          {/* No diagnostics for a simulation from the prior: there are no projection errors to examine */}
-          <Button startIcon={<DownloadIcon />} disabled={opts.prior_only}
-                  onClick={() => downloadSerialCorrelation(result)}>Diagnostics (CSV)</Button>
-        </Stack>
-      </Paper>
-
-      <ChartGrid>
-        {labels.responses.map((name, j) => {
-          const series: BandSeries[] = [];
-          for (let s = 0; s < result.l; s++) {
-            const side = result.l === 2 ? ` (${labels.sides[s]})` : '';
-            series.push({ name: `${bayes}${method}${side}`, center: result.blp.mean[j][s], lower: result.blp.lower[j][s],
-                          upper: result.blp.upper[j][s], color: t.series[result.l === 2 ? s : 0] });
-            if (showLp) {
-              series.push({ name: `LP${method}${side}`, center: result.lp.point[j][s], lower: result.lp.lower[j][s],
-                            upper: result.lp.upper[j][s], color: t.series[result.l === 2 ? s : 1], dashed: true,
-                            bandAlpha: 0.1 });
-            }
-          }
-          const legend = series.length > 1;
-          return (
-            <Paper key={name} variant="outlined" sx={{ p: 1 }}>
-              <Plot config={PLOT_CONFIG} useResizeHandler style={{ width: '100%' }} data={bandTraces(x, series, legend)}
-                    layout={panelLayout(t, { title: `${name}`, xTitle: `Horizon (${unit})`, yTitle: labels.units[j],
-                                             showLegend: legend })} />
-            </Paper>
-          );
-        })}
-      </ChartGrid>
-      <Typography variant="body2" color="text.secondary">
-        Lines: {opts.prior_only ? 'prior' : 'posterior'} mean{showLp ? ' (solid) and classical LP point estimate (dashed)' : ''}.
-        Shaded: {pct}% {bandWord}{showLp ? ' and confidence interval' : ''}. Responses to
-        {opts.identification === 'raw' ? ` a one-unit change in ${labels.shock}` : ` a shock that raises ${labels.responses[0]} by one unit on impact`}.
-      </Typography>
-
-      {result.comparison && (
-        <>
-          <Typography variant="h6">Positive minus negative shock</Typography>
-          <ChartGrid>
-            {labels.responses.map((name, j) => (
-              <Paper key={name} variant="outlined" sx={{ p: 1 }}>
-                <Plot config={PLOT_CONFIG} useResizeHandler style={{ width: '100%' }}
-                      data={bandTraces(x, [{ name: 'Difference', center: result.comparison!.mean[j],
-                                            lower: result.comparison!.lower[j], upper: result.comparison!.upper[j],
-                                            color: t.series[0] }], false)}
-                      layout={panelLayout(t, { title: name, xTitle: `Horizon (${unit})`, yTitle: labels.units[j],
-                                               showLegend: false })} />
-              </Paper>
-            ))}
-          </ChartGrid>
-        </>
-      )}
-
-      {showSc && !opts.prior_only && <SerialCorrelation result={result} x={x} unit={unit} t={t} />}
-    </Stack>
-  );
-}
-
-function downloadIrfs(r: BlpResult) {
-  downloadText('blp_impulse_responses.csv', toCsv(irfRows(r)));
-}
-
-function downloadSerialCorrelation(r: BlpResult) {
-  downloadText('blp_serial_correlation.csv', toCsv(serialCorrelationRows(r)));
+  return status.total ? `Gibbs sampling: draw ${status.draw} of ${status.total}` : 'Starting the estimation…';
 }

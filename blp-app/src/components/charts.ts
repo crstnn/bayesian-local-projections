@@ -1,107 +1,134 @@
 import type { ChartTokens } from '../theme';
 import { withAlpha } from '../theme';
 
+/** null where there is no value: lines and bands leave a gap there */
+type Values = (number | null)[];
+
 export interface BandSeries {
   name: string;
-  /** null where there is no value: the line and band leave a gap there */
-  center: (number | null)[];
-  lower: (number | null)[];
-  upper: (number | null)[];
+  center: Values;
+  lower: Values;
+  upper: Values;
   color: string;
   dashed?: boolean;
   bandAlpha?: number;
 }
 
-/** Traces for one panel: a shaded credible/confidence band plus its center
- * line for each series. Bands are drawn first so lines sit on top. */
-/** 1 → '1st', 2 → '2nd', 3 → '3rd', 11 → '11th', 22 → '22nd', 12.5 → '12.5th'. */
-export function ordinal(n: number): string {
-  if (!Number.isInteger(n)) return `${n}th`;
-  const tens = n % 100;
-  const suffix = tens >= 11 && tens <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
-  return `${n}${suffix}`;
-}
+const DEFAULT_BAND_ALPHA = 0.18;
 
 /** The outline of a band: along the upper bound and back along the lower one,
  * as one closed shape per run of points that have both bounds (a gap splits it). */
-export function bandOutline(x: number[], lower: (number | null)[], upper: (number | null)[]):
-  { x: (number | null)[]; y: (number | null)[] } {
-  const out = { x: [] as (number | null)[], y: [] as (number | null)[] };
-  let run: number[] = [];
-  const close = () => {
-    if (!run.length) return;
-    if (out.x.length) { out.x.push(null); out.y.push(null); }
-    const back = [...run].reverse();
-    out.x.push(...run.map((i) => x[i]), ...back.map((i) => x[i]));
-    out.y.push(...run.map((i) => upper[i]), ...back.map((i) => lower[i]));
-    run = [];
+export function bandOutline(x: number[], lower: Values, upper: Values): { x: Values; y: Values } {
+  const outline = { x: [] as Values, y: [] as Values };
+  let currentRun: number[] = [];  // positions of consecutive points that have both bounds
+  const closeCurrentRun = () => {
+    if (!currentRun.length) return;
+    const isFirstShape = outline.x.length === 0;
+    if (!isFirstShape) {  // Plotly starts a new shape after a null
+      outline.x.push(null);
+      outline.y.push(null);
+    }
+    const backwards = [...currentRun].reverse();
+    outline.x.push(...currentRun.map((i) => x[i]), ...backwards.map((i) => x[i]));
+    outline.y.push(...currentRun.map((i) => upper[i]), ...backwards.map((i) => lower[i]));
+    currentRun = [];
   };
   x.forEach((_, i) => {
-    if (lower[i] === null || upper[i] === null) close();
-    else run.push(i);
+    const hasBothBounds = lower[i] !== null && upper[i] !== null;
+    if (hasBothBounds) currentRun.push(i);
+    else closeCurrentRun();
   });
-  close();
-  return out;
+  closeCurrentRun();
+  return outline;
 }
 
-export function bandTraces(x: number[], series: BandSeries[], showLegend: boolean): object[] {
-  const bands = series.map((s) => ({
+/** Traces for one panel: a shaded credible/confidence band plus its center
+ * line for each series. Bands are drawn first so lines sit on top. */
+export function bandTraces(x: number[], seriesList: BandSeries[], showLegend: boolean): object[] {
+  const bands = seriesList.map((series) => ({
     type: 'scatter',
     mode: 'lines',
-    ...bandOutline(x, s.lower, s.upper),
+    ...bandOutline(x, series.lower, series.upper),
     fill: 'toself',
-    fillcolor: withAlpha(s.color, s.bandAlpha ?? 0.18),
+    fillcolor: withAlpha(series.color, series.bandAlpha ?? DEFAULT_BAND_ALPHA),
     line: { width: 0 },
     hoverinfo: 'skip',
     showlegend: false,
-    name: `${s.name} band`,
+    name: `${series.name} band`,
   }));
-  const lines = series.map((s) => ({
+  const lines = seriesList.map((series) => ({
     type: 'scatter',
     mode: 'lines',
     x,
-    y: s.center,
-    name: s.name,
-    line: { color: s.color, width: 2, dash: s.dashed ? 'dash' : 'solid' },
-    customdata: s.lower.map((lo, i) => [lo, s.upper[i]]),
-    hovertemplate: `${s.name}: %{y:.3f} [%{customdata[0]:.3f}, %{customdata[1]:.3f}]<extra></extra>`,
+    y: series.center,
+    name: series.name,
+    line: { color: series.color, width: 2, dash: series.dashed ? 'dash' : 'solid' },
+    customdata: series.lower.map((lowerValue, i) => [lowerValue, series.upper[i]]),
+    hovertemplate: `${series.name}: %{y:.3f} [%{customdata[0]:.3f}, %{customdata[1]:.3f}]<extra></extra>`,
     showlegend: showLegend,
   }));
   return [...bands, ...lines];
 }
 
-export function panelLayout(t: ChartTokens, opts: { title: string; xTitle: string; yTitle: string;
-  yRange?: [number, number]; showLegend: boolean; height?: number }): object {
+export interface PanelOptions {
+  title: string;
+  xTitle: string;
+  yTitle: string;
+  xRange?: [number, number];
+  yRange?: [number, number];
+  showLegend: boolean;
+  height?: number;
+}
+
+/** A Plotly layout; `xaxis` is typed so that callers can adjust it. */
+export interface PanelLayout {
+  xaxis: Record<string, unknown>;
+  [setting: string]: unknown;
+}
+
+const DEFAULT_PANEL_HEIGHT = 300;
+
+/** The layout every chart panel shares: title, axes and legend in the theme's colours. */
+export function panelLayout(tokens: ChartTokens, options: PanelOptions): PanelLayout {
   const axis = {
-    gridcolor: t.grid,
-    zerolinecolor: t.zero,
+    gridcolor: tokens.grid,
+    zerolinecolor: tokens.zero,
     zerolinewidth: 1.5,
-    linecolor: t.baseline,
-    tickfont: { color: t.muted, size: 11 },
+    linecolor: tokens.baseline,
+    tickfont: { color: tokens.muted, size: 11 },
     exponentformat: 'power', // 4×10⁻⁶ rather than SI prefixes like "4µ"
-    title: { font: { color: t.textSecondary, size: 12 } },
+    title: { font: { color: tokens.textSecondary, size: 12 } },
   };
+  const bottomMargin = options.showLegend ? 72 : 44;
   return {
-    title: { text: opts.title, font: { color: t.textPrimary, size: 14 }, x: 0, xanchor: 'left' },
-    height: opts.height ?? 300,
-    margin: { l: 56, r: 12, t: 40, b: opts.showLegend ? 72 : 44 },
+    title: { text: options.title, font: { color: tokens.textPrimary, size: 14 }, x: 0, xanchor: 'left' },
+    height: options.height ?? DEFAULT_PANEL_HEIGHT,
+    margin: { l: 56, r: 12, t: 40, b: bottomMargin },
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
-    font: { color: t.textSecondary, family: '"Inter Variable", Inter, system-ui, sans-serif' },
+    font: { color: tokens.textSecondary, family: '"Inter Variable", Inter, system-ui, sans-serif' },
     hovermode: 'x unified',
-    hoverlabel: { bgcolor: t.surface, bordercolor: t.baseline, font: { color: t.textPrimary } },
-    showlegend: opts.showLegend,
-    legend: { orientation: 'h', y: -0.28, x: 0, font: { color: t.textSecondary, size: 11 } },
-    xaxis: { ...axis, title: { ...axis.title, text: opts.xTitle }, zeroline: false },
-    yaxis: { ...axis, title: { ...axis.title, text: opts.yTitle }, zeroline: true,
-             ...(opts.yRange ? { range: opts.yRange } : {}) },
+    hoverlabel: { bgcolor: tokens.surface, bordercolor: tokens.baseline, font: { color: tokens.textPrimary } },
+    showlegend: options.showLegend,
+    legend: { orientation: 'h', y: -0.28, x: 0, font: { color: tokens.textSecondary, size: 11 } },
+    xaxis: {
+      ...axis,
+      title: { ...axis.title, text: options.xTitle },
+      zeroline: false,
+      ...(options.xRange ? { range: options.xRange } : {}),
+    },
+    yaxis: {
+      ...axis,
+      title: { ...axis.title, text: options.yTitle },
+      zeroline: true,
+      ...(options.yRange ? { range: options.yRange } : {}),
+    },
   };
 }
 
 /** Period labels are categories; show a handful, unrotated. */
-export function withSparseDates(layout: object, nticks = 6): object {
-  const l = layout as { xaxis: object };
-  return { ...l, xaxis: { ...l.xaxis, nticks, tickangle: 0 } };
+export function withSparseDates(layout: PanelLayout, tickCount = 6): PanelLayout {
+  return { ...layout, xaxis: { ...layout.xaxis, nticks: tickCount, tickangle: 0 } };
 }
 
 export const PLOT_CONFIG = {
