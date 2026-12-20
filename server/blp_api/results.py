@@ -115,7 +115,7 @@ def unpack(R: np.ndarray, S: np.ndarray) -> dict[str, Any]:
 
     A serial correlation that is not defined is NaN in R (with LP-IV, the
     proxied variable at horizon 0, where the first stage fixes the fit) and
-    None here, since NaN is not valid JSON."""
+    None here, since NaN is not valid JSON. Any other NaN becomes None too."""
     S = np.asarray(S, dtype=float).ravel()
     n_sides = int(S[LinearSummary.N_SIDES])
     n_responses = int(S[LinearSummary.N_RESPONSES])
@@ -126,7 +126,8 @@ def unpack(R: np.ndarray, S: np.ndarray) -> dict[str, Any]:
 
     def by_side(name: str) -> list:
         # Columns are ordered (response, side): response * n_sides + side
-        return blocks(name).T.reshape(n_responses, n_sides, n_horizons).tolist()
+        by_response_and_side = blocks(name).T.reshape(n_responses, n_sides, n_horizons)
+        return [_nan_to_none(sides) for sides in by_response_and_side]
 
     def by_response(name: str) -> list:
         return _nan_to_none(blocks(name).T)
