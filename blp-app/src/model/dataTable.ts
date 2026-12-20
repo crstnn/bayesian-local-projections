@@ -1,5 +1,6 @@
 import type { AssembledSeries, Dataset, Role, Transform } from '../types';
 import { toCsv } from './exports';
+import { sampleRange } from './periods';
 
 export interface TableColumn {
   key: string;
@@ -48,20 +49,19 @@ export function describeSource(s: AssembledSeries): string {
   return [origin, describeTransform(meta.transform)].filter(Boolean).join(' · ');
 }
 
-/** Rows are every aligned period (the server's common sample); rows outside
+/** Rows are every aligned period (the series' common sample); rows outside
  * the chosen start/end are flagged so the table can de-emphasise them. */
 export function buildTableModel(dataset: Dataset, start: string, end: string): TableModel {
   const ordered = [...dataset.series].sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
   const columns = ordered.map((s) => ({
     key: s.id, name: s.name, role: s.role, units: s.units, source: describeSource(s),
   }));
-  const i0 = dataset.periods.indexOf(start);
-  const i1 = dataset.periods.indexOf(end);
-  const rows = dataset.periods.map((period, i) => ({
-    id: i,
+  const sample = sampleRange(dataset.periods, start, end);
+  const rows = dataset.periods.map((period, rowIndex) => ({
+    id: rowIndex,
     period,
-    inSample: i0 >= 0 && i1 >= i0 && i >= i0 && i <= i1,
-    values: Object.fromEntries(ordered.map((s) => [s.id, s.values[i]])),
+    inSample: sample !== null && rowIndex >= sample.first && rowIndex <= sample.last,
+    values: Object.fromEntries(ordered.map((series) => [series.id, series.values[rowIndex]])),
   }));
   return { columns, rows };
 }
