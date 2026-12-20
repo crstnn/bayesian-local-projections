@@ -1,18 +1,20 @@
 import { Box } from '@mui/material';
 
-/** The site mark (same drawing as public/favicon.svg), in the theme's primary colour. */
+const BAND_TINT = 'color-mix(in srgb, currentColor 60%, #fff)';
+const ZERO_LINE_TINT = 'color-mix(in srgb, currentColor 30%, #fff)';
+
+/** The site mark (same drawing as public/favicon.svg and scripts/make_icons.py), in the theme's primary colour. */
 export default function Logo({ size = 48 }: { size?: number }) {
   return (
     <Box component="svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"
          sx={{ width: size, height: size, flexShrink: 0, display: 'block', color: 'primary.main' }}>
       <rect width="64" height="64" rx="14" fill="currentColor" />
-      <g transform="translate(0 4)">
-        <path d="M12 42H52" stroke="#fff" strokeOpacity=".45" strokeWidth="3" strokeLinecap="round" />
-        <path d="M12 42C17 38 19 10 27 10C36 10 41 29 52 30V46C41 44 35 24 27 24C20 24 18 42 12 42Z"
-              fill="#fff" fillOpacity=".3" />
-        <path d="M12 42C18 42 20 17 27 17C35 17 40 36 52 38" fill="none" stroke="#fff" strokeWidth="5"
-              strokeLinecap="round" strokeLinejoin="round" />
-      </g>
+      {/* Solid tints of the tile colour: see-through shapes would blend unevenly where they overlap */}
+      <path d="M13 45C19 43 20 14 29 14C39 14 43 31 51 33V45C43 44 37 26 29 26C23 26 21 45 13 45Z"
+            fill={BAND_TINT} stroke={BAND_TINT} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M13 45H51" stroke={ZERO_LINE_TINT} strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M13 45C20 45 21 20 29 20C38 20 42 37 51 39" fill="none" stroke="#fff" strokeWidth="4.5"
+            strokeLinecap="round" strokeLinejoin="round" />
     </Box>
   );
 }
