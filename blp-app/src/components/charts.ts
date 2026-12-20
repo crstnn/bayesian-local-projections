@@ -104,7 +104,8 @@ export function panelLayout(tokens: ChartTokens, options: PanelOptions): PanelLa
     title: { text: options.title, font: { color: tokens.textPrimary, size: 14 }, x: 0, xanchor: 'left' },
     height: options.height ?? DEFAULT_PANEL_HEIGHT,
     margin: { l: 56, r: 12, t: 40, b: bottomMargin },
-    paper_bgcolor: 'rgba(0,0,0,0)',
+    // Opaque so a downloaded PNG stays readable on a page of another colour.
+    paper_bgcolor: tokens.surface,
     plot_bgcolor: 'rgba(0,0,0,0)',
     font: { color: tokens.textSecondary, family: '"Inter Variable", Inter, system-ui, sans-serif' },
     hovermode: 'x unified',

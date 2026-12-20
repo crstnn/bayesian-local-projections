@@ -5,10 +5,14 @@ export type Cell = string | number;
 /** A statistic that is not defined is left empty in the file. */
 const blankIfNull = (value: number | null): Cell => value ?? '';
 
-/** RFC 4180 CSV: cells with commas, quotes or newlines are quoted. */
+/** Text a spreadsheet would read as a formula (a series named "=A1", say). */
+const LOOKS_LIKE_FORMULA = /^[=+\-@\t\r]/;
+
+/** RFC 4180 CSV: cells with commas, quotes or newlines are quoted. Text that
+ * starts like a formula gets a leading apostrophe so spreadsheets show it as text. */
 export function toCsv(rows: Cell[][]): string {
   const csvCell = (cell: Cell) => {
-    const text = String(cell);
+    const text = typeof cell === 'string' && LOOKS_LIKE_FORMULA.test(cell) ? `'${cell}` : String(cell);
     const needsQuotes = /[",\n]/.test(text);
     return needsQuotes ? `"${text.replace(/"/g, '""')}"` : text;
   };
@@ -103,7 +107,10 @@ export function regimeWeightRows(result: RegimesResult): Cell[][] {
 
 /** Save text as a file in the browser. */
 export function downloadText(filename: string, text: string, type = 'text/csv'): void {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+  // The byte order mark makes Excel read the file as UTF-8 (series names with accents or Greek letters).
+  const byteOrderMark = type === 'text/csv' ? '\uFEFF' : '';
+  const url = URL.createObjectURL(new Blob([byteOrderMark + text], { type }));
   Object.assign(document.createElement('a'), { href: url, download: filename }).click();
-  URL.revokeObjectURL(url);
+  // Some browsers start the download after click() returns.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
