@@ -20,6 +20,7 @@ import { applyGating, defaultOptions, optionsForFrequency } from './model/option
 import { buildRunPayload } from './model/payload';
 import { sampleRange, sliceSample } from './model/periods';
 import { roleProblems } from './model/sources';
+import { transformForFrequency } from './model/transforms';
 import type { ModelOptions } from './types';
 
 const STEPS = [
@@ -57,6 +58,10 @@ export default function App() {
     const newFrequency = patch.frequency;
     if (newFrequency && newFrequency !== data.frequency) {
       setOptions((current) => optionsForFrequency(current, newFrequency));
+      const specs = (patch.specs ?? data.specs).map(
+        (spec) => ({ ...spec, transform: transformForFrequency(spec.transform, newFrequency) }));
+      setData({ ...patch, specs });
+      return;
     }
     setData(patch);
   };
