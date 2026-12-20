@@ -96,6 +96,8 @@ export interface RegimesResult {
   blp: { mean: RegimeBands; lower: RegimeBands; upper: RegimeBands };
   /** Regime 0 minus regime 1, [variable][horizon] */
   difference: { mean: Maybe[][]; lower: Maybe[][]; upper: Maybe[][] };
+  serial_correlation: BlpResult['serial_correlation'];
+  summary: BlpResult['summary'];
   /** Weight on regime 0 over the sample */
   regime_weights: { estimate: Maybe[]; start: Maybe[] };
   threshold: {

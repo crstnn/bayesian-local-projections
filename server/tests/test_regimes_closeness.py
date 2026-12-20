@@ -23,7 +23,7 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures_regimes"
 FIXTURE_PATHS = sorted(FIXTURES.glob("*.json"))
 BLOCKS = ("lp_point", "lp_lower", "lp_upper", "lp_est_point", "lp_est_lower", "lp_est_upper",
           "blp_mean", "blp_lower", "blp_upper")
-DIFF_BLOCKS = ("diff_mean", "diff_lower", "diff_upper")
+DIFF_BLOCKS = ("diff_mean", "diff_lower", "diff_upper", *(f"sc{o}_{b}" for o in (1, 2, 3) for b in ("mean", "lower", "upper")))
 
 
 @dataclass
@@ -143,6 +143,11 @@ def test_api_run_matches_matlab(lib_path, name):
     for group in ("lp", "lp_at_estimate", "blp", "difference"):
         for key in want[group]:
             _close(got[group][key], want[group][key], f"{group}.{key}")
+    for sc, sc_want in zip(got["serial_correlation"], want["serial_correlation"], strict=True):
+        assert sc["order"] == sc_want["order"]
+        for key in ("mean", "lower", "upper"):
+            _close(sc[key], sc_want[key], f"serial_correlation {sc['order']}.{key}")
+    _close(list(got["summary"].values()), list(want["summary"].values()), "summary")
     _close(got["regime_weights"]["estimate"], want["regime_weights"]["estimate"], "regime_weights")
     for key in ("value", "percentile", "start"):
         _close([got["threshold"][key]], [want["threshold"][key]], f"threshold.{key}")

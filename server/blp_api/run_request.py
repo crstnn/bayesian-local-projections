@@ -16,6 +16,10 @@ from .options import MAX_CONTROLS, MAX_OBSERVATIONS, MAX_OUTLIERS, MAX_RESPONSES
     lost_observations, min_observations, parse_options, regimes_settings_vector, settings_vector
 
 
+# In the cache key, so results stored in an older layout are not served (2: serial correlation)
+REGIMES_RESULT_VERSION = 2
+
+
 class RequestError(ValueError):
     """User-facing validation error."""
 
@@ -49,7 +53,7 @@ class RunInputs:
             h.update(str(arr.shape).encode())
         names = [self.response_names, self.response_units, self.shock_name, self.control_names, self.periods]
         if self.transition is not None:
-            names += [self.options.model, self.transition_name]
+            names += [self.options.model, self.transition_name, REGIMES_RESULT_VERSION]
         h.update(json.dumps(names).encode())
         return h.hexdigest()
 
