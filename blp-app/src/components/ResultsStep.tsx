@@ -27,7 +27,7 @@ type Status =
   | { kind: 'cancelled' };
 
 /** Identifies this browser tab to the server, so a run that joins one this tab
- * started earlier (Run again, or React re-running the effect in development)
+ * started earlier (Try again, or React re-running the effect in development)
  * is not reported as someone else's. */
 const TAB_ID = crypto.randomUUID();
 
@@ -60,8 +60,10 @@ function runNote(shared: boolean | undefined, model: RunPayload['options']['mode
 
 const INITIAL_STATUS: Status = { kind: 'running', fraction: 0, draw: 0, total: 0, queued: false };
 
-/** Runs one estimation on mount; the parent remounts it (via `key`) to run again. */
-export default function ResultsStep({ payload }: { payload: RunPayload }) {
+/** Runs one estimation on mount. After an error or a cancel it offers to try
+ * again, which the parent does by remounting it (via `key`). A finished run
+ * needs no second try: the seed is fixed, so the same settings give the same result. */
+export default function ResultsStep({ payload, onTryAgain }: { payload: RunPayload; onTryAgain: () => void }) {
   const [status, setStatus] = useState<Status>(INITIAL_STATUS);
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -99,8 +101,9 @@ export default function ResultsStep({ payload }: { payload: RunPayload }) {
       </Paper>
     );
   }
-  if (status.kind === 'error') return <Alert severity="error">{status.message}</Alert>;
-  if (status.kind === 'cancelled') return <Alert severity="info">Estimation cancelled.</Alert>;
+  const tryAgain = <Button color="inherit" size="small" onClick={onTryAgain}>Try again</Button>;
+  if (status.kind === 'error') return <Alert severity="error" action={tryAgain}>{status.message}</Alert>;
+  if (status.kind === 'cancelled') return <Alert severity="info" action={tryAgain}>Estimation cancelled.</Alert>;
   const { result } = status;
   return (
     <FadeIn id="results">
