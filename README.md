@@ -6,7 +6,7 @@ projection errors, with classical LP for comparison. Users enter their own data
 and/or FRED series, choose the specification and priors, and get impulse
 responses, prior simulations and serial-correlation diagnostics. With a
 transition variable it estimates the paper's state-dependent model instead:
-responses in two regimes, with the threshold between them estimated or fixed.
+responses in two regimes, with the threshold between them estimated or imposed.
 
 Estimation runs the original MATLAB implementation, compiled to C with MATLAB Coder.
 No MATLAB is needed to build or run the site.
@@ -32,8 +32,9 @@ Pages, estimation on Google Cloud Run; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.
 
 Backend (Python 3.12+, a C compiler: gcc or clang on macOS/Linux, MinGW gcc on
 Windows; and OpenBLAS: `apt-get install libopenblas-dev liblapacke-dev`,
-`brew install openblas`, or on Windows `python server/blp_c/fetch_openblas.py`). Create the virtualenv in `server/.venv` (the top-level npm scripts
-look for it there) and activate it:
+`brew install openblas`, or on Windows `python server/blp_c/fetch_openblas.py`).
+Create the virtualenv in `server/.venv` (the top-level npm scripts look for it
+there) and activate it:
 
 ```bash
 cd server

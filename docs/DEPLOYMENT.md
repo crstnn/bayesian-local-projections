@@ -66,8 +66,9 @@ It prints five values for the next step. Running it again is safe.
   `CLOUD_RUN_CONCURRENCY` (default 6), see [Scaling and busy periods](#scaling-and-busy-periods).
 * **Settings > Pages > Build and deployment > Source: GitHub Actions.** Nothing
   else is needed: the workflow builds `blp-app` and publishes it. The site's
-  address is `https://<owner>.github.io/bayesian-local-projections/`, which is
-  what `VITE_BASE=/bayesian-local-projections/` in `blp-app/.env.production` is for.
+  address is `https://<owner>.github.io/bayesian-local-projections/`, which needs
+  `VITE_BASE=/bayesian-local-projections/` in `blp-app/.env.production`; with a
+  custom domain (as now) it is `VITE_BASE=/`.
 * Optional: **Settings > Environments > production > Required reviewers** to
   approve each API deploy by hand. (`production` and `github-pages` appear there
   after their first deploy.)
