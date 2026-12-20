@@ -184,7 +184,7 @@ export default function App() {
             <PriorsStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions}
                         stateDependent={stateDependent} />
           )}
-          {step === STEP.results && payload && <ResultsStep key={runId} payload={payload} />}
+          {step === STEP.results && payload && <ResultsStep key={runId} payload={payload} onTryAgain={startRun} />}
         </FadeIn>
 
         <Stack direction="row" spacing={2} sx={{ mt: 4, pt: 3, borderTop: 1, borderColor: 'divider',
@@ -209,7 +209,6 @@ export default function App() {
                 </Button>
               </Stack>
             )}
-            {step === STEP.results && <Button variant="outlined" onClick={startRun}>Run again</Button>}
           </Box>
         </Stack>
       </Container>
