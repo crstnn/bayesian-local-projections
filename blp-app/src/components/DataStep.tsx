@@ -24,6 +24,7 @@ import type { Dataset, Frequency, ModelOptions, SeriesSpec } from '../types';
 import FredDialog, { type FredChoice } from './FredDialog';
 import type { FredGridColumn, GridActions } from './InputGrid';
 import { LoadBoundary, lazyWithRetry } from './LoadBoundary';
+import EmptyDropZone from './EmptyDropZone';
 import { AnimatedList, FadeIn } from './Motion';
 import PeriodSelect from './PeriodSelect';
 import PreviewPlots from './PreviewPlots';
@@ -384,12 +385,16 @@ export default function DataStep({ state, setState, setOptions }: {
             {dataset?.warnings.filter((warning) => warning.startsWith(GAP_NOTE))
               .map((warning) => <Alert key={warning} severity="warning">{warning}</Alert>)}
             {parseError && <Alert severity="error" onClose={() => setParseError(null)}>{parseError}</Alert>}
-            <LoadBoundary what="The data table">
-              <Suspense fallback={<Skeleton variant="rounded" height={hasData ? 440 : 120} />}>
-                <InputGrid table={table} fred={fredColumns} frequency={frequency} roles={roles} actions={actions}
-                           onFile={onDroppedFile} start={startButtons} />
-              </Suspense>
-            </LoadBoundary>
+            {table || fredColumns.length ? (
+              <LoadBoundary what="The data table">
+                <Suspense fallback={<Skeleton variant="rounded" height={440} />}>
+                  <InputGrid table={table} fred={fredColumns} frequency={frequency} roles={roles} actions={actions} />
+                </Suspense>
+              </LoadBoundary>
+            ) : (
+              <EmptyDropZone start={startButtons} onFile={onDroppedFile}
+                             onTableChange={actions.onTableChange} onError={actions.onError} />
+            )}
           </Stack>
         ) : dataset && (
           <Stack spacing={1.5}>
