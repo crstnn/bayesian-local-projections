@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 (2026-12-21)
+
+### Performance
+
+- **ui:** paint the empty data box and the font with the rest of the page (67321a5)
+
 ## 1.0.0 (2026-12-20)
 
 ## 0.28.7 (2026-12-20)
