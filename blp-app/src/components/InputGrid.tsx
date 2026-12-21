@@ -150,13 +150,11 @@ function Header({ children, role }: { children: ReactNode; role: ReactNode }) {
  * dates. Memoised: it only re-renders when its own inputs change. */
 export default memo(InputGrid);
 
-function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
+/** The data table once there is data (before that, EmptyDropZone). */
+function InputGrid({ table, fred, frequency, roles, actions }: {
   table: Table | null; fred: FredGridColumn[]; frequency: Frequency;
   roles: Record<string, ColumnRole>; actions: GridActions;
-  /** Ways to start, shown while the table is empty (upload, example, FRED). */
-  start: ReactNode; onFile: (file: File) => void;
 }) {
-  const [dragging, setDragging] = useState(false);
   const apiRef = useGridApiRef();
   const [flash, setFlash] = useState<{ rows: Set<number>; generation: number }>({ rows: new Set(), generation: 0 });
   useEffect(() => {
@@ -291,32 +289,6 @@ function InputGrid({ table, fred, frequency, roles, actions, start, onFile }: {
       actions.onError((error as Error).message);
     }
   };
-
-  if (!table && !fred.length) {
-    return (
-      <FadeIn id="empty">
-      <Box tabIndex={0} onPaste={onPaste} aria-label="Paste or drop your data here"
-           onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-           onDragLeave={() => setDragging(false)}
-           onDrop={(e) => {
-             e.preventDefault();
-             setDragging(false);
-             const file = e.dataTransfer.files[0];
-             if (file) onFile(file);
-           }}
-           sx={{ border: 2, borderStyle: 'dashed', borderColor: dragging ? 'primary.main' : 'divider', borderRadius: 1,
-                 px: 3, py: 4, textAlign: 'center', outline: 'none', bgcolor: dragging ? 'action.hover' : undefined,
-                 '&:focus': { borderColor: 'primary.main' } }}>
-        <Typography variant="body1" sx={{ fontWeight: 600 }}>Start with your data</Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
-          Upload or drop a CSV file, or click here and paste (Ctrl+V / ⌘V) cells copied from a spreadsheet. Dates
-          go in the first column (2000Q2, 2000-04-01 or 2000.25), one column per series, with or without a header row.
-        </Typography>
-        {start}
-      </Box>
-      </FadeIn>
-    );
-  }
 
   return (
     <FadeIn id="grid">
