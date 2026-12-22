@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (2026-12-22)
+
+### Features
+
+- **ui:** label the changed settings on the results page (a32eb76)
+- **ui:** offer to reset each box of settings to its defaults (134e1ae)
+
 ## 1.0.4 (2026-12-22)
 
 ### Bug fixes
