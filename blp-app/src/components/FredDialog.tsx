@@ -4,6 +4,7 @@ import {
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { warmUp } from '../api';
 import type { Frequency, Role } from '../types';
+import { FadeIn, SmoothHeight } from './Motion';
 import { RolePicker } from './RolePicker';
 import { useFredSeries } from './useFred';
 
@@ -60,24 +61,29 @@ function FredForm({ frequency, onClose, onSave, validateName }: {
                      onKeyDown={saveOnEnter}
                      helperText="The code in the FRED address: fred.stlouisfed.org/series/GDPC1"
                      slotProps={{ input: { endAdornment: entry?.status === 'loading' ? <CircularProgress size={16} /> : null } }} />
-          {entry?.status === 'error' && (
-            <Alert severity="error"
-                   action={entry.retryable ? <Button color="inherit" size="small" onClick={lookup.retry}>Try again</Button> : undefined}>
-              {entry.error}
-            </Alert>
-          )}
-          {data && (
-            <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 1, p: 1.5 }}>
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>{data.info.title}</Typography>
-              <Typography variant="body2" color="text.secondary">
-                {data.info.units} · {data.info.seasonal_adjustment} · {data.start} onwards
-                {data.info.native_frequency && data.info.native_frequency !== frequency
-                  ? ` · ${NATIVE[data.info.native_frequency] ?? data.info.native_frequency} data, averaged to `
-                    + (frequency === 'q' ? 'quarters' : 'months')
-                  : ''}
-              </Typography>
+          <SmoothHeight>
+            <Box aria-live="polite">
+              <FadeIn id={entry?.status ?? 'none'}>
+              {entry?.status === 'error' ? (
+                <Alert severity="error" sx={{ alignItems: 'center' }}
+                       action={entry.retryable ? <Button color="inherit" size="small" onClick={lookup.retry}>Try again</Button> : undefined}>
+                  {entry.error}
+                </Alert>
+              ) : data ? (
+                <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 1, p: 1.5 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>{data.info.title}</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {data.info.units} · {data.info.seasonal_adjustment} · {data.start} onwards
+                    {data.info.native_frequency && data.info.native_frequency !== frequency
+                      ? ` · ${NATIVE[data.info.native_frequency] ?? data.info.native_frequency} data, averaged to `
+                        + (frequency === 'q' ? 'quarters' : 'months')
+                      : ''}
+                  </Typography>
+                </Box>
+              ) : null}
+              </FadeIn>
             </Box>
-          )}
+          </SmoothHeight>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: { sm: 'center' } }}>
             <TextField label="Name" value={shownName} error={!!nameError} helperText={nameError ?? 'Shown in the table and the charts'}
                        onChange={(e) => { setName(e.target.value); setNameTouched(true); }} onKeyDown={saveOnEnter}
