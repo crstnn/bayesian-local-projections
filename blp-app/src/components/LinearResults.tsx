@@ -9,7 +9,7 @@ import ChartGrid from './ChartGrid';
 import ChartPanel from './ChartPanel';
 import { bandTraces, panelLayout, type BandSeries } from './charts';
 import DifferenceCharts from './DifferenceCharts';
-import { DrawsChip, SampleChip } from './ResultChips';
+import { ChangedSettingsChips, DrawsChip, SampleChip } from './ResultChips';
 import SerialCorrelation from './SerialCorrelation';
 
 const IDENTIFICATION_CHIP: Record<Identification, string> = {
@@ -74,7 +74,7 @@ export default function LinearResults({ result }: { result: BlpResult }) {
           <Chip label={IDENTIFICATION_CHIP[options.identification]} />
           {options.piger_stockwell && <Chip label="Long differences (Piger-Stockwell)" />}
           {options.sign_asymmetry && <Chip label="Sign asymmetry" />}
-          {options.scc_lags > 1 && <Chip label={`${options.scc_lags} serial correlation control lags`} />}
+          <ChangedSettingsChips meta={meta} />
           {priorOnly && <Chip color="warning" label="Simulated from the prior" />}
           <DrawsChip meta={meta} />
         </Stack>

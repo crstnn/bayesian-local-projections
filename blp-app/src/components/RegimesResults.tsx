@@ -12,7 +12,7 @@ import { bandTraces, PLOT_CONFIG, panelLayout, withSparseDates, type BandSeries 
 import DifferenceCharts from './DifferenceCharts';
 import { LoadBoundary } from './LoadBoundary';
 import Plot from './Plot';
-import { DrawsChip, SampleChip } from './ResultChips';
+import { ChangedSettingsChips, DrawsChip, SampleChip } from './ResultChips';
 import SerialCorrelation from './SerialCorrelation';
 import ThresholdSummary from './ThresholdSummary';
 
@@ -89,6 +89,7 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
           <Chip label={threshold.estimated ? 'Threshold estimated' : 'Threshold imposed'} />
           <Chip label={options.identification === 'normalize' ? 'Unit-normalized' : 'Raw responses'} />
           {options.piger_stockwell && <Chip label="Long differences (Piger-Stockwell)" />}
+          <ChangedSettingsChips meta={meta} />
           <DrawsChip meta={meta} />
         </Stack>
         <Stack direction="row" spacing={3} useFlexGap sx={{ mt: 2, flexWrap: 'wrap', rowGap: 0.5 }}>
