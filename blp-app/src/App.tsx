@@ -126,7 +126,8 @@ export default function App() {
             <Stack direction="row" spacing={2.5} sx={{ alignItems: 'flex-start' }}>
               <Box sx={{ display: { xs: 'none', sm: 'block' }, mt: 0.5 }}><Logo size={56} /></Box>
               <Box>
-                <Typography variant="h4" component="h1">Bayesian Local Projections</Typography>
+                <Typography variant="overline" color="primary">Econometrics web tool</Typography>
+                <Typography variant="h4" component="h1" sx={{ mt: 0.5 }}>Bayesian Local Projections</Typography>
                 <Typography variant="body1" color="text.secondary" sx={{ mt: 1, maxWidth: 760 }}>
                   Impulse responses from Bayesian local projections, linear or state-dependent, with smooth shape
                   priors and a control for serial correlation in the projection errors, and classical local

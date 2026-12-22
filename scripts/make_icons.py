@@ -92,8 +92,8 @@ def draw_mark(size: int, *, maskable: bool = False) -> Image.Image:
 
 
 # Where the mark sits in the 1200 x 630 link preview image
-PREVIEW_MARK_CORNER = (80, 72)
-PREVIEW_MARK_SIZE = 96
+PREVIEW_MARK_CORNER = (80, 122)
+PREVIEW_MARK_SIZE = 144
 
 
 def main() -> None:
