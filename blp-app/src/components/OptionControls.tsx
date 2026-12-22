@@ -1,6 +1,6 @@
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import {
-  Box, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, Link, MenuItem, Paper, Radio, RadioGroup, Stack,
+  Box, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, MenuItem, Radio, RadioGroup, Stack,
   Switch, TextField, Tooltip, Typography,
 } from '@mui/material';
 import { type ReactNode } from 'react';
@@ -8,7 +8,9 @@ import {
   availability, DEFAULT_FLEXIBILITY, DEFAULT_H_MAX, DEFAULT_P, DEFAULT_PEAK, FLEXIBILITY_CHOICES, H_MAX_LIMIT, P_LIMIT,
   SCC_LAGS_LIMIT,
 } from '../model/options';
+import type { SettingsGroup } from '../model/resetSettings';
 import type { Frequency, Identification, ModelOptions } from '../types';
+import SettingsBox from './SettingsBox';
 import { useNumberText } from './useNumberText';
 
 interface Props {
@@ -21,6 +23,8 @@ interface Props {
   onChange: (patch: Partial<ModelOptions>) => void;
   /** A transition variable is chosen: the state-dependent model */
   stateDependent?: boolean;
+  /** Puts a group of settings back to its defaults; undefined when they are there already */
+  resetFor: (group: SettingsGroup) => (() => void) | undefined;
 }
 
 /** A whole-number field that can be edited freely: what's typed stays in the
@@ -50,7 +54,7 @@ function Toggle({ label, help, checked, disabled, onChange }: {
   );
 }
 
-export function SpecificationStep({ options, frequency, onChange, stateDependent = false }: Props) {
+export function SpecificationStep({ options, frequency, onChange, stateDependent = false, resetFor }: Props) {
   const set = onChange;
   const avail = availability(options, stateDependent);
   const unit = frequency === 'q' ? 'quarters' : 'months';
@@ -65,7 +69,7 @@ export function SpecificationStep({ options, frequency, onChange, stateDependent
 
   return (
     <Stack spacing={3}>
-      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
+      <SettingsBox onReset={resetFor('projection')}>
         <Typography variant="subtitle1" sx={{ mb: 2 }}>Projection settings</Typography>
         <Box sx={{ display: 'grid', gap: 2, mb: 3, gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' } }}>
           <WholeNumberField label={`Maximum horizon (${unit})`} value={options.h_max} min={1}
@@ -94,9 +98,9 @@ export function SpecificationStep({ options, frequency, onChange, stateDependent
                   onChange={(v) => set({ sign_asymmetry: v })}
                   help="Separate responses to positive and negative shocks." />
         </Stack>
-      </Paper>
+      </SettingsBox>
 
-      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
+      <SettingsBox onReset={resetFor('identification')}>
         <FormControl>
           <FormLabel>Response scale and identification</FormLabel>
           <RadioGroup value={options.identification}
@@ -110,7 +114,7 @@ export function SpecificationStep({ options, frequency, onChange, stateDependent
             ))}
           </RadioGroup>
         </FormControl>
-      </Paper>
+      </SettingsBox>
     </Stack>
   );
 }
@@ -127,14 +131,14 @@ export function DrawsInfo() {
   );
 }
 
-export function PriorsStep({ options, frequency, onChange, stateDependent = false }: Props) {
+export function PriorsStep({ options, frequency, onChange, stateDependent = false, resetFor }: Props) {
   const set = onChange;
   const avail = availability(options, stateDependent);
   const unit = frequency === 'q' ? 'quarters' : 'months';
   const defaultPeak = Math.min(DEFAULT_PEAK[frequency], options.h_max);
   return (
     <Stack spacing={3}>
-      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
+      <SettingsBox onReset={resetFor('shapePrior')}>
         <FormControl>
           <FormLabel>Prior on the impulse responses</FormLabel>
           <RadioGroup value={options.prior} onChange={(e) => set({ prior: e.target.value as ModelOptions['prior'] })}>
@@ -147,8 +151,7 @@ export function PriorsStep({ options, frequency, onChange, stateDependent = fals
                                 onCommit={(v) => set({ peak: v })} sx={{ ml: 4, mt: 2, mb: 1, width: 200 }}
                                 helperText={options.peak === defaultPeak
                            ? `As in the paper (${defaultPeak} ${unit})`
-                           : <>Paper: {defaultPeak} {unit} · <Link component="button" type="button"
-                               onClick={() => set({ peak: defaultPeak })}>reset</Link></>} />
+                           : `Paper: ${defaultPeak} ${unit}`} />
               <FormHelperText sx={{ ml: 4, mb: 1, maxWidth: 560 }}>
                 Where the prior expects the response to be largest: it pulls towards growth up to this horizon
                 and decay after it. With 0 it expects the largest response on impact.
@@ -158,8 +161,7 @@ export function PriorsStep({ options, frequency, onChange, stateDependent = fals
                          sx={{ ml: 4, mt: 2, mb: 1, width: 200 }}
                          helperText={options.flexibility === DEFAULT_FLEXIBILITY
                            ? `As in the paper (${DEFAULT_FLEXIBILITY})`
-                           : <>Paper: {DEFAULT_FLEXIBILITY} · <Link component="button" type="button"
-                               onClick={() => set({ flexibility: DEFAULT_FLEXIBILITY })}>reset</Link></>}>
+                           : `Paper: ${DEFAULT_FLEXIBILITY}`}>
                 {FLEXIBILITY_CHOICES.map((v) => <MenuItem key={v} value={v}>{v}</MenuItem>)}
               </TextField>
               <FormHelperText sx={{ ml: 4, mb: 1, maxWidth: 560 }}>
@@ -170,8 +172,8 @@ export function PriorsStep({ options, frequency, onChange, stateDependent = fals
             <FormHelperText sx={{ mt: -1, ml: 4 }}>{avail.uninformative ?? 'Remove the shape prior to see what it contributes.'}</FormHelperText>
           </RadioGroup>
         </FormControl>
-      </Paper>
-      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
+      </SettingsBox>
+      <SettingsBox onReset={resetFor('otherPriors')}>
         <Stack spacing={1.5}>
           <Toggle label="Impact prior" checked={options.impact_prior} disabled={avail.impactPrior}
                   onChange={(v) => set({ impact_prior: v })}
@@ -180,7 +182,7 @@ export function PriorsStep({ options, frequency, onChange, stateDependent = fals
                   onChange={(v) => set({ prior_only: v })}
                   help="Show what the priors alone imply for the impulse responses (99% bands), instead of the posterior." />
         </Stack>
-      </Paper>
+      </SettingsBox>
       <Typography variant="body2" color="text.secondary">
         Fixed here: Minnesota-type prior on residual variances, serial correlation control using previous-horizon
         disturbances, 25 burn-in and 475 retained Gibbs draws (seed 9999), 68% equal-tailed bands (99% for the priors alone).
