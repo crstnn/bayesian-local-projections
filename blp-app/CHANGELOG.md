@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 (2026-12-22)
+
+### Bug fixes
+
+- **ui:** simplify the link preview image and label the site an econometrics web tool (642587d)
+- **ui:** make the site header shorter (3bad423)
+
 ## 1.0.1 (2026-12-21)
 
 ### Performance
