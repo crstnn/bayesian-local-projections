@@ -13,7 +13,7 @@ import { parseTable, type Table } from '../model/csv';
 import { dataStatusText } from '../model/dataStatus';
 import { NZ_EXAMPLE_URL, NZ_LINEAR, NZ_REGIMES, nzExampleSeries, type Example } from '../model/examples';
 import { gridRows, tablePeriod } from '../model/gridRows';
-import { MAX_CONTROLS, MAX_RESPONSES } from '../model/options';
+import { defaultOptions, MAX_CONTROLS, MAX_RESPONSES } from '../model/options';
 import type { Outlier } from '../model/outliers';
 import { sampleRange } from '../model/periods';
 import {
@@ -51,8 +51,8 @@ export interface DataState {
 
 export default function DataStep({ state, setState, setOptions }: {
   state: DataState; setState: (patch: Partial<DataState>) => void;
-  /** Loading an example or a file sets the options that go with it (response scale, ...). */
-  setOptions: (patch: Partial<ModelOptions>) => void;
+  /** An example comes with its own options; other new data starts from the defaults. */
+  setOptions: (options: ModelOptions) => void;
 }) {
   const [parseError, setParseError] = useState<string | null>(null);
   const [dataTab, setDataTab] = useState<'input' | 'model'>('input');
@@ -76,13 +76,14 @@ export default function DataStep({ state, setState, setOptions }: {
     else setState({ specs: next });
   };
 
-  const setTable = (next: Table, replacesAllData = !table) => {
+  const setTable = (next: Table, isFirstTable = !table) => {
     // A first paste gives every column a default role (the first column is the
     // shock); later pastes keep the roles of the columns that are still there.
-    // New data starts unnormalized, over its full sample and without the example's outlier dates.
-    const freshStart = { table: next, outliers: [], sampleChosen: false };
-    setSpecs(syncSpecsToTable(specs, next, replacesAllData), replacesAllData ? freshStart : { table: next });
-    if (replacesAllData) setOptions(OPTIONS_FOR_NEW_DATA);
+    // Columns added to FRED series keep the settings chosen so far; other new data starts afresh.
+    const startsAfresh = isFirstTable && !specs.some((spec) => spec.source === 'fred');
+    setSpecs(syncSpecsToTable(specs, next, isFirstTable),
+             startsAfresh ? { table: next, outliers: [], sampleChosen: false } : { table: next });
+    if (startsAfresh) setOptions(defaultOptions(frequency));
     setDataTab('input');
   };
 
@@ -286,7 +287,7 @@ export default function DataStep({ state, setState, setOptions }: {
   const endChoices = dataset && sample ? dataset.periods.slice(sample.first) : dataset?.periods ?? [];
   const clearAllData = () => {
     setState({ table: null, specs: [], proxiedKey: null, sampleChosen: false, outliers: [] });
-    setOptions(OPTIONS_FOR_NEW_DATA);
+    setOptions(defaultOptions(frequency));
     setParseError(null);
   };
 
@@ -475,9 +476,6 @@ export default function DataStep({ state, setState, setOptions }: {
     </Stack>
   );
 }
-
-/** New data starts with raw responses: unit normalization needs a proxied variable, chosen afterwards. */
-const OPTIONS_FOR_NEW_DATA: Partial<ModelOptions> = { identification: 'raw' };
 
 /** A FRED series as a column of the data grid: loading, failed, or with its data. */
 function fredGridColumn(spec: SeriesSpec, entry: FredEntry | undefined, frequency: Frequency): FredGridColumn {

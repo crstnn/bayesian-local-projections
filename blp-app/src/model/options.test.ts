@@ -1,5 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { applyGating, availability, defaultOptions, DEFAULT_P, P_LIMIT, SCC_LAGS_LIMIT } from './options';
+import { NZ_LINEAR, NZ_REGIMES } from './examples';
+import {
+  applyGating, availability, defaultOptions, defaultRegimeOptions, DEFAULT_P, P_LIMIT, SCC_LAGS_LIMIT,
+  withoutTransitionValues,
+} from './options';
+
+describe('options when the data changes', () => {
+  it('drops values in the units of the previous transition variable, but keeps percentiles', () => {
+    const regimes = { ...defaultRegimeOptions(), gamma: 2 };
+    expect(withoutTransitionValues({ ...regimes, prior_centre: 'value', prior_centre_value: 5,
+                                     threshold: 'value', threshold_value: 7 })).toEqual(regimes);
+    const byPercentile = { ...regimes, prior_centre: 'percentile' as const, prior_centre_value: 20 };
+    expect(withoutTransitionValues(byPercentile)).toEqual(byPercentile);
+  });
+
+  it('gives the examples every option, so none is left over from before', () => {
+    const allOptions = Object.keys(defaultOptions('q')).sort();
+    for (const example of [NZ_LINEAR, NZ_REGIMES]) expect(Object.keys(example.options).sort()).toEqual(allOptions);
+    expect(NZ_LINEAR.options).toEqual({ ...defaultOptions('q'), identification: 'normalize' });
+  });
+});
 
 describe('options gating', () => {
   it('uses the specification defaults', () => {

@@ -1,13 +1,13 @@
 import type { ImpactSign, ModelOptions, SeriesSpec } from '../types';
 import type { Table } from './csv';
-import { defaultRegimeOptions } from './options';
+import { defaultOptions, defaultRegimeOptions } from './options';
 import type { Outlier } from './outliers';
 import { newSpec, type ColumnRole } from './sources';
 
-/** An example data set's settings: the role of each column, and the model options that go with it. */
+/** An example data set's settings: the role of each column, and all the model options. */
 export interface Example {
   roles: Record<string, ColumnRole>;
-  options: Partial<ModelOptions>;
+  options: ModelOptions;
 }
 
 /** The New Zealand applications in the original run scripts: the Romer-Romer
@@ -36,13 +36,14 @@ const NZ_OUTLIERS = [{ period: '2020Q2', columns: ['GDP'] }, { period: '2020Q3',
 /** Unit-normalized, as in the run script. */
 export const NZ_LINEAR: Example = {
   roles: NZ_LINEAR_ROLES,
-  options: { identification: 'normalize', piger_stockwell: false },
+  options: { ...defaultOptions('q'), identification: 'normalize' },
 };
 
 /** Long differences, and the threshold's prior centred at 0 (debt is a gap). */
 export const NZ_REGIMES: Example = {
   roles: { ...NZ_LINEAR_ROLES, Debt: 'transition' },
   options: {
+    ...defaultOptions('q'),
     identification: 'normalize',
     piger_stockwell: true,
     regimes: { ...defaultRegimeOptions(), prior_centre: 'value', prior_centre_value: 0 },

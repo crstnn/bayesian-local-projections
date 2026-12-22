@@ -53,6 +53,15 @@ export function optionsForFrequency(options: ModelOptions, frequency: Frequency)
   };
 }
 
+/** Without a threshold or prior centre given as a value: it is in the units of the transition
+ * variable it was typed for. A percentile suits any variable, so it stays. */
+export function withoutTransitionValues(regimes: RegimeOptions): RegimeOptions {
+  const next = { ...regimes };
+  if (next.threshold === 'value') Object.assign(next, { threshold: 'default', threshold_value: 0 });
+  if (next.prior_centre === 'value') Object.assign(next, { prior_centre: 'default', prior_centre_value: 0 });
+  return next;
+}
+
 /** Defaults of the MATLAB code (blp_defaults.m; see server/blp_api/options.py). */
 export function defaultOptions(frequency: Frequency): ModelOptions {
   return {
