@@ -16,12 +16,12 @@ import { FadeIn } from './components/Motion';
 import OutlierDates from './components/OutlierDates';
 import RegimesPanel from './components/RegimesPanel';
 import ResultsStep from './components/ResultsStep';
-import { applyGating, defaultOptions, optionsForFrequency } from './model/options';
+import { applyGating, defaultOptions, optionsForFrequency, withoutTransitionValues } from './model/options';
 import { buildRunPayload } from './model/payload';
 import { sampleRange, sliceSample } from './model/periods';
 import { roleProblems } from './model/sources';
 import { transformForFrequency } from './model/transforms';
-import type { ModelOptions } from './types';
+import type { ModelOptions, SeriesSpec } from './types';
 
 const STEPS = [
   { label: 'Data', caption: 'Series and sample' },
@@ -46,6 +46,8 @@ const INITIAL_DATA: DataState = {
   outliers: [],
 };
 
+const transitionOf = (specs: SeriesSpec[]) => specs.find((spec) => spec.role === 'transition') ?? null;
+
 const mergePatch = (state: DataState, patch: Partial<DataState>): DataState => ({ ...state, ...patch });
 
 export default function App() {
@@ -55,6 +57,10 @@ export default function App() {
   const [runId, setRunId] = useState(0);
 
   const setDataPatch = (patch: Partial<DataState>) => {
+    const previousTransition = transitionOf(data.specs);
+    if (patch.specs && previousTransition && transitionOf(patch.specs)?.key !== previousTransition.key) {
+      setOptions((current) => ({ ...current, regimes: withoutTransitionValues(current.regimes) }));
+    }
     const newFrequency = patch.frequency;
     if (newFrequency && newFrequency !== data.frequency) {
       setOptions((current) => optionsForFrequency(current, newFrequency));
@@ -72,7 +78,7 @@ export default function App() {
   const changeRegimeOptions = (patch: Partial<ModelOptions['regimes']>) => (
     changeOptions({ regimes: { ...options.regimes, ...patch } }));
   // A transition variable switches to the state-dependent model
-  const transitionSpec = data.specs.find((spec) => spec.role === 'transition') ?? null;
+  const transitionSpec = transitionOf(data.specs);
   const stateDependent = !!transitionSpec;
   const effectiveOptions = useMemo(
     () => applyGating({ ...options, proxied: !!data.proxiedKey }, stateDependent),
@@ -169,7 +175,7 @@ export default function App() {
         </Paper>
 
         <FadeIn id={step}>
-          {step === STEP.data && <DataStep state={data} setState={setDataPatch} setOptions={changeOptions} />}
+          {step === STEP.data && <DataStep state={data} setState={setDataPatch} setOptions={setOptions} />}
           {step === STEP.specification && (
             <Stack spacing={3}>
               <SpecificationStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions}
