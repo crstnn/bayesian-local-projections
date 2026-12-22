@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4 (2026-12-22)
+
+### Bug fixes
+
+- **ui:** stop settings carrying over when the data changes (093cfa3)
+
 ## 1.0.3 (2026-12-22)
 
 ### Bug fixes
