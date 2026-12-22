@@ -6,8 +6,9 @@
 #                                         may also deploy an earlier release's versions
 #
 # Paths match COMPONENTS in scripts/release.sh. A file outside both that CI or
-# the build depends on (workflows, root npm files, the other scripts, anything
-# not listed below) runs everything; docs and repo tooling run neither.
+# the build depends on (ci.yml, root npm files, the scripts CI runs, anything
+# not listed below) runs everything; docs, repo tooling and files no CI job
+# runs (the other workflows, the release and helper scripts) run neither.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -21,6 +22,8 @@ else
       server/* | matlab/* | codegen-tools/* | scripts/source_hash.py) api=true ;;
       blp-app/*) web=true ;;
       docs/* | infra/* | .husky/* | *.md | .gitignore | cliff.toml | commitlint.config.mjs) ;;
+      scripts/make_icons.py | scripts/check_live.py | scripts/release.sh) ;;
+      .github/workflows/commitlint.yml | .github/workflows/release.yml | .github/workflows/deploy*.yml) ;;
       *) api=true web=true ;;
     esac
   done < <(git diff --name-only "$1...$2")
