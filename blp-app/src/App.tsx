@@ -118,33 +118,33 @@ export default function App() {
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
       <Box component="header" sx={(t) => ({
-        borderBottom: 1, borderColor: 'divider', py: { xs: 3, md: 4 }, mb: { xs: 3, md: 4 },
+        borderBottom: 1, borderColor: 'divider', py: { xs: 2.5, md: 3 }, mb: { xs: 2.5, md: 3 },
         background: `linear-gradient(180deg, ${alpha(t.palette.primary.main, 0.08)} 0%, transparent 100%)`,
       })}>
         <Container maxWidth={width}>
-          <Stack direction="row" spacing={2} sx={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>
-            <Stack direction="row" spacing={2.5} sx={{ alignItems: 'flex-start' }}>
-              <Box sx={{ display: { xs: 'none', sm: 'block' }, mt: 0.5 }}><Logo size={56} /></Box>
-              <Box>
-                <Typography variant="overline" color="primary">Econometrics web tool</Typography>
-                <Typography variant="h4" component="h1" sx={{ mt: 0.5 }}>Bayesian Local Projections</Typography>
-                <Typography variant="body1" color="text.secondary" sx={{ mt: 1, maxWidth: 760 }}>
-                  Impulse responses from Bayesian local projections, linear or state-dependent, with smooth shape
-                  priors and a control for serial correlation in the projection errors, and classical local
-                  projections for comparison.
-                </Typography>
-                <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 2, flexWrap: 'wrap' }}>
-                  <Button component="a" href={PAPER_URL} target="_blank" rel="noopener noreferrer" variant="outlined"
-                          size="small" startIcon={<ArticleOutlinedIcon />} sx={HEADER_LINK_SX}>
-                    Javed &amp; Morley (2026)
-                  </Button>
-                  <Button component="a" href={CODE_URL} target="_blank" rel="noopener noreferrer" variant="outlined"
-                          size="small" startIcon={<CodeOutlinedIcon />} sx={HEADER_LINK_SX}>
-                    MATLAB code
-                  </Button>
-                </Stack>
-              </Box>
-            </Stack>
+          <Stack direction="row" spacing={2.5} useFlexGap sx={{ alignItems: 'flex-start' }}>
+            <Box sx={{ display: { xs: 'none', sm: 'block' }, mt: 0.5 }}><Logo size={56} /></Box>
+            <Box>
+              <Typography variant="overline" color="primary" component="p" sx={{ lineHeight: 1.5 }}>
+                Econometrics web tool
+              </Typography>
+              <Typography variant="h4" component="h1">Bayesian Local Projections</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                Impulse responses from Bayesian local projections, linear or state-dependent, with smooth shape
+                priors and a control for serial correlation in the projection errors, and classical local
+                projections for comparison.
+              </Typography>
+              <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 1.5, flexWrap: 'wrap' }}>
+                <Button component="a" href={PAPER_URL} target="_blank" rel="noopener noreferrer" variant="outlined"
+                        size="small" startIcon={<ArticleOutlinedIcon />} sx={HEADER_LINK_SX}>
+                  Javed &amp; Morley (2026)
+                </Button>
+                <Button component="a" href={CODE_URL} target="_blank" rel="noopener noreferrer" variant="outlined"
+                        size="small" startIcon={<CodeOutlinedIcon />} sx={HEADER_LINK_SX}>
+                  MATLAB code
+                </Button>
+              </Stack>
+            </Box>
           </Stack>
         </Container>
       </Box>
