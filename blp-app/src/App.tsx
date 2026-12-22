@@ -16,6 +16,7 @@ import { FadeIn } from './components/Motion';
 import OutlierDates from './components/OutlierDates';
 import RegimesPanel from './components/RegimesPanel';
 import ResultsStep from './components/ResultsStep';
+import ThresholdPriorPanel from './components/ThresholdPriorPanel';
 import { applyGating, defaultOptions, optionsForFrequency, withoutTransitionValues } from './model/options';
 import { buildRunPayload } from './model/payload';
 import { sampleRange, sliceSample } from './model/periods';
@@ -104,7 +105,7 @@ export default function App() {
 
   const dataReady = !!data.dataset && roleProblems(data.specs, data.proxiedKey).length === 0;
   // The request, or why it can't be built yet (an outlier date or threshold setting
-  // the Specification step flags), shown next to the Estimate button
+  // flagged where it is chosen), shown next to the Estimate button
   const { payload, payloadError } = useMemo(() => {
     if (!dataReady || !data.dataset) return { payload: null, payloadError: null };
     try {
@@ -200,7 +201,7 @@ export default function App() {
                                  stateDependent={stateDependent} resetFor={resetFor} />
               {transition && (
                 <RegimesPanel value={effectiveOptions.regimes} transition={transition} frequency={data.frequency}
-                              onChange={changeRegimeOptions} onReset={resetFor('regimes')} />
+                              onChange={changeRegimeOptions} onReset={resetFor('threshold')} />
               )}
               <OutlierDates outliers={data.outliers} onChange={(next) => setData({ outliers: next })}
                             periods={samplePeriods} responses={responses} options={effectiveOptions} />
@@ -208,7 +209,11 @@ export default function App() {
           )}
           {step === STEP.priors && (
             <PriorsStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions}
-                        stateDependent={stateDependent} resetFor={resetFor} />
+                        stateDependent={stateDependent} resetFor={resetFor}
+                        thresholdPrior={transition && effectiveOptions.regimes.estimate_threshold && (
+                          <ThresholdPriorPanel value={effectiveOptions.regimes} transition={transition}
+                                               onChange={changeRegimeOptions} onReset={resetFor('thresholdPrior')} />
+                        )} />
           )}
           {step === STEP.results && payload && <ResultsStep key={runId} payload={payload} onTryAgain={startRun} />}
         </FadeIn>
@@ -226,7 +231,7 @@ export default function App() {
               <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
                 {payloadError && (
                   <Typography variant="body2" color="error" sx={{ maxWidth: 520, textAlign: 'right' }}>
-                    {payloadError} (Specification step)
+                    {payloadError}
                   </Typography>
                 )}
                 <Button variant="contained" size="large" disabled={!payload} sx={{ flexShrink: 0 }}

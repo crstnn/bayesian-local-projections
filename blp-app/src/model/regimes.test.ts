@@ -3,7 +3,7 @@ import type { Dataset, RegimeOptions, SeriesSpec } from '../types';
 import rules from './__fixtures__/threshold_rules.json';
 import { defaultOptions, defaultRegimeOptions } from './options';
 import { buildRunPayload } from './payload';
-import { largestRegimeWeights, matlabPrctile, percentileOf, thresholdProblems } from './regimes';
+import { largestRegimeWeights, matlabPrctile, percentileOf, thresholdLevelProblems, thresholdPriorProblems } from './regimes';
 
 // 0, 1, ..., 99: a value v has v observations below it
 const z = Array.from({ length: 100 }, (_, i) => i);
@@ -23,14 +23,15 @@ describe('threshold checks', () => {
   // The same cases as the server's tests (server/tests/test_regimes_units.py)
   it.each(rules.cases)('$name', (c) => {
     const series = rules.series[c.series as keyof typeof rules.series];
-    const problems = thresholdProblems({ ...defaultRegimeOptions(), ...(c.regimes as Partial<RegimeOptions>) }, series, 'debt');
+    const regimes = { ...defaultRegimeOptions(), ...(c.regimes as Partial<RegimeOptions>) };
+    const problems = [...thresholdLevelProblems(regimes, series, 'debt'), ...thresholdPriorProblems(regimes, series, 'debt')];
     if (c.problem === null) expect(problems).toEqual([]);
     else expect(problems[0]).toContain(c.problem);
   });
 
   it('says how to fix an indicator used as the transition variable', () => {
     const fixed = { ...defaultRegimeOptions(), estimate_threshold: false };
-    expect(thresholdProblems(fixed, rules.series.indicator, 'recession')[0])
+    expect(thresholdLevelProblems(fixed, rules.series.indicator, 'recession')[0])
       .toMatch(/50th percentile of recession \(0\).*between them/);
   });
 });

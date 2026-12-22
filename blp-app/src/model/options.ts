@@ -86,19 +86,27 @@ export function defaultOptions(frequency: Frequency): ModelOptions {
 export interface Availability {
   identification: Record<Identification, string | null>; // null = available, else the reason
   impactPrior: string | null;
-  signAsymmetry: string | null;
-  uninformative: string | null;
-  priorOnly: string | null;
+  /** Options left to the MATLAB code, with how to use them there; null = available here */
+  matlabOnly: { signAsymmetry: string | null; uninformative: string | null; priorOnly: string | null };
 }
 
-const NOT_FOR_STATE_DEPENDENT = 'Not available for the state-dependent model.';
+const STATE_DEPENDENT_SCRIPT = 'BLP_Gibbs_regimes_NZ_run.m';
+const STATE_DEPENDENT_IN_MATLAB = {
+  signAsymmetry: 'The MATLAB code can combine sign asymmetry with the state-dependent model: set opts.sign_asymmetry = '
+    + `true in ${STATE_DEPENDENT_SCRIPT}. It is left out here because it can take a long time to run.`,
+  uninformative: 'The MATLAB code can run the state-dependent model without the shape prior: set opts.smoothing = 0 in '
+    + `${STATE_DEPENDENT_SCRIPT}.`,
+  priorOnly: 'The MATLAB code can simulate the state-dependent model from the prior: set opts.prior_only = 1 in '
+    + `${STATE_DEPENDENT_SCRIPT}.`,
+};
+const ALL_AVAILABLE = { signAsymmetry: null, uninformative: null, priorOnly: null };
 
 /** Which options are available, with the reason when they are not. Mirrors
  * the server's gating rules so the UI never sends an invalid combination.
  * `stateDependent`: a transition variable is chosen. */
 export function availability(opts: ModelOptions, stateDependent = false): Availability {
   const noProxy = opts.proxied ? null : 'Needs a proxied response variable (Data step).';
-  const notForStateDependent = stateDependent ? NOT_FOR_STATE_DEPENDENT : null;
+  const notForStateDependent = stateDependent ? 'Not available for the state-dependent model.' : null;
   return {
     identification: {
       raw: null,
@@ -106,9 +114,7 @@ export function availability(opts: ModelOptions, stateDependent = false): Availa
       iv: noProxy ?? notForStateDependent ?? (opts.piger_stockwell ? 'Not available with the Piger-Stockwell specification.' : null),
     },
     impactPrior: noProxy,
-    signAsymmetry: notForStateDependent,
-    uninformative: notForStateDependent,
-    priorOnly: notForStateDependent,
+    matlabOnly: stateDependent ? STATE_DEPENDENT_IN_MATLAB : ALL_AVAILABLE,
   };
 }
 
@@ -119,9 +125,9 @@ export function applyGating(opts: ModelOptions, stateDependent = false): ModelOp
   const avail = availability(next, stateDependent);
   if (avail.identification[next.identification]) next.identification = 'raw';
   if (avail.impactPrior) next.impact_prior = false;
-  if (avail.signAsymmetry) next.sign_asymmetry = false;
-  if (avail.uninformative) next.prior = 'shape';
-  if (avail.priorOnly) next.prior_only = false;
+  if (avail.matlabOnly.signAsymmetry) next.sign_asymmetry = false;
+  if (avail.matlabOnly.uninformative) next.prior = 'shape';
+  if (avail.matlabOnly.priorOnly) next.prior_only = false;
   next.peak = Math.min(Math.max(next.peak, 0), next.h_max); // the peak must lie within the horizon
   return next;
 }
