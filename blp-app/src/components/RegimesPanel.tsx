@@ -1,17 +1,18 @@
 import {
-  Alert, Box, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, MenuItem, Radio, RadioGroup,
+  Alert, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, MenuItem, Radio, RadioGroup,
   Stack, TextField, Typography,
 } from '@mui/material';
-import { ordinalToOneDecimal } from '../model/format';
-import { DEFAULT_GAMMA, GAMMA_CHOICES, THRESHOLD_PCT_RANGE } from '../model/options';
-import { matlabPrctile, percentileOf, thresholdProblems } from '../model/regimes';
-import type { Frequency, Placement, RegimeOptions } from '../types';
+import { DEFAULT_GAMMA, GAMMA_CHOICES } from '../model/options';
+import { thresholdLevelProblems } from '../model/regimes';
+import { transitionSummary } from '../model/settingsSummary';
+import type { Frequency, RegimeOptions } from '../types';
+import { MoreSettings } from './MoreSettings';
+import PlacementField from './PlacementField';
 import SettingsBox from './SettingsBox';
-import { useNumberText } from './useNumberText';
 
 /** Settings of the state-dependent model (shown on the Specification step when
  * a transition variable is chosen). The ones James Morley chose for the web
- * tool; the rest keep the MATLAB code's defaults, listed at the bottom. */
+ * tool; the rest keep the MATLAB code's defaults. The prior on the threshold is on the Priors step. */
 export default function RegimesPanel({ value, transition, frequency, onChange, onReset }: {
   value: RegimeOptions;
   /** The transition variable over the sample (after its transform) */
@@ -22,8 +23,7 @@ export default function RegimesPanel({ value, transition, frequency, onChange, o
 }) {
   const r = value;
   const name = transition.name;
-  const problems = thresholdProblems(r, transition.values, name);
-  const informative = r.threshold_prior === 'informative';
+  const problems = thresholdLevelProblems(r, transition.values, name);
 
   return (
     <SettingsBox onReset={onReset}>
@@ -42,6 +42,7 @@ export default function RegimesPanel({ value, transition, frequency, onChange, o
             <FormControlLabel value="estimate" control={<Radio />} label="Estimate it" />
             <FormHelperText sx={{ mt: -1, ml: 4 }}>
               Drawn with the other parameters (partially collapsed Gibbs step on a grid of candidates), as in the paper.
+              Its prior is on the Priors step.
             </FormHelperText>
             <FormControlLabel value="fix" control={<Radio />} label="Impose it" />
             <FormHelperText sx={{ mt: -1, ml: 4 }}>
@@ -56,40 +57,6 @@ export default function RegimesPanel({ value, transition, frequency, onChange, o
                           onChange={(placement, v) => onChange({ threshold: placement, threshold_value: v })} />
         </Collapse>
 
-        <Collapse in={r.estimate_threshold} unmountOnExit>
-          <Stack spacing={3}>
-            <FormControl>
-              <FormLabel>Prior on the threshold</FormLabel>
-              <RadioGroup value={r.threshold_prior}
-                          onChange={(e) => onChange({ threshold_prior: e.target.value as RegimeOptions['threshold_prior'] })}>
-                <FormControlLabel value="informative" control={<Radio />} label="Informative (Beta)" />
-                <FormHelperText sx={{ mt: -1, ml: 4 }}>
-                  A Beta prior on the threshold's percentile in {name}, centred where you choose below (the paper's
-                  baseline). The threshold draws start at the centre.
-                </FormHelperText>
-                <FormControlLabel value="flat" control={<Radio />} label="Flat" />
-                <FormHelperText sx={{ mt: -1, ml: 4 }}>
-                  Every percentile between the 10th and the 90th equally likely. If the estimate piles up at an end,
-                  the results say so; the informative prior is then the better choice. The threshold draws start at
-                  the median.
-                </FormHelperText>
-              </RadioGroup>
-            </FormControl>
-            <Collapse in={informative} unmountOnExit>
-              <PlacementField label="Centre of the prior" defaultText="The median" values={transition.values}
-                              placement={r.prior_centre} value={r.prior_centre_value}
-                              onChange={(placement, v) => onChange({ prior_centre: placement, prior_centre_value: v })} />
-            </Collapse>
-          </Stack>
-        </Collapse>
-
-        <TextField select size="small" label="Transition smoothness (γ)" value={r.gamma} sx={{ maxWidth: 560 }}
-                   onChange={(e) => onChange({ gamma: Number(e.target.value) })}
-                   helperText="How sharply the weight moves from one regime to the other as the transition variable
-                               crosses the threshold: higher is sharper. The paper uses 3 (2.5 and 3.5 as robustness checks).">
-          {GAMMA_CHOICES.map((g) => <MenuItem key={g} value={g}>{g.toFixed(1)}{g === DEFAULT_GAMMA ? ' (paper)' : ''}</MenuItem>)}
-        </TextField>
-
         {problems.map((p) => <Alert key={p} severity="error">{p}</Alert>)}
         {frequency === 'm' && r.estimate_threshold && (
           <Alert severity="info">
@@ -99,54 +66,21 @@ export default function RegimesPanel({ value, transition, frequency, onChange, o
           </Alert>
         )}
 
-        <Typography variant="body2" color="text.secondary">
-          Fixed here, as in the paper: the tightness of the Beta prior (a₀ = b₀ = 100), the 10% trimming at each end
-          for the flat prior, a prior on the difference between the regimes' coefficients (standard deviation 4),
-          and the threshold sampler's grid of 150 candidates.
-        </Typography>
+        <MoreSettings summary={transitionSummary(r.gamma)}>
+          <Stack spacing={3}>
+            <TextField select size="small" label="Transition smoothness (γ)" value={r.gamma} sx={{ maxWidth: 560 }}
+                       onChange={(e) => onChange({ gamma: Number(e.target.value) })}
+                       helperText="How sharply the weight moves from one regime to the other as the transition variable
+                                   crosses the threshold: higher is sharper. The paper uses 3 (2.5 and 3.5 as robustness checks).">
+              {GAMMA_CHOICES.map((g) => <MenuItem key={g} value={g}>{g.toFixed(1)}{g === DEFAULT_GAMMA ? ' (paper)' : ''}</MenuItem>)}
+            </TextField>
+            <Typography variant="body2" color="text.secondary">
+              Fixed here, as in the paper: a prior on the difference between the regimes' coefficients (standard
+              deviation 4), and the threshold sampler's grid of 150 candidates.
+            </Typography>
+          </Stack>
+        </MoreSettings>
       </Stack>
     </SettingsBox>
-  );
-}
-
-/** The default, a value of the transition variable, or a percentile of it. */
-function PlacementField({ label, defaultText, values, placement, value, onChange }: {
-  label: string; defaultText: string; values: number[]; placement: Placement; value: number;
-  onChange: (placement: Placement, value: number) => void;
-}) {
-  const [lo, hi] = THRESHOLD_PCT_RANGE;
-  const field = useNumberText(value, (v) => placement !== 'percentile' || (v >= lo && v <= hi),
-                              (v) => onChange(placement, v));
-  const { parsed, valid } = field;
-  const at = placement === 'value' && valid ? percentileOf(values, parsed) : null;
-  const hint = placement === 'percentile'
-    ? (valid ? `The ${ordinalToOneDecimal(parsed)} percentile` : `A percentile from ${lo} to ${hi}`)
-    : placement === 'value'
-      ? (valid ? `At the ${at!.toFixed(1)}th percentile of the sample` : 'A number')
-      : '';
-
-  const choose = (p: Placement) => {
-    // A sensible starting number for the new kind: 50 for a percentile, the median for a value
-    const start = p === 'percentile' ? 50 : p === 'value' ? Number(matlabPrctile(values, 50).toPrecision(3)) : value;
-    field.show(start);
-    onChange(p, start);
-  };
-  return (
-    <Box>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: { sm: 'flex-start' } }}>
-        <TextField select size="small" label={label} value={placement} sx={{ minWidth: 220 }}
-                   onChange={(e) => choose(e.target.value as Placement)}>
-          <MenuItem value="default">{defaultText}</MenuItem>
-          <MenuItem value="value">A value</MenuItem>
-          <MenuItem value="percentile">A percentile</MenuItem>
-        </TextField>
-        {placement !== 'default' && (
-          <TextField size="small" type="number" label={placement === 'value' ? 'Value' : 'Percentile'}
-                     value={field.text} error={!valid} sx={{ width: 260 }} helperText={hint}
-                     slotProps={{ htmlInput: placement === 'percentile' ? { min: lo, max: hi, step: 1 } : { step: 'any' } }}
-                     onChange={(e) => field.onChange(e.target.value)} onBlur={field.onBlur} />
-        )}
-      </Stack>
-    </Box>
   );
 }

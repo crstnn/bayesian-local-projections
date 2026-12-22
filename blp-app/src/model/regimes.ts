@@ -20,24 +20,24 @@ export function matlabPrctile(values: number[], percentile: number): number {
   return sorted[indexBelow] + shareOfTheWayUp * (sorted[indexBelow + 1] - sorted[indexBelow]);
 }
 
-/** The checks the server makes (server/blp_api/run_request.py), which repeat
- * and extend those of blp_regimes_estimate.m:
- * - estimating a threshold needs enough distinct values of the transition variable;
- * - an imposed threshold, however it is given, must have 10% to 90% of the sample
- *   below it (with a tolerance of one observation);
- * - so must a value given as the informative prior's centre. */
-export function thresholdProblems(options: RegimeOptions, transition: number[], name: string): string[] {
-  if (!transition.length) return [];
+/** The share of the sample below `value` when it leaves a regime too few observations, else null:
+ * 10% to 90% must be below it, with a tolerance of one observation. */
+function shareOutsideRange(transition: number[], value: number): number | null {
   const [minShare, maxShare] = THRESHOLD_PCT_RANGE.map((percent) => percent / 100);
   const oneObservation = 1 / transition.length;
-  /** The share of the sample below `value` when it leaves a regime too few observations, else null. */
-  const shareOutsideRange = (value: number): number | null => {
-    const share = shareBelow(transition, value);
-    const leavesBothRegimes = share >= minShare - oneObservation && share <= maxShare + oneObservation;
-    return leavesBothRegimes ? null : share;
-  };
-  const asPercent = (share: number) => (100 * share).toFixed(1);
+  const share = shareBelow(transition, value);
+  const leavesBothRegimes = share >= minShare - oneObservation && share <= maxShare + oneObservation;
+  return leavesBothRegimes ? null : share;
+}
 
+const asPercent = (share: number) => (100 * share).toFixed(1);
+
+/** The checks the server makes (server/blp_api/run_request.py), which repeat
+ * and extend those of blp_regimes_estimate.m, on the settings of the Specification step:
+ * - estimating a threshold needs enough distinct values of the transition variable;
+ * - an imposed threshold, however it is given, must have 10% to 90% of the sample below it. */
+export function thresholdLevelProblems(options: RegimeOptions, transition: number[], name: string): string[] {
+  if (!transition.length) return [];
   const problems: string[] = [];
   const distinctValues = new Set(transition).size;
   if (options.estimate_threshold && distinctValues < MIN_TRANSITION_VALUES) {
@@ -45,23 +45,11 @@ export function thresholdProblems(options: RegimeOptions, transition: number[], 
       + `${MIN_TRANSITION_VALUES}). Impose the threshold instead, at a value between them.`);
   }
 
-  if (options.estimate_threshold && options.threshold_prior === 'flat') {
-    // The flat prior searches between these percentiles; when they are equal the range is empty
-    const [lowestPercentile, highestPercentile] = THRESHOLD_PCT_RANGE;
-    const lowest = matlabPrctile(transition, lowestPercentile);
-    const highest = matlabPrctile(transition, highestPercentile);
-    if (lowest >= highest) {
-      problems.push(`With the flat prior the threshold is searched between the ${lowestPercentile}th and `
-        + `${highestPercentile}th percentiles of ${name}, and both are ${Number(lowest.toPrecision(4))}: too many of `
-        + 'its values are equal. Use the informative prior, or impose the threshold.');
-    }
-  }
-
   if (!options.estimate_threshold) {
     const givenAsValue = options.threshold === 'value';
     const percentile = options.threshold === 'percentile' ? options.threshold_value : 50;  // the default is the median
     const threshold = givenAsValue ? options.threshold_value : matlabPrctile(transition, percentile);
-    const share = shareOutsideRange(threshold);
+    const share = shareOutsideRange(transition, threshold);
     if (share !== null) {
       const subject = givenAsValue
         ? `An imposed threshold of ${options.threshold_value}`
@@ -73,10 +61,30 @@ export function thresholdProblems(options: RegimeOptions, transition: number[], 
     }
   }
 
-  const centreGivenAsValue = options.estimate_threshold && options.threshold_prior === 'informative'
-    && options.prior_centre === 'value';
+  return problems;
+}
+
+/** The server's checks on the prior on an estimated threshold (Priors step):
+ * - the flat prior needs a range to search;
+ * - a value given as the informative prior's centre must have 10% to 90% of the sample below it. */
+export function thresholdPriorProblems(options: RegimeOptions, transition: number[], name: string): string[] {
+  if (!transition.length || !options.estimate_threshold) return [];
+  const problems: string[] = [];
+  if (options.threshold_prior === 'flat') {
+    // The flat prior searches between these percentiles; when they are equal the range is empty
+    const [lowestPercentile, highestPercentile] = THRESHOLD_PCT_RANGE;
+    const lowest = matlabPrctile(transition, lowestPercentile);
+    const highest = matlabPrctile(transition, highestPercentile);
+    if (lowest >= highest) {
+      problems.push(`With the flat prior the threshold is searched between the ${lowestPercentile}th and `
+        + `${highestPercentile}th percentiles of ${name}, and both are ${Number(lowest.toPrecision(4))}: too many of `
+        + 'its values are equal. Use the informative prior, or impose the threshold.');
+    }
+  }
+
+  const centreGivenAsValue = options.threshold_prior === 'informative' && options.prior_centre === 'value';
   if (centreGivenAsValue) {
-    const share = shareOutsideRange(options.prior_centre_value);
+    const share = shareOutsideRange(transition, options.prior_centre_value);
     if (share !== null) {
       problems.push(`A prior centre of ${options.prior_centre_value} is at the ${asPercent(share)}th percentile of `
         + `${name}; it must be between the 10th and 90th percentiles.`);

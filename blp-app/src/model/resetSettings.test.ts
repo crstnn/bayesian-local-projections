@@ -21,15 +21,15 @@ describe('resetting a group of settings', () => {
     const example = NZ_REGIMES.options;
     expect(resetGroup('projection', { ...example, piger_stockwell: false }, example, true)).toEqual(example);
     const atMedian = { ...example, regimes: { ...example.regimes, prior_centre: 'default' as const } };
-    expect(resetGroup('regimes', atMedian, example, true)).toEqual(example);
+    expect(resetGroup('thresholdPrior', atMedian, example, true)).toEqual(example);
   });
 
   it('is not offered for a change that is not on show', () => {
     const hiddenThreshold = { ...defaults, regimes: { ...defaults.regimes, threshold: 'value' as const, threshold_value: 7 } };
-    expect(resetGroup('regimes', hiddenThreshold, defaults, true)).toBeNull();
+    expect(resetGroup('threshold', hiddenThreshold, defaults, true)).toBeNull();
     const imposed = { ...hiddenThreshold, regimes: { ...hiddenThreshold.regimes, estimate_threshold: false } };
-    expect(resetGroup('regimes', imposed, defaults, true)).toEqual(defaults);
-    expect(resetGroup('regimes', imposed, defaults, false)).toBeNull();
+    expect(resetGroup('threshold', imposed, defaults, true)).toEqual(defaults);
+    expect(resetGroup('threshold', imposed, defaults, false)).toBeNull();
     // A horizon of 4 holds the peak at 4 whatever it is set to
     expect(resetGroup('shapePrior', { ...defaults, h_max: 4, peak: 4 }, defaults, false)).toBeNull();
     expect(resetGroup('otherPriors', { ...defaults, proxied: false, impact_prior: false }, defaults, false)).toBeNull();

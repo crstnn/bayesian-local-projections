@@ -2,7 +2,7 @@ import type { RunPayload } from '../api';
 import type { Dataset, ModelOptions, SeriesSpec } from '../types';
 import { outlierPayload, outlierProblems, type Outlier } from './outliers';
 import { sampleRange, sliceSample } from './periods';
-import { thresholdProblems } from './regimes';
+import { thresholdLevelProblems, thresholdPriorProblems } from './regimes';
 
 /** Build the /api/run request from the aligned dataset, the series roles and
  * the chosen sample window. */
@@ -28,8 +28,11 @@ export function buildRunPayload(dataset: Dataset, specs: SeriesSpec[], proxiedKe
   const transitionValues = transition ? sampleValues(transition) : null;
 
   const problems = [
-    ...outlierProblems(outliers, periods, responseKeys, options),
-    ...(transition ? thresholdProblems(options.regimes, transitionValues!, transition.name) : []),
+    ...[
+      ...outlierProblems(outliers, periods, responseKeys, options),
+      ...(transition ? thresholdLevelProblems(options.regimes, transitionValues!, transition.name) : []),
+    ].map((problem) => `${problem} (Specification step)`),
+    ...(transition ? thresholdPriorProblems(options.regimes, transitionValues!, transition.name) : []),
   ];
   if (problems.length) throw new Error(problems[0]);
 
