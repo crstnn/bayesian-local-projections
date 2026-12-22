@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3 (2026-12-22)
+
+### Bug fixes
+
+- **ui:** make the steps bar shorter and the description narrower (eb875c5)
+- **ui:** resize the FRED dialog smoothly as a series loads (ddcf411)
+
 ## 1.0.2 (2026-12-22)
 
 ### Bug fixes
