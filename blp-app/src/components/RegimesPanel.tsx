@@ -1,22 +1,24 @@
 import {
-  Alert, Box, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, MenuItem, Paper, Radio, RadioGroup,
+  Alert, Box, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, MenuItem, Radio, RadioGroup,
   Stack, TextField, Typography,
 } from '@mui/material';
 import { ordinalToOneDecimal } from '../model/format';
 import { DEFAULT_GAMMA, GAMMA_CHOICES, THRESHOLD_PCT_RANGE } from '../model/options';
 import { matlabPrctile, percentileOf, thresholdProblems } from '../model/regimes';
 import type { Frequency, Placement, RegimeOptions } from '../types';
+import SettingsBox from './SettingsBox';
 import { useNumberText } from './useNumberText';
 
 /** Settings of the state-dependent model (shown on the Specification step when
  * a transition variable is chosen). The ones James Morley chose for the web
  * tool; the rest keep the MATLAB code's defaults, listed at the bottom. */
-export default function RegimesPanel({ value, transition, frequency, onChange }: {
+export default function RegimesPanel({ value, transition, frequency, onChange, onReset }: {
   value: RegimeOptions;
   /** The transition variable over the sample (after its transform) */
   transition: { name: string; values: number[] };
   frequency: Frequency;
   onChange: (patch: Partial<RegimeOptions>) => void;
+  onReset?: () => void;
 }) {
   const r = value;
   const name = transition.name;
@@ -24,7 +26,7 @@ export default function RegimesPanel({ value, transition, frequency, onChange }:
   const informative = r.threshold_prior === 'informative';
 
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
+    <SettingsBox onReset={onReset}>
       <Typography variant="subtitle1">State-dependent model</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5, maxWidth: 760 }}>
         Each regression has two sets of coefficients, for low and high {name}, weighted by a logistic function of
@@ -103,7 +105,7 @@ export default function RegimesPanel({ value, transition, frequency, onChange }:
           and the threshold sampler's grid of 150 candidates.
         </Typography>
       </Stack>
-    </Paper>
+    </SettingsBox>
   );
 }
 

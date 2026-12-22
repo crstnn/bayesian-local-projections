@@ -19,6 +19,7 @@ import ResultsStep from './components/ResultsStep';
 import { applyGating, defaultOptions, optionsForFrequency, withoutTransitionValues } from './model/options';
 import { buildRunPayload } from './model/payload';
 import { sampleRange, sliceSample } from './model/periods';
+import { resetGroup, type SettingsGroup } from './model/resetSettings';
 import { roleProblems } from './model/sources';
 import { transformForFrequency } from './model/transforms';
 import type { ModelOptions, SeriesSpec } from './types';
@@ -54,16 +55,27 @@ export default function App() {
   const [step, setStep] = useState<number>(STEP.data);
   const [data, setData] = useReducer(mergePatch, INITIAL_DATA);
   const [options, setOptions] = useState<ModelOptions>(defaultOptions('q'));
+  // What Reset to defaults goes back to: an example's own options, or the general defaults
+  const [startingOptions, setStartingOptions] = useState<ModelOptions>(options);
   const [runId, setRunId] = useState(0);
+
+  const startFrom = (next: ModelOptions) => {
+    setOptions(next);
+    setStartingOptions(next);
+  };
+  const adjustToData = (adjust: (current: ModelOptions) => ModelOptions) => {
+    setOptions(adjust);
+    setStartingOptions(adjust);
+  };
 
   const setDataPatch = (patch: Partial<DataState>) => {
     const previousTransition = transitionOf(data.specs);
     if (patch.specs && previousTransition && transitionOf(patch.specs)?.key !== previousTransition.key) {
-      setOptions((current) => ({ ...current, regimes: withoutTransitionValues(current.regimes) }));
+      adjustToData((current) => ({ ...current, regimes: withoutTransitionValues(current.regimes) }));
     }
     const newFrequency = patch.frequency;
     if (newFrequency && newFrequency !== data.frequency) {
-      setOptions((current) => optionsForFrequency(current, newFrequency));
+      adjustToData((current) => optionsForFrequency(current, newFrequency));
       const specs = (patch.specs ?? data.specs).map(
         (spec) => ({ ...spec, transform: transformForFrequency(spec.transform, newFrequency) }));
       setData({ ...patch, specs });
@@ -83,6 +95,12 @@ export default function App() {
   const effectiveOptions = useMemo(
     () => applyGating({ ...options, proxied: !!data.proxiedKey }, stateDependent),
     [options, data.proxiedKey, stateDependent]);
+
+  /** Puts a group of settings back to its defaults; undefined when they are there already. */
+  const resetFor = (group: SettingsGroup) => {
+    const reset = resetGroup(group, { ...options, proxied: !!data.proxiedKey }, startingOptions, stateDependent);
+    return reset ? () => setOptions(reset) : undefined;
+  };
 
   const dataReady = !!data.dataset && roleProblems(data.specs, data.proxiedKey).length === 0;
   // The request, or why it can't be built yet (an outlier date or threshold setting
@@ -175,14 +193,14 @@ export default function App() {
         </Paper>
 
         <FadeIn id={step}>
-          {step === STEP.data && <DataStep state={data} setState={setDataPatch} setOptions={setOptions} />}
+          {step === STEP.data && <DataStep state={data} setState={setDataPatch} setOptions={startFrom} />}
           {step === STEP.specification && (
             <Stack spacing={3}>
               <SpecificationStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions}
-                                 stateDependent={stateDependent} />
+                                 stateDependent={stateDependent} resetFor={resetFor} />
               {transition && (
                 <RegimesPanel value={effectiveOptions.regimes} transition={transition} frequency={data.frequency}
-                              onChange={changeRegimeOptions} />
+                              onChange={changeRegimeOptions} onReset={resetFor('regimes')} />
               )}
               <OutlierDates outliers={data.outliers} onChange={(next) => setData({ outliers: next })}
                             periods={samplePeriods} responses={responses} options={effectiveOptions} />
@@ -190,7 +208,7 @@ export default function App() {
           )}
           {step === STEP.priors && (
             <PriorsStep options={effectiveOptions} frequency={data.frequency} onChange={changeOptions}
-                        stateDependent={stateDependent} />
+                        stateDependent={stateDependent} resetFor={resetFor} />
           )}
           {step === STEP.results && payload && <ResultsStep key={runId} payload={payload} onTryAgain={startRun} />}
         </FadeIn>
