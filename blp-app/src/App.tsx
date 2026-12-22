@@ -129,7 +129,7 @@ export default function App() {
                 Econometrics web tool
               </Typography>
               <Typography variant="h4" component="h1">Bayesian Local Projections</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 1, maxWidth: 920, textWrap: 'balance' }}>
                 Impulse responses from Bayesian local projections, linear or state-dependent, with smooth shape
                 priors and a control for serial correlation in the projection errors, and classical local
                 projections for comparison.
@@ -150,8 +150,9 @@ export default function App() {
       </Box>
 
       <Container maxWidth={width} sx={{ flexGrow: 1 }}>
-        <Paper variant="outlined" sx={{ px: { xs: 1, sm: 3 }, py: 3, mb: 4 }}>
-          <Stepper nonLinear activeStep={step} alternativeLabel>
+        <Paper variant="outlined" sx={{ px: { xs: 1, sm: 3 }, py: 2, mb: 3 }}>
+          <Stepper nonLinear activeStep={step} alternativeLabel
+                   sx={{ '& .MuiStepLabel-label.MuiStepLabel-alternativeLabel': { mt: 1 } }}>
             {STEPS.map(({ label, caption }, index) => (
               <Step key={label} completed={index < step && canOpen(index + 1)}>
                 <StepButton disabled={!canOpen(index)} onClick={() => setStep(index)}
