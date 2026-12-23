@@ -100,15 +100,17 @@ separate and is not affected.
 | Layer | Compares | Result (R2026a) |
 |---|---|---|
 | L0 | `BLP_Gibbs_linear_NZ_run.m` vs the web tool's entry point in MATLAB (`codegen-tools/check_reference.m`); both call `blp_estimate.m`, so this checks the web tool's settings | **identical** (max difference 0) |
-| L1 | Entry point in MATLAB vs the compiled MEX, 26 option combinations (`codegen-tools/export_fixtures.m`) | max difference 4e-14 to 2e-6 (floating point) |
+| L1 | Entry point in MATLAB vs the compiled MEX, 30 option combinations (`codegen-tools/export_fixtures.m`) | max difference 4e-14 to 2e-6 (floating point) |
 | L2 | MATLAB results vs the compiled C library called from Python (CI, every commit) | within 1e-5 of each result block's magnitude |
 | L3 | MATLAB results vs the full web API (CI, every commit) | within 1e-5 of each block's magnitude |
 
-The 26 combinations cover: the baseline, the run script's settings (unit
+The 30 combinations cover: the baseline, the run script's settings (unit
 normalization with impact sign restrictions), unit normalization, LP-IV, Piger-
 Stockwell long differences, no leads/no trend, sign asymmetry (with and without
-IV), the uninformative prior, a different shape-prior peak and no peak, smoothness
-2 and 12, outlier dummies (with and without IV), prior-only simulation,
+IV), the uninformative prior and a weak impact prior on the proxied variable (each
+with and without IV), a different shape-prior peak and no peak, smoothness
+2 and 12, outlier dummies (with and without IV), prior-only simulation
+(with the informative and the weak impact prior),
 impact sign restrictions, no proxied variable, a single response without controls,
 controls containing exact zeros, more lagged previous-horizon disturbances
 (K = 4 and 10, K = 3 with LP-IV, K = 4 with long differences), and synthetic
@@ -116,12 +118,12 @@ monthly data with h_max = 60 and K = 1 and 12. All use 25 burn-in and 475
 retained draws. NaN (with LP-IV, the proxied variable at horizon 0) must be in
 the same places, and the API sends it as `null`.
 
-The state-dependent model is checked at L2 on 9 cases
+The state-dependent model is checked at L2 on 10 cases
 (`codegen-tools/export_regimes_fixtures.m`, in `server/tests/fixtures_regimes`)
-and at L3 on four of them, with the same tolerance: the NZ example, two
+and at L3 on five of them, with the same tolerance: the NZ example, two
 responses, levels with h_max = 12, the flat prior, an imposed threshold as a
 value and as a percentile, a prior centre given as a percentile with gamma
-0.5, no proxied variable, and prior-only simulation (without its serial-correlation
+0.5, no proxied variable, a weak impact prior on the proxied variable, and prior-only simulation (without its serial-correlation
 diagnostics, which have no meaning there and are not shown). The one exception is the classical LP at an estimated threshold that piles
 up at an end of its range: that regression is nearly singular, so it is allowed
 2e-3 of its scale.

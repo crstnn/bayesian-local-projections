@@ -113,7 +113,8 @@ def parse_options(raw: dict[str, Any] | None) -> ModelOptions:
 
     Gating (the original specification and the run script's checks):
     * normalize, LP-IV and the impact prior need a proxied response variable;
-    * LP-IV is not available with the Piger-Stockwell long-difference option.
+    * LP-IV is not available with the Piger-Stockwell long-difference option;
+    * the uninformative prior can't be simulated from.
     """
     raw = dict(raw or {})
     frequency = raw.get("frequency", "q")
@@ -166,6 +167,8 @@ def parse_options(raw: dict[str, Any] | None) -> ModelOptions:
         if opts.prior_only and opts.regimes is not None:
             opts = replace(opts, regimes=_threshold_held_at_prior_centre(opts.regimes))
 
+    if opts.prior == "uninformative" and opts.prior_only:
+        raise OptionsError("The uninformative prior is flat for the impulse responses, so there is nothing to simulate.")
     if not opts.proxied:
         if opts.identification != "raw":
             raise OptionsError("Unit-normalized responses and LP-IV need a proxied response variable.")
@@ -177,8 +180,8 @@ def parse_options(raw: dict[str, Any] | None) -> ModelOptions:
 
 
 def _threshold_held_at_prior_centre(regimes: RegimeOptions) -> RegimeOptions:
-    """The settings of a prior-only run: the code draws an estimated threshold from the
-    data even then, and the prior responses do not depend on the threshold."""
+    """The settings of a prior-only run: the prior responses do not depend on the threshold,
+    and holding it saves the time of drawing it."""
     if not regimes.estimate_threshold:
         return regimes
     has_centre = regimes.threshold_prior == "informative"
@@ -252,7 +255,7 @@ def settings_vector(opts: ModelOptions) -> list[float]:
         float(opts.identification == "normalize"),    # 9 normalize
         float(opts.identification == "iv"),           # 10 LP-IV
         float(opts.prior == "shape"),                 # 11 shape prior
-        float(opts.impact_prior),                     # 12 impact prior
+        float(opts.impact_prior),                     # 12 informative impact prior
         float(opts.prior_only),                       # 13 prior only
         float(SEED),                                  # 14 seed
         float(BURN_IN),                               # 15 burn-in draws
@@ -265,7 +268,7 @@ def settings_vector(opts: ModelOptions) -> list[float]:
 
 
 def regimes_settings_vector(opts: ModelOptions) -> list[float]:
-    """The 1x23 settings vector documented in blp_regimes_entry.m (its numbers in the comments)."""
+    """The 1x24 settings vector documented in blp_regimes_entry.m (its numbers in the comments)."""
     regime_options = opts.regimes or RegimeOptions()
     estimated = regime_options.estimate_threshold
     flat = regime_options.threshold_prior == "flat"
@@ -287,7 +290,7 @@ def regimes_settings_vector(opts: ModelOptions) -> list[float]:
         float(opts.piger_stockwell),                  # 5 Piger-Stockwell long differences
         float(opts.leads),                            # 6 leads
         float(opts.identification == "normalize"),    # 7 normalize
-        float(opts.impact_prior),                     # 8 impact prior
+        float(opts.impact_prior),                     # 8 informative impact prior
         float(SEED),                                  # 9 seed
         float(BURN_IN),                               # 10 burn-in draws
         float(KEEP),                                  # 11 retained draws
@@ -303,6 +306,7 @@ def regimes_settings_vector(opts: ModelOptions) -> list[float]:
         float(opts.scc_lags),                         # 21 serial correlation control lags
         float(opts.flexibility),                      # 22 lambda_smooth
         float(opts.prior_only),                       # 23 prior only
+        float(opts.proxied),                          # 24 proxied
     ]
 
 

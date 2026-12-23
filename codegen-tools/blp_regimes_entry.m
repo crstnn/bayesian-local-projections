@@ -9,12 +9,13 @@ function [R, W, G, S] = blp_regimes_entry(endog, shock, tv, bx, sign_restr, sett
 %   defaults in blp_defaults.m (model 'regimes').
 %
 %   Inputs
-%     endog      T x N   response variables (N <= 5); column 1 is the proxied variable
+%     endog      T x N   response variables (N <= 5); column 1 is the proxied
+%                        variable when proxy_first = 1
 %     shock      T x 1   shock series
 %     tv         T x 1   transition variable, in its original units
 %     bx         T x nbx block exogenous controls (0 <= nbx <= 5)
 %     sign_restr N x 1   impact sign restriction per response (+1, -1, 0)
-%     settings   1 x 23  see the SETTINGS table below
+%     settings   1 x 24  see the SETTINGS table below
 %     dummies    T x d   one impulse dummy per outlier date (0 <= d <= 12)
 %     dummy_eq   N x d   1 where a dummy enters a response's equation, else 0
 %
@@ -35,12 +36,14 @@ function [R, W, G, S] = blp_regimes_entry(endog, shock, tv, bx, sign_restr, sett
 %
 %   SETTINGS (index: name)
 %     1 p | 2 h_max | 3 monthly | 4 trend | 5 ps_ld | 6 leads | 7 normalize
-%     8 impact_prior | 9 seed | 10 N0 | 11 MM | 12 progress_every
+%     8 informative impact prior on the proxied variable | 9 seed | 10 N0
+%     11 MM | 12 progress_every
 %     13 estimate_threshold | 14 threshold level: 0 default, 1 value,
 %     2 percentile | 15 level | 16 flat prior (1) or informative (0)
 %     17 prior centre: 0 default (the median), 1 value, 2 percentile
 %     18 centre | 19 logistic_gamma | 20 peak (negative = the default for
 %     the frequency) | 21 scc_lags | 22 lambda_smooth | 23 prior_only
+%     24 proxy_first
 %
 %   RESULT LAYOUT (column blocks of R, in order). Blocks of width 2N hold,
 %   for each response, regime 0 (low transition variable) then regime 1.
@@ -80,7 +83,13 @@ opts.ld = settings(5);               % long differences are Piger-Stockwell: ld 
 opts.ps = settings(5);
 opts.leads = settings(6);
 opts.normalize = settings(7);
-opts.impact_prior = settings(8);
+opts.proxy_first = settings(24);
+opts.impact_prior = 1;               % the weak impact priors stay on without the informative one
+if settings(8) ~= 0
+    opts.lambda_impact = 0.5;        % the default in blp_defaults.m
+else
+    opts.lambda_impact = 15;         % as weak as lambda_impact_others
+end
 opts.seed = settings(9);
 opts.N0 = settings(10);
 opts.MM = settings(11);

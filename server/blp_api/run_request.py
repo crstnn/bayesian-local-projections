@@ -30,9 +30,9 @@ from .options import (
     settings_vector,
 )
 
-# In the cache key, so results stored in an older layout are not served (2: serial correlation).
-# Only the state-dependent model's key has it: the linear model's layout has not changed.
-REGIMES_RESULT_VERSION = 2
+# In the cache key, so stored results from an older layout or model are not served
+# (3: the weak impact priors stay on without the informative one).
+RESULT_VERSION = 3
 
 # Larger values overflow in the estimation's products of series
 MAX_ABSOLUTE_VALUE = 1e100
@@ -76,9 +76,10 @@ class RunInputs:
         for array in arrays:
             digest.update(np.ascontiguousarray(array, dtype=float).tobytes())
             digest.update(str(array.shape).encode())
-        labels = [self.response_names, self.response_units, self.shock_name, self.control_names, self.periods]
+        labels = [self.response_names, self.response_units, self.shock_name, self.control_names, self.periods,
+                  RESULT_VERSION]
         if self.transition is not None:
-            labels += [self.options.model, self.options.proxied, self.transition_name, REGIMES_RESULT_VERSION]
+            labels += [self.options.model, self.options.proxied, self.transition_name]
         digest.update(json.dumps(labels).encode())
         return digest.hexdigest()
 
@@ -119,6 +120,8 @@ def parse_run_request(payload: Any) -> RunInputs:
                 for raw, name in zip(controls_raw, control_names)]
 
     impact_signs = _impact_signs(responses_raw)
+    if options.prior == "uninformative":
+        impact_signs = [0] * len(impact_signs)
     # The estimation treats the first response as the proxied one: the responses in that order
     proxied_first = _proxied_first_order(payload, options, len(responses))
 

@@ -30,7 +30,7 @@ def regimes_payload(T: int = 103, regimes: dict | None = None, **options) -> dic
 def test_defaults_are_the_run_script_settings():
     s = regimes_settings_vector(parse_options({"model": "regimes", "piger_stockwell": True,
                                                "identification": "normalize"}))
-    assert len(s) == 23 and s[19:] == [6.0, 1.0, 8.0, 0.0]
+    assert len(s) == 24 and s[19:] == [6.0, 1.0, 8.0, 0.0, 1.0]
     assert s[12:19] == [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.0]  # estimated, informative prior centred at the median, gamma 3
 
 
@@ -64,7 +64,7 @@ def test_an_estimated_threshold_starts_at_the_prior_centre():
 
 def test_without_a_proxied_variable_there_is_no_impact_prior():
     settings = regimes_settings_vector(parse_options({"model": "regimes", "proxied": False, "impact_prior": False}))
-    assert settings[6:8] == [0, 0]
+    assert settings[6:8] == [0, 0] and settings[23] == 0
 
 
 def test_a_prior_only_run_holds_the_threshold_at_the_prior_centre():
@@ -166,7 +166,6 @@ def test_models_too_large_to_estimate_the_threshold_are_refused():
 
 
 def test_the_proxied_variable_changes_the_cache_key():
-    """The responses are the same without the impact prior, but the result names the settings."""
     proxied = regimes_payload(identification="raw", impact_prior=False)
     unproxied = regimes_payload(identification="raw", impact_prior=False, proxied=False)
     unproxied["proxied_index"] = None

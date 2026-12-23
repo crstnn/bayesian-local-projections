@@ -65,6 +65,7 @@ def test_default_peak_stays_within_the_horizon():
     ({"scc_lags": 10}, "'scc_lags' must be a whole number between 1 and 9"),
     ({"frequency": "m", "scc_lags": 25}, "between 1 and 24"),
     ({"scc_lags": 0}, "'scc_lags'"),
+    ({"prior": "uninformative", "prior_only": True}, "nothing to simulate"),
 ])
 def test_gating_rules(raw, match):
     with pytest.raises(OptionsError, match=match):
@@ -104,6 +105,10 @@ def test_proxied_response_is_moved_first():
     assert inputs.response_names == ["OCR", "GDP"]
     assert inputs.sign_restr.tolist() == [1, -1]
     assert inputs.endog.shape == (103, 2) and inputs.bx.shape == (103, 1)
+
+
+def test_the_uninformative_prior_leaves_out_the_sign_restrictions():
+    assert parse_run_request(run_payload(prior="uninformative")).sign_restr.tolist() == [0, 0]
 
 
 @pytest.mark.parametrize("part, value, match", [
