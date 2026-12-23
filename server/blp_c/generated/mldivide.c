@@ -24,7 +24,7 @@
 #include <string.h>
 
 /* Variable Definitions */
-static rtRunTimeErrorInfo f_emlrtRTEI = {
+static rtRunTimeErrorInfo g_emlrtRTEI = {
     16,        /* lineNo */
     "mldivide" /* fName */
 };
@@ -54,7 +54,7 @@ void b_mldivide(const emxArray_real_T *A, emxArray_real_T *B,
   B_data = B->data;
   A_data = A->data;
   if (B->size[0] != A->size[0]) {
-    g_rtErrorWithMessageID(f_emlrtRTEI.fName, f_emlrtRTEI.lineNo);
+    g_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
   }
   emxInit_real_T(&b_A, 2);
   emxInit_real_T(&tau, 1);
@@ -113,10 +113,10 @@ void b_mldivide(const emxArray_real_T *A, emxArray_real_T *B,
                                &IPIV_data[0]);
     if ((int)INFO < 0) {
       if ((int)INFO == (int)LAPACK_WORK_MEMORY_ERROR) {
-        h_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
+        h_rtErrorWithMessageID(h_emlrtRTEI.fName, h_emlrtRTEI.lineNo);
       } else {
-        i_rtErrorWithMessageID(cv1, (int)INFO, h_emlrtRTEI.fName,
-                               h_emlrtRTEI.lineNo);
+        i_rtErrorWithMessageID(cv1, (int)INFO, i_emlrtRTEI.fName,
+                               i_emlrtRTEI.lineNo);
       }
     }
     LAPACKE_dgetrs_work(LAPACK_COL_MAJOR, 'N', N, (lapack_int)B->size[1],
@@ -271,7 +271,7 @@ void mldivide(const emxArray_real_T *A, emxArray_real_T *B, emxArray_real_T *Y)
   B_data = B->data;
   A_data = A->data;
   if (B->size[0] != A->size[0]) {
-    g_rtErrorWithMessageID(f_emlrtRTEI.fName, f_emlrtRTEI.lineNo);
+    g_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
   }
   emxInit_real_T(&b_A, 2);
   emxInit_real_T(&tau, 1);
@@ -328,10 +328,10 @@ void mldivide(const emxArray_real_T *A, emxArray_real_T *B, emxArray_real_T *Y)
                                &IPIV_data[0]);
     if ((int)INFO < 0) {
       if ((int)INFO == (int)LAPACK_WORK_MEMORY_ERROR) {
-        h_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
+        h_rtErrorWithMessageID(h_emlrtRTEI.fName, h_emlrtRTEI.lineNo);
       } else {
-        i_rtErrorWithMessageID(cv1, (int)INFO, h_emlrtRTEI.fName,
-                               h_emlrtRTEI.lineNo);
+        i_rtErrorWithMessageID(cv1, (int)INFO, i_emlrtRTEI.fName,
+                               i_emlrtRTEI.lineNo);
       }
     }
     LAPACKE_dgetrs_work(LAPACK_COL_MAJOR, 'N', N, (lapack_int)1, &b_A_data[0],

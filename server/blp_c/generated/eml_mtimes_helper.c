@@ -17,12 +17,12 @@
 #include <string.h>
 
 /* Variable Definitions */
-static rtRunTimeErrorInfo d_emlrtRTEI = {
+static rtRunTimeErrorInfo e_emlrtRTEI = {
     137,                  /* lineNo */
     "dynamic_size_checks" /* fName */
 };
 
-static rtRunTimeErrorInfo e_emlrtRTEI = {
+static rtRunTimeErrorInfo f_emlrtRTEI = {
     132,                  /* lineNo */
     "dynamic_size_checks" /* fName */
 };
@@ -65,9 +65,9 @@ void b_dynamic_size_checks(const emxArray_real_T *a, const emxArray_real_T *b,
 {
   if (innerDimA != innerDimB) {
     if (((a->size[0] == 1) && (a->size[1] == 1)) || (b->size[0] == 1)) {
-      f_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
+      f_rtErrorWithMessageID(f_emlrtRTEI.fName, f_emlrtRTEI.lineNo);
     } else {
-      e_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);
+      e_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
     }
   }
 }
@@ -77,9 +77,9 @@ void c_dynamic_size_checks(const emxArray_real_T *a, const emxArray_real_T *b,
 {
   if (innerDimA != innerDimB) {
     if ((a->size[0] == 1) || (b->size[0] == 1)) {
-      f_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
+      f_rtErrorWithMessageID(f_emlrtRTEI.fName, f_emlrtRTEI.lineNo);
     } else {
-      e_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);
+      e_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
     }
   }
 }
@@ -89,9 +89,9 @@ void d_dynamic_size_checks(const emxArray_real_T *a, const emxArray_real_T *b,
 {
   if (innerDimA != innerDimB) {
     if (((a->size[0] == 1) && (a->size[1] == 1)) || (b->size[1] == 1)) {
-      f_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
+      f_rtErrorWithMessageID(f_emlrtRTEI.fName, f_emlrtRTEI.lineNo);
     } else {
-      e_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);
+      e_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
     }
   }
 }
@@ -102,9 +102,9 @@ void dynamic_size_checks(const emxArray_real_T *a, const emxArray_real_T *b,
   if (innerDimA != innerDimB) {
     if (((a->size[0] == 1) && (a->size[1] == 1)) ||
         ((b->size[0] == 1) && (b->size[1] == 1))) {
-      f_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
+      f_rtErrorWithMessageID(f_emlrtRTEI.fName, f_emlrtRTEI.lineNo);
     } else {
-      e_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);
+      e_rtErrorWithMessageID(e_emlrtRTEI.fName, e_emlrtRTEI.lineNo);
     }
   }
 }

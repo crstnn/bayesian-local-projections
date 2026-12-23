@@ -2687,6 +2687,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   double o_gamma_lr;
   double o_h_max;
   double o_iv;
+  double o_lambda_impact;
   double o_lambda_smooth;
   double o_ld;
   double o_leads;
@@ -2900,6 +2901,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
   o_gamma_lr = expl_temp.gamma_lr;
   o_peak = expl_temp.peak;
   o_base = expl_temp.base;
+  o_lambda_impact = expl_temp.lambda_impact;
   o_sign_lag = expl_temp.sign_lag;
   o_N0 = expl_temp.N0;
 
@@ -8924,7 +8926,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
               rtDynamicBoundsError(1, 1, loop_ub, &ue_emlrtBCI);
             }
 
-            L_sc = sige2_data[0] * 0.25;
+            L_sc = sige2_data[0] * (o_lambda_impact * o_lambda_impact);
             eye(l, Bayes_irfs);
             Bayes_irfs_data = Bayes_irfs->data;
             loop_ub = Bayes_irfs->size[0] * Bayes_irfs->size[1];
@@ -9413,7 +9415,7 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             }
 
             if (b_input_sizes_idx_1 > loop_ub) {
-              r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+              r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
             }
 
             b_loop_ub = betagl->size[0];

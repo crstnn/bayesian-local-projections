@@ -45,6 +45,16 @@ void c_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
   abort();
 }
 
+void d_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
+{
+  fprintf(stderr, "NaN values cannot be converted to logicals.");
+  fprintf(stderr, "\n");
+  fprintf(stderr, "Error in %s (line %d)", aFcnName, aLineNum);
+  fprintf(stderr, "\n");
+  fflush(stderr);
+  abort();
+}
+
 void eb_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 {
   fprintf(stderr, "Assertion failed.");

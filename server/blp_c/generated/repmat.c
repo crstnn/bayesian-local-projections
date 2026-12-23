@@ -39,7 +39,7 @@ void b_repmat(double varargin_1, double varargin_2, emxArray_cell_wrap_0 *b)
   int jtilecol;
   if ((varargin_1 != floor(varargin_1)) || rtIsInf(varargin_1) ||
       (varargin_1 < -2.147483648E+9) || (varargin_1 > 2.147483647E+9)) {
-    o_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
+    o_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
   }
   if (varargin_1 <= 0.0) {
     d = 0.0;
@@ -52,7 +52,7 @@ void b_repmat(double varargin_1, double varargin_2, emxArray_cell_wrap_0 *b)
     d *= varargin_2;
   }
   if (!(d <= 2.147483647E+9)) {
-    n_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
+    n_rtErrorWithMessageID(k_emlrtRTEI.fName, k_emlrtRTEI.lineNo);
   }
   if (!(varargin_1 >= 0.0)) {
     rtNonNegativeError(varargin_1, &b_emlrtDCI);
@@ -91,7 +91,7 @@ void c_repmat(double varargin_1, double varargin_2, emxArray_cell_wrap_21 *b)
   int jtilecol;
   if ((varargin_1 != floor(varargin_1)) || rtIsInf(varargin_1) ||
       (varargin_1 < -2.147483648E+9) || (varargin_1 > 2.147483647E+9)) {
-    o_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
+    o_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
   }
   if (varargin_1 <= 0.0) {
     d = 0.0;
@@ -104,7 +104,7 @@ void c_repmat(double varargin_1, double varargin_2, emxArray_cell_wrap_21 *b)
     d *= varargin_2;
   }
   if (!(d <= 2.147483647E+9)) {
-    n_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
+    n_rtErrorWithMessageID(k_emlrtRTEI.fName, k_emlrtRTEI.lineNo);
   }
   if (!(varargin_1 >= 0.0)) {
     rtNonNegativeError(varargin_1, &b_emlrtDCI);
@@ -142,7 +142,7 @@ void repmat(const emxArray_real_T *a, double varargin_2, emxArray_real_T *b)
   a_data = a->data;
   if ((varargin_2 != floor(varargin_2)) || rtIsInf(varargin_2) ||
       (varargin_2 < -2.147483648E+9) || (varargin_2 > 2.147483647E+9)) {
-    o_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
+    o_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
   }
   if (varargin_2 <= 0.0) {
     d = 0.0;
@@ -150,7 +150,7 @@ void repmat(const emxArray_real_T *a, double varargin_2, emxArray_real_T *b)
     d = varargin_2;
   }
   if (!(d <= 2.147483647E+9)) {
-    n_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
+    n_rtErrorWithMessageID(k_emlrtRTEI.fName, k_emlrtRTEI.lineNo);
   }
   if (!(varargin_2 >= 0.0)) {
     rtNonNegativeError(varargin_2, &b_emlrtDCI);

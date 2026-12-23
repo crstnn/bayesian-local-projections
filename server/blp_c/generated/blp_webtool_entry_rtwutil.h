@@ -30,6 +30,8 @@ extern void b_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 extern void c_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
+extern void d_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
+
 extern void eb_rtErrorWithMessageID(const char *aFcnName, int aLineNum);
 
 extern void emlrtDimSizeImpxCheckR2021b(const int aDim1, const int aDim2,

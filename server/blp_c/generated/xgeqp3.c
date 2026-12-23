@@ -89,10 +89,10 @@ void xgeqp3(emxArray_real_T *A, emxArray_real_T *tau, emxArray_int32_T *jpvt)
     if ((int)info_t != 0) {
       if ((int)info_t != -4) {
         if ((int)info_t == (int)LAPACK_WORK_MEMORY_ERROR) {
-          h_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
+          h_rtErrorWithMessageID(h_emlrtRTEI.fName, h_emlrtRTEI.lineNo);
         } else {
-          j_rtErrorWithMessageID(fname, (int)info_t, h_emlrtRTEI.fName,
-                                 h_emlrtRTEI.lineNo);
+          j_rtErrorWithMessageID(fname, (int)info_t, i_emlrtRTEI.fName,
+                                 i_emlrtRTEI.lineNo);
         }
       } else {
         if (A->size[1] > 2147483646) {

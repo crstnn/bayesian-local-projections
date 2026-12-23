@@ -36,7 +36,7 @@ static void s_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 
 void repelem(const double x_data[], double varargin_1, emxArray_real_T *y)
 {
-  static rtRunTimeErrorInfo fb_emlrtRTEI = {
+  static rtRunTimeErrorInfo gb_emlrtRTEI = {
       19,       /* lineNo */
       "repelem" /* fName */
   };
@@ -46,7 +46,7 @@ void repelem(const double x_data[], double varargin_1, emxArray_real_T *y)
   int rowreps;
   int sz_idx_0;
   if (!(floor(varargin_1) == varargin_1)) {
-    s_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
+    s_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
   }
   sz_idx_0 = (int)varargin_1 << 1;
   rowreps = y->size[0];

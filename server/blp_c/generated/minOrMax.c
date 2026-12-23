@@ -19,7 +19,7 @@
 #include <string.h>
 
 /* Variable Definitions */
-static rtRunTimeErrorInfo t_emlrtRTEI = {
+static rtRunTimeErrorInfo u_emlrtRTEI = {
     197,            /* lineNo */
     "unaryMinOrMax" /* fName */
 };
@@ -47,7 +47,7 @@ double maximum(const emxArray_real_T *x)
   int last;
   x_data = x->data;
   if (x->size[0] < 1) {
-    y_rtErrorWithMessageID(t_emlrtRTEI.fName, t_emlrtRTEI.lineNo);
+    y_rtErrorWithMessageID(u_emlrtRTEI.fName, u_emlrtRTEI.lineNo);
   }
   last = x->size[0];
   if (x->size[0] <= 2) {
@@ -108,7 +108,7 @@ double minimum(const emxArray_real_T *x)
   int last;
   x_data = x->data;
   if (x->size[0] < 1) {
-    y_rtErrorWithMessageID(t_emlrtRTEI.fName, t_emlrtRTEI.lineNo);
+    y_rtErrorWithMessageID(u_emlrtRTEI.fName, u_emlrtRTEI.lineNo);
   }
   last = x->size[0];
   if (x->size[0] <= 2) {

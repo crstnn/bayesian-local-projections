@@ -1160,7 +1160,7 @@ void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
     accept = chol(xstar, &e_loop_ub);
     ystar_data = xstar->data;
     if ((e_loop_ub > xstar->size[0]) || (e_loop_ub > xstar->size[1])) {
-      eb_rtErrorWithMessageID(bb_emlrtRTEI.fName, bb_emlrtRTEI.lineNo);
+      eb_rtErrorWithMessageID(cb_emlrtRTEI.fName, cb_emlrtRTEI.lineNo);
     }
     if (e_loop_ub < 1) {
       e_loop_ub = 0;
@@ -1684,7 +1684,7 @@ void b_GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x,
     accept = chol(b_xstar, &b_n);
     b1_m_data = b_xstar->data;
     if ((b_n > b_xstar->size[0]) || (b_n > b_xstar->size[1])) {
-      eb_rtErrorWithMessageID(bb_emlrtRTEI.fName, bb_emlrtRTEI.lineNo);
+      eb_rtErrorWithMessageID(cb_emlrtRTEI.fName, cb_emlrtRTEI.lineNo);
     }
     if (b_n < 1) {
       b_n = 0;

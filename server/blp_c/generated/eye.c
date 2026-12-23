@@ -31,7 +31,7 @@ void eye(double varargin_1, emxArray_real_T *b_I)
   int m;
   if ((varargin_1 != floor(varargin_1)) || rtIsInf(varargin_1) ||
       (varargin_1 < -2.147483648E+9) || (varargin_1 > 2.147483647E+9)) {
-    o_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
+    o_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
   }
   if (varargin_1 <= 0.0) {
     d = 0.0;
@@ -39,7 +39,7 @@ void eye(double varargin_1, emxArray_real_T *b_I)
     d = varargin_1;
   }
   if (!(d <= 2.147483647E+9)) {
-    n_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
+    n_rtErrorWithMessageID(k_emlrtRTEI.fName, k_emlrtRTEI.lineNo);
   }
   m = (int)varargin_1;
   loop_ub = b_I->size[0] * b_I->size[1];

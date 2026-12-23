@@ -23,11 +23,11 @@
 void b_sum(const double x_data[], const int x_size[2], double y_data[],
            int y_size[2])
 {
-  static rtRunTimeErrorInfo fb_emlrtRTEI = {
+  static rtRunTimeErrorInfo gb_emlrtRTEI = {
       76,       /* lineNo */
       "sumprod" /* fName */
   };
-  static rtRunTimeErrorInfo gb_emlrtRTEI = {
+  static rtRunTimeErrorInfo hb_emlrtRTEI = {
       46,       /* lineNo */
       "sumprod" /* fName */
   };
@@ -37,10 +37,10 @@ void b_sum(const double x_data[], const int x_size[2], double y_data[],
   int i;
   int loop_ub;
   if (((x_size[0] != 1) || (x_size[1] != 1)) && (x_size[0] == 1)) {
-    b_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
+    b_rtErrorWithMessageID(hb_emlrtRTEI.fName, hb_emlrtRTEI.lineNo);
   }
   if ((x_size[0] == 0) && (x_size[1] == 0)) {
-    w_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
+    w_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
   }
   b_x_data.data = (double *)&x_data[0];
   b_x_data.size = (int *)&x_size[0];

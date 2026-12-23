@@ -25,7 +25,7 @@ void b_computeDimsData(double varargin_1, double varargin_2, double varargin_3)
   double d;
   if ((varargin_1 != floor(varargin_1)) || rtIsInf(varargin_1) ||
       (varargin_1 < -2.147483648E+9) || (varargin_1 > 2.147483647E+9)) {
-    o_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
+    o_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
   }
   if (varargin_1 <= 0.0) {
     d = 0.0;
@@ -33,11 +33,11 @@ void b_computeDimsData(double varargin_1, double varargin_2, double varargin_3)
     d = varargin_1;
   }
   if (!(d <= 2.147483647E+9)) {
-    n_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
+    n_rtErrorWithMessageID(k_emlrtRTEI.fName, k_emlrtRTEI.lineNo);
   }
   if ((varargin_2 != floor(varargin_2)) || rtIsInf(varargin_2) ||
       (varargin_2 < -2.147483648E+9) || (varargin_2 > 2.147483647E+9)) {
-    o_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
+    o_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
   }
   if (varargin_2 <= 0.0) {
     d = 0.0;
@@ -45,11 +45,11 @@ void b_computeDimsData(double varargin_1, double varargin_2, double varargin_3)
     d = varargin_2;
   }
   if (!(d <= 2.147483647E+9)) {
-    n_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
+    n_rtErrorWithMessageID(k_emlrtRTEI.fName, k_emlrtRTEI.lineNo);
   }
   if ((varargin_3 != floor(varargin_3)) || rtIsInf(varargin_3) ||
       (varargin_3 < -2.147483648E+9) || (varargin_3 > 2.147483647E+9)) {
-    o_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
+    o_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
   }
   if (varargin_3 <= 0.0) {
     d = 0.0;
@@ -57,13 +57,13 @@ void b_computeDimsData(double varargin_1, double varargin_2, double varargin_3)
     d = varargin_3;
   }
   if (!(d <= 2.147483647E+9)) {
-    n_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
+    n_rtErrorWithMessageID(k_emlrtRTEI.fName, k_emlrtRTEI.lineNo);
   }
 }
 
 int computeDimsData(int nx, double varargin_1)
 {
-  static rtRunTimeErrorInfo fb_emlrtRTEI = {
+  static rtRunTimeErrorInfo gb_emlrtRTEI = {
       121,              /* lineNo */
       "computeDimsData" /* fName */
   };
@@ -71,7 +71,7 @@ int computeDimsData(int nx, double varargin_1)
   int calclen;
   if ((varargin_1 != floor(varargin_1)) || rtIsInf(varargin_1) ||
       (varargin_1 < -2.147483648E+9) || (varargin_1 > 2.147483647E+9)) {
-    o_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
+    o_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
   }
   if (varargin_1 <= 0.0) {
     d = 0.0;
@@ -79,12 +79,12 @@ int computeDimsData(int nx, double varargin_1)
     d = varargin_1;
   }
   if (!(d <= 2.147483647E+9)) {
-    n_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
+    n_rtErrorWithMessageID(k_emlrtRTEI.fName, k_emlrtRTEI.lineNo);
   }
   if ((int)varargin_1 > 0) {
     calclen = nx / (int)varargin_1;
     if (calclen > nx) {
-      eb_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
+      eb_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
     }
   } else {
     calclen = 0;

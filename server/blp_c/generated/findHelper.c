@@ -21,12 +21,12 @@
 #include <string.h>
 
 /* Variable Definitions */
-static rtRunTimeErrorInfo y_emlrtRTEI = {
+static rtRunTimeErrorInfo ab_emlrtRTEI = {
     53,          /* lineNo */
     "findHelper" /* fName */
 };
 
-static rtRunTimeErrorInfo ab_emlrtRTEI = {
+static rtRunTimeErrorInfo bb_emlrtRTEI = {
     187,          /* lineNo */
     "copyOutputs" /* fName */
 };
@@ -82,7 +82,7 @@ void b_findHelper(const emxArray_boolean_T *x, emxArray_int32_T *i)
     }
   }
   if (idx > x->size[0]) {
-    eb_rtErrorWithMessageID(ab_emlrtRTEI.fName, ab_emlrtRTEI.lineNo);
+    eb_rtErrorWithMessageID(bb_emlrtRTEI.fName, bb_emlrtRTEI.lineNo);
   }
   if ((x->size[0] == 1) && (idx == 0)) {
     i->size[0] = 0;
@@ -111,7 +111,7 @@ int c_findHelper(const bool x_data[], int x_size, int i_data[])
   bool exitg1;
   k = (x_size >= 1);
   if (k > x_size) {
-    hb_rtErrorWithMessageID(y_emlrtRTEI.fName, y_emlrtRTEI.lineNo);
+    hb_rtErrorWithMessageID(ab_emlrtRTEI.fName, ab_emlrtRTEI.lineNo);
   }
   idx = 0;
   emxInit_int16_T(&i);
@@ -135,7 +135,7 @@ int c_findHelper(const bool x_data[], int x_size, int i_data[])
     }
   }
   if (idx > k) {
-    eb_rtErrorWithMessageID(ab_emlrtRTEI.fName, ab_emlrtRTEI.lineNo);
+    eb_rtErrorWithMessageID(bb_emlrtRTEI.fName, bb_emlrtRTEI.lineNo);
   }
   if ((k == 1) && (idx == 0)) {
     i->size[0] = 0;
@@ -171,7 +171,7 @@ int findHelper(const emxArray_boolean_T *x, int i_data[])
   x_data = x->data;
   k = (x->size[0] >= 1);
   if (k > x->size[0]) {
-    hb_rtErrorWithMessageID(y_emlrtRTEI.fName, y_emlrtRTEI.lineNo);
+    hb_rtErrorWithMessageID(ab_emlrtRTEI.fName, ab_emlrtRTEI.lineNo);
   }
   ii = x->size[0];
   i_size = 0;
@@ -194,7 +194,7 @@ int findHelper(const emxArray_boolean_T *x, int i_data[])
     b_i_data[0] = i_data[0];
   }
   if (i_size > k) {
-    eb_rtErrorWithMessageID(ab_emlrtRTEI.fName, ab_emlrtRTEI.lineNo);
+    eb_rtErrorWithMessageID(bb_emlrtRTEI.fName, bb_emlrtRTEI.lineNo);
   }
   if ((k == 1) && (i_size == 0)) {
     i->size[0] = 0;

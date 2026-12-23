@@ -2825,7 +2825,7 @@ void CLP_logistic_smoothing_fcn(
         F_1_data[i] = F_0_data[i] + 1.0;
       }
       if (F_0->size[0] != F_1->size[0]) {
-        g_rtErrorWithMessageID(r_emlrtRTEI.fName, r_emlrtRTEI.lineNo);
+        g_rtErrorWithMessageID(s_emlrtRTEI.fName, s_emlrtRTEI.lineNo);
       }
       for (i = 0; i < input_sizes_idx_1; i++) {
         F_0_data[i] /= F_1_data[i];

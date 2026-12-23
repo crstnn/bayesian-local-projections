@@ -35,7 +35,7 @@ static void kb_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 void cat(const emxArray_real_T *varargin_1, const emxArray_real_T *varargin_2,
          emxArray_real_T *y)
 {
-  static rtRunTimeErrorInfo fb_emlrtRTEI = {
+  static rtRunTimeErrorInfo gb_emlrtRTEI = {
       93,   /* lineNo */
       "cat" /* fName */
   };
@@ -65,7 +65,7 @@ void cat(const emxArray_real_T *varargin_1, const emxArray_real_T *varargin_2,
   exitg1 = false;
   while (!exitg1 && (k < 3)) {
     if ((k != 0) && (ysize[k] != varargin_1->size[k])) {
-      kb_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
+      kb_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
     } else {
       k++;
     }
@@ -74,7 +74,7 @@ void cat(const emxArray_real_T *varargin_1, const emxArray_real_T *varargin_2,
   exitg1 = false;
   while (!exitg1 && (k < 3)) {
     if ((k != 0) && (ysize[k] != varargin_2->size[k])) {
-      kb_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
+      kb_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
     } else {
       k++;
     }

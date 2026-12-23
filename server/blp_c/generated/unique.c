@@ -22,7 +22,7 @@
 #include <string.h>
 
 /* Variable Definitions */
-static rtRunTimeErrorInfo w_emlrtRTEI = {
+static rtRunTimeErrorInfo x_emlrtRTEI = {
     245,            /* lineNo */
     "unique_vector" /* fName */
 };
@@ -151,7 +151,7 @@ void b_unique_vector(const emxArray_real_T *a, emxArray_real_T *b,
     nb += nNaN;
   }
   if (nb > a->size[0]) {
-    eb_rtErrorWithMessageID(w_emlrtRTEI.fName, w_emlrtRTEI.lineNo);
+    eb_rtErrorWithMessageID(x_emlrtRTEI.fName, x_emlrtRTEI.lineNo);
   }
   if (nb < 1) {
     khi = 0;
@@ -242,7 +242,7 @@ int unique_vector(const double a_data[], int a_size, double b_data[],
     nb += nNaN;
   }
   if (nb > a_size) {
-    eb_rtErrorWithMessageID(w_emlrtRTEI.fName, w_emlrtRTEI.lineNo);
+    eb_rtErrorWithMessageID(x_emlrtRTEI.fName, x_emlrtRTEI.lineNo);
   }
   if (nb < 1) {
     na = 0;

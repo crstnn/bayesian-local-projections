@@ -34,7 +34,7 @@ static void rb_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 
 void gammaln(double *x)
 {
-  static rtRunTimeErrorInfo fb_emlrtRTEI = {
+  static rtRunTimeErrorInfo gb_emlrtRTEI = {
       121,             /* lineNo */
       "scalar_gammaln" /* fName */
   };
@@ -169,7 +169,7 @@ void gammaln(double *x)
   int i;
   if (!rtIsNaN(*x)) {
     if (*x < 0.0) {
-      rb_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
+      rb_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
     } else if (*x > 2.55E+305) {
       *x = rtInf;
     } else if (*x <= 2.220446049250313E-16) {

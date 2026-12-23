@@ -37,11 +37,11 @@ static void nb_rtErrorWithMessageID(const char *r, const char *aFcnName,
 
 void eml_int_forloop_overflow_error(void)
 {
-  static rtRunTimeErrorInfo fb_emlrtRTEI = {
+  static rtRunTimeErrorInfo gb_emlrtRTEI = {
       11,                              /* lineNo */
       "eml_int_forloop_overflow_error" /* fName */
   };
-  nb_rtErrorWithMessageID("int32", fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
+  nb_rtErrorWithMessageID("int32", gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
 }
 
 /* End of code generation (eml_int_forloop_overflow_error.c) */

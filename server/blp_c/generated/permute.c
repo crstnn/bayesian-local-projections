@@ -68,17 +68,17 @@ void b_permute(const emxArray_real_T *a, emxArray_real_T *b)
       plast = nx;
     }
     if (a->size[1] > plast) {
-      r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+      r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     if (a->size[2] > plast) {
-      r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+      r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     if (a->size[0] > plast) {
-      r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+      r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     loop_ub = a->size[1] * a->size[2] * a->size[0];
     if (loop_ub != nx) {
-      q_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
+      q_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
     }
     plast = b->size[0] * b->size[1] * b->size[2];
     b->size[0] = a->size[1];
@@ -105,16 +105,16 @@ void b_permute(const emxArray_real_T *a, emxArray_real_T *b)
       plast = nx;
     }
     if (a->size[1] > plast) {
-      r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+      r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     if (a->size[2] > plast) {
-      r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+      r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     if (a->size[0] > plast) {
-      r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+      r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     if (a->size[1] * a->size[2] * a->size[0] != nx) {
-      q_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
+      q_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
     }
     plast = a->size[1];
     nx = b->size[0] * b->size[1] * b->size[2];
@@ -195,13 +195,13 @@ void permute(const emxArray_real_T *a, emxArray_real_T *b)
       plast = nx;
     }
     if (a->size[0] > plast) {
-      r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+      r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     if (plast < 1) {
-      r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+      r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     if (a->size[1] > plast) {
-      r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+      r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     plast = b->size[0] * b->size[1] * b->size[2];
     b->size[0] = a->size[0];
@@ -224,13 +224,13 @@ void permute(const emxArray_real_T *a, emxArray_real_T *b)
       n = plast;
     }
     if (a->size[0] > n) {
-      r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+      r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     if (n < 1) {
-      r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+      r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     if (a->size[1] > n) {
-      r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+      r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
     }
     plast = b->size[0] * b->size[1] * b->size[2];
     b->size[0] = a->size[0];
