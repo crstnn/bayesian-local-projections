@@ -1,8 +1,9 @@
-import { Box, MenuItem, Stack, TextField } from '@mui/material';
+import { MenuItem, Stack, TextField } from '@mui/material';
 import { ordinalToOneDecimal } from '../model/format';
 import { THRESHOLD_PCT_RANGE } from '../model/options';
 import { matlabPrctile, percentileOf } from '../model/regimes';
 import type { Placement } from '../types';
+import { SmoothHeight } from './Motion';
 import { useNumberText } from './useNumberText';
 
 /** The default, a value of the transition variable, or a percentile of it. */
@@ -28,8 +29,9 @@ export default function PlacementField({ label, defaultText, values, placement, 
     onChange(p, start);
   };
   return (
-    <Box>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: { sm: 'flex-start' } }}>
+    <SmoothHeight>
+      {/* The padding keeps the floating labels inside the clipped area */}
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ pt: 1, alignItems: { sm: 'flex-start' } }}>
         <TextField select size="small" label={label} value={placement} sx={{ minWidth: 220 }}
                    onChange={(e) => choose(e.target.value as Placement)}>
           <MenuItem value="default">{defaultText}</MenuItem>
@@ -43,6 +45,6 @@ export default function PlacementField({ label, defaultText, values, placement, 
                      onChange={(e) => field.onChange(e.target.value)} onBlur={field.onBlur} />
         )}
       </Stack>
-    </Box>
+    </SmoothHeight>
   );
 }

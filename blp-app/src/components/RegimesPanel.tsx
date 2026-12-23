@@ -1,5 +1,5 @@
 import {
-  Alert, Collapse, FormControl, FormControlLabel, FormHelperText, FormLabel, MenuItem, Radio, RadioGroup,
+  Alert, FormControl, FormControlLabel, FormHelperText, FormLabel, MenuItem, Radio, RadioGroup,
   Stack, TextField, Typography,
 } from '@mui/material';
 import { DEFAULT_GAMMA, GAMMA_CHOICES } from '../model/options';
@@ -7,6 +7,7 @@ import { thresholdLevelProblems } from '../model/regimes';
 import { transitionSummary } from '../model/settingsSummary';
 import type { Frequency, RegimeOptions } from '../types';
 import { MoreSettings } from './MoreSettings';
+import { AnimatedList } from './Motion';
 import PlacementField from './PlacementField';
 import SettingsBox from './SettingsBox';
 
@@ -35,36 +36,38 @@ export default function RegimesPanel({ value, transition, frequency, onChange, o
       </Typography>
 
       <Stack spacing={3}>
-        <FormControl>
-          <FormLabel>Threshold</FormLabel>
-          <RadioGroup value={r.estimate_threshold ? 'estimate' : 'fix'}
-                      onChange={(e) => onChange({ estimate_threshold: e.target.value === 'estimate' })}>
-            <FormControlLabel value="estimate" control={<Radio />} label="Estimate it" />
-            <FormHelperText sx={{ mt: -1, ml: 4 }}>
-              Drawn with the other parameters (partially collapsed Gibbs step on a grid of candidates), as in the paper.
-              Its prior is on the Priors step.
-            </FormHelperText>
-            <FormControlLabel value="fix" control={<Radio />} label="Impose it" />
-            <FormHelperText sx={{ mt: -1, ml: 4 }}>
-              Set a value, for example 0 for a gap, or a percentile such as the 20th for business-cycle regimes.
-            </FormHelperText>
-          </RadioGroup>
-        </FormControl>
-
-        <Collapse in={!r.estimate_threshold} unmountOnExit>
-          <PlacementField label="Imposed threshold" defaultText="The median" values={transition.values}
-                          placement={r.threshold} value={r.threshold_value}
-                          onChange={(placement, v) => onChange({ threshold: placement, threshold_value: v })} />
-        </Collapse>
-
-        {problems.map((p) => <Alert key={p} severity="error">{p}</Alert>)}
-        {frequency === 'm' && r.estimate_threshold && (
-          <Alert severity="info">
-            Estimating the threshold with monthly data is demanding: long samples, many lags or a long horizon
-            can exceed the web tool's time and memory limits. An imposed threshold, fewer lags or a shorter horizon
-            make it lighter; the MATLAB code has no such limits.
-          </Alert>
-        )}
+        <Stack>
+          <FormControl>
+            <FormLabel>Threshold</FormLabel>
+            <RadioGroup value={r.estimate_threshold ? 'estimate' : 'fix'}
+                        onChange={(e) => onChange({ estimate_threshold: e.target.value === 'estimate' })}>
+              <FormControlLabel value="estimate" control={<Radio />} label="Estimate it" />
+              <FormHelperText sx={{ mt: -1, ml: 4 }}>
+                Drawn with the other parameters (partially collapsed Gibbs step on a grid of candidates), as in the paper.
+                Its prior is on the Priors step.
+              </FormHelperText>
+              <FormControlLabel value="fix" control={<Radio />} label="Impose it" />
+              <FormHelperText sx={{ mt: -1, ml: 4 }}>
+                Set a value, for example 0 for a gap, or a percentile such as the 20th for business-cycle regimes.
+              </FormHelperText>
+            </RadioGroup>
+          </FormControl>
+          <AnimatedList gap={3} side="top">
+            {!r.estimate_threshold && (
+              <PlacementField key="threshold" label="Imposed threshold" defaultText="The median" values={transition.values}
+                              placement={r.threshold} value={r.threshold_value}
+                              onChange={(placement, v) => onChange({ threshold: placement, threshold_value: v })} />
+            )}
+            {problems.map((p, i) => <Alert key={`problem ${i}`} severity="error">{p}</Alert>)}
+            {frequency === 'm' && r.estimate_threshold && (
+              <Alert key="monthly" severity="info">
+                Estimating the threshold with monthly data is demanding: long samples, many lags or a long horizon
+                can exceed the web tool's time and memory limits. An imposed threshold, fewer lags or a shorter horizon
+                make it lighter; the MATLAB code has no such limits.
+              </Alert>
+            )}
+          </AnimatedList>
+        </Stack>
 
         <MoreSettings summary={transitionSummary(r.gamma)}>
           <Stack spacing={3}>
