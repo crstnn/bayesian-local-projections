@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 (2026-12-23)
+
+### Features
+
+- allow no proxied variable and prior-only runs for the state-dependent model (ccf349e)
+
+### Bug fixes
+
+- **ui:** name the columns of prior-only CSV files after the prior (d6a434e)
+- **ui:** open and close the threshold settings in one movement (235b3e8)
+
 ## 1.2.0 (2026-12-23)
 
 ### Features

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 (2026-12-23)
+
+### Features
+
+- allow no proxied variable and prior-only runs for the state-dependent model (ccf349e)
+
+### Bug fixes
+
+- **api:** keep runs with and without a proxied variable apart in the cache (0c33070)
+
 ## 1.0.0 (2026-12-20)
 
 ### Bug fixes
