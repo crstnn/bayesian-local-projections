@@ -28,52 +28,57 @@ rtRunTimeErrorInfo c_emlrtRTEI = {
     "error" /* fName */
 };
 
-rtRunTimeErrorInfo g_emlrtRTEI = {
+rtRunTimeErrorInfo d_emlrtRTEI = {
+    13,              /* lineNo */
+    "toLogicalCheck" /* fName */
+};
+
+rtRunTimeErrorInfo h_emlrtRTEI = {
     45,         /* lineNo */
     "infocheck" /* fName */
 };
 
-rtRunTimeErrorInfo h_emlrtRTEI = {
+rtRunTimeErrorInfo i_emlrtRTEI = {
     48,         /* lineNo */
     "infocheck" /* fName */
 };
 
-rtRunTimeErrorInfo i_emlrtRTEI = {
+rtRunTimeErrorInfo j_emlrtRTEI = {
     58,                  /* lineNo */
     "assertValidSizeArg" /* fName */
 };
 
-rtRunTimeErrorInfo j_emlrtRTEI = {
+rtRunTimeErrorInfo k_emlrtRTEI = {
     64,                  /* lineNo */
     "assertValidSizeArg" /* fName */
 };
 
-rtRunTimeErrorInfo l_emlrtRTEI = {
+rtRunTimeErrorInfo m_emlrtRTEI = {
     88,                 /* lineNo */
     "reshapeSizeChecks" /* fName */
 };
 
-rtRunTimeErrorInfo m_emlrtRTEI = {
+rtRunTimeErrorInfo n_emlrtRTEI = {
     81,                 /* lineNo */
     "reshapeSizeChecks" /* fName */
 };
 
-rtRunTimeErrorInfo n_emlrtRTEI = {
+rtRunTimeErrorInfo o_emlrtRTEI = {
     13,    /* lineNo */
     "sqrt" /* fName */
 };
 
-rtRunTimeErrorInfo q_emlrtRTEI = {
+rtRunTimeErrorInfo r_emlrtRTEI = {
     86,                 /* lineNo */
     "reshapeSizeChecks" /* fName */
 };
 
-rtRunTimeErrorInfo r_emlrtRTEI = {
+rtRunTimeErrorInfo s_emlrtRTEI = {
     15,                    /* lineNo */
     "assertCompatibleDims" /* fName */
 };
 
-rtRunTimeErrorInfo bb_emlrtRTEI = {
+rtRunTimeErrorInfo cb_emlrtRTEI = {
     16,    /* lineNo */
     "chol" /* fName */
 };

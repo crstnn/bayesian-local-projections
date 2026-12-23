@@ -32,17 +32,17 @@ static void sc_bands(const emxArray_real_T *draws, double N, double H,
                      emxArray_real_T *B)
 {
   static rtBoundsCheckInfo oc_emlrtBCI = {
-      145,       /* lineNo */
+      154,       /* lineNo */
       "m",       /* aName */
       "sc_bands" /* fName */
   };
   static rtBoundsCheckInfo pc_emlrtBCI = {
-      145,       /* lineNo */
+      154,       /* lineNo */
       "m",       /* aName */
       "sc_bands" /* fName */
   };
   static rtBoundsCheckInfo qc_emlrtBCI = {
-      145,       /* lineNo */
+      154,       /* lineNo */
       "m",       /* aName */
       "sc_bands" /* fName */
   };
@@ -88,18 +88,18 @@ static void sc_bands(const emxArray_real_T *draws, double N, double H,
     n = u0;
   }
   if ((int)N > n) {
-    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if ((int)H > n) {
-    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   varargin_2 = (int)H;
   if ((int)H < 0) {
-    x_rtErrorWithMessageID(q_emlrtRTEI.fName, q_emlrtRTEI.lineNo);
+    x_rtErrorWithMessageID(r_emlrtRTEI.fName, r_emlrtRTEI.lineNo);
   }
   N_tmp = (int)N * (int)H;
   if (N_tmp != m->size[0]) {
-    q_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
+    q_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
   }
   if (m->size[1] < 4) {
     rtDynamicBoundsError(4, 1, m->size[1], &pc_emlrtBCI);
@@ -115,13 +115,13 @@ static void sc_bands(const emxArray_real_T *draws, double N, double H,
     n = u0;
   }
   if ((int)N > n) {
-    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if ((int)H > n) {
-    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if (N_tmp != m->size[0]) {
-    q_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
+    q_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
   }
   if (m->size[1] < 5) {
     rtDynamicBoundsError(5, 1, m->size[1], &oc_emlrtBCI);
@@ -137,13 +137,13 @@ static void sc_bands(const emxArray_real_T *draws, double N, double H,
     n = u0;
   }
   if ((int)N > n) {
-    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if ((int)H > n) {
-    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if (N_tmp != m->size[0]) {
-    q_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
+    q_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
   }
   emxInit_real_T(&b_m, 1);
   n = b_m->size[0];
@@ -280,7 +280,7 @@ void blp_regimes_entry(const emxArray_real_T *endog,
                        const emxArray_real_T *shock, const emxArray_real_T *tv,
                        const emxArray_real_T *bx,
                        const double sign_restr_data[],
-                       const int sign_restr_size[1], const double settings[23],
+                       const int sign_restr_size[1], const double settings[24],
                        const emxArray_real_T *dummies,
                        const double dummy_eq_data[], const int dummy_eq_size[2],
                        emxArray_real_T *R, emxArray_real_T *W, double G_data[],
@@ -298,6 +298,7 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   double cval_data;
   double level_data;
   double level_pct_data;
+  double opts_lambda_impact;
   double opts_peak;
   double *R_data;
   double *W_data;
@@ -356,12 +357,13 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   /*  */
   /*    Inputs */
   /*      endog      T x N   response variables (N <= 5); column 1 is the
-   * proxied variable */
+   * proxied */
+  /*                         variable when proxy_first = 1 */
   /*      shock      T x 1   shock series */
   /*      tv         T x 1   transition variable, in its original units */
   /*      bx         T x nbx block exogenous controls (0 <= nbx <= 5) */
   /*      sign_restr N x 1   impact sign restriction per response (+1, -1, 0) */
-  /*      settings   1 x 23  see the SETTINGS table below */
+  /*      settings   1 x 24  see the SETTINGS table below */
   /*      dummies    T x d   one impulse dummy per outlier date (0 <= d <= 12)
    */
   /*      dummy_eq   N x d   1 where a dummy enters a response's equation, else
@@ -392,12 +394,14 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   /*    SETTINGS (index: name) */
   /*      1 p | 2 h_max | 3 monthly | 4 trend | 5 ps_ld | 6 leads | 7 normalize
    */
-  /*      8 impact_prior | 9 seed | 10 N0 | 11 MM | 12 progress_every */
+  /*      8 informative impact prior on the proxied variable | 9 seed | 10 N0 */
+  /*      11 MM | 12 progress_every */
   /*      13 estimate_threshold | 14 threshold level: 0 default, 1 value, */
   /*      2 percentile | 15 level | 16 flat prior (1) or informative (0) */
   /*      17 prior centre: 0 default (the median), 1 value, 2 percentile */
   /*      18 centre | 19 logistic_gamma | 20 peak (negative = the default for */
   /*      the frequency) | 21 scc_lags | 22 lambda_smooth | 23 prior_only */
+  /*      24 proxy_first */
   /*  */
   /*    RESULT LAYOUT (column blocks of R, in order). Blocks of width 2N hold,
    */
@@ -447,6 +451,14 @@ void blp_regimes_entry(const emxArray_real_T *endog,
     expl_temp.threshold_prior.data[3] = 't';
   }
   /*  long differences are Piger-Stockwell: ld and ps together */
+  /*  the weak impact priors stay on without the informative one */
+  if (settings[7] != 0.0) {
+    opts_lambda_impact = 0.5;
+    /*  the default in blp_defaults.m */
+  } else {
+    opts_lambda_impact = 15.0;
+    /*  as weak as lambda_impact_others */
+  }
   opts_estimate_threshold = (settings[12] != 0.0);
   /*  blp_regimes_estimate's own defaults, passed explicitly so their types are
    * fixed */
@@ -542,7 +554,8 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   expl_temp.MM = settings[10];
   expl_temp.N0 = settings[9];
   expl_temp.seed = settings[8];
-  expl_temp.impact_prior = settings[7];
+  expl_temp.lambda_impact = opts_lambda_impact;
+  expl_temp.proxy_first = settings[23];
   expl_temp.normalize = settings[6];
   expl_temp.leads = settings[5];
   expl_temp.ps = settings[4];

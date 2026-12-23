@@ -47,11 +47,11 @@ static void jb_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 void sub2ind(const int siz[2], const emxArray_real_T *varargin_1,
              const emxArray_real_T *varargin_2, emxArray_int32_T *idx)
 {
-  static rtRunTimeErrorInfo fb_emlrtRTEI = {
+  static rtRunTimeErrorInfo gb_emlrtRTEI = {
       28,       /* lineNo */
       "sub2ind" /* fName */
   };
-  static rtRunTimeErrorInfo gb_emlrtRTEI = {
+  static rtRunTimeErrorInfo hb_emlrtRTEI = {
       18,       /* lineNo */
       "sub2ind" /* fName */
   };
@@ -71,7 +71,7 @@ void sub2ind(const int siz[2], const emxArray_real_T *varargin_1,
   exitg1 = false;
   while (!exitg1 && (k <= varargin_1->size[0] - 1)) {
     if (!(varargin_1_data[k] <= siz[0])) {
-      ib_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
+      ib_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
     } else {
       k++;
     }
@@ -92,13 +92,13 @@ void sub2ind(const int siz[2], const emxArray_real_T *varargin_1,
     }
   }
   if (!p) {
-    jb_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
+    jb_rtErrorWithMessageID(hb_emlrtRTEI.fName, hb_emlrtRTEI.lineNo);
   }
   k = 0;
   exitg1 = false;
   while (!exitg1 && (k <= varargin_2->size[0] - 1)) {
     if (!(varargin_2_data[k] <= siz[1])) {
-      ib_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
+      ib_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
     } else {
       k++;
     }

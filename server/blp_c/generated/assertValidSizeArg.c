@@ -25,7 +25,7 @@ void assertValidSizeArg(double varargin_1)
   double d;
   if ((varargin_1 != floor(varargin_1)) || rtIsInf(varargin_1) ||
       (varargin_1 < -2.147483648E+9) || (varargin_1 > 2.147483647E+9)) {
-    o_rtErrorWithMessageID(i_emlrtRTEI.fName, i_emlrtRTEI.lineNo);
+    o_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
   }
   if (varargin_1 <= 0.0) {
     d = 0.0;
@@ -33,7 +33,7 @@ void assertValidSizeArg(double varargin_1)
     d = varargin_1;
   }
   if (!(d <= 2.147483647E+9)) {
-    n_rtErrorWithMessageID(j_emlrtRTEI.fName, j_emlrtRTEI.lineNo);
+    n_rtErrorWithMessageID(k_emlrtRTEI.fName, k_emlrtRTEI.lineNo);
   }
 }
 

@@ -35,7 +35,7 @@ static void lb_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 void bsxfun(const emxArray_real_T *a, const emxArray_real_T *b,
             emxArray_real_T *c)
 {
-  static rtRunTimeErrorInfo fb_emlrtRTEI = {
+  static rtRunTimeErrorInfo gb_emlrtRTEI = {
       53,      /* lineNo */
       "bsxfun" /* fName */
   };
@@ -82,7 +82,7 @@ void bsxfun(const emxArray_real_T *a, const emxArray_real_T *b,
     }
   }
   if (!iscompatible) {
-    lb_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
+    lb_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
   }
   acoef = c->size[0] * c->size[1] * c->size[2];
   c->size[0] = csz_idx_0;

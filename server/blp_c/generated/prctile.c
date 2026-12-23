@@ -76,7 +76,7 @@ double b_prctile(const emxArray_real_T *x)
 
 double prctile(const emxArray_real_T *x, double p)
 {
-  static rtRunTimeErrorInfo fb_emlrtRTEI = {
+  static rtRunTimeErrorInfo gb_emlrtRTEI = {
       21,       /* lineNo */
       "prctile" /* fName */
   };
@@ -86,7 +86,7 @@ double prctile(const emxArray_real_T *x, double p)
   int *idx_data;
   x_data = x->data;
   if (!(p >= 0.0) || !(p <= 100.0)) {
-    ab_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
+    ab_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
   }
   if (x->size[0] == 0) {
     y = rtNaN;

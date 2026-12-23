@@ -639,7 +639,7 @@ double eml_rand_mt19937ar(unsigned int b_state[625])
 
 double genrandu(unsigned int mt[625])
 {
-  static rtRunTimeErrorInfo fb_emlrtRTEI = {
+  static rtRunTimeErrorInfo gb_emlrtRTEI = {
       125,       /* lineNo */
       "genrandu" /* fName */
   };
@@ -711,7 +711,7 @@ double genrandu(unsigned int mt[625])
         }
       }
       if (!isvalid) {
-        pb_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
+        pb_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
       }
     } else {
       exitg1 = 1;

@@ -24,7 +24,7 @@
 /* Function Definitions */
 void inv(emxArray_real_T *x, emxArray_real_T *y)
 {
-  static rtRunTimeErrorInfo fb_emlrtRTEI = {
+  static rtRunTimeErrorInfo gb_emlrtRTEI = {
       14,   /* lineNo */
       "inv" /* fName */
   };
@@ -43,7 +43,7 @@ void inv(emxArray_real_T *x, emxArray_real_T *y)
   int *p_data;
   x_data = x->data;
   if (x->size[0] != x->size[1]) {
-    k_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
+    k_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
   }
   if ((x->size[0] == 0) || (x->size[1] == 0)) {
     int yk;
@@ -98,10 +98,10 @@ void inv(emxArray_real_T *x, emxArray_real_T *y)
     ipiv_data = ipiv->data;
     if ((int)info_t < 0) {
       if ((int)info_t == (int)LAPACK_WORK_MEMORY_ERROR) {
-        h_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
+        h_rtErrorWithMessageID(h_emlrtRTEI.fName, h_emlrtRTEI.lineNo);
       } else {
-        i_rtErrorWithMessageID(cv1, (int)info_t, h_emlrtRTEI.fName,
-                               h_emlrtRTEI.lineNo);
+        i_rtErrorWithMessageID(cv1, (int)info_t, i_emlrtRTEI.fName,
+                               i_emlrtRTEI.lineNo);
       }
     }
     for (k = 0; k < i; k++) {

@@ -82,7 +82,7 @@ static void times(double in1_data[], int *in1_size, const double in2_data[],
 static double b_mean_omitnan(const emxArray_real_T *X)
 {
   static rtBoundsCheckInfo oc_emlrtBCI = {
-      593,           /* lineNo */
+      600,           /* lineNo */
       "x",           /* aName */
       "mean_omitnan" /* fName */
   };
@@ -440,28 +440,28 @@ static void binary_expand_op_38(d_struct_T *in1)
 static int halfwidth(const double x_data[], int x_size, double w_data[])
 {
   static rtBoundsCheckInfo oc_emlrtBCI = {
-      582,        /* lineNo */
+      589,        /* lineNo */
       "x",        /* aName */
       "halfwidth" /* fName */
   };
   static rtBoundsCheckInfo pc_emlrtBCI = {
-      582,        /* lineNo */
+      589,        /* lineNo */
       "w",        /* aName */
       "halfwidth" /* fName */
   };
   static rtBoundsCheckInfo qc_emlrtBCI = {
-      583,        /* lineNo */
+      590,        /* lineNo */
       "x",        /* aName */
       "halfwidth" /* fName */
   };
   static rtEqualityCheckInfo cb_emlrtECI = {
       -1,         /* nDims */
-      582,        /* lineNo */
+      589,        /* lineNo */
       "halfwidth" /* fName */
   };
   static rtEqualityCheckInfo db_emlrtECI = {
       1,          /* nDims */
-      582,        /* lineNo */
+      589,        /* lineNo */
       "halfwidth" /* fName */
   };
   double tmp_data[2000];
@@ -544,78 +544,78 @@ static int halfwidth(const double x_data[], int x_size, double w_data[])
 static void normalize_lp(emxArray_real_T *irfs, emxArray_real_T *ses, double N)
 {
   static rtBoundsCheckInfo oc_emlrtBCI = {
-      563,           /* lineNo */
+      570,           /* lineNo */
       "irfs",        /* aName */
       "normalize_lp" /* fName */
   };
   static rtBoundsCheckInfo pc_emlrtBCI = {
-      563,           /* lineNo */
+      570,           /* lineNo */
       "irfs",        /* aName */
       "normalize_lp" /* fName */
   };
   static rtBoundsCheckInfo qc_emlrtBCI = {
-      567,           /* lineNo */
+      574,           /* lineNo */
       "irfs",        /* aName */
       "normalize_lp" /* fName */
   };
   static rtBoundsCheckInfo rc_emlrtBCI = {
-      568,           /* lineNo */
+      575,           /* lineNo */
       "irfs",        /* aName */
       "normalize_lp" /* fName */
   };
   static rtBoundsCheckInfo sc_emlrtBCI = {
-      569,           /* lineNo */
+      576,           /* lineNo */
       "ses",         /* aName */
       "normalize_lp" /* fName */
   };
   static rtBoundsCheckInfo tc_emlrtBCI = {
-      569,           /* lineNo */
+      576,           /* lineNo */
       "ses",         /* aName */
       "normalize_lp" /* fName */
   };
   static rtBoundsCheckInfo uc_emlrtBCI = {
-      570,           /* lineNo */
+      577,           /* lineNo */
       "ses",         /* aName */
       "normalize_lp" /* fName */
   };
   static rtBoundsCheckInfo vc_emlrtBCI = {
-      570,           /* lineNo */
+      577,           /* lineNo */
       "ses",         /* aName */
       "normalize_lp" /* fName */
   };
   static rtBoundsCheckInfo wc_emlrtBCI = {
-      571,           /* lineNo */
+      578,           /* lineNo */
       "ses",         /* aName */
       "normalize_lp" /* fName */
   };
   static rtBoundsCheckInfo xc_emlrtBCI = {
-      571,           /* lineNo */
+      578,           /* lineNo */
       "ses",         /* aName */
       "normalize_lp" /* fName */
   };
   static rtBoundsCheckInfo yc_emlrtBCI = {
-      572,           /* lineNo */
+      579,           /* lineNo */
       "ses",         /* aName */
       "normalize_lp" /* fName */
   };
   static rtEqualityCheckInfo cb_emlrtECI = {
       -1,            /* nDims */
-      567,           /* lineNo */
+      574,           /* lineNo */
       "normalize_lp" /* fName */
   };
   static rtEqualityCheckInfo db_emlrtECI = {
       -1,            /* nDims */
-      568,           /* lineNo */
+      575,           /* lineNo */
       "normalize_lp" /* fName */
   };
   static rtEqualityCheckInfo eb_emlrtECI = {
       -1,            /* nDims */
-      569,           /* lineNo */
+      576,           /* lineNo */
       "normalize_lp" /* fName */
   };
   static rtEqualityCheckInfo fb_emlrtECI = {
       -1,            /* nDims */
-      570,           /* lineNo */
+      577,           /* lineNo */
       "normalize_lp" /* fName */
   };
   emxArray_real_T *b;
@@ -824,117 +824,117 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
 {
   static b_struct_T b_expl_temp;
   static rtBoundsCheckInfo ad_emlrtBCI = {
-      301,                    /* lineNo */
+      308,                    /* lineNo */
       "endogenous_variables", /* aName */
       "blp_regimes_estimate"  /* fName */
   };
   static rtBoundsCheckInfo ae_emlrtBCI = {
-      337,                   /* lineNo */
+      344,                   /* lineNo */
       "irfmm",               /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo af_emlrtBCI = {
-      468,                   /* lineNo */
+      475,                   /* lineNo */
       "irfmm_regdiff",       /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo bd_emlrtBCI = {
-      301,                    /* lineNo */
+      308,                    /* lineNo */
       "endogenous_variables", /* aName */
       "blp_regimes_estimate"  /* fName */
   };
   static rtBoundsCheckInfo be_emlrtBCI = {
-      339,                   /* lineNo */
+      346,                   /* lineNo */
       "irfdiffmm",           /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo bf_emlrtBCI = {
-      473,                   /* lineNo */
+      480,                   /* lineNo */
       "pm_regdiff",          /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo cd_emlrtBCI = {
-      301,                   /* lineNo */
+      308,                   /* lineNo */
       "shock_series",        /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo ce_emlrtBCI = {
-      340,                   /* lineNo */
+      347,                   /* lineNo */
       "irfdiffmm",           /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo cf_emlrtBCI = {
-      474,                   /* lineNo */
+      481,                   /* lineNo */
       "pm_regdiff",          /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo dd_emlrtBCI = {
-      301,                   /* lineNo */
+      308,                   /* lineNo */
       "shock_series",        /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo de_emlrtBCI = {
-      356,                   /* lineNo */
+      363,                   /* lineNo */
       "posterior_moments",   /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo df_emlrtBCI = {
-      475,                   /* lineNo */
+      482,                   /* lineNo */
       "pm_regdiff",          /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo ed_emlrtBCI = {
-      301,                   /* lineNo */
+      308,                   /* lineNo */
       "F_0",                 /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo ee_emlrtBCI = {
-      356,                   /* lineNo */
+      363,                   /* lineNo */
       "posterior_moments",   /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo ef_emlrtBCI = {
-      476,                   /* lineNo */
+      483,                   /* lineNo */
       "pm_regdiff",          /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo fd_emlrtBCI = {
-      301,                   /* lineNo */
+      308,                   /* lineNo */
       "F_0",                 /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo fe_emlrtBCI = {
-      357,                   /* lineNo */
+      364,                   /* lineNo */
       "posterior_moments",   /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo ff_emlrtBCI = {
-      484,                   /* lineNo */
+      491,                   /* lineNo */
       "corr2mm",             /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo gd_emlrtBCI = {
-      306,                   /* lineNo */
+      313,                   /* lineNo */
       "counterfact_draws",   /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo ge_emlrtBCI = {
-      379,                   /* lineNo */
+      386,                   /* lineNo */
       "Bayes_irfs",          /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo gf_emlrtBCI = {
-      484,                   /* lineNo */
+      491,                   /* lineNo */
       "corr2mm",             /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo hd_emlrtBCI = {
-      306,                   /* lineNo */
+      313,                   /* lineNo */
       "counterfact_draws",   /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo he_emlrtBCI = {
-      379,                   /* lineNo */
+      386,                   /* lineNo */
       "posterior_moments",   /* aName */
       "blp_regimes_estimate" /* fName */
   };
@@ -944,12 +944,12 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo id_emlrtBCI = {
-      311,                   /* lineNo */
+      318,                   /* lineNo */
       "counterfact_draws",   /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo ie_emlrtBCI = {
-      379,                   /* lineNo */
+      386,                   /* lineNo */
       "posterior_moments",   /* aName */
       "blp_regimes_estimate" /* fName */
   };
@@ -959,282 +959,282 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo jd_emlrtBCI = {
-      312,                   /* lineNo */
+      319,                   /* lineNo */
       "counterfact_mean",    /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo je_emlrtBCI = {
-      380,                   /* lineNo */
+      387,                   /* lineNo */
       "Bayes_ses",           /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo kd_emlrtBCI = {
-      312,                   /* lineNo */
+      319,                   /* lineNo */
       "pm_cf",               /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo ke_emlrtBCI = {
-      380,                   /* lineNo */
+      387,                   /* lineNo */
       "posterior_moments",   /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo ld_emlrtBCI = {
-      313,                   /* lineNo */
+      320,                   /* lineNo */
       "counterfact_lower",   /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo le_emlrtBCI = {
-      380,                   /* lineNo */
+      387,                   /* lineNo */
       "posterior_moments",   /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo md_emlrtBCI = {
-      313,                   /* lineNo */
+      320,                   /* lineNo */
       "pm_cf",               /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo me_emlrtBCI = {
-      381,                   /* lineNo */
+      388,                   /* lineNo */
       "Bayes_irfs_lower",    /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo nd_emlrtBCI = {
-      314,                   /* lineNo */
+      321,                   /* lineNo */
       "counterfact_upper",   /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo ne_emlrtBCI = {
-      381,                   /* lineNo */
+      388,                   /* lineNo */
       "posterior_moments",   /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo oc_emlrtBCI = {
-      280,                   /* lineNo */
+      287,                   /* lineNo */
       "pm_threshold",        /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo od_emlrtBCI = {
-      314,                   /* lineNo */
+      321,                   /* lineNo */
       "pm_cf",               /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo oe_emlrtBCI = {
-      381,                   /* lineNo */
+      388,                   /* lineNo */
       "posterior_moments",   /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo pc_emlrtBCI = {
-      280,                   /* lineNo */
+      287,                   /* lineNo */
       "pm_threshold",        /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo pd_emlrtBCI = {
-      321,                   /* lineNo */
+      328,                   /* lineNo */
       "irfmm",               /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo pe_emlrtBCI = {
-      382,                   /* lineNo */
+      389,                   /* lineNo */
       "Bayes_irfs_upper",    /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo qc_emlrtBCI = {
-      294,                   /* lineNo */
+      301,                   /* lineNo */
       "Bayes_irfs_g",        /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo qd_emlrtBCI = {
-      326,                   /* lineNo */
+      333,                   /* lineNo */
       "irfmm",               /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo qe_emlrtBCI = {
-      382,                   /* lineNo */
+      389,                   /* lineNo */
       "posterior_moments",   /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo rc_emlrtBCI = {
-      294,                   /* lineNo */
+      301,                   /* lineNo */
       "irfmm",               /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo rd_emlrtBCI = {
-      326,                   /* lineNo */
+      333,                   /* lineNo */
       "normalize_factor",    /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo re_emlrtBCI = {
-      382,                   /* lineNo */
+      389,                   /* lineNo */
       "posterior_moments",   /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo sc_emlrtBCI = {
-      294,                   /* lineNo */
+      301,                   /* lineNo */
       "irfmm",               /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo sd_emlrtBCI = {
-      327,                   /* lineNo */
+      334,                   /* lineNo */
       "irfmm",               /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo se_emlrtBCI = {
-      406,                   /* lineNo */
+      413,                   /* lineNo */
       "g",                   /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo tc_emlrtBCI = {
-      294,                   /* lineNo */
+      301,                   /* lineNo */
       "irfmm",               /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo td_emlrtBCI = {
-      327,                   /* lineNo */
+      334,                   /* lineNo */
       "normalize_factor",    /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo te_emlrtBCI = {
-      406,                      /* lineNo */
+      413,                      /* lineNo */
       "threshold_grid_prctile", /* aName */
       "blp_regimes_estimate"    /* fName */
   };
   static rtBoundsCheckInfo uc_emlrtBCI = {
-      298,                    /* lineNo */
+      305,                    /* lineNo */
       "endogenous_variables", /* aName */
       "blp_regimes_estimate"  /* fName */
   };
   static rtBoundsCheckInfo ud_emlrtBCI = {
-      329,                   /* lineNo */
+      336,                   /* lineNo */
       "irfdiffmm",           /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo ue_emlrtBCI = {
-      419,                   /* lineNo */
+      426,                   /* lineNo */
       "prior_mass",          /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo vc_emlrtBCI = {
-      301,                   /* lineNo */
+      308,                   /* lineNo */
       "Bayes_irfs_g",        /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo vd_emlrtBCI = {
-      329,                   /* lineNo */
+      336,                   /* lineNo */
       "normalize_factor",    /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo ve_emlrtBCI = {
-      437,                   /* lineNo */
+      444,                   /* lineNo */
       "prob",                /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo wc_emlrtBCI = {
-      301,                   /* lineNo */
+      308,                   /* lineNo */
       "Bayes_irfs_g",        /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo wd_emlrtBCI = {
-      330,                   /* lineNo */
+      337,                   /* lineNo */
       "irfdiffmm",           /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo we_emlrtBCI = {
-      437,                   /* lineNo */
+      444,                   /* lineNo */
       "prob",                /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo xc_emlrtBCI = {
-      301,                   /* lineNo */
+      308,                   /* lineNo */
       "Bayes_irfs_g",        /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo xd_emlrtBCI = {
-      330,                   /* lineNo */
+      337,                   /* lineNo */
       "normalize_factor",    /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo xe_emlrtBCI = {
-      468,                   /* lineNo */
+      475,                   /* lineNo */
       "irfmm",               /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo yc_emlrtBCI = {
-      301,                   /* lineNo */
+      308,                   /* lineNo */
       "shock_series",        /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo yd_emlrtBCI = {
-      336,                   /* lineNo */
+      343,                   /* lineNo */
       "irfmm",               /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtBoundsCheckInfo ye_emlrtBCI = {
-      468,                   /* lineNo */
+      475,                   /* lineNo */
       "irfmm",               /* aName */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo g_emlrtDCI = {
-      484,                   /* lineNo */
+      491,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo h_emlrtDCI = {
-      292,                   /* lineNo */
+      299,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo i_emlrtDCI = {
-      292,                   /* lineNo */
+      299,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo j_emlrtDCI = {
-      293,                   /* lineNo */
+      300,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo k_emlrtDCI = {
-      301,                   /* lineNo */
+      308,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo l_emlrtDCI = {
-      301,                   /* lineNo */
+      308,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo m_emlrtDCI = {
-      301,                   /* lineNo */
+      308,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo n_emlrtDCI = {
-      301,                   /* lineNo */
+      308,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo o_emlrtDCI = {
-      301,                   /* lineNo */
+      308,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo p_emlrtDCI = {
-      323,                   /* lineNo */
+      330,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo q_emlrtDCI = {
-      375,                   /* lineNo */
+      382,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo r_emlrtDCI = {
-      375,                   /* lineNo */
+      382,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo s_emlrtDCI = {
-      377,                   /* lineNo */
+      384,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo t_emlrtDCI = {
-      379,                   /* lineNo */
+      386,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo u_emlrtDCI = {
-      462,                   /* lineNo */
+      469,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo v_emlrtDCI = {
-      462,                   /* lineNo */
+      469,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtDoubleCheckInfo w_emlrtDCI = {
@@ -1243,157 +1243,157 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
   };
   static rtEqualityCheckInfo ac_emlrtECI = {
       2,                     /* nDims */
-      370,                   /* lineNo */
+      377,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo bc_emlrtECI = {
       -1,                    /* nDims */
-      379,                   /* lineNo */
+      386,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo cb_emlrtECI = {
-      1,                     /* nDims */
-      251,                   /* lineNo */
+      2,                     /* nDims */
+      250,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo cc_emlrtECI = {
       -1,                    /* nDims */
-      380,                   /* lineNo */
+      387,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo db_emlrtECI = {
       2,                     /* nDims */
-      251,                   /* lineNo */
+      258,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo dc_emlrtECI = {
       -1,                    /* nDims */
-      381,                   /* lineNo */
+      388,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo eb_emlrtECI = {
       1,                     /* nDims */
-      252,                   /* lineNo */
+      259,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo ec_emlrtECI = {
       -1,                    /* nDims */
-      382,                   /* lineNo */
+      389,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo fb_emlrtECI = {
       2,                     /* nDims */
-      243,                   /* lineNo */
+      259,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo fc_emlrtECI = {
       1,                     /* nDims */
-      415,                   /* lineNo */
+      422,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo gb_emlrtECI = {
-      2,                     /* nDims */
-      252,                   /* lineNo */
+      1,                     /* nDims */
+      258,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo gc_emlrtECI = {
       1,                     /* nDims */
-      438,                   /* lineNo */
+      445,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo hb_emlrtECI = {
       -1,                    /* nDims */
-      294,                   /* lineNo */
+      301,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo hc_emlrtECI = {
       -1,                    /* nDims */
-      468,                   /* lineNo */
+      475,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo ib_emlrtECI = {
       1,                     /* nDims */
-      301,                   /* lineNo */
+      308,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo jb_emlrtECI = {
       1,                     /* nDims */
-      301,                   /* lineNo */
+      308,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo kb_emlrtECI = {
       -1,                    /* nDims */
-      306,                   /* lineNo */
+      313,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo lb_emlrtECI = {
       -1,                    /* nDims */
-      312,                   /* lineNo */
+      319,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo mb_emlrtECI = {
       -1,                    /* nDims */
-      313,                   /* lineNo */
+      320,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo nb_emlrtECI = {
       -1,                    /* nDims */
-      314,                   /* lineNo */
+      321,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo ob_emlrtECI = {
       -1,                    /* nDims */
-      326,                   /* lineNo */
+      333,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo pb_emlrtECI = {
       -1,                    /* nDims */
-      327,                   /* lineNo */
+      334,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo qb_emlrtECI = {
       -1,                    /* nDims */
-      329,                   /* lineNo */
+      336,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo rb_emlrtECI = {
       -1,                    /* nDims */
-      330,                   /* lineNo */
+      337,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo sb_emlrtECI = {
       -1,                    /* nDims */
-      336,                   /* lineNo */
+      343,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo tb_emlrtECI = {
       -1,                    /* nDims */
-      337,                   /* lineNo */
+      344,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo ub_emlrtECI = {
       -1,                    /* nDims */
-      339,                   /* lineNo */
+      346,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo vb_emlrtECI = {
       -1,                    /* nDims */
-      340,                   /* lineNo */
+      347,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo wb_emlrtECI = {
       1,                     /* nDims */
-      369,                   /* lineNo */
+      376,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo xb_emlrtECI = {
       2,                     /* nDims */
-      369,                   /* lineNo */
+      376,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static rtEqualityCheckInfo yb_emlrtECI = {
       1,                     /* nDims */
-      370,                   /* lineNo */
+      377,                   /* lineNo */
       "blp_regimes_estimate" /* fName */
   };
   static const int iv[2] = {1, 2};
@@ -1827,6 +1827,17 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
       c_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
     }
   }
+  if (rtIsNaN(expl_temp.normalize)) {
+    d_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);
+  }
+  if (expl_temp.normalize != 0.0) {
+    if (rtIsNaN(expl_temp.proxy_first)) {
+      d_rtErrorWithMessageID(d_emlrtRTEI.fName, d_emlrtRTEI.lineNo);
+    }
+    if (!(expl_temp.proxy_first != 0.0)) {
+      c_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
+    }
+  }
   if ((expl_temp.ps == 1.0) && (expl_temp.ld != 1.0)) {
     c_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
   }
@@ -1847,7 +1858,7 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
     /* no dummies (empty arrays rather than 0, 0 so MATLAB Coder sees consistent
      * types) */
     if (Bayes_irfs_g->size[1] > 2) {
-      rtDimSizeGeqError(Bayes_irfs_g->size[1], &fb_emlrtECI);
+      rtDimSizeGeqError(Bayes_irfs_g->size[1], &cb_emlrtECI);
     }
     b_nz = est->shock_series->size[0] * est->shock_series->size[1];
     est->shock_series->size[0] = Bayes_irfs_g->size[0];
@@ -1900,7 +1911,7 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
   if ((est->irfs->size[0] != est->irfs_upper->size[0]) &&
       ((est->irfs->size[0] != 1) && (est->irfs_upper->size[0] != 1))) {
     emlrtDimSizeImpxCheckR2021b(est->irfs->size[0], est->irfs_upper->size[0],
-                                &cb_emlrtECI);
+                                &gb_emlrtECI);
   }
   if ((est->irfs->size[1] != est->irfs_upper->size[1]) &&
       ((est->irfs->size[1] != 1) && (est->irfs_upper->size[1] != 1))) {
@@ -1928,7 +1939,7 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
   if ((est->irfs->size[1] != est->irfs_upper->size[1]) &&
       ((est->irfs->size[1] != 1) && (est->irfs_upper->size[1] != 1))) {
     emlrtDimSizeImpxCheckR2021b(est->irfs->size[1], est->irfs_upper->size[1],
-                                &gb_emlrtECI);
+                                &fb_emlrtECI);
   }
   if ((est->irfs->size[0] == est->irfs_upper->size[0]) &&
       (est->irfs->size[1] == est->irfs_upper->size[1])) {
@@ -2017,7 +2028,7 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
     y_data[i] = F_0_data[i] + 1.0;
   }
   if (F_0->size[0] != y->size[0]) {
-    g_rtErrorWithMessageID(r_emlrtRTEI.fName, r_emlrtRTEI.lineNo);
+    g_rtErrorWithMessageID(s_emlrtRTEI.fName, s_emlrtRTEI.lineNo);
   }
   for (i = 0; i < sizes_idx_1; i++) {
     F_0_data[i] /= y_data[i];
@@ -3426,18 +3437,18 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
     b_nz = nz;
   }
   if (endogenous_variables->size[1] > b_nz) {
-    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if ((int)(expl_temp.h_max + 1.0) > b_nz) {
-    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if (sizes_idx_1 < 0) {
-    x_rtErrorWithMessageID(q_emlrtRTEI.fName, q_emlrtRTEI.lineNo);
+    x_rtErrorWithMessageID(r_emlrtRTEI.fName, r_emlrtRTEI.lineNo);
   }
   b_input_sizes_idx_1 =
       endogenous_variables->size[1] * (int)(expl_temp.h_max + 1.0);
   if (b_input_sizes_idx_1 != pm_regdiff->size[0]) {
-    q_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
+    q_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
   }
   b_nz = F_0->size[0];
   F_0->size[0] = pm_regdiff->size[0];
@@ -3471,13 +3482,13 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
     nz = b_nz;
   }
   if (endogenous_variables->size[1] > nz) {
-    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if ((int)(expl_temp.h_max + 1.0) > nz) {
-    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if (b_input_sizes_idx_1 != pm_regdiff->size[0]) {
-    q_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
+    q_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
   }
   b_nz = F_0->size[0];
   F_0->size[0] = pm_regdiff->size[0];
@@ -3513,13 +3524,13 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
     b_nz = nz;
   }
   if (endogenous_variables->size[1] > b_nz) {
-    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if ((int)(expl_temp.h_max + 1.0) > b_nz) {
-    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if (b_input_sizes_idx_1 != pm_regdiff->size[0]) {
-    q_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
+    q_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
   }
   b_nz = F_0->size[0];
   F_0->size[0] = pm_regdiff->size[0];
@@ -3555,13 +3566,13 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
     b_nz = nz;
   }
   if (endogenous_variables->size[1] > b_nz) {
-    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if ((int)(expl_temp.h_max + 1.0) > b_nz) {
-    r_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
+    r_rtErrorWithMessageID(n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
   }
   if (b_input_sizes_idx_1 != pm_regdiff->size[0]) {
-    q_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
+    q_rtErrorWithMessageID(m_emlrtRTEI.fName, m_emlrtRTEI.lineNo);
   }
   b_nz = F_0->size[0];
   F_0->size[0] = pm_regdiff->size[0];
@@ -3610,7 +3621,7 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
     y_data[i]++;
   }
   if (b->size[0] != y->size[0]) {
-    g_rtErrorWithMessageID(r_emlrtRTEI.fName, r_emlrtRTEI.lineNo);
+    g_rtErrorWithMessageID(s_emlrtRTEI.fName, s_emlrtRTEI.lineNo);
   }
   nz = b->size[0];
   b_nz = est->regime_weights->size[0];
@@ -3644,7 +3655,7 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
     y_data[i]++;
   }
   if (b->size[0] != y->size[0]) {
-    g_rtErrorWithMessageID(r_emlrtRTEI.fName, r_emlrtRTEI.lineNo);
+    g_rtErrorWithMessageID(s_emlrtRTEI.fName, s_emlrtRTEI.lineNo);
   }
   nz = b->size[0];
   b_nz = est->regime_weights_bayes->size[0];

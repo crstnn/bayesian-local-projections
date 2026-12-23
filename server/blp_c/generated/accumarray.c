@@ -62,7 +62,7 @@ static void fb_rtErrorWithMessageID(const char *aFcnName, int aLineNum)
 void accumarray(const emxArray_real_T *subs, const emxArray_real_T *val,
                 emxArray_real_T *A)
 {
-  static rtRunTimeErrorInfo fb_emlrtRTEI = {
+  static rtRunTimeErrorInfo gb_emlrtRTEI = {
       321,                 /* lineNo */
       "assertValidSubsVal" /* fName */
   };
@@ -80,7 +80,7 @@ void accumarray(const emxArray_real_T *subs, const emxArray_real_T *val,
   subs_data = subs->data;
   i = subs->size[0];
   if ((val->size[0] != 1) && (val->size[0] != subs->size[0])) {
-    fb_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
+    fb_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
   }
   computeSizeFromSubs(subs, SZ);
   if (val->size[0] == 1) {

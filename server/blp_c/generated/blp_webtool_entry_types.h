@@ -346,6 +346,7 @@ typedef struct {
   double lambda_impact_others;
   double sign_lag;
   emxArray_real_T_5 sign_restrictions;
+  double uninformative;
   double N0;
   double MM;
   double seed;
@@ -492,8 +493,10 @@ typedef struct {
   bool sign_asymmetry;
   double normalize;
   double iv;
+  double uninformative;
   double smoothing;
   double impact_prior;
+  double lambda_impact;
   double prior_iv;
   bool prior_only;
   double seed;
@@ -541,6 +544,7 @@ typedef struct {
   double base;
   double prior_iv;
   double impact_prior;
+  double lambda_impact;
   double sign_lag;
   emxArray_real_T_5 sign_restrictions;
   double N0;
@@ -658,8 +662,10 @@ typedef struct {
   double base;
   double prior_iv;
   double impact_prior;
+  double lambda_impact;
   double sign_lag;
   emxArray_real_T_5 sign_restrictions;
+  double uninformative;
   double N0;
   double MM;
   double seed;
@@ -681,7 +687,8 @@ typedef struct {
   double ps;
   double leads;
   double normalize;
-  double impact_prior;
+  double proxy_first;
+  double lambda_impact;
   double seed;
   double N0;
   double MM;
@@ -715,6 +722,7 @@ typedef struct {
   emxArray_real_T_5x12 dummy_equations;
   emxArray_real_T *dummies1;
   emxArray_real_T *dummies2;
+  double proxy_first;
   double p;
   double h_max;
   double normalize;
@@ -731,7 +739,7 @@ typedef struct {
   double gamma_lr;
   double peak;
   double base;
-  double impact_prior;
+  double lambda_impact;
   double sign_lag;
   emxArray_real_T_5 sign_restrictions;
   double N0;

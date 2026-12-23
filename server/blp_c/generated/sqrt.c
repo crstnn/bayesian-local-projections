@@ -23,7 +23,7 @@
 void b_sqrt(double *x)
 {
   if (*x < 0.0) {
-    v_rtErrorWithMessageID("sqrt", n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    v_rtErrorWithMessageID("sqrt", o_emlrtRTEI.fName, o_emlrtRTEI.lineNo);
   }
   *x = sqrt(*x);
 }
@@ -43,7 +43,7 @@ void c_sqrt(emxArray_real_T *x)
     }
   }
   if (p) {
-    v_rtErrorWithMessageID("sqrt", n_emlrtRTEI.fName, n_emlrtRTEI.lineNo);
+    v_rtErrorWithMessageID("sqrt", o_emlrtRTEI.fName, o_emlrtRTEI.lineNo);
   }
   if (x->size[0] > 2147483646) {
     eml_int_forloop_overflow_error();

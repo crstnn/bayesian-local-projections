@@ -82,6 +82,15 @@ void b_blp_defaults(const e_struct_T *opts, double T, const h_struct_T internal,
   /*      base 12 / 20, minnesota_variance 1, lambda_var 50, prior_iv 1, */
   /*      iv_prior_mean 1, iv_prior_var 0.5^2, impact_prior 1, lambda_impact 0.5, */
   /*      lambda_impact_others 15, sign_lag -1, sign_restrictions [] */
+  /*      uninformative 0 (1 = the paper's uninformative prior: no shape prior, */
+  /*        impact priors or sign restrictions, and no first-stage prior with */
+  /*        IV, i.e., smoothing 0, impact_prior 0, sign_lag -1, prior_iv 0, with */
+  /*        minnesota_lr and minnesota_lags 0; only the priors on the residual */
+  /*        variance and on the serial correlation control's coefficients stay */
+  /*        proper, plus the regime-difference and threshold priors in the regimes */
+  /*        model. Setting any of those options to a conflicting value is an */
+  /*        error. prior_only is not allowed, since the impulse responses then */
+  /*        have an essentially flat prior) */
   /*    Sampler and output */
   /*      N0 25, MM 475, seed [] (none), verbose true, show_progress true, */
   /*      print_every 500 */
@@ -89,7 +98,8 @@ void b_blp_defaults(const e_struct_T *opts, double T, const h_struct_T internal,
   /*    switching), matching the paper's nonlinear baseline (except where the */
   /*    threshold prior is centred: the median by default, the percentile of */
   /*    zero in the paper and the NZ run script) */
-  /*      ld 1, ps 1, normalize 1, sign_lag 0, N0 1000, MM 3000 */
+  /*      ld 1, ps 1, normalize 1 (0 if proxy_first 0), sign_lag 0, N0 1000, */
+  /*      MM 3000 */
   /*    Regimes model only. Values are in the transition variable's original */
   /*    units and percentiles in percent (e.g. 50 for the median) */
   /*      estimate_threshold true, logistic_gamma 3 (transition smoothness, on */
@@ -571,6 +581,19 @@ void b_blp_defaults(const e_struct_T *opts, double T, const h_struct_T internal,
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
+  o->lambda_impact = opts->lambda_impact;
+
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
   o->sign_lag = opts->sign_lag;
 
   /* GETOPT  Return opts.(field) if present, else default. */
@@ -590,6 +613,19 @@ void b_blp_defaults(const e_struct_T *opts, double T, const h_struct_T internal,
     memcpy(&o->sign_restrictions.data[0], &opts->sign_restrictions.data[0],
            (unsigned int)loop_ub * sizeof(double));
   }
+
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
+  o->uninformative = opts->uninformative;
 
   /*  Sampler and output */
   /* GETOPT  Return opts.(field) if present, else default. */
@@ -647,6 +683,19 @@ void b_blp_defaults(const e_struct_T *opts, double T, const h_struct_T internal,
   /*  Advanced / legacy */
   for (i = 0; i < 11; i++) {
     o->scc_control[i] = cv[i];
+  }
+
+  if (opts->uninformative != 0.0) {
+    /* the paper's uninformative prior: only the residual variance and serial correlation control priors stay proper */
+    if ((opts->smoothing != 0.0) || (opts->impact_prior != 0.0) ||
+        (opts->sign_lag != -1.0) || (opts->prior_iv != 0.0)) {
+      c_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
+    }
+
+    o->smoothing = 0.0;
+    o->impact_prior = 0.0;
+    o->sign_lag = -1.0;
+    o->prior_iv = 0.0;
   }
 
   /*  Regimes model only */
@@ -718,6 +767,15 @@ void blp_defaults(const e_struct_T *opts, double T, f_struct_T *o)
   /*      base 12 / 20, minnesota_variance 1, lambda_var 50, prior_iv 1, */
   /*      iv_prior_mean 1, iv_prior_var 0.5^2, impact_prior 1, lambda_impact 0.5, */
   /*      lambda_impact_others 15, sign_lag -1, sign_restrictions [] */
+  /*      uninformative 0 (1 = the paper's uninformative prior: no shape prior, */
+  /*        impact priors or sign restrictions, and no first-stage prior with */
+  /*        IV, i.e., smoothing 0, impact_prior 0, sign_lag -1, prior_iv 0, with */
+  /*        minnesota_lr and minnesota_lags 0; only the priors on the residual */
+  /*        variance and on the serial correlation control's coefficients stay */
+  /*        proper, plus the regime-difference and threshold priors in the regimes */
+  /*        model. Setting any of those options to a conflicting value is an */
+  /*        error. prior_only is not allowed, since the impulse responses then */
+  /*        have an essentially flat prior) */
   /*    Sampler and output */
   /*      N0 25, MM 475, seed [] (none), verbose true, show_progress true, */
   /*      print_every 500 */
@@ -725,7 +783,8 @@ void blp_defaults(const e_struct_T *opts, double T, f_struct_T *o)
   /*    switching), matching the paper's nonlinear baseline (except where the */
   /*    threshold prior is centred: the median by default, the percentile of */
   /*    zero in the paper and the NZ run script) */
-  /*      ld 1, ps 1, normalize 1, sign_lag 0, N0 1000, MM 3000 */
+  /*      ld 1, ps 1, normalize 1 (0 if proxy_first 0), sign_lag 0, N0 1000, */
+  /*      MM 3000 */
   /*    Regimes model only. Values are in the transition variable's original */
   /*    units and percentiles in percent (e.g. 50 for the median) */
   /*      estimate_threshold true, logistic_gamma 3 (transition smoothness, on */
@@ -1206,6 +1265,19 @@ void blp_defaults(const e_struct_T *opts, double T, f_struct_T *o)
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
+  o->lambda_impact = opts->lambda_impact;
+
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
   o->sign_lag = opts->sign_lag;
 
   /* GETOPT  Return opts.(field) if present, else default. */
@@ -1226,6 +1298,17 @@ void blp_defaults(const e_struct_T *opts, double T, f_struct_T *o)
            (unsigned int)loop_ub * sizeof(double));
   }
 
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
   /*  Sampler and output */
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
@@ -1286,6 +1369,19 @@ void blp_defaults(const e_struct_T *opts, double T, f_struct_T *o)
   o->scc_origin[3] = 'e';
   for (i = 0; i < 11; i++) {
     o->scc_control[i] = cv[i];
+  }
+
+  if (opts->uninformative != 0.0) {
+    /* the paper's uninformative prior: only the residual variance and serial correlation control priors stay proper */
+    if ((opts->smoothing != 0.0) || (opts->impact_prior != 0.0) ||
+        (opts->sign_lag != -1.0) || (opts->prior_iv != 0.0)) {
+      c_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
+    }
+
+    o->smoothing = 0.0;
+    o->impact_prior = 0.0;
+    o->sign_lag = -1.0;
+    o->prior_iv = 0.0;
   }
 
   /*  Regimes model only */
@@ -1352,6 +1448,15 @@ void c_blp_defaults(const i_struct_T *opts, f_struct_T *o)
   /*      base 12 / 20, minnesota_variance 1, lambda_var 50, prior_iv 1, */
   /*      iv_prior_mean 1, iv_prior_var 0.5^2, impact_prior 1, lambda_impact 0.5, */
   /*      lambda_impact_others 15, sign_lag -1, sign_restrictions [] */
+  /*      uninformative 0 (1 = the paper's uninformative prior: no shape prior, */
+  /*        impact priors or sign restrictions, and no first-stage prior with */
+  /*        IV, i.e., smoothing 0, impact_prior 0, sign_lag -1, prior_iv 0, with */
+  /*        minnesota_lr and minnesota_lags 0; only the priors on the residual */
+  /*        variance and on the serial correlation control's coefficients stay */
+  /*        proper, plus the regime-difference and threshold priors in the regimes */
+  /*        model. Setting any of those options to a conflicting value is an */
+  /*        error. prior_only is not allowed, since the impulse responses then */
+  /*        have an essentially flat prior) */
   /*    Sampler and output */
   /*      N0 25, MM 475, seed [] (none), verbose true, show_progress true, */
   /*      print_every 500 */
@@ -1359,7 +1464,8 @@ void c_blp_defaults(const i_struct_T *opts, f_struct_T *o)
   /*    switching), matching the paper's nonlinear baseline (except where the */
   /*    threshold prior is centred: the median by default, the percentile of */
   /*    zero in the paper and the NZ run script) */
-  /*      ld 1, ps 1, normalize 1, sign_lag 0, N0 1000, MM 3000 */
+  /*      ld 1, ps 1, normalize 1 (0 if proxy_first 0), sign_lag 0, N0 1000, */
+  /*      MM 3000 */
   /*    Regimes model only. Values are in the transition variable's original */
   /*    units and percentiles in percent (e.g. 50 for the median) */
   /*      estimate_threshold true, logistic_gamma 3 (transition smoothness, on */
@@ -1834,6 +1940,19 @@ void c_blp_defaults(const i_struct_T *opts, f_struct_T *o)
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
+  o->lambda_impact = opts->lambda_impact;
+
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
   o->sign_lag = opts->sign_lag;
 
   /* GETOPT  Return opts.(field) if present, else default. */
@@ -1854,6 +1973,17 @@ void c_blp_defaults(const i_struct_T *opts, f_struct_T *o)
            (unsigned int)loop_ub * sizeof(double));
   }
 
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
   /*  Sampler and output */
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
@@ -1939,6 +2069,19 @@ void c_blp_defaults(const i_struct_T *opts, f_struct_T *o)
     o->scc_control[i] = opts->scc_control[i];
   }
 
+  if (opts->uninformative != 0.0) {
+    /* the paper's uninformative prior: only the residual variance and serial correlation control priors stay proper */
+    if ((opts->smoothing != 0.0) || (opts->impact_prior != 0.0) ||
+        (opts->sign_lag != -1.0) || (opts->prior_iv != 0.0)) {
+      c_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
+    }
+
+    o->smoothing = 0.0;
+    o->impact_prior = 0.0;
+    o->sign_lag = -1.0;
+    o->prior_iv = 0.0;
+  }
+
   /*  Regimes model only */
   /*  Internal settings derived by blp_estimate.m (passed on to the core) */
 }
@@ -2003,6 +2146,15 @@ void d_blp_defaults(const j_struct_T *opts, double T, k_struct_T *o)
   /*      base 12 / 20, minnesota_variance 1, lambda_var 50, prior_iv 1, */
   /*      iv_prior_mean 1, iv_prior_var 0.5^2, impact_prior 1, lambda_impact 0.5, */
   /*      lambda_impact_others 15, sign_lag -1, sign_restrictions [] */
+  /*      uninformative 0 (1 = the paper's uninformative prior: no shape prior, */
+  /*        impact priors or sign restrictions, and no first-stage prior with */
+  /*        IV, i.e., smoothing 0, impact_prior 0, sign_lag -1, prior_iv 0, with */
+  /*        minnesota_lr and minnesota_lags 0; only the priors on the residual */
+  /*        variance and on the serial correlation control's coefficients stay */
+  /*        proper, plus the regime-difference and threshold priors in the regimes */
+  /*        model. Setting any of those options to a conflicting value is an */
+  /*        error. prior_only is not allowed, since the impulse responses then */
+  /*        have an essentially flat prior) */
   /*    Sampler and output */
   /*      N0 25, MM 475, seed [] (none), verbose true, show_progress true, */
   /*      print_every 500 */
@@ -2010,7 +2162,8 @@ void d_blp_defaults(const j_struct_T *opts, double T, k_struct_T *o)
   /*    switching), matching the paper's nonlinear baseline (except where the */
   /*    threshold prior is centred: the median by default, the percentile of */
   /*    zero in the paper and the NZ run script) */
-  /*      ld 1, ps 1, normalize 1, sign_lag 0, N0 1000, MM 3000 */
+  /*      ld 1, ps 1, normalize 1 (0 if proxy_first 0), sign_lag 0, N0 1000, */
+  /*      MM 3000 */
   /*    Regimes model only. Values are in the transition variable's original */
   /*    units and percentiles in percent (e.g. 50 for the median) */
   /*      estimate_threshold true, logistic_gamma 3 (transition smoothness, on */
@@ -2236,6 +2389,19 @@ void d_blp_defaults(const j_struct_T *opts, double T, k_struct_T *o)
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
+  o->proxy_first = opts->proxy_first;
+
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
   o->p = opts->p;
 
   /* GETOPT  Return opts.(field) if present, else default. */
@@ -2413,7 +2579,7 @@ void d_blp_defaults(const j_struct_T *opts, double T, k_struct_T *o)
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
-  o->impact_prior = opts->impact_prior;
+  o->lambda_impact = opts->lambda_impact;
 
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
@@ -2746,6 +2912,15 @@ void e_blp_defaults(const j_struct_T *opts, double T, c_struct_T *o)
   /*      base 12 / 20, minnesota_variance 1, lambda_var 50, prior_iv 1, */
   /*      iv_prior_mean 1, iv_prior_var 0.5^2, impact_prior 1, lambda_impact 0.5, */
   /*      lambda_impact_others 15, sign_lag -1, sign_restrictions [] */
+  /*      uninformative 0 (1 = the paper's uninformative prior: no shape prior, */
+  /*        impact priors or sign restrictions, and no first-stage prior with */
+  /*        IV, i.e., smoothing 0, impact_prior 0, sign_lag -1, prior_iv 0, with */
+  /*        minnesota_lr and minnesota_lags 0; only the priors on the residual */
+  /*        variance and on the serial correlation control's coefficients stay */
+  /*        proper, plus the regime-difference and threshold priors in the regimes */
+  /*        model. Setting any of those options to a conflicting value is an */
+  /*        error. prior_only is not allowed, since the impulse responses then */
+  /*        have an essentially flat prior) */
   /*    Sampler and output */
   /*      N0 25, MM 475, seed [] (none), verbose true, show_progress true, */
   /*      print_every 500 */
@@ -2753,7 +2928,8 @@ void e_blp_defaults(const j_struct_T *opts, double T, c_struct_T *o)
   /*    switching), matching the paper's nonlinear baseline (except where the */
   /*    threshold prior is centred: the median by default, the percentile of */
   /*    zero in the paper and the NZ run script) */
-  /*      ld 1, ps 1, normalize 1, sign_lag 0, N0 1000, MM 3000 */
+  /*      ld 1, ps 1, normalize 1 (0 if proxy_first 0), sign_lag 0, N0 1000, */
+  /*      MM 3000 */
   /*    Regimes model only. Values are in the transition variable's original */
   /*    units and percentiles in percent (e.g. 50 for the median) */
   /*      estimate_threshold true, logistic_gamma 3 (transition smoothness, on */
@@ -2972,7 +3148,19 @@ void e_blp_defaults(const j_struct_T *opts, double T, c_struct_T *o)
   /* maintain. */
   o->sign_asymmetry = false;
   o->monthly = opts->monthly;
-  o->proxy_first = 1.0;
+
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
+  o->proxy_first = opts->proxy_first;
   o->iv = 0.0;
 
   /* GETOPT  Return opts.(field) if present, else default. */
@@ -3163,6 +3351,7 @@ void e_blp_defaults(const j_struct_T *opts, double T, c_struct_T *o)
   o->prior_iv = 1.0;
   o->iv_prior_mean = 1.0;
   o->iv_prior_var = 0.25;
+  o->impact_prior = 1.0;
 
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
@@ -3175,8 +3364,7 @@ void e_blp_defaults(const j_struct_T *opts, double T, c_struct_T *o)
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
-  o->impact_prior = opts->impact_prior;
-  o->lambda_impact = 0.5;
+  o->lambda_impact = opts->lambda_impact;
   o->lambda_impact_others = 15.0;
 
   /* GETOPT  Return opts.(field) if present, else default. */
@@ -3209,6 +3397,8 @@ void e_blp_defaults(const j_struct_T *opts, double T, c_struct_T *o)
     memcpy(&o->sign_restrictions.data[0], &opts->sign_restrictions.data[0],
            (unsigned int)loop_ub * sizeof(double));
   }
+
+  o->uninformative = 0.0;
 
   /*  Sampler and output */
   /* GETOPT  Return opts.(field) if present, else default. */
@@ -3538,6 +3728,15 @@ void f_blp_defaults(const c_struct_T *opts, k_struct_T *o)
   /*      base 12 / 20, minnesota_variance 1, lambda_var 50, prior_iv 1, */
   /*      iv_prior_mean 1, iv_prior_var 0.5^2, impact_prior 1, lambda_impact 0.5, */
   /*      lambda_impact_others 15, sign_lag -1, sign_restrictions [] */
+  /*      uninformative 0 (1 = the paper's uninformative prior: no shape prior, */
+  /*        impact priors or sign restrictions, and no first-stage prior with */
+  /*        IV, i.e., smoothing 0, impact_prior 0, sign_lag -1, prior_iv 0, with */
+  /*        minnesota_lr and minnesota_lags 0; only the priors on the residual */
+  /*        variance and on the serial correlation control's coefficients stay */
+  /*        proper, plus the regime-difference and threshold priors in the regimes */
+  /*        model. Setting any of those options to a conflicting value is an */
+  /*        error. prior_only is not allowed, since the impulse responses then */
+  /*        have an essentially flat prior) */
   /*    Sampler and output */
   /*      N0 25, MM 475, seed [] (none), verbose true, show_progress true, */
   /*      print_every 500 */
@@ -3545,7 +3744,8 @@ void f_blp_defaults(const c_struct_T *opts, k_struct_T *o)
   /*    switching), matching the paper's nonlinear baseline (except where the */
   /*    threshold prior is centred: the median by default, the percentile of */
   /*    zero in the paper and the NZ run script) */
-  /*      ld 1, ps 1, normalize 1, sign_lag 0, N0 1000, MM 3000 */
+  /*      ld 1, ps 1, normalize 1 (0 if proxy_first 0), sign_lag 0, N0 1000, */
+  /*      MM 3000 */
   /*    Regimes model only. Values are in the transition variable's original */
   /*    units and percentiles in percent (e.g. 50 for the median) */
   /*      estimate_threshold true, logistic_gamma 3 (transition smoothness, on */
@@ -3756,6 +3956,19 @@ void f_blp_defaults(const c_struct_T *opts, k_struct_T *o)
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
+  o->proxy_first = opts->proxy_first;
+
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
   o->p = opts->p;
 
   /* GETOPT  Return opts.(field) if present, else default. */
@@ -3942,7 +4155,7 @@ void f_blp_defaults(const c_struct_T *opts, k_struct_T *o)
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
-  o->impact_prior = opts->impact_prior;
+  o->lambda_impact = opts->lambda_impact;
 
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */

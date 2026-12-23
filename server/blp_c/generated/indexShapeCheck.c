@@ -17,7 +17,7 @@
 #include <string.h>
 
 /* Variable Definitions */
-static rtRunTimeErrorInfo k_emlrtRTEI = {
+static rtRunTimeErrorInfo l_emlrtRTEI = {
     122,          /* lineNo */
     "errOrWarnIf" /* fName */
 };
@@ -77,7 +77,7 @@ void b_indexShapeCheck(const int matrixSize[2], const int indexSize[2])
       nonSingletonDimFound = true;
     }
     if (nonSingletonDimFound) {
-      t_rtErrorWithMessageID(k_emlrtRTEI.fName, k_emlrtRTEI.lineNo);
+      t_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
     }
   }
 }
@@ -95,14 +95,14 @@ void c_indexShapeCheck(const int matrixSize[2], int indexSize)
   }
   if (nonSingletonDimFound && (indexSize != 1) &&
       (((matrixSize[0] == 1) != (indexSize == 1)) || (matrixSize[1] != 1))) {
-    t_rtErrorWithMessageID(k_emlrtRTEI.fName, k_emlrtRTEI.lineNo);
+    t_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
   }
 }
 
 void indexShapeCheck(int matrixSize, const int indexSize[2])
 {
   if ((matrixSize == 1) && (indexSize[1] != 1)) {
-    p_rtErrorWithMessageID(k_emlrtRTEI.fName, k_emlrtRTEI.lineNo);
+    p_rtErrorWithMessageID(l_emlrtRTEI.fName, l_emlrtRTEI.lineNo);
   }
 }
 

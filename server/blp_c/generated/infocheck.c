@@ -37,10 +37,10 @@ bool infocheck(int info)
     }
     if (!b_p) {
       if (info == (int)LAPACK_WORK_MEMORY_ERROR) {
-        h_rtErrorWithMessageID(g_emlrtRTEI.fName, g_emlrtRTEI.lineNo);
+        h_rtErrorWithMessageID(h_emlrtRTEI.fName, h_emlrtRTEI.lineNo);
       } else {
-        j_rtErrorWithMessageID(fname, info, h_emlrtRTEI.fName,
-                               h_emlrtRTEI.lineNo);
+        j_rtErrorWithMessageID(fname, info, i_emlrtRTEI.fName,
+                               i_emlrtRTEI.lineNo);
       }
     }
   } else {

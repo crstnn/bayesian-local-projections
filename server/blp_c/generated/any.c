@@ -93,7 +93,7 @@ void b_any(const emxArray_boolean_T *x, bool y_data[], int y_size[2])
 
 void c_any(const emxArray_boolean_T *x, emxArray_boolean_T *y)
 {
-  static rtRunTimeErrorInfo fb_emlrtRTEI = {
+  static rtRunTimeErrorInfo gb_emlrtRTEI = {
       19,                              /* lineNo */
       "eml_int_forloop_overflow_check" /* fName */
   };
@@ -132,7 +132,7 @@ void c_any(const emxArray_boolean_T *x, emxArray_boolean_T *y)
       overflow = (i2 > MAX_int32_T - vstride);
     }
     if (vstride == 0) {
-      m_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
+      m_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
     }
     if (overflow) {
       eml_int_forloop_overflow_error();

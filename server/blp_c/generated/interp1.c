@@ -62,15 +62,15 @@ int interp1(const emxArray_real_T *varargin_1,
             const emxArray_real_T *varargin_2, const double varargin_3_data[],
             int varargin_3_size, double Vq_data[])
 {
-  static rtRunTimeErrorInfo fb_emlrtRTEI = {
+  static rtRunTimeErrorInfo gb_emlrtRTEI = {
       139,           /* lineNo */
       "interp1_work" /* fName */
   };
-  static rtRunTimeErrorInfo gb_emlrtRTEI = {
+  static rtRunTimeErrorInfo hb_emlrtRTEI = {
       155,           /* lineNo */
       "interp1_work" /* fName */
   };
-  static rtRunTimeErrorInfo hb_emlrtRTEI = {
+  static rtRunTimeErrorInfo ib_emlrtRTEI = {
       214,           /* lineNo */
       "interp1_work" /* fName */
   };
@@ -110,10 +110,10 @@ int interp1(const emxArray_real_T *varargin_1,
   }
   nx = varargin_1->size[0] - 1;
   if (varargin_1->size[0] != varargin_2->size[0]) {
-    db_rtErrorWithMessageID(fb_emlrtRTEI.fName, fb_emlrtRTEI.lineNo);
+    db_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
   }
   if (varargin_1->size[0] <= 1) {
-    cb_rtErrorWithMessageID(gb_emlrtRTEI.fName, gb_emlrtRTEI.lineNo);
+    cb_rtErrorWithMessageID(hb_emlrtRTEI.fName, hb_emlrtRTEI.lineNo);
   }
   Vq_size = varargin_3_size;
   for (b_j1 = 0; b_j1 < varargin_3_size; b_j1++) {
@@ -143,7 +143,7 @@ int interp1(const emxArray_real_T *varargin_1,
   }
   for (b_j1 = 2; b_j1 <= nx + 1; b_j1++) {
     if (x_data[b_j1 - 1] <= x_data[b_j1 - 2]) {
-      bb_rtErrorWithMessageID(hb_emlrtRTEI.fName, hb_emlrtRTEI.lineNo);
+      bb_rtErrorWithMessageID(ib_emlrtRTEI.fName, ib_emlrtRTEI.lineNo);
     }
   }
   for (b_j1 = 0; b_j1 < varargin_3_size; b_j1++) {

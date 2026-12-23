@@ -19,7 +19,7 @@
 #include <string.h>
 
 /* Variable Definitions */
-static rtRunTimeErrorInfo cb_emlrtRTEI = {
+static rtRunTimeErrorInfo db_emlrtRTEI = {
     14,   /* lineNo */
     "log" /* fName */
 };
@@ -46,7 +46,7 @@ static void ob_rtErrorWithMessageID(const char *r, const char *aFcnName,
 void b_log(double *x)
 {
   if (*x < 0.0) {
-    ob_rtErrorWithMessageID("log", cb_emlrtRTEI.fName, cb_emlrtRTEI.lineNo);
+    ob_rtErrorWithMessageID("log", db_emlrtRTEI.fName, db_emlrtRTEI.lineNo);
   }
   *x = log(*x);
 }
@@ -66,7 +66,7 @@ void c_log(emxArray_real_T *x)
     }
   }
   if (p) {
-    ob_rtErrorWithMessageID("log", cb_emlrtRTEI.fName, cb_emlrtRTEI.lineNo);
+    ob_rtErrorWithMessageID("log", db_emlrtRTEI.fName, db_emlrtRTEI.lineNo);
   }
   if (x->size[0] > 2147483646) {
     eml_int_forloop_overflow_error();
