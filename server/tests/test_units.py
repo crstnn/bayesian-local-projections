@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import fields
 from pathlib import Path
 
 import numpy as np
@@ -109,6 +110,33 @@ def test_proxied_response_is_moved_first():
 
 def test_the_uninformative_prior_leaves_out_the_sign_restrictions():
     assert parse_run_request(run_payload(prior="uninformative")).sign_restr.tolist() == [0, 0]
+
+
+OTHER_VALUES = {"p": 2, "h_max": 12, "scc_lags": 2, "peak": 3, "flexibility": 2, "trend": False, "piger_stockwell": True,
+                "leads": False, "identification": "normalize", "impact_prior": False, "prior_only": True}
+LINEAR_ONLY = {"sign_asymmetry": True, "prior": "uninformative"}
+OTHER_REGIME_VALUES = {"estimate_threshold": False, "threshold_prior": "flat", "gamma": 2}
+
+
+def test_every_setting_changes_the_cache_key():
+    def key(**options):
+        payload = run_payload(T=200, **options)
+        payload["transition"] = {"name": "debt", "values": np.random.default_rng(2).normal(size=200).tolist()}
+        return parse_run_request(payload).cache_key()
+
+    def changed_one_at_a_time(values):
+        return [{name: value} for name, value in values.items()]
+
+    linear = [{}, *changed_one_at_a_time({**OTHER_VALUES, **LINEAR_ONLY})]
+    regimes = [{"model": "regimes", **change} for change in [
+        {}, *changed_one_at_a_time(OTHER_VALUES),
+        *({"regimes": change} for change in changed_one_at_a_time(OTHER_REGIME_VALUES)),
+        {"regimes": {"prior_centre": "percentile", "prior_centre_value": 30}},
+        {"regimes": {"estimate_threshold": False, "threshold": "percentile", "threshold_value": 30}}]]
+    keys = [key(**options) for options in linear + regimes]
+    assert len(set(keys)) == len(keys)
+    assert set(OTHER_VALUES) | set(LINEAR_ONLY) | {"frequency", "proxied", "model", "regimes"} == {
+        field.name for field in fields(options.ModelOptions)}
 
 
 @pytest.mark.parametrize("part, value, match", [
