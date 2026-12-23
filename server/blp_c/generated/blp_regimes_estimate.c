@@ -39,6 +39,7 @@
 #include "minOrMax.h"
 #include "moments_fcn.h"
 #include "mtimes.h"
+#include "norminv.h"
 #include "prctile.h"
 #include "prctile_interp_fcn.h"
 #include "rng.h"
@@ -53,7 +54,7 @@
 /* Function Declarations */
 static double b_mean_omitnan(const emxArray_real_T *X);
 
-static int binary_expand_op_105(double in1_data[], const double in2_data[],
+static int binary_expand_op_110(double in1_data[], const double in2_data[],
                                 int in3, int in4, int in5);
 
 static void binary_expand_op_29(emxArray_real_T *in1,
@@ -159,7 +160,7 @@ static double b_mean_omitnan(const emxArray_real_T *X)
   return m;
 }
 
-static int binary_expand_op_105(double in1_data[], const double in2_data[],
+static int binary_expand_op_110(double in1_data[], const double in2_data[],
                                 int in3, int in4, int in5)
 {
   int i;
@@ -522,7 +523,7 @@ static int halfwidth(const double x_data[], int x_size, double w_data[])
         tmp_data[i4] = (x_data[i + i4] - x_data[i4]) / 2.0;
       }
     } else {
-      b_loop_ub = binary_expand_op_105(tmp_data, x_data, i, loop_ub, i1);
+      b_loop_ub = binary_expand_op_110(tmp_data, x_data, i, loop_ub, i1);
     }
     loop_ub = i3 - i2;
     if (loop_ub != b_loop_ub) {
@@ -1426,6 +1427,7 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
   double a0_beta;
   double b0_beta;
   double o_logistic_gamma;
+  double p_hi;
   double p_lo;
   double p_mean;
   double sigma_indicator;
@@ -1828,6 +1830,7 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
   if ((expl_temp.ps == 1.0) && (expl_temp.ld != 1.0)) {
     c_rtErrorWithMessageID(c_emlrtRTEI.fName, c_emlrtRTEI.lineNo);
   }
+  est->prior_only = expl_temp.prior_only;
   /*  AUTOCORRELATION CORRECTION */
   emxInit_real_T(&Bayes_irfs_g, 2);
   if (expl_temp.leads == -1.0) {
@@ -1885,13 +1888,14 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
      * (proxied) variable, noting SE for its contemporaneous impact is zero */
     normalize_lp(est->irfs, est->ses, endogenous_variables->size[1]);
   }
+  p_hi = norminv(1.0 - (1.0 - expl_temp.c_level) / 2.0);
   b_nz = est->irfs_upper->size[0] * est->irfs_upper->size[1];
   est->irfs_upper->size[0] = est->ses->size[0];
   est->irfs_upper->size[1] = est->ses->size[1];
   emxEnsureCapacity_real_T(est->irfs_upper, b_nz);
   nz = est->ses->size[0] * est->ses->size[1];
   for (i = 0; i < nz; i++) {
-    est->irfs_upper->data[i] = 0.9944578832097536 * est->ses->data[i];
+    est->irfs_upper->data[i] = p_hi * est->ses->data[i];
   }
   if ((est->irfs->size[0] != est->irfs_upper->size[0]) &&
       ((est->irfs->size[0] != 1) && (est->irfs_upper->size[0] != 1))) {
@@ -1973,7 +1977,8 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
     est->corr5mm->data[i] = b_expl_temp.corr5mm->data[i];
   }
   if (expl_temp.estimate_threshold) {
-    c_moments_fcn(b_expl_temp.thresholdmm, est->posterior_moments);
+    moments_fcn(b_expl_temp.thresholdmm, expl_temp.c_level,
+                est->posterior_moments);
     if (est->posterior_moments->size[1] < 1) {
       rtDynamicBoundsError(1, 1, est->posterior_moments->size[1], &oc_emlrtBCI);
     }
@@ -2323,7 +2328,7 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
                                        counterfact_draws->size[1] * t];
       }
     }
-    c_moments_fcn(b_Bayes_irfs_g, est->posterior_moments);
+    moments_fcn(b_Bayes_irfs_g, expl_temp.c_level, est->posterior_moments);
     if (t + 1 > est->counterfact_mean->size[1]) {
       rtDynamicBoundsError(t + 1, 1, est->counterfact_mean->size[1],
                            &jd_emlrtBCI);
@@ -2666,7 +2671,7 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
           b_expl_temp.thresholdmm->data[h];
     }
   }
-  c_moments_fcn(b_Bayes_irfs_g, est->posterior_moments);
+  moments_fcn(b_Bayes_irfs_g, expl_temp.c_level, est->posterior_moments);
   threshold_sd = rtNaN;
   input_sizes_idx_1 = est->regime_indicator->size[0];
   b_nz = x->size[0];
@@ -2751,7 +2756,7 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
     }
     nz = Bayes_irfs_g->size[0] * Bayes_irfs_g->size[1];
     for (h = 0; h < nz; h++) {
-      Bayes_irfs_g_data[h] *= 0.9944578832097536;
+      Bayes_irfs_g_data[h] *= p_hi;
     }
     if ((est->irfs_bayes_threshold->size[0] != Bayes_irfs_g->size[0]) &&
         ((est->irfs_bayes_threshold->size[0] != 1) &&
@@ -3032,7 +3037,6 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
   est->threshold_at_bound = false;
   if (expl_temp.estimate_threshold &&
       (b_expl_temp.threshold_grid.size[0] != 0)) {
-    double p_hi;
     short i2;
     bool est_data[3];
     b_input_sizes_idx_1 = b_expl_temp.threshold_grid.size[0];
@@ -3404,7 +3408,7 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
     }
   }
   emxInit_real_T(&pm_regdiff, 2);
-  c_moments_fcn(Bayes_irfs_g, pm_regdiff);
+  moments_fcn(Bayes_irfs_g, expl_temp.c_level, pm_regdiff);
   pm_regdiff_data = pm_regdiff->data;
   emxFree_real_T(&Bayes_irfs_g);
   if (pm_regdiff->size[1] < 1) {
@@ -3802,11 +3806,10 @@ void blp_regimes_estimate(const emxArray_real_T *endogenous_variables,
   est->k = 1.0;
   est->T = endogenous_variables->size[0];
   est->h_max = expl_temp.h_max;
-  est->c_level = 0.68;
+  est->c_level = expl_temp.c_level;
   est->norm_sign.size[0] = 1;
   est->norm_sign.data[0] = 1.0;
   est->estimate_threshold = expl_temp.estimate_threshold;
-  est->prior_only = 0.0;
   est->smoothing = 1.0;
   est->sign_lag = expl_temp.sign_lag;
   emxFreeStruct_struct_T8(&expl_temp);

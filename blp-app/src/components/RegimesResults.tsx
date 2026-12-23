@@ -34,6 +34,11 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
   const [lowRegime, highRegime] = labels.regimes;
   const regimeColors = [tokens.series[0], tokens.series[1]];
   const gamma = options.regimes?.gamma ?? DEFAULT_GAMMA;
+  // The prior responses do not depend on the threshold, so nothing about it is shown with them
+  const priorOnly = options.prior_only;
+  const bayesLabel = priorOnly ? 'Prior' : 'BLP';
+  const distribution = priorOnly ? 'prior' : 'posterior';
+  const intervalName = priorOnly ? 'prior interval' : 'credible interval';
 
   // With an estimated threshold the comparison is the classical LP at that estimate
   const classicalLp = threshold.estimated ? result.lp_at_estimate : result.lp;
@@ -45,7 +50,7 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
   /** The series of one response's chart: BLP in each regime, then the classical LP in each when shown. */
   const responseSeries = (responseIndex: number): BandSeries[] => {
     const blpSeries = REGIME_INDICES.map((regime) => ({
-      name: `BLP · ${labels.regimes[regime]}`,
+      name: `${bayesLabel} · ${labels.regimes[regime]}`,
       center: result.blp.mean[responseIndex][regime],
       lower: result.blp.lower[responseIndex][regime],
       upper: result.blp.upper[responseIndex][regime],
@@ -86,7 +91,9 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
           <Chip color="secondary" variant="outlined" label={`State-dependent · transition: ${labels.transition}`} />
           <SampleChip periods={labels.periods} meta={meta} />
           <Chip label={`${coveragePercent}% equal-tailed bands`} />
-          <Chip label={threshold.estimated ? 'Threshold estimated' : 'Threshold imposed'} />
+          {priorOnly
+            ? <Chip color="warning" label="Simulated from the prior" />
+            : <Chip label={threshold.estimated ? 'Threshold estimated' : 'Threshold imposed'} />}
           <Chip label={options.identification === 'normalize' ? 'Unit-normalized' : 'Raw responses'} />
           {options.piger_stockwell && <Chip label="Long differences (Piger-Stockwell)" />}
           <ChangedSettingsChips meta={meta} />
@@ -94,9 +101,11 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
         </Stack>
         <Stack direction="row" spacing={3} useFlexGap sx={{ mt: 2, flexWrap: 'wrap', rowGap: 0.5 }}>
           <FormControlLabel
+            disabled={priorOnly}
             control={<Switch checked={showClassicalLp} onChange={(event) => setShowClassicalLp(event.target.checked)} />}
             label={classicalLpSwitchLabel} />
           <FormControlLabel
+            disabled={priorOnly}
             control={<Switch checked={showSerialCorrelation}
                              onChange={(event) => setShowSerialCorrelation(event.target.checked)} />}
             label="Serial correlation diagnostics" />
@@ -105,18 +114,18 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
                   onClick={() => downloadText('blp_regimes_impulse_responses.csv', toCsv(regimeIrfRows(result)))}>
             Impulse responses (CSV)
           </Button>
-          <Button startIcon={<DownloadIcon />}
+          <Button startIcon={<DownloadIcon />} disabled={priorOnly}
                   onClick={() => downloadText('blp_regimes_threshold_weights.csv', toCsv(regimeWeightRows(result)))}>
             Threshold and weights (CSV)
           </Button>
-          <Button startIcon={<DownloadIcon />}
+          <Button startIcon={<DownloadIcon />} disabled={priorOnly}
                   onClick={() => downloadText('blp_regimes_serial_correlation.csv', toCsv(serialCorrelationRows(result)))}>
             Diagnostics (CSV)
           </Button>
         </Stack>
       </Paper>
 
-      <ThresholdSummary result={result} tokens={tokens} />
+      {!priorOnly && <ThresholdSummary result={result} tokens={tokens} />}
 
       <Typography variant="h6">Responses in each regime</Typography>
       <ChartGrid>
@@ -132,8 +141,8 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
         })}
       </ChartGrid>
       <Typography variant="body2" color="text.secondary">
-        Lines: posterior mean in each regime{showClassicalLp ? ' (solid) and classical LP point estimate (dashed)' : ''}.
-        Shaded: {coveragePercent}% credible interval{showClassicalLp ? ' and confidence interval' : ''}. Responses
+        Lines: {distribution} mean in each regime{showClassicalLp ? ' (solid) and classical LP point estimate (dashed)' : ''}.
+        Shaded: {coveragePercent}% {intervalName}{showClassicalLp ? ' and confidence interval' : ''}. Responses
         to {shockDescription(labels, options.identification)},
         {' '}with all the weight on one regime: {lowRegime} (below the threshold) or {highRegime}.
         {showClassicalLp && classicalLpHasGaps
@@ -144,21 +153,25 @@ export default function RegimesResults({ result }: { result: RegimesResult }) {
       <DifferenceCharts responses={labels.responses} units={labels.units} difference={result.difference}
                         horizons={horizons} horizonUnit={horizonUnit} tokens={tokens} />
       <Typography variant="body2" color="text.secondary">
-        Posterior mean of the difference between the regimes' responses, with its {coveragePercent}% credible interval: where the
-        band excludes zero, the response differs between the regimes.
+        {priorOnly ? 'Prior' : 'Posterior'} mean of the difference between the regimes' responses, with its {coveragePercent}% {intervalName}
+        {!priorOnly && ': where the band excludes zero, the response differs between the regimes'}.
       </Typography>
 
-      <Typography variant="h6">Weight on the {lowRegime} regime</Typography>
-      <LoadBoundary what="This chart">
-        <Paper variant="outlined" sx={{ p: 1 }}>
-          <Plot config={PLOT_CONFIG} useResizeHandler style={{ width: '100%' }} data={[weightTrace]}
-                layout={weightLayout} />
-        </Paper>
-      </LoadBoundary>
-      <Typography variant="body2" color="text.secondary">
-        1 when {labels.transition} is well below the threshold, 0 when well above it, with γ = {gamma} setting
-        how quickly it moves between the two.
-      </Typography>
+      {!priorOnly && (
+        <>
+          <Typography variant="h6">Weight on the {lowRegime} regime</Typography>
+          <LoadBoundary what="This chart">
+            <Paper variant="outlined" sx={{ p: 1 }}>
+              <Plot config={PLOT_CONFIG} useResizeHandler style={{ width: '100%' }} data={[weightTrace]}
+                    layout={weightLayout} />
+            </Paper>
+          </LoadBoundary>
+          <Typography variant="body2" color="text.secondary">
+            1 when {labels.transition} is well below the threshold, 0 when well above it, with γ = {gamma} setting
+            how quickly it moves between the two.
+          </Typography>
+        </>
+      )}
 
       {showSerialCorrelation && (
         <SerialCorrelation result={result} horizons={horizons} horizonUnit={horizonUnit} tokens={tokens} />

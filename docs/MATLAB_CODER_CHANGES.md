@@ -116,12 +116,13 @@ monthly data with h_max = 60 and K = 1 and 12. All use 25 burn-in and 475
 retained draws. NaN (with LP-IV, the proxied variable at horizon 0) must be in
 the same places, and the API sends it as `null`.
 
-The state-dependent model is checked at L2 on 7 cases
+The state-dependent model is checked at L2 on 9 cases
 (`codegen-tools/export_regimes_fixtures.m`, in `server/tests/fixtures_regimes`)
-and at L3 on two of them, with the same tolerance: the NZ example, two
+and at L3 on four of them, with the same tolerance: the NZ example, two
 responses, levels with h_max = 12, the flat prior, an imposed threshold as a
-value and as a percentile, and a prior centre given as a percentile with gamma
-0.5. The one exception is the classical LP at an estimated threshold that piles
+value and as a percentile, a prior centre given as a percentile with gamma
+0.5, no proxied variable, and prior-only simulation (without its serial-correlation
+diagnostics, which have no meaning there and are not shown). The one exception is the classical LP at an estimated threshold that piles
 up at an end of its range: that regression is nearly singular, so it is allowed
 2e-3 of its scale.
 

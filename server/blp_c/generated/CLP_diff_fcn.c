@@ -34,11 +34,11 @@
 #include <string.h>
 
 /* Function Declarations */
-static void binary_expand_op_122(double in1_data[], int in1_size[2], const
+static void binary_expand_op_127(double in1_data[], int in1_size[2], const
   emxArray_real_T *in2, int in3, const emxArray_real_T *in4, int in5);
 
 /* Function Definitions */
-static void binary_expand_op_122(double in1_data[], int in1_size[2], const
+static void binary_expand_op_127(double in1_data[], int in1_size[2], const
   emxArray_real_T *in2, int in3, const emxArray_real_T *in4, int in5)
 {
   const double *in2_data;
@@ -6240,7 +6240,7 @@ void CLP_diff_fcn(const emxArray_real_T *endogenous_variables, const
               bh_diff_data[(bh_diff->size[0] + bh_diff->size[0] * i) - 1];
           }
         } else {
-          binary_expand_op_122(tmp_data, tmp_size, bh, input_sizes_idx_0,
+          binary_expand_op_127(tmp_data, tmp_size, bh, input_sizes_idx_0,
                                bh_diff, loop_ub);
         }
 

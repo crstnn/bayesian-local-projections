@@ -36,12 +36,12 @@
 #include <string.h>
 
 /* Function Declarations */
-static void binary_expand_op_143(emxArray_real_T *in1,
+static void binary_expand_op_148(emxArray_real_T *in1,
                                  const emxArray_real_T *in2,
                                  const emxArray_real_T *in3);
 
 /* Function Definitions */
-static void binary_expand_op_143(emxArray_real_T *in1,
+static void binary_expand_op_148(emxArray_real_T *in1,
                                  const emxArray_real_T *in2,
                                  const emxArray_real_T *in3)
 {
@@ -2609,7 +2609,7 @@ void CLP_logistic_smoothing_diff_fcn(
                 }
               }
             } else {
-              binary_expand_op_115(varargin_3, endogenous_variables,
+              binary_expand_op_120(varargin_3, endogenous_variables,
                                    d_input_sizes_idx_1, b_input_sizes_idx_1, N,
                                    input_sizes_idx_0, input_sizes_idx_1);
               varargin_3_data = varargin_3->data;
@@ -3840,7 +3840,7 @@ void CLP_logistic_smoothing_diff_fcn(
                 bh_diff_data[(bh_diff->size[0] + bh_diff->size[0] * i) - 1];
           }
         } else {
-          binary_expand_op_143(b_y, bh, bh_diff);
+          binary_expand_op_148(b_y, bh, bh_diff);
           y_data = b_y->data;
         }
         result[0] = 1;

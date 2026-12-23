@@ -4,6 +4,7 @@ import rules from './__fixtures__/threshold_rules.json';
 import { defaultOptions, defaultRegimeOptions } from './options';
 import { buildRunPayload } from './payload';
 import { largestRegimeWeights, matlabPrctile, percentileOf, thresholdLevelProblems, thresholdPriorProblems } from './regimes';
+import { roleProblems } from './sources';
 
 // 0, 1, ..., 99: a value v has v observations below it
 const z = Array.from({ length: 100 }, (_, i) => i);
@@ -53,6 +54,14 @@ describe('the request for the state-dependent model', () => {
     expect(p.options.model === 'regimes' && p.options.regimes.gamma).toBe(3);
     expect(p.transition).toEqual({ name: 'debt', values: z.slice(10) });
     expect(p.responses.map((r) => r.name)).toEqual(['y']);
+  });
+
+  it('needs no proxied variable', () => {
+    const specs = [spec('s', 'shock'), spec('y', 'response'), spec('debt', 'transition')];
+    expect(roleProblems(specs, null)).toEqual([]);
+    const p = buildRunPayload(dataset, specs, null, periods[0], periods[99], defaultOptions('q'));
+    expect(p.proxied_index).toBeNull();
+    expect(p.options).toMatchObject({ model: 'regimes', proxied: false });
   });
 
   it('sends the linear model without them', () => {

@@ -31,7 +31,7 @@ args = {coder.typeof(0, [Inf 5], [1 1]), ...  % endog
         coder.typeof(0, [Inf 12], [1 1]), ... % dummies
         coder.typeof(0, [5 12],  [1 1])};     % dummy_eq
 % The state-dependent model: the same inputs plus the transition variable
-rargs = [args(1:2), {coder.typeof(0, [Inf 1], [1 0])}, args(3:4), {zeros(1, 22)}, args(6:7)];
+rargs = [args(1:2), {coder.typeof(0, [Inf 1], [1 0])}, args(3:4), {zeros(1, 23)}, args(6:7)];
 
 if any(strcmp(target, {'mex', 'all'}))
     cfg = coder.config('mex');

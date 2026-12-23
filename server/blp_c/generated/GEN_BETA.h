@@ -28,8 +28,8 @@ extern "C" {
 /* Function Declarations */
 void GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x, double sig2g,
               const emxArray_real_T *b0_m, const emxArray_real_T *b0_v,
-              double i, double h, double k, const double norm_sign_data[],
-              int norm_sign_size, double sign_lag, bool prior_only,
+              double i, double h, double k, double n_x, double sign_lag,
+              bool prior_only, const emxArray_real_T *fus,
               const double sign_restr_data[], const int sign_restr_size[2],
               emxArray_real_T *beta_draw);
 
@@ -38,7 +38,8 @@ void GEN_BETA_init(void);
 void b_GEN_BETA(const emxArray_real_T *y, const emxArray_real_T *x,
                 double sig2g, const emxArray_real_T *b0_m,
                 const emxArray_real_T *b0_v, double i, double h, double k,
-                double n_x, double sign_lag, const emxArray_real_T *fus,
+                const double norm_sign_data[], int norm_sign_size,
+                double sign_lag, bool prior_only,
                 const double sign_restr_data[], const int sign_restr_size[2],
                 emxArray_real_T *beta_draw);
 

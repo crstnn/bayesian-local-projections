@@ -254,8 +254,8 @@ static void binary_expand_op_17(emxArray_real_T *in1, const emxArray_real_T *in2
     }
   }
 
-  GEN_BETA(in2, in3, in4, in5, b_in6, 1.0, 0.0, in8, in9->norm_sign.data,
-           in9->norm_sign.size[0], in10, in11, in12_data, in12_size, in1);
+  b_GEN_BETA(in2, in3, in4, in5, b_in6, 1.0, 0.0, in8, in9->norm_sign.data,
+             in9->norm_sign.size[0], in10, in11, in12_data, in12_size, in1);
   emxFree_real_T(&b_in6);
 }
 
@@ -9479,9 +9479,10 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                 posterior_moments_data[i] = x_data[i];
               }
 
-              GEN_BETA(posterior_moments, z, L_sc, b0s1_m, b0s1_v, 1.0, 0.0, 1.0,
-                       opts->norm_sign.data, opts->norm_sign.size[0], o_sign_lag,
-                       o_prior_only, &sr_first_data, b_dummy_eq_size, betag1j);
+              b_GEN_BETA(posterior_moments, z, L_sc, b0s1_m, b0s1_v, 1.0, 0.0,
+                         1.0, opts->norm_sign.data, opts->norm_sign.size[0],
+                         o_sign_lag, o_prior_only, &sr_first_data,
+                         b_dummy_eq_size, betag1j);
               betag1j_data = betag1j->data;
               b_loop_ub = betag1j->size[0];
               loop_ub = betag1->size[0] * betag1->size[1];
@@ -9950,10 +9951,11 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
                     }
                   }
 
-                  GEN_BETA(betag, Bayes_irfs_median, L_sc, b0s1_mj,
-                           b_prmtr_lag_store, 1.0, 0.0, l, opts->norm_sign.data,
-                           opts->norm_sign.size[0], o_sign_lag, o_prior_only,
-                           &sr_first_data, b_dummy_eq_size, betag1j);
+                  b_GEN_BETA(betag, Bayes_irfs_median, L_sc, b0s1_mj,
+                             b_prmtr_lag_store, 1.0, 0.0, l,
+                             opts->norm_sign.data, opts->norm_sign.size[0],
+                             o_sign_lag, o_prior_only, &sr_first_data,
+                             b_dummy_eq_size, betag1j);
                   betag1j_data = betag1j->data;
                 } else {
                   binary_expand_op_17(betag1j, betag, Bayes_irfs_median, L_sc,
@@ -10566,9 +10568,9 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
             }
           } else {
             L_sc = b_GEN_SIG(y, x_hat, betagl, d0, o_prior_only);
-            GEN_BETA(y, x_hat, L_sc, b0_m, Bayes_irfs_lower, d_i, h, l,
-                     opts->norm_sign.data, opts->norm_sign.size[0], o_sign_lag,
-                     o_prior_only, &j, c_dummy_eq_size, betag);
+            b_GEN_BETA(y, x_hat, L_sc, b0_m, Bayes_irfs_lower, d_i, h, l,
+                       opts->norm_sign.data, opts->norm_sign.size[0], o_sign_lag,
+                       o_prior_only, &j, c_dummy_eq_size, betag);
             betag_data = betag->data;
           }
 
@@ -10583,9 +10585,9 @@ void BLP_gibbs_linear_core(const emxArray_real_T *endogenous_variables, const
           }
         } else {
           L_sc = b_GEN_SIG(y, x, betagl, d0, o_prior_only);
-          GEN_BETA(y, x, L_sc, b0_m, Bayes_irfs_lower, d_i, h, l,
-                   opts->norm_sign.data, opts->norm_sign.size[0], o_sign_lag,
-                   o_prior_only, &j, c_dummy_eq_size, betag);
+          b_GEN_BETA(y, x, L_sc, b0_m, Bayes_irfs_lower, d_i, h, l,
+                     opts->norm_sign.data, opts->norm_sign.size[0], o_sign_lag,
+                     o_prior_only, &j, c_dummy_eq_size, betag);
           betag_data = betag->data;
         }
 
