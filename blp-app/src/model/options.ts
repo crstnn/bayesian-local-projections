@@ -86,6 +86,7 @@ export function defaultOptions(frequency: Frequency): ModelOptions {
 export interface Availability {
   identification: Record<Identification, string | null>; // null = available, else the reason
   impactPrior: string | null;
+  priorOnly: string | null;
   /** Options left to the MATLAB code, with how to use them there; null = available here */
   matlabOnly: { signAsymmetry: string | null; uninformative: string | null };
 }
@@ -94,8 +95,8 @@ const STATE_DEPENDENT_SCRIPT = 'BLP_Gibbs_regimes_NZ_run.m';
 const STATE_DEPENDENT_IN_MATLAB = {
   signAsymmetry: 'The MATLAB code can combine sign asymmetry with the state-dependent model: set opts.sign_asymmetry = '
     + `true in ${STATE_DEPENDENT_SCRIPT}. It is left out here because it can take a long time to run.`,
-  uninformative: 'The MATLAB code can run the state-dependent model without the shape prior: set opts.smoothing = 0 in '
-    + `${STATE_DEPENDENT_SCRIPT}.`,
+  uninformative: 'The MATLAB code can run the state-dependent model with the uninformative prior: set '
+    + `opts.uninformative = 1 in ${STATE_DEPENDENT_SCRIPT} and remove the settings listed next to it.`,
 };
 const ALL_AVAILABLE = { signAsymmetry: null, uninformative: null };
 
@@ -104,6 +105,7 @@ const ALL_AVAILABLE = { signAsymmetry: null, uninformative: null };
  * `stateDependent`: a transition variable is chosen. */
 export function availability(opts: ModelOptions, stateDependent = false): Availability {
   const noProxy = opts.proxied ? null : 'Needs a proxied response variable (Data step).';
+  const uninformative = opts.prior === 'uninformative' && !stateDependent;
   const notForStateDependent = stateDependent ? 'Not available for the state-dependent model.' : null;
   return {
     identification: {
@@ -111,7 +113,9 @@ export function availability(opts: ModelOptions, stateDependent = false): Availa
       normalize: noProxy,
       iv: noProxy ?? notForStateDependent ?? (opts.piger_stockwell ? 'Not available with the Piger-Stockwell specification.' : null),
     },
-    impactPrior: noProxy,
+    impactPrior: noProxy ?? (uninformative ? 'Not part of the uninformative prior.' : null),
+    priorOnly: uninformative
+      ? 'The uninformative prior is flat for the impulse responses, so there is nothing to simulate.' : null,
     matlabOnly: stateDependent ? STATE_DEPENDENT_IN_MATLAB : ALL_AVAILABLE,
   };
 }
@@ -123,6 +127,7 @@ export function applyGating(opts: ModelOptions, stateDependent = false): ModelOp
   const avail = availability(next, stateDependent);
   if (avail.identification[next.identification]) next.identification = 'raw';
   if (avail.impactPrior) next.impact_prior = false;
+  if (avail.priorOnly) next.prior_only = false;
   if (avail.matlabOnly.signAsymmetry) next.sign_asymmetry = false;
   if (avail.matlabOnly.uninformative) next.prior = 'shape';
   next.peak = Math.min(Math.max(next.peak, 0), next.h_max); // the peak must lie within the horizon

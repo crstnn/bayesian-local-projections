@@ -38,7 +38,7 @@ import numpy as np
 
 N_SETTINGS = 20
 N_SUMMARY = 10
-N_REGIME_SETTINGS = 23
+N_REGIME_SETTINGS = 24
 N_REGIME_SUMMARY = 18
 # The threshold grid's rows: Coder bounds them by blp_defaults.m's griddy_ngrid (2000),
 # so G is a fixed buffer of that many rows (the collapsed sampler fills 150 at most)

@@ -30,6 +30,9 @@ cases(end+1) = mk('nz_no_leads_no_trend', set(set(fast, 7, 0), 5, 0));
 cases(end+1) = mk('nz_sign_asymmetry', set(fast, 8, 1));
 cases(end+1) = mk('nz_sign_asymmetry_iv', set(set(fast, 8, 1), 10, 1));
 cases(end+1) = mk('nz_uninformative', set(fast, 11, 0));
+cases(end+1) = mk('nz_iv_uninformative', set(set(fast, 10, 1), 11, 0));
+cases(end+1) = mk('nz_no_impact_prior', set(fast, 12, 0));
+cases(end+1) = mk('nz_iv_no_impact_prior', set(set(fast, 10, 1), 12, 0));
 cases(end+1) = mk('nz_peak_3', set(fast, 18, 3));
 cases(end+1) = mk('nz_peak_0', set(fast, 18, 0));
 cases(end+1) = mk('nz_lambda_smooth_2', set(fast, 20, 2));
@@ -39,6 +42,7 @@ cases(end+1) = mk('nz_scc_lags_10', set(fast, 19, 10));
 cases(end+1) = mk('nz_iv_scc_lags_3', set(set(fast, 10, 1), 19, 3));
 cases(end+1) = mk('nz_piger_stockwell_scc_lags_4', set(set(fast, 6, 1), 19, 4));
 cases(end+1) = mk('nz_prior_only', set(fast, 13, 1));
+cases(end+1) = mk('nz_prior_only_no_impact_prior', set(set(fast, 13, 1), 12, 0));
 c = mk('nz_outliers', fast); c.outliers = [2020.25 2020.5 2009]; c.outlier_eq = [0 0 1; 1 1 1; 0 0 1; 0 1 1];
 cases(end+1) = c;
 % With LP-IV the first equation's dummies also enter the first stage

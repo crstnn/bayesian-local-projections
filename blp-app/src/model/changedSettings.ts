@@ -17,7 +17,7 @@ export function changedSettings(options: ModelOptions & { frequency: Frequency }
     }
     if (options.flexibility !== DEFAULT_FLEXIBILITY) labels.push(`Flexibility ${options.flexibility}`);
   }
-  // Without a proxied variable there is no impact prior to switch off
-  if (options.proxied && !options.impact_prior) labels.push('No impact prior');
+  // Without a proxied variable or with the uninformative prior there is no impact prior to switch off
+  if (options.proxied && options.prior === 'shape' && !options.impact_prior) labels.push('No impact prior');
   return labels;
 }

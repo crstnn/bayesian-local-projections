@@ -118,7 +118,7 @@ def payload_from_fixture(fx: RegimesFixture) -> dict:
         "options": {"model": "regimes", "regimes": regimes, "p": int(s[0]), "h_max": int(s[1]),
                     "trend": bool(s[3]), "piger_stockwell": bool(s[4]), "leads": bool(s[5]),
                     "identification": "normalize" if s[6] else "raw", "impact_prior": bool(s[7]),
-                    "proxied": bool(s[6] or s[7]), "prior_only": bool(s[22]),
+                    "proxied": bool(s[23]), "prior_only": bool(s[22]),
                     "scc_lags": int(s[20]), "flexibility": int(s[21]),
                     **({"peak": int(s[19])} if s[19] >= 0 else {})},
         "proxied_index": 0,
@@ -140,7 +140,8 @@ def _close(got, want, path: str) -> None:
 
 
 # Quick cases: an estimated threshold (with its grid), a fixed one, no proxied variable and the prior alone
-@pytest.mark.parametrize("name", ["regimes_two_responses", "regimes_fixed_value", "regimes_no_proxy", "regimes_prior_only"])
+@pytest.mark.parametrize("name", ["regimes_two_responses", "regimes_fixed_value", "regimes_no_proxy",
+                                  "regimes_no_impact_prior", "regimes_prior_only"])
 def test_api_run_matches_matlab(lib_path, name):
     fx = RegimesFixture.load(FIXTURES / f"{name}.json")
     assert fx.settings[9:11] == [BURN_IN, KEEP], f"{name} must use the web tool's draws"

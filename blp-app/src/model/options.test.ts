@@ -65,12 +65,20 @@ describe('options gating', () => {
     expect(avail.identification.iv).toBe('Not available for the state-dependent model.');
     const { signAsymmetry, uninformative } = avail.matlabOnly;
     expect(signAsymmetry).toMatch(/opts\.sign_asymmetry = true/);
-    expect(uninformative).toMatch(/opts\.smoothing = 0/);
+    expect(uninformative).toMatch(/opts\.uninformative = 1/);
     expect(Object.values(availability(opts).matlabOnly)).toEqual([null, null]);
     expect(applyGating(opts, true)).toMatchObject({ identification: 'raw', sign_asymmetry: false, prior: 'shape',
                                                    prior_only: true });
     // The linear model keeps them all
     expect(applyGating(opts)).toMatchObject({ identification: 'iv', sign_asymmetry: true, prior: 'uninformative' });
+  });
+
+  it('leaves out the impact prior and prior-only runs with the uninformative prior', () => {
+    const opts = { ...defaultOptions('q'), prior: 'uninformative' as const, prior_only: true };
+    expect(availability(opts).priorOnly).toMatch(/nothing to simulate/);
+    expect(applyGating(opts)).toMatchObject({ prior: 'uninformative', impact_prior: false, prior_only: false });
+    // The state-dependent model uses the shape prior instead
+    expect(applyGating(opts, true)).toMatchObject({ prior: 'shape', impact_prior: true, prior_only: true });
   });
 
   it('caps the lags by frequency', () => {

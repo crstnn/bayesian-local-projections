@@ -27,8 +27,11 @@ function [R, S] = blp_webtool_entry(endog, shock, bx, sign_restr, settings, dumm
 %
 %   SETTINGS (index: name)
 %     1 p | 2 h_max | 3 monthly | 4 proxy_first | 5 trend | 6 ps_ld
-%     7 leads | 8 sign_asymmetry | 9 normalize | 10 iv | 11 smoothing
-%     12 impact_prior | 13 prior_only | 14 seed | 15 N0 | 16 MM
+%     7 leads | 8 sign_asymmetry | 9 normalize | 10 iv
+%     11 shape prior (1) or uninformative (0: opts.uninformative, which also
+%     drops the impact priors, sign restrictions and first-stage prior)
+%     12 informative impact prior on the proxied variable | 13 prior_only
+%     14 seed | 15 N0 | 16 MM
 %     17 progress_every | 18 peak (shape-prior peak horizon; negative =
 %     the default for the frequency: 6 quarters or 18 months) | 19 scc_lags
 %     (number of lagged previous-horizon disturbances, K in the paper)
@@ -58,9 +61,16 @@ opts.leads = settings(7);
 opts.sign_asymmetry = settings(8) ~= 0;
 opts.normalize = settings(9);
 opts.iv = settings(10);
-opts.smoothing = settings(11);
-opts.impact_prior = settings(12);
-opts.prior_iv = settings(12);        % the first-stage prior follows the impact prior
+shape_prior = double(settings(11) ~= 0);
+opts.uninformative = 1 - shape_prior;
+opts.smoothing = shape_prior;
+opts.impact_prior = shape_prior;     % the weak impact priors stay on without the informative one
+if settings(12) ~= 0
+    opts.lambda_impact = 0.5;        % the default in blp_defaults.m
+else
+    opts.lambda_impact = 15;         % as weak as lambda_impact_others
+end
+opts.prior_iv = shape_prior*settings(12);  % the first-stage prior follows the informative impact prior
 opts.prior_only = settings(13) ~= 0;
 opts.seed = settings(14);
 opts.N0 = settings(15);
@@ -86,7 +96,7 @@ opts.dummy_equations = dummy_eq;
 % then adds zero columns, the same as the run script's `= 0`.
 opts.block_exogenous_controls = bx;
 opts.sign_restrictions = sign_restr;
-if any(sign_restr ~= 0)
+if any(sign_restr ~= 0) && shape_prior ~= 0
     opts.sign_lag = 0;               % impact-only restrictions in the web tool
 else
     opts.sign_lag = -1;

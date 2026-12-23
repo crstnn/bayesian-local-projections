@@ -6,7 +6,7 @@ import type { Frequency, ImpactSign, SeriesSpec, Transform } from '../types';
 import { ROLE_COLOR, ROLE_TEXT, RoleDot } from './RolePicker';
 
 const IMPACT_SIGN_HELP = 'Impact sign restriction on the response to a positive shock (reversed automatically for '
-  + 'the negative shock under sign asymmetry).';
+  + 'the negative shock under sign asymmetry). Not used with the uninformative prior.';
 const PROXIED_HELP = 'The variable the shock series proxies for (e.g. the policy rate for a monetary policy shock). '
   + 'Needed for unit normalization, LP-IV and the impact prior. Click again to deselect.';
 /** The server keeps this many characters of a series' units */

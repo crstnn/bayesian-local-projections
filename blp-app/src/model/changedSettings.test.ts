@@ -21,6 +21,7 @@ describe('labels for changed settings', () => {
   it('leaves out settings that had no part in the run', () => {
     expect(changedSettings({ ...quarterly, prior: 'uninformative', peak: 4, flexibility: 2 })).toEqual([]);
     expect(changedSettings({ ...quarterly, proxied: false, impact_prior: false })).toEqual([]);
+    expect(changedSettings({ ...quarterly, prior: 'uninformative', impact_prior: false })).toEqual([]);
     expect(changedSettings({ ...quarterly, h_max: 4, peak: 4 })).toEqual([]);
   });
 });

@@ -48,7 +48,13 @@ for c = cases(:)'
     tic; [R, W, G, S] = blp_regimes_entry(args{:}); t_ml = toc;
     tic; [R2, W2, G2, S2] = blp_regimes_entry_mex(args{:}); t_mex = toc;
 
-    a = [R(:); W(:); G(:); S(:)]; b = [R2(:); W2(:); G2(:); S2(:)];
+    shown_R = 1:size(R, 2); shown_S = 1:numel(S);
+    if c.settings(23)
+        % No fit to the data, so the serial correlations are rounding noise (and never shown)
+        shown_R = 1:(size(R, 2) - 9*size(endog, 2)); shown_S = 1:12;
+    end
+    a = [reshape(R(:, shown_R), [], 1); W(:); G(:); S(shown_S)'];
+    b = [reshape(R2(:, shown_R), [], 1); W2(:); G2(:); S2(shown_S)'];
     d = abs(a - b);
     if ~isequal(size(a), size(b)) || ~isequal(isnan(a), isnan(b))
         d = Inf;
@@ -78,8 +84,8 @@ end
 
 function cases = regimes_cases()
 % Settings: see blp_regimes_entry.m.
-%      p h  mo tr ps le no ip seed  N0 MM  pe  est lvl  lv flat cen  c  gam pk K ls po
-base = [4 20 0  1  1  1  1  1  9999 25 475 20  1   1   0  0    1    0  3  -1  1  8  0];
+%      p h  mo tr ps le no ip seed  N0 MM  pe  est lvl  lv flat cen  c  gam pk K ls po px
+base = [4 20 0  1  1  1  1  1  9999 25 475 20  1   1   0  0    1    0  3  -1  1  8  0  1];
 nzr = struct('responses', 1:4, 'n_bx', 3, 'sign_restr', [1 -1 -1 1], 'covid', true);
 cases = [
     mk('regimes_nz',                 nzr, base)                           % the run script's settings
@@ -91,6 +97,8 @@ cases = [
     mk('regimes_two_responses',      struct('responses', [1 2], 'n_bx', 0, 'sign_restr', [1 0], 'covid', false), ...
                                      set(base, [2 20 21 22], [12 0 3 4]))
     mk('regimes_no_proxy',           struct('responses', [1 2], 'n_bx', 0, 'sign_restr', [0 0], 'covid', false), ...
+                                     set(base, [2 7 8 24], [12 0 0 0]))
+    mk('regimes_no_impact_prior',    struct('responses', [1 2], 'n_bx', 0, 'sign_restr', [0 0], 'covid', false), ...
                                      set(base, [2 7 8], [12 0 0]))
     mk('regimes_prior_only',         setf(nzr, 'covid', false), set(base, [2 13 14 17 23], [12 0 0 0 1]))
 ];
