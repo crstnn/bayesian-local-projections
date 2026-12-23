@@ -8,7 +8,8 @@
 #
 # Each component sees only commits that touched its paths. The MATLAB sources
 # belong to the API: a model change regenerates server/blp_c, which ships in
-# the API image. docs/test/ci/chore commits never release anything, even when
+# the API image. So does its deploy workflow, which holds the scaling settings.
+# docs/test/ci/chore commits never release anything, even when
 # they touch a component's paths.
 #
 # A footer "Release-As: <component> <version>" in any commit since the
@@ -24,7 +25,7 @@ export NO_COLOR=1
 
 # name | version file | paths (space-separated)
 COMPONENTS=(
-  "api|server/VERSION|server matlab codegen-tools scripts/source_hash.py"
+  "api|server/VERSION|server matlab codegen-tools scripts/source_hash.py .github/workflows/deploy-backend.yml"
   "web|blp-app/package.json|blp-app"
 )
 
