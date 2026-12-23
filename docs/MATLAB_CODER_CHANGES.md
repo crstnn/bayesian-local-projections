@@ -25,18 +25,10 @@ script's results (the state-dependent code is covered [below](#the-regime-switch
 
 The functions are the run script's own code moved into place; the core and
 the `_func` files are not touched by this step. Checked by running the original
-run script and the new one side by side in 26 configurations (the baseline;
-sign asymmetry; IV with and without sign asymmetry; normalization; prior only;
-Piger-Stockwell; AR(p) shock correction; no smoothing; monthly priors; impact
-sign restrictions; no proxied variable; ZLB and Covid dummies; GSS shocks; two
-instruments with IV, with and without sign asymmetry; no block exogenous
-controls; an extra control; an extra control containing an exact zero;
-`scc_origin = 'next'`; `scc_control = 'projection_error'`; no serial-correlation
-control; Minnesota priors on; positive shocks only; OLS standard errors without
-a trend): every result is
-identical, `results.txt` is byte-for-byte identical, the Command Window output
-is identical and every figure is pixel-for-pixel identical. A monthly run with
-h_max = 60 on the quarterly NZ data stops with the same error in both.
+run script and the new one side by side in 26 configurations (among them LP-IV,
+sign asymmetry, the priors, the serial-correlation controls, dummies and extra
+controls): the results, `results.txt`, the Command Window output and the figures
+are identical.
 
 ## Edits for MATLAB Coder and bug fixes
 
@@ -51,6 +43,7 @@ h_max = 60 on the quarterly NZ data stops with the same error in both.
 | `_func/GEN_BETA.m` | `try R = chol(A) ... catch` → `[R, flag] = chol(A); if flag == 0 ... else <same fallback>` | Coder does not support try/catch. Same fallback; the only difference is that a failure of `chol` for any reason (not just "not positive definite") now takes the fallback instead of stopping with an error. |
 | `_func/GEN_BETA.m` | `draw_mode = 'precision'/'covariance'` → logical `draw_precision` | Coder cannot change a string's length. |
 | `_func/GEN_BETA.m` | `sr = sign_restr(1)` scalar copy; `persistent` initialised with `isempty`; `c` and `beta_draw` defined before use | Coder typing rules. |
+| `blp_defaults.m` | `uninformative` is read into its own variable, which the `if` tests instead of `o.uninformative` | Coder does not allow fields to be added to a struct after one of its fields has been read, and more are added to `o` further down. |
 | `_func/rg2.m`, `_func/rndc.m` | `x`, `w` defined before the loop/if | Coder typing rules. |
 | `_func/rndc.m` | `-ln(rand)` → `-log(rand)` | **Bug fix:** `ln` is not a MATLAB function (that branch is only reached when the chi-squared degrees of freedom equal 2). |
 | `BLP_gibbs_linear_core.m`, `_func/CLP_fcn.m`, `_func/CLP_diff_fcn.m` | `if block_exogenous_controls ~= 0` → `if ~isequal(block_exogenous_controls, 0)`, and the same for `if controls ~= 0` | **Bug fix:** `if` on a matrix is true only when every element is nonzero, so a control with a single exact zero was silently dropped. `block_exogenous_controls = 0` and `controls = 0` still mean no controls. |
