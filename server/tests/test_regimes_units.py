@@ -165,6 +165,14 @@ def test_models_too_large_to_estimate_the_threshold_are_refused():
     assert parse_run_request(payload).transition is not None
 
 
+def test_the_proxied_variable_changes_the_cache_key():
+    """The responses are the same without the impact prior, but the result names the settings."""
+    proxied = regimes_payload(identification="raw", impact_prior=False)
+    unproxied = regimes_payload(identification="raw", impact_prior=False, proxied=False)
+    unproxied["proxied_index"] = None
+    assert parse_run_request(proxied).cache_key() != parse_run_request(unproxied).cache_key()
+
+
 def test_the_transition_variable_changes_the_cache_key():
     a = parse_run_request(regimes_payload())
     payload = regimes_payload()

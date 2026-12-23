@@ -78,7 +78,7 @@ class RunInputs:
             digest.update(str(array.shape).encode())
         labels = [self.response_names, self.response_units, self.shock_name, self.control_names, self.periods]
         if self.transition is not None:
-            labels += [self.options.model, self.transition_name, REGIMES_RESULT_VERSION]
+            labels += [self.options.model, self.options.proxied, self.transition_name, REGIMES_RESULT_VERSION]
         digest.update(json.dumps(labels).encode())
         return digest.hexdigest()
 
