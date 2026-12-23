@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (2026-12-23)
+
+### Features
+
+- **ui:** fold the less used settings and move the threshold prior to Priors (f896460)
+
 ## 1.1.0 (2026-12-22)
 
 ### Features
