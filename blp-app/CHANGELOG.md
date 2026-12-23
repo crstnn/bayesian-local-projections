@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 (2026-12-23)
+
+### Features
+
+- use the impact and uninformative priors of the MATLAB code (277369c)
+
 ## 1.3.0 (2026-12-23)
 
 ### Features

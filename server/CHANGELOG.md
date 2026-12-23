@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0 (2026-12-23)
+
+### Features
+
+- **matlab:** update to the 23 December code (8a4f17c)
+- use the impact and uninformative priors of the MATLAB code (277369c)
+
+### Build
+
+- **codegen:** regenerate C and fixtures (862c1a9)
+
 ## 1.1.0 (2026-12-23)
 
 ### Features
