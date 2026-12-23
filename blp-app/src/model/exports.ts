@@ -19,10 +19,15 @@ export function toCsv(rows: Cell[][]): string {
   return rows.map((row) => row.map(csvCell).join(',')).join('\n') + '\n';
 }
 
+/** Prefix of the Bayesian columns: a run from the prior alone has no estimates. */
+const bayesPrefix = (result: BlpResult | RegimesResult) => (result.meta.options.prior_only ? 'prior' : 'blp');
+
 /** Impulse responses in long format: one row per variable, shock side and horizon. */
 export function irfRows(result: BlpResult): Cell[][] {
   const { blp, lp, labels } = result;
-  const rows: Cell[][] = [['variable', 'shock', 'horizon', 'blp_mean', 'blp_median', 'blp_lower', 'blp_upper',
+  const bayes = bayesPrefix(result);
+  const rows: Cell[][] = [['variable', 'shock', 'horizon',
+                           `${bayes}_mean`, `${bayes}_median`, `${bayes}_lower`, `${bayes}_upper`,
                            'lp_point', 'lp_lower', 'lp_upper']];
   labels.responses.forEach((responseName, response) => {
     for (let side = 0; side < result.l; side++) {
@@ -58,22 +63,26 @@ export function serialCorrelationRows(result: SerialCorrelationSource): Cell[][]
 }
 
 /** The state-dependent model's impulse responses: one row per variable,
- * regime and horizon, then the regime difference (regime 0 minus regime 1). */
+ * regime and horizon, then the regime difference (regime 0 minus regime 1).
+ * The classical LP is left out of a prior-only run, as on the page: it depends on the threshold. */
 export function regimeIrfRows(result: RegimesResult): Cell[][] {
   const { blp, lp, lp_at_estimate: lpAtEstimate, difference, labels } = result;
   const [lowRegime, highRegime] = labels.regimes;
-  const rows: Cell[][] = [['variable', 'regime', 'horizon', 'blp_mean', 'blp_lower', 'blp_upper',
-                           'lp_point', 'lp_lower', 'lp_upper', 'lp_at_estimate_point', 'lp_at_estimate_lower',
-                           'lp_at_estimate_upper']];
-  const noClassicalLp: Cell[] = ['', '', '', '', '', ''];  // the difference has no classical LP columns
+  const bayes = bayesPrefix(result);
+  const classicalLpColumns = result.meta.options.prior_only ? [] : [
+    'lp_point', 'lp_lower', 'lp_upper', 'lp_at_estimate_point', 'lp_at_estimate_lower', 'lp_at_estimate_upper'];
+  const rows: Cell[][] = [['variable', 'regime', 'horizon', `${bayes}_mean`, `${bayes}_lower`, `${bayes}_upper`,
+                           ...classicalLpColumns]];
+  const noClassicalLp = classicalLpColumns.map((): Cell => '');  // the difference has none
   labels.responses.forEach((responseName, response) => {
     for (let regime = 0; regime < 2; regime++) {
       for (let horizon = 0; horizon <= result.h_max; horizon++) {
         const at = (bands: (number | null)[][][]) => blankIfNull(bands[response][regime][horizon]);
+        const classicalLp = [at(lp.point), at(lp.lower), at(lp.upper),
+                             at(lpAtEstimate.point), at(lpAtEstimate.lower), at(lpAtEstimate.upper)];
         rows.push([responseName, labels.regimes[regime], horizon,
                    at(blp.mean), at(blp.lower), at(blp.upper),
-                   at(lp.point), at(lp.lower), at(lp.upper),
-                   at(lpAtEstimate.point), at(lpAtEstimate.lower), at(lpAtEstimate.upper)]);
+                   ...(classicalLpColumns.length ? classicalLp : [])]);
       }
     }
     for (let horizon = 0; horizon <= result.h_max; horizon++) {
