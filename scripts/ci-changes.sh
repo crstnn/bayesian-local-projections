@@ -18,7 +18,7 @@ if [[ "${1:-}" == "--release" ]]; then
 else
   while IFS= read -r f; do
     case "$f" in
-      server/* | matlab/* | codegen-tools/* | scripts/source_hash.py) api=true ;;
+      server/* | matlab/* | codegen-tools/* | scripts/source_hash.py | .github/workflows/deploy-backend.yml) api=true ;;
       blp-app/*) web=true ;;
       docs/* | infra/* | .husky/* | *.md | .gitignore | cliff.toml | commitlint.config.mjs) ;;
       *) api=true web=true ;;
