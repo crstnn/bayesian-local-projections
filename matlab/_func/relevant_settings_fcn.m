@@ -13,7 +13,7 @@ if isfield(o, 'sc_orders') && isempty(o.sc_orders), drop = [drop, {'sc_orders'}]
 if isfield(o, 'dummies1') && ~any(o.dummies1(:) ~= 0), drop = [drop, {'dummies1'}]; end
 if isfield(o, 'dummies2') && ~any(o.dummies2(:) ~= 0), drop = [drop, {'dummies2'}]; end
 if regimes
-    drop = [drop, {'proxy_first','iv','prior_iv','iv_prior_mean','iv_prior_var','scc_control'}];
+    drop = [drop, {'iv','prior_iv','iv_prior_mean','iv_prior_var','scc_control'}];
     if ~o.estimate_threshold
         drop = [drop, {'threshold_prior','threshold_prior_space','threshold_prior_center_pct','threshold_prior_center_value','threshold_trim','threshold_flat_fallback', ...
             'a0_beta','b0_beta','beta_center_zero','threshold_sampler','collapsed_ngrid', ...
@@ -53,6 +53,7 @@ if o.minnesota_lags == 0, drop = [drop, {'lambda_lags'}]; end
 if o.minnesota_variance == 0, drop = [drop, {'lambda_var','horizon_expand'}]; end
 if o.impact_prior == 0, drop = [drop, {'lambda_impact','lambda_impact_others'}]; end
 if o.sign_lag < 0, drop = [drop, {'sign_restrictions'}]; end
+if isfield(o, 'uninformative') && o.uninformative == 0, drop = [drop, {'uninformative'}]; end
 if regimes && isfield(o, 'grid_spacing') && isempty(o.grid_spacing) %show the spacing actually used
     if strcmp(o.threshold_sampler, 'collapsed'), o.grid_spacing = 'percentile'; else, o.grid_spacing = 'level'; end
 end

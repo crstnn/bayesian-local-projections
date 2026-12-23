@@ -266,3 +266,33 @@ DUMMIES FOR ANY EQUATIONS (both models)
     that its 10th and 90th percentiles coincide), instead of an indexing
     error (reported by Cristian Corrado). The message suggests the
     informative (Beta) prior or a fixed threshold. No effect on results.
+
+- 23 December 2026 (both reported by Cristian Corrado):
+  * State-dependent model: proxy_first = 0 now works as in the linear
+    model. The first response variable then gets the same weak impact
+    prior (mean 0, lambda_impact_others) as the other response variables,
+    instead of the informative impact prior for a proxied policy rate.
+    normalize defaults to 0 when proxy_first = 0, and normalize = 1 with
+    proxy_first = 0 stops with an error, as in blp_estimate.m. Files:
+    BLP_gibbs_regimes_core.m, blp_regimes_estimate.m, blp_defaults.m,
+    _func/relevant_settings_fcn.m, BLP_Gibbs_regimes_NZ_run.m. No effect
+    on results with proxy_first = 1 (the default and the NZ application).
+  * State-dependent model with prior_only = 1 and an estimated threshold:
+    the threshold is now drawn from its prior alone, ignoring the data,
+    like the coefficients and variances. Previously the threshold step
+    still used the data likelihood, so the "prior" bands were partly
+    informed by the data. The regime weights still use the observed
+    transition variable. No effect on posterior results (prior_only = 0).
+  * New option uninformative (default 0). uninformative = 1 gives the
+    paper's uninformative prior, as in the Monte Carlo: smoothing = 0,
+    impact_prior = 0, sign_lag = -1 and prior_iv = 0 (and minnesota_lr =
+    minnesota_lags = 0), so only the priors on the residual variance and
+    the serial correlation control's coefficients stay proper (plus the
+    regime-difference and threshold priors in the regimes model).
+    Conflicting settings stop with an error. Files: blp_defaults.m,
+    _func/relevant_settings_fcn.m, run scripts (commented-out line).
+  * prior_only = 1 with smoothing = 0 (and minnesota_lr = 0) now stops
+    with an error in blp_estimate.m and blp_regimes_estimate.m: the
+    impulse responses beyond impact then have an essentially flat prior
+    (variance 1e10 times the residual variance), so simulated prior bands
+    are meaningless. The cores themselves are unchanged.

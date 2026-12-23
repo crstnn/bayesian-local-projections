@@ -128,6 +128,9 @@ if ps == 1 && (ld ~= 1 || iv ~= 0)
 end
 
 prior_only = o.prior_only;
+if prior_only && o.smoothing == 0 && o.minnesota_lr == 0
+    error('BLP:priorOnlyFlat', 'prior_only=1 needs a proper prior on the impulse responses: with smoothing=0 (e.g., uninformative=1) and minnesota_lr=0, the responses beyond impact have an essentially flat prior (variance 1e10 times the residual variance), so simulated prior bands are meaningless. Use the shape prior (smoothing=1) to simulate from the prior.');
+end
 c_level = o.c_level; %default 0.68, or 0.99 when prior_only=1
 
 %% AUTOCORRELATION CORRECTION
