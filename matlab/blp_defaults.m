@@ -53,6 +53,15 @@ function o = blp_defaults(opts, T, internal, model) %#codegen
 %     base 12 / 20, minnesota_variance 1, lambda_var 50, prior_iv 1,
 %     iv_prior_mean 1, iv_prior_var 0.5^2, impact_prior 1, lambda_impact 0.5,
 %     lambda_impact_others 15, sign_lag -1, sign_restrictions []
+%     uninformative 0 (1 = the paper's uninformative prior: no shape prior,
+%       impact priors or sign restrictions, and no first-stage prior with
+%       IV, i.e., smoothing 0, impact_prior 0, sign_lag -1, prior_iv 0, with
+%       minnesota_lr and minnesota_lags 0; only the priors on the residual
+%       variance and on the serial correlation control's coefficients stay
+%       proper, plus the regime-difference and threshold priors in the regimes
+%       model. Setting any of those options to a conflicting value is an
+%       error. prior_only is not allowed, since the impulse responses then
+%       have an essentially flat prior)
 %   Sampler and output
 %     N0 25, MM 475, seed [] (none), verbose true, show_progress true,
 %     print_every 500
@@ -60,7 +69,8 @@ function o = blp_defaults(opts, T, internal, model) %#codegen
 %   switching), matching the paper's nonlinear baseline (except where the
 %   threshold prior is centred: the median by default, the percentile of
 %   zero in the paper and the NZ run script)
-%     ld 1, ps 1, normalize 1, sign_lag 0, N0 1000, MM 3000
+%     ld 1, ps 1, normalize 1 (0 if proxy_first 0), sign_lag 0, N0 1000,
+%     MM 3000
 %   Regimes model only. Values are in the transition variable's original
 %   units and percentiles in percent (e.g. 50 for the median)
 %     estimate_threshold true, logistic_gamma 3 (transition smoothness, on
@@ -132,7 +142,7 @@ if coder.target('MATLAB')
         'lambda_controls','mean_decay','scc_offset', ...
         'smoothing','lambda_smooth','gamma_lr','peak','base', ...
         'minnesota_variance','lambda_var','prior_iv','iv_prior_mean','iv_prior_var', ...
-        'impact_prior','lambda_impact','lambda_impact_others','sign_lag','sign_restrictions', ...
+        'impact_prior','lambda_impact','lambda_impact_others','sign_lag','sign_restrictions','uninformative', ...
         'N0','MM','seed','verbose','show_progress','print_every', ...
         'scc_origin','scc_control','minnesota_lr','lambda_irf','minnesota_lags', ...
         'lambda_lags','horizon_expand','sc_orders', ...
@@ -205,6 +215,9 @@ o.proxy_first              = getopt(opts, 'proxy_first', 1);
 o.iv                       = getopt(opts, 'iv', 0);
 o.p                        = getopt(opts, 'p', p_d);
 o.h_max                    = getopt(opts, 'h_max', h_max_d);
+if getopt(opts, 'proxy_first', 1) == 0
+    normalize_d = 0; %no proxied variable to normalize by
+end
 o.normalize                = getopt(opts, 'normalize', normalize_d);
 o.c_level                  = getopt(opts, 'c_level', c_level_d);
 o.ld                       = getopt(opts, 'ld', ld_d);
@@ -236,6 +249,8 @@ o.lambda_impact            = getopt(opts, 'lambda_impact', 0.5);
 o.lambda_impact_others     = getopt(opts, 'lambda_impact_others', 15);
 o.sign_lag                 = getopt(opts, 'sign_lag', sign_lag_d);
 o.sign_restrictions        = getopt(opts, 'sign_restrictions', []);
+uninformative              = getopt(opts, 'uninformative', 0);
+o.uninformative            = uninformative;
 % Sampler and output
 o.N0                       = getopt(opts, 'N0', N0_d);
 o.MM                       = getopt(opts, 'MM', MM_d);
@@ -252,6 +267,13 @@ o.lambda_irf               = getopt(opts, 'lambda_irf', 30);
 o.minnesota_lags           = getopt(opts, 'minnesota_lags', 0);
 o.lambda_lags              = getopt(opts, 'lambda_lags', 1);
 o.horizon_expand           = getopt(opts, 'horizon_expand', 0);
+if uninformative %the paper's uninformative prior: only the residual variance and serial correlation control priors stay proper
+    if getopt(opts, 'smoothing', 0) ~= 0 || getopt(opts, 'impact_prior', 0) ~= 0 || getopt(opts, 'sign_lag', -1) ~= -1 || ...
+            getopt(opts, 'prior_iv', 0) ~= 0 || getopt(opts, 'minnesota_lr', 0) ~= 0 || getopt(opts, 'minnesota_lags', 0) ~= 0
+        error('BLP:uninformative', 'opts.uninformative=1 sets smoothing=0, impact_prior=0, sign_lag=-1, prior_iv=0, minnesota_lr=0 and minnesota_lags=0. Remove conflicting settings of these options, or set uninformative=0.');
+    end
+    o.smoothing = 0; o.impact_prior = 0; o.sign_lag = -1; o.prior_iv = 0; o.minnesota_lr = 0; o.minnesota_lags = 0;
+end
 
 %% Regimes model only
 if regimes

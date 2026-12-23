@@ -34,7 +34,7 @@
 %blp_defaults.m. A misspelled option name stops with an error. results.txt
 %ends with the settings that matter for the run.
 %
-% Code last updated by James Morley on 20 December 2026
+% Code last updated by James Morley on 23 December 2026
 
 clear all
 close all
@@ -93,6 +93,7 @@ opts.leads = 1; %set to 1 to control for leads and lags of MP shock or -1 to con
 
 
 %% INFORMATIVE PRIORS FOR BLP ANALYSIS
+%opts.uninformative = 1; %uncomment for the paper's uninformative prior (as in the Monte Carlo): sets smoothing=0, impact_prior=0, sign_lag=-1 and prior_iv=0 (remove those settings below, or it stops with an error), so only the priors on the residual variance and the serial correlation control stay proper. Not allowed with prior_only=1
 opts.smoothing = 1; %set to 1 to estimate using changes in IRFs to impose smoothing shape prior, overrides minnesota_lr
     opts.lambda_smooth = 8; %set low to smooth IRFs -- kept the same across frequencies
     %Shape prior: quarterly gamma_lr = 0.99 (set low to place prior mean that

@@ -30,7 +30,7 @@
 %the paper's nonlinear baseline). A misspelled option name stops with an
 %error. results.txt ends with the settings that matter for the run.
 %
-% Code last updated by James Morley on 20 December 2026 
+% Code last updated by James Morley on 23 December 2026 
 
 clear all
 close all
@@ -123,13 +123,14 @@ opts.lambda_regime_diff = 4;
 opts.p = 4; %number of lags to include in controls
 opts.monthly = 0; %data frequency: 0 = quarterly (as in the NZ application), 1 = monthly. Switches the shape-prior hyperparameters (peak, base, gamma_lr) and the prior on extra lagged previous-horizon disturbances (mean_decay, scc_offset) to their recommended monthly values and the default h_max to 60 months (5 years)
 %opts.h_max = 20;   %maximum horizon for IRFs (default 5 years: 20 quarters, or 60 months when monthly=1)
-opts.normalize = 1; %set to 1 to rescale IRFs by initial impact on first outcome variable (e.g., OCR)
+opts.proxy_first = 1; %1 (default) if the shock series is a proxy for the FIRST response variable in endogenous_variables (here the OCR) -- put the proxied variable first. Set to 0 if the shock series does not proxy for any response variable: normalize must then be 0, and the impact prior treats variable 1 like the other response variables
+opts.normalize = 1; %set to 1 to rescale IRFs by initial impact on first outcome variable (e.g., OCR). Requires proxy_first=1
 %opts.c_level = 0.68; %coverage for bands (default 0.68, or 0.99 when prior_only=1)
 opts.ld = 1; %set to 1 to consider long differences specification
 opts.ps = 1; %set to 1 to use Piger-Stockwell controls of first differences of response variable -- requires ld=1
 opts.trend = 1; %1 includes a linear time trend with the intercept in every LP regression (as in the paper); 0 drops it (intercept only, as in Piger and Stockwell, 2025, for long differences). Applies to the BLP and to the classical LP comparisons
 
-opts.prior_only = 0; %set to 1 to simulate every draw from the prior instead of the data-conditioned posterior (e.g., to see what the informative priors imply for the IRFs). Requires minnesota_variance=1 below
+opts.prior_only = 0; %set to 1 to simulate every draw from the prior instead of the data-conditioned posterior (an estimated threshold is then also drawn from its prior alone; e.g., to see what the informative priors imply for the IRFs). Requires minnesota_variance=1 below
 
 
 %% AUTOCORRELATION CORRECTION
@@ -140,6 +141,7 @@ opts.leads = 1; %set to 1 to control for leads and lags of MP shock or -1 to con
 
 
 %% INFORMATIVE PRIORS FOR BLP ANALYSIS
+%opts.uninformative = 1; %uncomment for the paper's uninformative prior (as in the Monte Carlo): sets smoothing=0, impact_prior=0, sign_lag=-1 (remove those settings below, or it stops with an error), so only the priors on the residual variance and the serial correlation control (and the regime-difference and threshold priors) stay proper. Not allowed with prior_only=1
 opts.smoothing = 1; %set to 1 to estimate using changes in IRFs to impose smoothing shape prior
     opts.lambda_smooth = 8; %set low to smooth IRFs -- kept the same across frequencies
     %Shape prior defaults: quarterly gamma_lr = 0.99, peak = 6, base = 12;

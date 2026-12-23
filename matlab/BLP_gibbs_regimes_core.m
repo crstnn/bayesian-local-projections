@@ -271,6 +271,7 @@ mean_decay         = o.mean_decay;
 
 impact_prior         = o.impact_prior;
 lambda_impact        = o.lambda_impact;
+proxy_first          = o.proxy_first; %1 = the shock series is a proxy for the FIRST endogenous variable (e.g., the policy rate), so the impact prior centres that variable's impact response on norm_sign with lambda_impact; 0 = no proxied variable, so variable 1 gets the same weak impact prior (mean 0, lambda_impact_others) as all other variables (as in BLP_gibbs_linear_core.m)
 lambda_impact_others = o.lambda_impact_others;
 
 sign_lag = o.sign_lag;
@@ -283,7 +284,7 @@ sign_restrictions = o.sign_restrictions; %N-by-1, one entry per endogenous varia
 lambda_regime_diff = o.lambda_regime_diff;
 regime_diff_intercept = o.regime_diff_intercept; %true also puts the regime-difference prior on the INTERCEPT: beta0_int - beta1_int ~ N(0, lambda_regime_diff^2*sige2(i)), i.e. a prior SD of lambda_regime_diff residual SDs. With the intercept's flat N(0,1e10) prior in each regime (the default, false), the integrated likelihood used by the collapsed threshold step rewards emptying a regime by roughly 0.5*log(1e10*n) per regression (a Lindley/Bartlett effect), pulling the threshold towards the edge of its range unless the threshold prior is tight. The common level of the intercept stays flat either way.
 
-prior_only = o.prior_only; %true simulates every draw from the prior (GEN_BETA/GEN_SIG both ignore the data) instead of the data-conditioned posterior -- see GEN_BETA.m/GEN_SIG.m. Requires minnesota_variance==1 (a proper, non-degenerate prior on the residual variance); v0=0,d0=0 (the minnesota_variance==0 default) is an improper prior and will produce NaN/Inf draws here.
+prior_only = o.prior_only; %true simulates every draw from the prior (GEN_BETA/GEN_SIG both ignore the data, and an estimated threshold is drawn from its prior alone) instead of the data-conditioned posterior -- see GEN_BETA.m/GEN_SIG.m. Requires minnesota_variance==1 (a proper, non-degenerate prior on the residual variance); v0=0,d0=0 (the minnesota_variance==0 default) is an improper prior and will produce NaN/Inf draws here.
 if prior_only && minnesota_variance == 0
     warning('BLP_gibbs_regimes_core:improperPriorOnVariance', ...
         'opts.prior_only=true with opts.minnesota_variance=0 uses an improper (v0=0,d0=0) prior on the residual variance -- GEN_SIG will produce NaN/Inf draws. Set opts.minnesota_variance=1 for a proper prior when simulating from the prior.');
@@ -721,7 +722,7 @@ for hh = 0:h_max
 
         if impact_prior==1
             if hh==0
-                if ii==1
+                if ii==1 && proxy_first==1
                     b0_m_bh(1:k)=norm_sign;
                     b0_m_bh(n_x_hi+1:n_x_hi+k)=norm_sign;
                     b0_v_bh(1:k,1:k)=sige2(ii)*(lambda_impact^2)*eye(k);
@@ -1072,7 +1073,11 @@ while g <= CAPN
     if estimate_threshold
         if use_grid
             %% ---- griddy/collapsed: exact (up to the fixed grid's discretization) draw from the threshold's (full or collapsed) conditional, no accept/reject ----
-            loglik_grid_total = threshold_loglik_weight*loglik_grid + griddy_logprior; % griddy_ngrid x 1
+            if prior_only
+                loglik_grid_total = griddy_logprior; %prior_only: the threshold is drawn from its prior alone, ignoring the data (like GEN_BETA/GEN_SIG); the regime weights still use the observed transition variable
+            else
+                loglik_grid_total = threshold_loglik_weight*loglik_grid + griddy_logprior; % griddy_ngrid x 1
+            end
             if weight_grid_by_width && ~prior_on_percentile
                 loglik_grid_total = loglik_grid_total + log(threshold_grid_width); %probability mass = density x width of the interval each candidate stands for
             end
@@ -1099,8 +1104,13 @@ while g <= CAPN
                 logprior_star = log(dist_beta(threshold_prctile_star,a0_beta,b0_beta));
             end
             hmask = ismember(floor((0:numel(logliks)-1)/N), threshold_loglik_horizons); % which (h,i) regressions enter the threshold step
-            loglik      = threshold_loglik_weight*sum(logliks(hmask))     + logprior;
-            loglik_star = threshold_loglik_weight*sum(logliks_star(hmask))+ logprior_star;
+            if prior_only %the threshold is drawn from its prior alone, ignoring the data
+                loglik      = logprior;
+                loglik_star = logprior_star;
+            else
+                loglik      = threshold_loglik_weight*sum(logliks(hmask))     + logprior;
+                loglik_star = threshold_loglik_weight*sum(logliks_star(hmask))+ logprior_star;
+            end
 
             alpha_star = exp(loglik_star - loglik);
             u_1 = rand;

@@ -225,6 +225,9 @@ if ~isempty(dummies_all) && T >= p+1+h_max && ~all(any(dummies_all(p+1+h_max:T,:
     error('Each dummy (outlier date) must fall in the sample used at every horizon: at least p+h_max+1 = %d observations after the start of the sample.', p+h_max+1);
 end
 normalize = o.normalize;
+if normalize && ~o.proxy_first
+    error('normalize=1 requires proxy_first=1 (IRFs are normalized by the impact on the first, proxied response variable).');
+end
 c_level = o.c_level;
 ld = o.ld;
 ps = o.ps;
@@ -234,6 +237,10 @@ if ps == 1 && ld ~= 1
 end
 prior_only = o.prior_only;
 smoothing = o.smoothing;
+if prior_only && o.smoothing == 0 && o.minnesota_lr == 0
+    error('BLP:priorOnlyFlat', 'prior_only=1 needs a proper prior on the impulse responses: with smoothing=0 (e.g., uninformative=1) and minnesota_lr=0, the responses beyond impact have an essentially flat prior (variance 1e10 times the residual variance), so simulated prior bands are meaningless. Use the shape prior (smoothing=1) to simulate from the prior.');
+end
+
 
 %% AUTOCORRELATION CORRECTION
 neweywest = o.neweywest;
