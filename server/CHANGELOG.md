@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 (2026-12-23)
+
+### Bug fixes
+
+- **api:** start servers sooner, up to 8, and allow 100 runs an hour per address (e975d0e)
+
 ## 1.2.0 (2026-12-23)
 
 ### Features
