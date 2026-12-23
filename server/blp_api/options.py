@@ -4,7 +4,7 @@ MATLAB Coder entry point (codegen-tools/blp_webtool_entry.m)."""
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Any, Literal
 
 # Fixed in the web tool: seed and 25 burn-in + 475 retained Gibbs draws (blp_defaults.m).
@@ -163,10 +163,8 @@ def parse_options(raw: dict[str, Any] | None) -> ModelOptions:
             raise OptionsError("Sign asymmetry is not available for the state-dependent model.")
         if opts.prior != "shape":
             raise OptionsError("The state-dependent model uses the shape prior.")
-        if opts.prior_only:
-            raise OptionsError("Simulating from the prior is not available for the state-dependent model.")
-        if not opts.proxied:
-            raise OptionsError("The state-dependent model needs a proxied response variable.")
+        if opts.prior_only and opts.regimes is not None:
+            opts = replace(opts, regimes=_threshold_held_at_prior_centre(opts.regimes))
 
     if not opts.proxied:
         if opts.identification != "raw":
@@ -176,6 +174,16 @@ def parse_options(raw: dict[str, Any] | None) -> ModelOptions:
     if opts.identification == "iv" and opts.piger_stockwell:
         raise OptionsError("LP-IV is not available with the Piger-Stockwell long-difference specification.")
     return opts
+
+
+def _threshold_held_at_prior_centre(regimes: RegimeOptions) -> RegimeOptions:
+    """The settings of a prior-only run: the code draws an estimated threshold from the
+    data even then, and the prior responses do not depend on the threshold."""
+    if not regimes.estimate_threshold:
+        return regimes
+    has_centre = regimes.threshold_prior == "informative"
+    return replace(regimes, estimate_threshold=False, threshold=regimes.prior_centre if has_centre else "default",
+                   threshold_value=regimes.prior_centre_value)
 
 
 def _regime_options(raw: Any) -> RegimeOptions:
@@ -257,7 +265,7 @@ def settings_vector(opts: ModelOptions) -> list[float]:
 
 
 def regimes_settings_vector(opts: ModelOptions) -> list[float]:
-    """The 1x22 settings vector documented in blp_regimes_entry.m (its numbers in the comments)."""
+    """The 1x23 settings vector documented in blp_regimes_entry.m (its numbers in the comments)."""
     regime_options = opts.regimes or RegimeOptions()
     estimated = regime_options.estimate_threshold
     flat = regime_options.threshold_prior == "flat"
@@ -294,6 +302,7 @@ def regimes_settings_vector(opts: ModelOptions) -> list[float]:
         float(opts.peak),                             # 20 peak
         float(opts.scc_lags),                         # 21 serial correlation control lags
         float(opts.flexibility),                      # 22 lambda_smooth
+        float(opts.prior_only),                       # 23 prior only
     ]
 
 

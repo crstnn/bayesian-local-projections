@@ -117,9 +117,6 @@ export function roleProblems(specs: SeriesSpec[], proxiedKey: string | null): st
     problems.push('Mark at most one series as the transition variable; leave other candidates as Not used.');
   }
   if (proxiedKey && !proxiedIsAResponse) problems.push('The proxied variable must be one of the responses.');
-  if (transitionCount === 1 && !proxiedKey) {
-    problems.push('The state-dependent model needs a proxied response variable: choose Proxied on one of the responses.');
-  }
   if (names.some((name) => !name)) problems.push('Give every series a name.');
   if (new Set(names).size !== names.length) problems.push('Series names must be distinct.');
   if (specs.some((spec) => spec.source === 'fred' && !spec.fredId.trim())) {

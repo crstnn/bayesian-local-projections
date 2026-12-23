@@ -451,7 +451,7 @@ export default function DataStep({ state, setState, setOptions }: {
             </Stack>
           ) : (
             <Alert severity="info">
-              No proxied variable: basic LP, with responses to a one-unit change in the shock series. If the shock
+              No proxied variable: responses are to a one-unit change in the shock series. If the shock
               proxies for one of the responses (for example a monetary policy shock for the policy rate), choose
               Proxied on it for unit-normalized responses, LP-IV and the impact prior.
             </Alert>

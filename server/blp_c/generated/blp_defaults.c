@@ -2077,6 +2077,17 @@ void d_blp_defaults(const j_struct_T *opts, double T, k_struct_T *o)
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
   /*  Number of lagged previous-horizon disturbances (old name: control_truncation) */
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
@@ -2107,6 +2118,12 @@ void d_blp_defaults(const j_struct_T *opts, double T, k_struct_T *o)
   }
 
   /*  Model-dependent defaults */
+  if (opts->prior_only) {
+    o->c_level = 0.99;
+  } else {
+    o->c_level = 0.68;
+  }
+
   /*  Build the full settings struct (fields are only written here, never read) */
   /*  Data and specification */
   /* GETOPT  Return opts.(field) if present, else default. */
@@ -2258,6 +2275,17 @@ void d_blp_defaults(const j_struct_T *opts, double T, k_struct_T *o)
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
   o->ld = opts->ld;
 
   /* GETOPT  Return opts.(field) if present, else default. */
@@ -2285,6 +2313,7 @@ void d_blp_defaults(const j_struct_T *opts, double T, k_struct_T *o)
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
   o->trend = opts->trend;
+  o->prior_only = opts->prior_only;
 
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
@@ -2791,6 +2820,17 @@ void e_blp_defaults(const j_struct_T *opts, double T, c_struct_T *o)
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
   /*  Number of lagged previous-horizon disturbances (old name: control_truncation) */
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
@@ -2821,6 +2861,12 @@ void e_blp_defaults(const j_struct_T *opts, double T, c_struct_T *o)
   }
 
   /*  Model-dependent defaults */
+  if (opts->prior_only) {
+    o->c_level = 0.99;
+  } else {
+    o->c_level = 0.68;
+  }
+
   /*  Build the full settings struct (fields are only written here, never read) */
   /*  Data and specification */
   o->controls = 0.0;
@@ -2967,8 +3013,18 @@ void e_blp_defaults(const j_struct_T *opts, double T, c_struct_T *o)
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
   o->normalize = opts->normalize;
-  o->c_level = 0.68;
 
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
   /* Small shared option-parsing helper used throughout both codebases (the */
@@ -3007,7 +3063,7 @@ void e_blp_defaults(const j_struct_T *opts, double T, c_struct_T *o)
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
   o->trend = opts->trend;
-  o->prior_only = 0.0;
+  o->prior_only = opts->prior_only;
 
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
@@ -3556,6 +3612,19 @@ void f_blp_defaults(const c_struct_T *opts, k_struct_T *o)
   /* addpath for the driver and its wrapper) rather than duplicated as a */
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
+  o->prior_only = opts->prior_only;
+
   /*  Number of lagged previous-horizon disturbances (old name: control_truncation) */
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */
@@ -3714,6 +3783,19 @@ void f_blp_defaults(const c_struct_T *opts, k_struct_T *o)
   /* local function in multiple files, so there is exactly one copy to */
   /* maintain. */
   o->normalize = opts->normalize;
+
+  /* GETOPT  Return opts.(field) if present, else default. */
+  /*  */
+  /* Small shared option-parsing helper used throughout both codebases (the */
+  /* _run.m scripts, the _replication.m scripts, both *_core.m samplers, and */
+  /* the replication driver/wrapper BLP_replication_run.m/ */
+  /* run_one_replication_case.m) to read a case_opts/opts field with a */
+  /* fallback default. Lives here in _func/ (on the path via each top-level */
+  /* script's own addpath([pwd '/_func/']), or BLP_replication_run.m's own */
+  /* addpath for the driver and its wrapper) rather than duplicated as a */
+  /* local function in multiple files, so there is exactly one copy to */
+  /* maintain. */
+  o->c_level = opts->c_level;
 
   /* GETOPT  Return opts.(field) if present, else default. */
   /*  */

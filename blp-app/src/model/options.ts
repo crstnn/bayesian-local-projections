@@ -87,7 +87,7 @@ export interface Availability {
   identification: Record<Identification, string | null>; // null = available, else the reason
   impactPrior: string | null;
   /** Options left to the MATLAB code, with how to use them there; null = available here */
-  matlabOnly: { signAsymmetry: string | null; uninformative: string | null; priorOnly: string | null };
+  matlabOnly: { signAsymmetry: string | null; uninformative: string | null };
 }
 
 const STATE_DEPENDENT_SCRIPT = 'BLP_Gibbs_regimes_NZ_run.m';
@@ -96,10 +96,8 @@ const STATE_DEPENDENT_IN_MATLAB = {
     + `true in ${STATE_DEPENDENT_SCRIPT}. It is left out here because it can take a long time to run.`,
   uninformative: 'The MATLAB code can run the state-dependent model without the shape prior: set opts.smoothing = 0 in '
     + `${STATE_DEPENDENT_SCRIPT}.`,
-  priorOnly: 'The MATLAB code can simulate the state-dependent model from the prior: set opts.prior_only = 1 in '
-    + `${STATE_DEPENDENT_SCRIPT}.`,
 };
-const ALL_AVAILABLE = { signAsymmetry: null, uninformative: null, priorOnly: null };
+const ALL_AVAILABLE = { signAsymmetry: null, uninformative: null };
 
 /** Which options are available, with the reason when they are not. Mirrors
  * the server's gating rules so the UI never sends an invalid combination.
@@ -127,7 +125,6 @@ export function applyGating(opts: ModelOptions, stateDependent = false): ModelOp
   if (avail.impactPrior) next.impact_prior = false;
   if (avail.matlabOnly.signAsymmetry) next.sign_asymmetry = false;
   if (avail.matlabOnly.uninformative) next.prior = 'shape';
-  if (avail.matlabOnly.priorOnly) next.prior_only = false;
   next.peak = Math.min(Math.max(next.peak, 0), next.h_max); // the peak must lie within the horizon
   return next;
 }

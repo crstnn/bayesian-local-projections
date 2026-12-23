@@ -63,14 +63,13 @@ describe('options gating', () => {
                    prior: 'uninformative' as const, prior_only: true };
     const avail = availability(opts, true);
     expect(avail.identification.iv).toBe('Not available for the state-dependent model.');
-    const { signAsymmetry, uninformative, priorOnly } = avail.matlabOnly;
+    const { signAsymmetry, uninformative } = avail.matlabOnly;
     expect(signAsymmetry).toMatch(/opts\.sign_asymmetry = true/);
     expect(uninformative).toMatch(/opts\.smoothing = 0/);
-    expect(priorOnly).toMatch(/opts\.prior_only = 1/);
-    expect(Object.values(availability(opts).matlabOnly)).toEqual([null, null, null]);
+    expect(Object.values(availability(opts).matlabOnly)).toEqual([null, null]);
     expect(applyGating(opts, true)).toMatchObject({ identification: 'raw', sign_asymmetry: false, prior: 'shape',
-                                                   prior_only: false });
-    // The linear model keeps them
+                                                   prior_only: true });
+    // The linear model keeps them all
     expect(applyGating(opts)).toMatchObject({ identification: 'iv', sign_asymmetry: true, prior: 'uninformative' });
   });
 

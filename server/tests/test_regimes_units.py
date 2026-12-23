@@ -30,7 +30,7 @@ def regimes_payload(T: int = 103, regimes: dict | None = None, **options) -> dic
 def test_defaults_are_the_run_script_settings():
     s = regimes_settings_vector(parse_options({"model": "regimes", "piger_stockwell": True,
                                                "identification": "normalize"}))
-    assert len(s) == 22 and s[19:] == [6.0, 1.0, 8.0]
+    assert len(s) == 23 and s[19:] == [6.0, 1.0, 8.0, 0.0]
     assert s[12:19] == [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.0]  # estimated, informative prior centred at the median, gamma 3
 
 
@@ -38,7 +38,8 @@ def test_defaults_are_the_run_script_settings():
     ({"identification": "iv"}, "LP-IV"),
     ({"sign_asymmetry": True}, "Sign asymmetry"),
     ({"prior": "uninformative"}, "shape prior"),
-    ({"prior_only": True}, "prior"),
+    ({"proxied": False}, "impact prior"),
+    ({"proxied": False, "impact_prior": False, "identification": "normalize"}, "proxied response"),
     ({"regimes": {"gamma": 4}}, "gamma"),
     ({"regimes": {"gamma": True}}, "gamma"),
     ({"regimes": {"threshold": "percentile", "threshold_value": 95}}, "between 10 and 90"),
@@ -59,6 +60,22 @@ def test_an_estimated_threshold_starts_at_the_prior_centre():
     assert settings(prior_centre="percentile", prior_centre_value=30, **ignored) == [1, 2, 30, 0, 2, 30]
     assert settings(threshold_prior="flat", prior_centre="value", prior_centre_value=1.5, **ignored) == [1, 0, 0, 1, 0, 1.5]
     assert settings(estimate_threshold=False, **ignored)[:3] == [0, 1, 7]
+
+
+def test_without_a_proxied_variable_there_is_no_impact_prior():
+    settings = regimes_settings_vector(parse_options({"model": "regimes", "proxied": False, "impact_prior": False}))
+    assert settings[6:8] == [0, 0]
+
+
+def test_a_prior_only_run_holds_the_threshold_at_the_prior_centre():
+    def settings(**regimes):
+        s = regimes_settings_vector(parse_options({"model": "regimes", "prior_only": True, "regimes": regimes}))
+        assert s[22] == 1
+        return s[12:17]
+    assert settings() == [0, 0, 0, 0, 0]
+    assert settings(prior_centre="value", prior_centre_value=1.5) == [0, 1, 1.5, 0, 0]
+    assert settings(threshold_prior="flat", prior_centre="value", prior_centre_value=1.5)[:2] == [0, 0]
+    assert settings(estimate_threshold=False, threshold="percentile", threshold_value=30)[:3] == [0, 2, 30]
 
 
 def test_gamma_takes_only_the_listed_values():

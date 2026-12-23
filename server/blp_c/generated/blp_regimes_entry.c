@@ -32,17 +32,17 @@ static void sc_bands(const emxArray_real_T *draws, double N, double H,
                      emxArray_real_T *B)
 {
   static rtBoundsCheckInfo oc_emlrtBCI = {
-      144,       /* lineNo */
+      145,       /* lineNo */
       "m",       /* aName */
       "sc_bands" /* fName */
   };
   static rtBoundsCheckInfo pc_emlrtBCI = {
-      144,       /* lineNo */
+      145,       /* lineNo */
       "m",       /* aName */
       "sc_bands" /* fName */
   };
   static rtBoundsCheckInfo qc_emlrtBCI = {
-      144,       /* lineNo */
+      145,       /* lineNo */
       "m",       /* aName */
       "sc_bands" /* fName */
   };
@@ -280,7 +280,7 @@ void blp_regimes_entry(const emxArray_real_T *endog,
                        const emxArray_real_T *shock, const emxArray_real_T *tv,
                        const emxArray_real_T *bx,
                        const double sign_restr_data[],
-                       const int sign_restr_size[1], const double settings[22],
+                       const int sign_restr_size[1], const double settings[23],
                        const emxArray_real_T *dummies,
                        const double dummy_eq_data[], const int dummy_eq_size[2],
                        emxArray_real_T *R, emxArray_real_T *W, double G_data[],
@@ -361,7 +361,7 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   /*      tv         T x 1   transition variable, in its original units */
   /*      bx         T x nbx block exogenous controls (0 <= nbx <= 5) */
   /*      sign_restr N x 1   impact sign restriction per response (+1, -1, 0) */
-  /*      settings   1 x 22  see the SETTINGS table below */
+  /*      settings   1 x 23  see the SETTINGS table below */
   /*      dummies    T x d   one impulse dummy per outlier date (0 <= d <= 12)
    */
   /*      dummy_eq   N x d   1 where a dummy enters a response's equation, else
@@ -397,7 +397,7 @@ void blp_regimes_entry(const emxArray_real_T *endog,
   /*      2 percentile | 15 level | 16 flat prior (1) or informative (0) */
   /*      17 prior centre: 0 default (the median), 1 value, 2 percentile */
   /*      18 centre | 19 logistic_gamma | 20 peak (negative = the default for */
-  /*      the frequency) | 21 scc_lags | 22 lambda_smooth */
+  /*      the frequency) | 21 scc_lags | 22 lambda_smooth | 23 prior_only */
   /*  */
   /*    RESULT LAYOUT (column blocks of R, in order). Blocks of width 2N hold,
    */
@@ -535,6 +535,7 @@ void blp_regimes_entry(const emxArray_real_T *endog,
     expl_temp.threshold_level.data[0] = level_data;
   }
   expl_temp.estimate_threshold = opts_estimate_threshold;
+  expl_temp.prior_only = (settings[22] != 0.0);
   expl_temp.lambda_smooth = settings[21];
   expl_temp.scc_lags = settings[20];
   expl_temp.print_every = settings[11];

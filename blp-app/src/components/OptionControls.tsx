@@ -206,9 +206,10 @@ export function PriorsStep({ options, frequency, onChange, stateDependent = fals
           <Toggle label="Impact prior" checked={options.impact_prior} unavailable={avail.impactPrior}
                   onChange={(v) => set({ impact_prior: v })}
                   help="Prior that the shock series is on the same scale as the proxied variable on impact (also used for the LP-IV first stage)." />
-          <Toggle label="Simulate from the prior only" checked={options.prior_only} matlabOnly={avail.matlabOnly.priorOnly}
+          <Toggle label="Simulate from the prior only" checked={options.prior_only}
                   onChange={(v) => set({ prior_only: v })}
-                  help="Show what the priors alone imply for the impulse responses (99% bands), instead of the posterior." />
+                  help={'Show what the priors alone imply for the impulse responses (99% bands), instead of the posterior.'
+                    + (stateDependent ? ' They do not depend on the threshold.' : '')} />
         </Stack>
       </SettingsBox>
       <Typography variant="body2" color="text.secondary">

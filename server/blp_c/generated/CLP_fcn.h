@@ -36,7 +36,7 @@ void CLP_fcn(const emxArray_real_T *endogenous_variables,
              emxArray_real_T *se_store, emxArray_real_T *prmtr_point_store,
              emxArray_real_T *b1);
 
-void binary_expand_op_115(emxArray_real_T *in1, const emxArray_real_T *in2,
+void binary_expand_op_120(emxArray_real_T *in1, const emxArray_real_T *in2,
                           int in3, int in4, int in5, int in6, int in7);
 
 #ifdef __cplusplus

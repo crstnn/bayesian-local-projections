@@ -60,6 +60,10 @@ def blocks(R: np.ndarray, W: np.ndarray, G: np.ndarray, S: np.ndarray) -> dict[s
     return out
 
 
+def is_prior_only(fx: RegimesFixture) -> bool:
+    return bool(fx.settings[22])
+
+
 def test_fixtures_exist():
     assert FIXTURE_PATHS, "no fixtures: run codegen-tools/export_regimes_fixtures.m"
 
@@ -84,6 +88,13 @@ def test_library_matches_matlab(path: Path, lib_path):
     ill_conditioned = bool(want["flags"][0])
     failed = []
     for name, actual in blocks(*got).items():
+        # Residuals of coefficients drawn without the data: the serial correlations mean
+        # nothing, magnify rounding, and are not shown
+        if is_prior_only(fx) and name.startswith("sc"):
+            continue
+        if is_prior_only(fx) and name == "flags":
+            averages = slice(6, 9)
+            actual, want[name] = np.delete(actual, averages), np.delete(want[name], averages)
         max_abs, rel, ok = compare_exact(actual, want[name])
         if not ok and ill_conditioned and name.startswith("lp_est_"):
             ok = rel <= 2e-3
@@ -107,6 +118,7 @@ def payload_from_fixture(fx: RegimesFixture) -> dict:
         "options": {"model": "regimes", "regimes": regimes, "p": int(s[0]), "h_max": int(s[1]),
                     "trend": bool(s[3]), "piger_stockwell": bool(s[4]), "leads": bool(s[5]),
                     "identification": "normalize" if s[6] else "raw", "impact_prior": bool(s[7]),
+                    "proxied": bool(s[6] or s[7]), "prior_only": bool(s[22]),
                     "scc_lags": int(s[20]), "flexibility": int(s[21]),
                     **({"peak": int(s[19])} if s[19] >= 0 else {})},
         "proxied_index": 0,
@@ -127,8 +139,8 @@ def _close(got, want, path: str) -> None:
     assert ok, f"{path} differs from MATLAB beyond {EXACT_RTOL_OF_SCALE:g} of its scale"
 
 
-# Two quick cases: an estimated threshold (with its grid) and a fixed one
-@pytest.mark.parametrize("name", ["regimes_two_responses", "regimes_fixed_value"])
+# Quick cases: an estimated threshold (with its grid), a fixed one, no proxied variable and the prior alone
+@pytest.mark.parametrize("name", ["regimes_two_responses", "regimes_fixed_value", "regimes_no_proxy", "regimes_prior_only"])
 def test_api_run_matches_matlab(lib_path, name):
     fx = RegimesFixture.load(FIXTURES / f"{name}.json")
     assert fx.settings[9:11] == [BURN_IN, KEEP], f"{name} must use the web tool's draws"
@@ -143,11 +155,12 @@ def test_api_run_matches_matlab(lib_path, name):
     for group in ("lp", "lp_at_estimate", "blp", "difference"):
         for key in want[group]:
             _close(got[group][key], want[group][key], f"{group}.{key}")
-    for sc, sc_want in zip(got["serial_correlation"], want["serial_correlation"], strict=True):
-        assert sc["order"] == sc_want["order"]
-        for key in ("mean", "lower", "upper"):
-            _close(sc[key], sc_want[key], f"serial_correlation {sc['order']}.{key}")
-    _close(list(got["summary"].values()), list(want["summary"].values()), "summary")
+    if not is_prior_only(fx):
+        for sc, sc_want in zip(got["serial_correlation"], want["serial_correlation"], strict=True):
+            assert sc["order"] == sc_want["order"]
+            for key in ("mean", "lower", "upper"):
+                _close(sc[key], sc_want[key], f"serial_correlation {sc['order']}.{key}")
+        _close(list(got["summary"].values()), list(want["summary"].values()), "summary")
     _close(got["regime_weights"]["estimate"], want["regime_weights"]["estimate"], "regime_weights")
     for key in ("value", "percentile", "start"):
         _close([got["threshold"][key]], [want["threshold"][key]], f"threshold.{key}")

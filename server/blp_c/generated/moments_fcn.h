@@ -28,8 +28,6 @@ extern "C" {
 /* Function Declarations */
 void b_moments_fcn(const emxArray_real_T *fnl_mat, emxArray_real_T *sort_out);
 
-void c_moments_fcn(const emxArray_real_T *fnl_mat, emxArray_real_T *sort_out);
-
 void moments_fcn(const emxArray_real_T *fnl_mat, double c_level,
                  emxArray_real_T *sort_out);
 

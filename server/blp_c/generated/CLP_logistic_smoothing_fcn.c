@@ -277,8 +277,8 @@ void CLP_logistic_smoothing_fcn(
       "CLP_logistic_smoothing_fcn" /* fName */
   };
   static rtBoundsCheckInfo pc_emlrtBCI = {
-      85,                          /* lineNo */
-      "endogenous_variables",      /* aName */
+      101,                         /* lineNo */
+      "shock_series",              /* aName */
       "CLP_logistic_smoothing_fcn" /* fName */
   };
   static rtBoundsCheckInfo pd_emlrtBCI = {
@@ -317,8 +317,8 @@ void CLP_logistic_smoothing_fcn(
       "CLP_logistic_smoothing_fcn" /* fName */
   };
   static rtBoundsCheckInfo rc_emlrtBCI = {
-      101,                         /* lineNo */
-      "shock_series",              /* aName */
+      85,                          /* lineNo */
+      "endogenous_variables",      /* aName */
       "CLP_logistic_smoothing_fcn" /* fName */
   };
   static rtBoundsCheckInfo rd_emlrtBCI = {
@@ -501,7 +501,7 @@ void CLP_logistic_smoothing_fcn(
       "CLP_logistic_smoothing_fcn" /* fName */
   };
   static rtDoubleCheckInfo g_emlrtDCI = {
-      76,                          /* lineNo */
+      98,                          /* lineNo */
       "CLP_logistic_smoothing_fcn" /* fName */
   };
   static rtDoubleCheckInfo gb_emlrtDCI = {
@@ -509,7 +509,7 @@ void CLP_logistic_smoothing_fcn(
       "CLP_logistic_smoothing_fcn" /* fName */
   };
   static rtDoubleCheckInfo h_emlrtDCI = {
-      76,                          /* lineNo */
+      101,                         /* lineNo */
       "CLP_logistic_smoothing_fcn" /* fName */
   };
   static rtDoubleCheckInfo hb_emlrtDCI = {
@@ -517,7 +517,7 @@ void CLP_logistic_smoothing_fcn(
       "CLP_logistic_smoothing_fcn" /* fName */
   };
   static rtDoubleCheckInfo i_emlrtDCI = {
-      101,                         /* lineNo */
+      76,                          /* lineNo */
       "CLP_logistic_smoothing_fcn" /* fName */
   };
   static rtDoubleCheckInfo ib_emlrtDCI = {
@@ -525,7 +525,7 @@ void CLP_logistic_smoothing_fcn(
       "CLP_logistic_smoothing_fcn" /* fName */
   };
   static rtDoubleCheckInfo j_emlrtDCI = {
-      98,                          /* lineNo */
+      76,                          /* lineNo */
       "CLP_logistic_smoothing_fcn" /* fName */
   };
   static rtDoubleCheckInfo jb_emlrtDCI = {
@@ -610,12 +610,12 @@ void CLP_logistic_smoothing_fcn(
   };
   static rtEqualityCheckInfo cb_emlrtECI = {
       1,                           /* nDims */
-      69,                          /* lineNo */
+      85,                          /* lineNo */
       "CLP_logistic_smoothing_fcn" /* fName */
   };
   static rtEqualityCheckInfo db_emlrtECI = {
       1,                           /* nDims */
-      85,                          /* lineNo */
+      69,                          /* lineNo */
       "CLP_logistic_smoothing_fcn" /* fName */
   };
   static rtEqualityCheckInfo eb_emlrtECI = {
@@ -901,7 +901,7 @@ void CLP_logistic_smoothing_fcn(
         if ((input_sizes_idx_1 != c_input_sizes_idx_1) &&
             ((input_sizes_idx_1 != 1) && (c_input_sizes_idx_1 != 1))) {
           emlrtDimSizeImpxCheckR2021b(input_sizes_idx_1, c_input_sizes_idx_1,
-                                      &cb_emlrtECI);
+                                      &db_emlrtECI);
         }
         if (input_sizes_idx_1 == c_input_sizes_idx_1) {
           loop_ub = y->size[0];
@@ -1008,10 +1008,10 @@ void CLP_logistic_smoothing_fcn(
           }
         }
         if (!(c_b >= 0.0)) {
-          rtNonNegativeError(c_b, &g_emlrtDCI);
+          rtNonNegativeError(c_b, &j_emlrtDCI);
         }
         if (c_b != (int)floor(c_b)) {
-          rtIntegerError(c_b, &h_emlrtDCI);
+          rtIntegerError(c_b, &i_emlrtDCI);
         }
         input_sizes_idx_0 = b_y->size[1];
         loop_ub = F_0->size[0];
@@ -1265,14 +1265,14 @@ void CLP_logistic_smoothing_fcn(
               c_input_sizes_idx_1 = (int)d_b;
             }
             if (b_i > N) {
-              rtDynamicBoundsError(b_i, 1, N, &pc_emlrtBCI);
+              rtDynamicBoundsError(b_i, 1, N, &rc_emlrtBCI);
             }
             input_sizes_idx_1 = loop_ub - b_input_sizes_idx_1;
             input_sizes_idx_0 = c_input_sizes_idx_1 - d_input_sizes_idx_1;
             if ((input_sizes_idx_1 != input_sizes_idx_0) &&
                 ((input_sizes_idx_1 != 1) && (input_sizes_idx_0 != 1))) {
               emlrtDimSizeImpxCheckR2021b(input_sizes_idx_1, input_sizes_idx_0,
-                                          &db_emlrtECI);
+                                          &cb_emlrtECI);
             }
             if (input_sizes_idx_1 == input_sizes_idx_0) {
               loop_ub = F_1->size[0];
@@ -1653,7 +1653,7 @@ void CLP_logistic_smoothing_fcn(
               loop_ub = 0;
             } else {
               if (c_b != (int)floor(c_b)) {
-                rtIntegerError(c_b, &j_emlrtDCI);
+                rtIntegerError(c_b, &g_emlrtDCI);
               }
               if (((int)c_b < 1) ||
                   ((int)c_b > block_exogenous_controls->size[0])) {
@@ -1761,7 +1761,7 @@ void CLP_logistic_smoothing_fcn(
               loop_ub = 0;
             } else {
               if (c_b != (int)floor(c_b)) {
-                rtIntegerError(c_b, &i_emlrtDCI);
+                rtIntegerError(c_b, &h_emlrtDCI);
               }
               if (((int)c_b < 1) || ((int)c_b > shock_series->size[0])) {
                 rtDynamicBoundsError((int)c_b, 1, shock_series->size[0],
@@ -1770,7 +1770,7 @@ void CLP_logistic_smoothing_fcn(
               c_input_sizes_idx_1 = (int)c_b - 1;
               if (((int)d_b < 1) || ((int)d_b > shock_series->size[0])) {
                 rtDynamicBoundsError((int)d_b, 1, shock_series->size[0],
-                                     &rc_emlrtBCI);
+                                     &pc_emlrtBCI);
               }
               loop_ub = (int)d_b;
             }
@@ -2455,7 +2455,7 @@ void CLP_logistic_smoothing_fcn(
                 }
               }
             } else {
-              binary_expand_op_115(varargin_3, endogenous_variables,
+              binary_expand_op_120(varargin_3, endogenous_variables,
                                    d_input_sizes_idx_1, input_sizes_idx_1, N,
                                    input_sizes_idx_0, c_input_sizes_idx_1);
               varargin_3_data = varargin_3->data;

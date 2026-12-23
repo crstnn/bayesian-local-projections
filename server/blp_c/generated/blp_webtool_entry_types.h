@@ -322,7 +322,7 @@ typedef struct {
   double ld;
   double ps;
   double trend;
-  double prior_only;
+  bool prior_only;
   double leads;
   double neweywest;
   double ac;
@@ -470,7 +470,7 @@ typedef struct {
   double c_level;
   emxArray_real_T_1 norm_sign;
   bool estimate_threshold;
-  double prior_only;
+  bool prior_only;
   double smoothing;
   double sign_lag;
   double accept;
@@ -688,6 +688,7 @@ typedef struct {
   double print_every;
   double scc_lags;
   double lambda_smooth;
+  bool prior_only;
   bool estimate_threshold;
   emxArray_real_T_1x1 threshold_level;
   emxArray_real_T_1x1 threshold_level_pct;
@@ -717,9 +718,11 @@ typedef struct {
   double p;
   double h_max;
   double normalize;
+  double c_level;
   double ld;
   double ps;
   double trend;
+  bool prior_only;
   double leads;
   double scc_lags;
   double mean_decay;

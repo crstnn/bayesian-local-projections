@@ -84,237 +84,237 @@ static rtBoundsCheckInfo n_emlrtBCI = { 567,/* lineNo */
   "BLP_gibbs_regimes_core"             /* fName */
 };
 
-static rtBoundsCheckInfo fb_emlrtBCI = { 1246,/* lineNo */
+static rtBoundsCheckInfo lb_emlrtBCI = { 1246,/* lineNo */
   "zW",                                /* aName */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtBoundsCheckInfo gb_emlrtBCI = { 1246,/* lineNo */
+static rtBoundsCheckInfo mb_emlrtBCI = { 1246,/* lineNo */
   "zW",                                /* aName */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtEqualityCheckInfo c_emlrtECI = { 1,/* nDims */
+static rtEqualityCheckInfo h_emlrtECI = { 1,/* nDims */
   1245,                                /* lineNo */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtBoundsCheckInfo hb_emlrtBCI = { 1245,/* lineNo */
+static rtBoundsCheckInfo nb_emlrtBCI = { 1245,/* lineNo */
   "zW",                                /* aName */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtBoundsCheckInfo ib_emlrtBCI = { 1245,/* lineNo */
+static rtBoundsCheckInfo ob_emlrtBCI = { 1245,/* lineNo */
   "r_V",                               /* aName */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtEqualityCheckInfo d_emlrtECI = { 2,/* nDims */
+static rtEqualityCheckInfo i_emlrtECI = { 2,/* nDims */
   1240,                                /* lineNo */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtEqualityCheckInfo e_emlrtECI = { 1,/* nDims */
-  1240,                                /* lineNo */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtEqualityCheckInfo f_emlrtECI = { 2,/* nDims */
-  1239,                                /* lineNo */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtEqualityCheckInfo g_emlrtECI = { 1,/* nDims */
-  1239,                                /* lineNo */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtBoundsCheckInfo jb_emlrtBCI = { 1239,/* lineNo */
-  "A_VV",                              /* aName */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtBoundsCheckInfo kb_emlrtBCI = { 1238,/* lineNo */
-  "C",                                 /* aName */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtEqualityCheckInfo h_emlrtECI = { -1,/* nDims */
-  1232,                                /* lineNo */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtBoundsCheckInfo lb_emlrtBCI = { 1232,/* lineNo */
-  "A_WV",                              /* aName */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtBoundsCheckInfo mb_emlrtBCI = { 1232,/* lineNo */
-  "A_WV",                              /* aName */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtBoundsCheckInfo nb_emlrtBCI = { 1232,/* lineNo */
-  "A_WV",                              /* aName */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtBoundsCheckInfo ob_emlrtBCI = { 1232,/* lineNo */
-  "A_WV",                              /* aName */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtEqualityCheckInfo i_emlrtECI = { 1,/* nDims */
-  1228,                                /* lineNo */
   "collapsed_loglik_grid"              /* fName */
 };
 
 static rtEqualityCheckInfo j_emlrtECI = { 1,/* nDims */
-  1224,                                /* lineNo */
+  1240,                                /* lineNo */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtEqualityCheckInfo k_emlrtECI = { 1,/* nDims */
-  1219,                                /* lineNo */
+static rtEqualityCheckInfo k_emlrtECI = { 2,/* nDims */
+  1239,                                /* lineNo */
   "collapsed_loglik_grid"              /* fName */
 };
 
 static rtEqualityCheckInfo l_emlrtECI = { 1,/* nDims */
-  1219,                                /* lineNo */
+  1239,                                /* lineNo */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtEqualityCheckInfo m_emlrtECI = { 1,/* nDims */
-  1219,                                /* lineNo */
+static rtBoundsCheckInfo pb_emlrtBCI = { 1239,/* lineNo */
+  "A_VV",                              /* aName */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtBoundsCheckInfo pb_emlrtBCI = { 1219,/* lineNo */
-  "b0_m",                              /* aName */
+static rtBoundsCheckInfo qb_emlrtBCI = { 1238,/* lineNo */
+  "C",                                 /* aName */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtBoundsCheckInfo qb_emlrtBCI = { 1219,/* lineNo */
-  "b0_m",                              /* aName */
+static rtEqualityCheckInfo m_emlrtECI = { -1,/* nDims */
+  1232,                                /* lineNo */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtBoundsCheckInfo rb_emlrtBCI = { 1219,/* lineNo */
-  "b0_m",                              /* aName */
+static rtBoundsCheckInfo rb_emlrtBCI = { 1232,/* lineNo */
+  "A_WV",                              /* aName */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtBoundsCheckInfo sb_emlrtBCI = { 1219,/* lineNo */
-  "b0_m",                              /* aName */
+static rtBoundsCheckInfo sb_emlrtBCI = { 1232,/* lineNo */
+  "A_WV",                              /* aName */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtBoundsCheckInfo tb_emlrtBCI = { 1219,/* lineNo */
-  "lm",                                /* aName */
+static rtBoundsCheckInfo tb_emlrtBCI = { 1232,/* lineNo */
+  "A_WV",                              /* aName */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtBoundsCheckInfo ub_emlrtBCI = { 1219,/* lineNo */
-  "lm",                                /* aName */
+static rtBoundsCheckInfo ub_emlrtBCI = { 1232,/* lineNo */
+  "A_WV",                              /* aName */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtEqualityCheckInfo n_emlrtECI = { 2,/* nDims */
-  1219,                                /* lineNo */
+static rtEqualityCheckInfo n_emlrtECI = { 1,/* nDims */
+  1228,                                /* lineNo */
   "collapsed_loglik_grid"              /* fName */
 };
 
 static rtEqualityCheckInfo o_emlrtECI = { 1,/* nDims */
-  1219,                                /* lineNo */
+  1224,                                /* lineNo */
   "collapsed_loglik_grid"              /* fName */
 };
 
 static rtEqualityCheckInfo p_emlrtECI = { 1,/* nDims */
-  1218,                                /* lineNo */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtBoundsCheckInfo vb_emlrtBCI = { 1218,/* lineNo */
-  "lm",                                /* aName */
+  1219,                                /* lineNo */
   "collapsed_loglik_grid"              /* fName */
 };
 
 static rtEqualityCheckInfo q_emlrtECI = { 1,/* nDims */
-  1218,                                /* lineNo */
+  1219,                                /* lineNo */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtBoundsCheckInfo wb_emlrtBCI = { 1218,/* lineNo */
+static rtEqualityCheckInfo r_emlrtECI = { 1,/* nDims */
+  1219,                                /* lineNo */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtBoundsCheckInfo vb_emlrtBCI = { 1219,/* lineNo */
+  "b0_m",                              /* aName */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtBoundsCheckInfo wb_emlrtBCI = { 1219,/* lineNo */
+  "b0_m",                              /* aName */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtBoundsCheckInfo xb_emlrtBCI = { 1219,/* lineNo */
+  "b0_m",                              /* aName */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtBoundsCheckInfo yb_emlrtBCI = { 1219,/* lineNo */
+  "b0_m",                              /* aName */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtBoundsCheckInfo ac_emlrtBCI = { 1219,/* lineNo */
   "lm",                                /* aName */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtBoundsCheckInfo xb_emlrtBCI = { 1218,/* lineNo */
+static rtBoundsCheckInfo bc_emlrtBCI = { 1219,/* lineNo */
   "lm",                                /* aName */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtBoundsCheckInfo yb_emlrtBCI = { 1218,/* lineNo */
-  "lm",                                /* aName */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtBoundsCheckInfo ac_emlrtBCI = { 1218,/* lineNo */
-  "lm",                                /* aName */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtEqualityCheckInfo r_emlrtECI = { 2,/* nDims */
-  1210,                                /* lineNo */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtEqualityCheckInfo s_emlrtECI = { 1,/* nDims */
-  1210,                                /* lineNo */
+static rtEqualityCheckInfo s_emlrtECI = { 2,/* nDims */
+  1219,                                /* lineNo */
   "collapsed_loglik_grid"              /* fName */
 };
 
 static rtEqualityCheckInfo t_emlrtECI = { 1,/* nDims */
-  1210,                                /* lineNo */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtBoundsCheckInfo bc_emlrtBCI = { 1207,/* lineNo */
-  "lam",                               /* aName */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtBoundsCheckInfo cc_emlrtBCI = { 1206,/* lineNo */
-  "lam",                               /* aName */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtBoundsCheckInfo dc_emlrtBCI = { 1206,/* lineNo */
-  "lam",                               /* aName */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtBoundsCheckInfo ec_emlrtBCI = { 1205,/* lineNo */
-  "lam",                               /* aName */
-  "collapsed_loglik_grid"              /* fName */
-};
-
-static rtBoundsCheckInfo fc_emlrtBCI = { 1205,/* lineNo */
-  "lam",                               /* aName */
+  1219,                                /* lineNo */
   "collapsed_loglik_grid"              /* fName */
 };
 
 static rtEqualityCheckInfo u_emlrtECI = { 1,/* nDims */
+  1218,                                /* lineNo */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtBoundsCheckInfo cc_emlrtBCI = { 1218,/* lineNo */
+  "lm",                                /* aName */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtEqualityCheckInfo v_emlrtECI = { 1,/* nDims */
+  1218,                                /* lineNo */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtBoundsCheckInfo dc_emlrtBCI = { 1218,/* lineNo */
+  "lm",                                /* aName */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtBoundsCheckInfo ec_emlrtBCI = { 1218,/* lineNo */
+  "lm",                                /* aName */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtBoundsCheckInfo fc_emlrtBCI = { 1218,/* lineNo */
+  "lm",                                /* aName */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtBoundsCheckInfo gc_emlrtBCI = { 1218,/* lineNo */
+  "lm",                                /* aName */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtEqualityCheckInfo w_emlrtECI = { 2,/* nDims */
+  1210,                                /* lineNo */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtEqualityCheckInfo x_emlrtECI = { 1,/* nDims */
+  1210,                                /* lineNo */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtEqualityCheckInfo y_emlrtECI = { 1,/* nDims */
+  1210,                                /* lineNo */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtBoundsCheckInfo hc_emlrtBCI = { 1207,/* lineNo */
+  "lam",                               /* aName */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtBoundsCheckInfo ic_emlrtBCI = { 1206,/* lineNo */
+  "lam",                               /* aName */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtBoundsCheckInfo jc_emlrtBCI = { 1206,/* lineNo */
+  "lam",                               /* aName */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtBoundsCheckInfo kc_emlrtBCI = { 1205,/* lineNo */
+  "lam",                               /* aName */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtBoundsCheckInfo lc_emlrtBCI = { 1205,/* lineNo */
+  "lam",                               /* aName */
+  "collapsed_loglik_grid"              /* fName */
+};
+
+static rtEqualityCheckInfo ab_emlrtECI = { 1,/* nDims */
   1204,                                /* lineNo */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtBoundsCheckInfo gc_emlrtBCI = { 1246,/* lineNo */
+static rtBoundsCheckInfo mc_emlrtBCI = { 1246,/* lineNo */
   "yy",                                /* aName */
   "collapsed_loglik_grid"              /* fName */
 };
 
-static rtBoundsCheckInfo hc_emlrtBCI = { 1246,/* lineNo */
+static rtBoundsCheckInfo nc_emlrtBCI = { 1246,/* lineNo */
   "ll",                                /* aName */
   "collapsed_loglik_grid"              /* fName */
 };
@@ -325,7 +325,6 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
   const emxArray_real_T *b_y0, const emxArray_real_T *b0_m, const
   emxArray_real_T *b0_v, double n_x, double s2, const emxArray_real_T *fus,
   double ll_data[]);
-static void b_times(emxArray_real_T *in1, const emxArray_real_T *in2);
 static void binary_expand_op_39(emxArray_real_T *in1, const k_struct_T *in2, int
   in3, int in4, int in5, int in6);
 static void binary_expand_op_41(emxArray_real_T *in1, const emxArray_real_T *in2,
@@ -363,35 +362,34 @@ static void binary_expand_op_75(emxArray_real_T *in1, const b_struct_T *in2, int
   in3, int in4, int in5);
 static void binary_expand_op_76(emxArray_real_T *in1, const b_struct_T *in2, int
   in3, int in4, int in5);
-static void binary_expand_op_77(emxArray_real_T *in1, const emxArray_real_T *in2,
+static void binary_expand_op_82(emxArray_real_T *in1, const emxArray_real_T *in2,
   int in3, int in4, const emxArray_real_T *in5, int in6, const emxArray_real_T
   *in7);
-static void binary_expand_op_78(emxArray_real_T *in1);
-static void binary_expand_op_79(emxArray_real_T *in1, const emxArray_real_T *in2,
-  int in3);
-static void binary_expand_op_81(emxArray_real_T *in1, const emxArray_real_T *in2,
-  int in3, const emxArray_real_T *in4);
-static void binary_expand_op_82(emxArray_real_T *in1, const emxArray_real_T *in2,
-  const emxArray_real_T *in3, const emxArray_real_T *in4);
+static void binary_expand_op_83(emxArray_real_T *in1);
 static void binary_expand_op_84(emxArray_real_T *in1, const emxArray_real_T *in2,
   int in3);
-static void binary_expand_op_85(emxArray_real_T *in1, const emxArray_real_T *in2,
-  int in3, int in4, int in5);
 static void binary_expand_op_86(emxArray_real_T *in1, const emxArray_real_T *in2,
-  const emxArray_real_T *in3);
+  int in3, const emxArray_real_T *in4);
 static void binary_expand_op_87(emxArray_real_T *in1, const emxArray_real_T *in2,
-  int in3, int in4, int in5, int in6, int in7);
-static void binary_expand_op_88(emxArray_real_T *in1, const emxArray_real_T *in2);
+  const emxArray_real_T *in3, const emxArray_real_T *in4);
 static void binary_expand_op_89(emxArray_real_T *in1, const emxArray_real_T *in2,
+  int in3);
+static void binary_expand_op_90(emxArray_real_T *in1, const emxArray_real_T *in2,
+  int in3, int in4, int in5);
+static void binary_expand_op_91(emxArray_real_T *in1, const emxArray_real_T *in2,
   const emxArray_real_T *in3);
-static void binary_expand_op_90(emxArray_real_T *in1, const emxArray_real_T *in2);
 static void binary_expand_op_92(emxArray_real_T *in1, const emxArray_real_T *in2,
+  int in3, int in4, int in5, int in6, int in7);
+static void binary_expand_op_93(emxArray_real_T *in1, const emxArray_real_T *in2);
+static void binary_expand_op_94(emxArray_real_T *in1, const emxArray_real_T *in2,
+  const emxArray_real_T *in3);
+static void binary_expand_op_95(emxArray_real_T *in1, const emxArray_real_T *in2);
+static void binary_expand_op_97(emxArray_real_T *in1, const emxArray_real_T *in2,
   int in3, int in4, int in5, int in6, int in7);
 static void c_minus(emxArray_real_T *in1, const emxArray_real_T *in2);
 static void c_plus(double in1_data[], int *in1_size, const double in2_data[],
                    const int *in2_size);
-static void c_times(emxArray_real_T *in1, const emxArray_real_T *in2, const
-                    emxArray_real_T *in3);
+static void c_times(emxArray_real_T *in1, const emxArray_real_T *in2);
 static int collapsed_loglik_grid(const emxArray_real_T *xb, const
   emxArray_real_T *Z, const emxArray_real_T *U_xb, const emxArray_real_T *F0g,
   const emxArray_real_T *b_y0, const emxArray_real_T *d0, const emxArray_real_T *
@@ -399,6 +397,8 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
   double s2, const emxArray_real_T *fus, double ll_data[]);
 static int d_plus(double in1_data[], const double in2_data[], const int
                   *in2_size, const double in3_data[], const int *in3_size);
+static void d_times(emxArray_real_T *in1, const emxArray_real_T *in2, const
+                    emxArray_real_T *in3);
 
 /* Function Definitions */
 static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
@@ -516,7 +516,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
 
   if ((lam->size[0] != b0_m->size[0]) && ((lam->size[0] != 1) && (b0_m->size[0]
         != 1))) {
-    emlrtDimSizeImpxCheckR2021b(lam->size[0], b0_m->size[0], &u_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(lam->size[0], b0_m->size[0], &ab_emlrtECI);
   }
 
   emxInit_real_T(&lm, 1);
@@ -529,7 +529,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
       lm_data[i] = lam_data[i] * b0_m_data[i];
     }
   } else {
-    c_times(lm, lam, b0_m);
+    d_times(lm, lam, b0_m);
     lm_data = lm->data;
   }
 
@@ -537,11 +537,11 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
     loop_ub = 0;
   } else {
     if (lam->size[0] < 1) {
-      rtDynamicBoundsError(1, 1, lam->size[0], &fc_emlrtBCI);
+      rtDynamicBoundsError(1, 1, lam->size[0], &lc_emlrtBCI);
     }
 
     if ((int)n_x > lam->size[0]) {
-      rtDynamicBoundsError((int)n_x, 1, lam->size[0], &ec_emlrtBCI);
+      rtDynamicBoundsError((int)n_x, 1, lam->size[0], &kc_emlrtBCI);
     }
 
     loop_ub = (int)n_x;
@@ -555,12 +555,12 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
     ll_size = 0;
   } else {
     if (((int)n_x + 1 < 1) || ((int)n_x + 1 > lam->size[0])) {
-      rtDynamicBoundsError((int)n_x + 1, 1, lam->size[0], &dc_emlrtBCI);
+      rtDynamicBoundsError((int)n_x + 1, 1, lam->size[0], &jc_emlrtBCI);
     }
 
     result_tmp = (int)n_x;
     if (((int)varargin_1 < 1) || ((int)varargin_1 > lam->size[0])) {
-      rtDynamicBoundsError((int)varargin_1, 1, lam->size[0], &cc_emlrtBCI);
+      rtDynamicBoundsError((int)varargin_1, 1, lam->size[0], &ic_emlrtBCI);
     }
 
     ll_size = (int)varargin_1;
@@ -575,7 +575,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
   } else {
     if ((int)(varargin_1 + 1.0) > lam->size[0]) {
       rtDynamicBoundsError((int)(varargin_1 + 1.0), 1, lam->size[0],
-                           &bc_emlrtBCI);
+                           &hc_emlrtBCI);
     }
 
     b_loop_ub = (int)(varargin_1 + 1.0) - 1;
@@ -639,7 +639,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
   }
 
   if ((loop_ub != b_result_tmp) && ((loop_ub != 1) && (b_result_tmp != 1))) {
-    emlrtDimSizeImpxCheckR2021b(loop_ub, b_result_tmp, &t_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(loop_ub, b_result_tmp, &y_emlrtECI);
   }
 
   emxInit_real_T(&A_WW, 2);
@@ -691,18 +691,18 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
     b_diag(b_lam, r);
     r1 = r->data;
   } else {
-    binary_expand_op_92(r, lam, loop_ub, result_tmp, ll_size, b_loop_ub, F0g_tmp);
+    binary_expand_op_97(r, lam, loop_ub, result_tmp, ll_size, b_loop_ub, F0g_tmp);
     r1 = r->data;
   }
 
   if ((A_WW->size[0] != r->size[0]) && ((A_WW->size[0] != 1) && (r->size[0] != 1)))
   {
-    emlrtDimSizeImpxCheckR2021b(A_WW->size[0], r->size[0], &s_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(A_WW->size[0], r->size[0], &x_emlrtECI);
   }
 
   if ((A_WW->size[1] != r->size[1]) && ((A_WW->size[1] != 1) && (r->size[1] != 1)))
   {
-    emlrtDimSizeImpxCheckR2021b(A_WW->size[1], r->size[1], &r_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(A_WW->size[1], r->size[1], &w_emlrtECI);
   }
 
   if ((A_WW->size[0] == r->size[0]) && (A_WW->size[1] == r->size[1])) {
@@ -723,11 +723,11 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
     b_result_tmp = 0;
   } else {
     if (lm->size[0] < 1) {
-      rtDynamicBoundsError(1, 1, lm->size[0], &ac_emlrtBCI);
+      rtDynamicBoundsError(1, 1, lm->size[0], &gc_emlrtBCI);
     }
 
     if ((int)n_x > lm->size[0]) {
-      rtDynamicBoundsError((int)n_x, 1, lm->size[0], &yb_emlrtBCI);
+      rtDynamicBoundsError((int)n_x, 1, lm->size[0], &fc_emlrtBCI);
     }
 
     b_result_tmp = (int)n_x;
@@ -740,12 +740,12 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
     nx = 0;
   } else {
     if (((int)n_x + 1 < 1) || ((int)n_x + 1 > lm->size[0])) {
-      rtDynamicBoundsError((int)n_x + 1, 1, lm->size[0], &xb_emlrtBCI);
+      rtDynamicBoundsError((int)n_x + 1, 1, lm->size[0], &ec_emlrtBCI);
     }
 
     ll_size = (int)n_x;
     if (((int)varargin_1 < 1) || ((int)varargin_1 > lm->size[0])) {
-      rtDynamicBoundsError((int)varargin_1, 1, lm->size[0], &wb_emlrtBCI);
+      rtDynamicBoundsError((int)varargin_1, 1, lm->size[0], &dc_emlrtBCI);
     }
 
     nx = (int)varargin_1;
@@ -756,7 +756,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
   indexShapeCheck(lm->size[0], result);
   if ((b_result_tmp != input_sizes_idx_1) && ((b_result_tmp != 1) &&
        (input_sizes_idx_1 != 1))) {
-    emlrtDimSizeImpxCheckR2021b(b_result_tmp, input_sizes_idx_1, &q_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(b_result_tmp, input_sizes_idx_1, &v_emlrtECI);
   }
 
   if (varargin_1 + 1.0 > lm->size[0]) {
@@ -764,7 +764,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
     sizes_idx_1 = 0;
   } else {
     if ((int)(varargin_1 + 1.0) > lm->size[0]) {
-      rtDynamicBoundsError((int)(varargin_1 + 1.0), 1, lm->size[0], &vb_emlrtBCI);
+      rtDynamicBoundsError((int)(varargin_1 + 1.0), 1, lm->size[0], &cc_emlrtBCI);
     }
 
     F0g_tmp = (int)(varargin_1 + 1.0) - 1;
@@ -817,37 +817,37 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
       r_V_data[i + b_result_tmp] = lm_data[F0g_tmp + i];
     }
   } else {
-    binary_expand_op_87(r_V, lm, b_result_tmp, ll_size, nx, F0g_tmp, sizes_idx_1);
+    binary_expand_op_92(r_V, lm, b_result_tmp, ll_size, nx, F0g_tmp, sizes_idx_1);
     r_V_data = r_V->data;
   }
 
   result_tmp = DV->size[0];
   if ((DV->size[0] != r_V->size[0]) && ((DV->size[0] != 1) && (r_V->size[0] != 1)))
   {
-    emlrtDimSizeImpxCheckR2021b(DV->size[0], r_V->size[0], &p_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(DV->size[0], r_V->size[0], &u_emlrtECI);
   }
 
   /*  nw x G */
   if ((F0g->size[0] != r->size[0]) && ((F0g->size[0] != 1) && (r->size[0] != 1)))
   {
-    emlrtDimSizeImpxCheckR2021b(F0g->size[0], r->size[0], &o_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(F0g->size[0], r->size[0], &t_emlrtECI);
   }
 
   c_result_tmp = F0g->size[1];
   if ((F0g->size[1] != r->size[1]) && ((F0g->size[1] != 1) && (r->size[1] != 1)))
   {
-    emlrtDimSizeImpxCheckR2021b(F0g->size[1], r->size[1], &n_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(F0g->size[1], r->size[1], &s_emlrtECI);
   }
 
   if (n_x < 1.0) {
     b_result_tmp = 0;
   } else {
     if (lm->size[0] < 1) {
-      rtDynamicBoundsError(1, 1, lm->size[0], &ub_emlrtBCI);
+      rtDynamicBoundsError(1, 1, lm->size[0], &bc_emlrtBCI);
     }
 
     if ((int)n_x > lm->size[0]) {
-      rtDynamicBoundsError((int)n_x, 1, lm->size[0], &tb_emlrtBCI);
+      rtDynamicBoundsError((int)n_x, 1, lm->size[0], &ac_emlrtBCI);
     }
 
     b_result_tmp = (int)n_x;
@@ -867,7 +867,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
       W_data[i] = F0g_data[i] * r1[i];
     }
   } else {
-    binary_expand_op_86(W, F0g, r);
+    binary_expand_op_91(W, F0g, r);
   }
 
   dynamic_size_checks(xb, W, xb->size[0], W->size[0]);
@@ -891,18 +891,18 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
   ll_size = b_r_V->size[0];
   if ((b_r_V->size[0] != b_result_tmp) && ((b_r_V->size[0] != 1) &&
        (b_result_tmp != 1))) {
-    emlrtDimSizeImpxCheckR2021b(b_r_V->size[0], b_result_tmp, &k_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(b_r_V->size[0], b_result_tmp, &p_emlrtECI);
   }
 
   if (n_x < 1.0) {
     input_sizes_idx_1 = 0;
   } else {
     if (b0_m->size[0] < 1) {
-      rtDynamicBoundsError(1, 1, b0_m->size[0], &sb_emlrtBCI);
+      rtDynamicBoundsError(1, 1, b0_m->size[0], &yb_emlrtBCI);
     }
 
     if ((int)n_x > b0_m->size[0]) {
-      rtDynamicBoundsError((int)n_x, 1, b0_m->size[0], &rb_emlrtBCI);
+      rtDynamicBoundsError((int)n_x, 1, b0_m->size[0], &xb_emlrtBCI);
     }
 
     input_sizes_idx_1 = (int)n_x;
@@ -915,12 +915,12 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
     n = 0;
   } else {
     if (((int)n_x + 1 < 1) || ((int)n_x + 1 > b0_m->size[0])) {
-      rtDynamicBoundsError((int)n_x + 1, 1, b0_m->size[0], &qb_emlrtBCI);
+      rtDynamicBoundsError((int)n_x + 1, 1, b0_m->size[0], &wb_emlrtBCI);
     }
 
     sizes_idx_1 = (int)n_x;
     if (((int)varargin_1 < 1) || ((int)varargin_1 > b0_m->size[0])) {
-      rtDynamicBoundsError((int)varargin_1, 1, b0_m->size[0], &pb_emlrtBCI);
+      rtDynamicBoundsError((int)varargin_1, 1, b0_m->size[0], &vb_emlrtBCI);
     }
 
     n = (int)varargin_1;
@@ -930,7 +930,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
   result[1] = nx;
   indexShapeCheck(b0_m->size[0], result);
   if ((input_sizes_idx_1 != nx) && ((input_sizes_idx_1 != 1) && (nx != 1))) {
-    emlrtDimSizeImpxCheckR2021b(input_sizes_idx_1, nx, &m_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(input_sizes_idx_1, nx, &r_emlrtECI);
   }
 
   emxInit_real_T(&r2, 1);
@@ -943,13 +943,13 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
       b_W_data[i] = b0_m_data[i] - b0_m_data[sizes_idx_1 + i];
     }
   } else {
-    binary_expand_op_85(r2, b0_m, input_sizes_idx_1, sizes_idx_1, n);
+    binary_expand_op_90(r2, b0_m, input_sizes_idx_1, sizes_idx_1, n);
   }
 
   sizes_idx_1 = fus->size[0];
   if ((fus->size[0] != r2->size[0]) && ((fus->size[0] != 1) && (r2->size[0] != 1)))
   {
-    emlrtDimSizeImpxCheckR2021b(fus->size[0], r2->size[0], &l_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(fus->size[0], r2->size[0], &q_emlrtECI);
   }
 
   if (b_r_V->size[0] == b_result_tmp) {
@@ -960,7 +960,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
       }
     }
   } else {
-    binary_expand_op_84(b_r_V, lm, b_result_tmp);
+    binary_expand_op_89(b_r_V, lm, b_result_tmp);
     b_r_V_data = b_r_V->data;
   }
 
@@ -973,14 +973,14 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
       b_W_data[i] *= fus_data[i];
     }
   } else {
-    b_times(r2, fus);
+    c_times(r2, fus);
     b_W_data = r2->data;
   }
 
   n = b_r_V->size[0];
   if ((b_r_V->size[0] != r2->size[0]) && ((b_r_V->size[0] != 1) && (r2->size[0]
         != 1))) {
-    emlrtDimSizeImpxCheckR2021b(b_r_V->size[0], r2->size[0], &k_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(b_r_V->size[0], r2->size[0], &p_emlrtECI);
   }
 
   if (b_r_V->size[0] == r2->size[0]) {
@@ -1047,7 +1047,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
     b_mldivide(W, c_W, zW);
     zW_data = zW->data;
   } else {
-    binary_expand_op_82(zW, A_WW, DV, r_V);
+    binary_expand_op_87(zW, A_WW, DV, r_V);
     zW_data = zW->data;
   }
 
@@ -1062,7 +1062,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
 
   b_diag(b_lam, W);
   if ((loop_ub != fus->size[0]) && ((loop_ub != 1) && (fus->size[0] != 1))) {
-    emlrtDimSizeImpxCheckR2021b(loop_ub, fus->size[0], &j_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(loop_ub, fus->size[0], &o_emlrtECI);
   }
 
   if (loop_ub == fus->size[0]) {
@@ -1075,7 +1075,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
     emxEnsureCapacity_real_T(lam, nx);
     b_diag(lam, DV);
   } else {
-    binary_expand_op_81(DV, lam, loop_ub, fus);
+    binary_expand_op_86(DV, lam, loop_ub, fus);
   }
 
   /*  beta_d's own prior precision: the diagonal prior's plus the regime-difference prior's */
@@ -1205,7 +1205,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
     nx = Z->size[0];
     if ((Z->size[0] != r4->size[0]) && ((Z->size[0] != 1) && (r4->size[0] != 1)))
     {
-      emlrtDimSizeImpxCheckR2021b(Z->size[0], r4->size[0], &i_emlrtECI);
+      emlrtDimSizeImpxCheckR2021b(Z->size[0], r4->size[0], &n_emlrtECI);
     }
 
     emxInit_real_T(&r5, 3);
@@ -1355,20 +1355,20 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
     input_sizes_idx_1 = 0;
   } else {
     if (A_WV->size[0] < 1) {
-      rtDynamicBoundsError(1, 1, A_WV->size[0], &ob_emlrtBCI);
+      rtDynamicBoundsError(1, 1, A_WV->size[0], &ub_emlrtBCI);
     }
 
     if ((int)n_x > A_WV->size[0]) {
-      rtDynamicBoundsError((int)n_x, 1, A_WV->size[0], &nb_emlrtBCI);
+      rtDynamicBoundsError((int)n_x, 1, A_WV->size[0], &tb_emlrtBCI);
     }
 
     nx = F0g_tmp;
     if (A_WV->size[0] < 1) {
-      rtDynamicBoundsError(1, 1, A_WV->size[0], &mb_emlrtBCI);
+      rtDynamicBoundsError(1, 1, A_WV->size[0], &sb_emlrtBCI);
     }
 
     if ((int)n_x > A_WV->size[0]) {
-      rtDynamicBoundsError((int)n_x, 1, A_WV->size[0], &lb_emlrtBCI);
+      rtDynamicBoundsError((int)n_x, 1, A_WV->size[0], &rb_emlrtBCI);
     }
 
     input_sizes_idx_1 = F0g_tmp;
@@ -1398,7 +1398,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
   b_F0g[0] = input_sizes_idx_1;
   b_F0g[1] = A_WV->size[1];
   b_F0g[2] = A_WV->size[2];
-  rtSubAssignSizeCheck(&b_F0g[0], 3, &b_A_VV->size[0], 3, &h_emlrtECI);
+  rtSubAssignSizeCheck(&b_F0g[0], 3, &b_A_VV->size[0], 3, &m_emlrtECI);
   b_F0g[0] = input_sizes_idx_1;
   b_F0g[1] = A_WV->size[1];
   for (i = 0; i < ll_size; i++) {
@@ -1525,7 +1525,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
 
   for (j = 0; j < c_result_tmp; j++) {
     if (j + 1 > c_result_tmp) {
-      rtDynamicBoundsError(j + 1, 1, c_result_tmp, &kb_emlrtBCI);
+      rtDynamicBoundsError(j + 1, 1, c_result_tmp, &qb_emlrtBCI);
     }
 
     n = W->size[0] * W->size[1];
@@ -1541,7 +1541,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
     }
 
     if (j + 1 > A_VV->size[2]) {
-      rtDynamicBoundsError(j + 1, 1, A_VV->size[2], &jb_emlrtBCI);
+      rtDynamicBoundsError(j + 1, 1, A_VV->size[2], &pb_emlrtBCI);
     }
 
     dynamic_size_checks(W, W, (int)nw, (int)nw);
@@ -1569,13 +1569,13 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
     nx = A_VV->size[0];
     if ((A_VV->size[0] != DV->size[0]) && ((A_VV->size[0] != 1) && (DV->size[0]
           != 1))) {
-      emlrtDimSizeImpxCheckR2021b(A_VV->size[0], DV->size[0], &g_emlrtECI);
+      emlrtDimSizeImpxCheckR2021b(A_VV->size[0], DV->size[0], &l_emlrtECI);
     }
 
     input_sizes_idx_1 = A_VV->size[1];
     if ((A_VV->size[1] != DV->size[1]) && ((A_VV->size[1] != 1) && (DV->size[1]
           != 1))) {
-      emlrtDimSizeImpxCheckR2021b(A_VV->size[1], DV->size[1], &f_emlrtECI);
+      emlrtDimSizeImpxCheckR2021b(A_VV->size[1], DV->size[1], &k_emlrtECI);
     }
 
     if ((A_VV->size[0] == DV->size[0]) && (A_VV->size[1] == DV->size[1])) {
@@ -1591,7 +1591,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
         }
       }
     } else {
-      binary_expand_op_79(DV, A_VV, j);
+      binary_expand_op_84(DV, A_VV, j);
       DV_data = DV->data;
     }
 
@@ -1599,12 +1599,12 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
     input_sizes_idx_1 = DV->size[1];
     if ((DV->size[0] != DV->size[1]) && ((DV->size[0] != 1) && (DV->size[1] != 1)))
     {
-      emlrtDimSizeImpxCheckR2021b(DV->size[0], DV->size[1], &e_emlrtECI);
+      emlrtDimSizeImpxCheckR2021b(DV->size[0], DV->size[1], &j_emlrtECI);
     }
 
     if ((DV->size[0] != DV->size[1]) && ((DV->size[1] != 1) && (DV->size[0] != 1)))
     {
-      emlrtDimSizeImpxCheckR2021b(DV->size[1], DV->size[0], &d_emlrtECI);
+      emlrtDimSizeImpxCheckR2021b(DV->size[1], DV->size[0], &i_emlrtECI);
     }
 
     if (DV->size[0] == DV->size[1]) {
@@ -1630,7 +1630,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
         DV_data[i] = b_W_data[i];
       }
     } else {
-      binary_expand_op_78(DV);
+      binary_expand_op_83(DV);
     }
 
     n = chol(DV, &sizes_idx_1);
@@ -1645,11 +1645,11 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
 
     if (n <= 0) {
       if (j + 1 > b_r_V->size[1]) {
-        rtDynamicBoundsError(j + 1, 1, b_r_V->size[1], &ib_emlrtBCI);
+        rtDynamicBoundsError(j + 1, 1, b_r_V->size[1], &ob_emlrtBCI);
       }
 
       if (j + 1 > zW->size[1]) {
-        rtDynamicBoundsError(j + 1, 1, zW->size[1], &hb_emlrtBCI);
+        rtDynamicBoundsError(j + 1, 1, zW->size[1], &nb_emlrtBCI);
       }
 
       input_sizes_idx_1 = zW->size[0];
@@ -1666,7 +1666,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
       nx = b_r_V->size[0];
       if ((b_r_V->size[0] != r_V->size[0]) && ((b_r_V->size[0] != 1) &&
            (r_V->size[0] != 1))) {
-        emlrtDimSizeImpxCheckR2021b(b_r_V->size[0], r_V->size[0], &c_emlrtECI);
+        emlrtDimSizeImpxCheckR2021b(b_r_V->size[0], r_V->size[0], &h_emlrtECI);
       }
 
       if (b_r_V->size[0] == r_V->size[0]) {
@@ -1692,13 +1692,13 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
         mldivide(c_W, r_V, lm);
         lm_data = lm->data;
       } else {
-        binary_expand_op_77(lm, DV, sizes_idx_1 - 1, sizes_idx_1 - 1, b_r_V, j,
+        binary_expand_op_82(lm, DV, sizes_idx_1 - 1, sizes_idx_1 - 1, b_r_V, j,
                             r_V);
         lm_data = lm->data;
       }
 
       if (j + 1 > zW->size[1]) {
-        rtDynamicBoundsError(j + 1, 1, zW->size[1], &gb_emlrtBCI);
+        rtDynamicBoundsError(j + 1, 1, zW->size[1], &mb_emlrtBCI);
       }
 
       n = r_V->size[0];
@@ -1710,7 +1710,7 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
       }
 
       if (j + 1 > zW->size[1]) {
-        rtDynamicBoundsError(j + 1, 1, zW->size[1], &fb_emlrtBCI);
+        rtDynamicBoundsError(j + 1, 1, zW->size[1], &lb_emlrtBCI);
       }
 
       n = lam->size[0];
@@ -1736,11 +1736,11 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
       diag(DV, r2);
       c_log(r2);
       if (j + 1 > b_loop_ub) {
-        rtDynamicBoundsError(j + 1, 1, b_loop_ub, &gc_emlrtBCI);
+        rtDynamicBoundsError(j + 1, 1, b_loop_ub, &mc_emlrtBCI);
       }
 
       if (j + 1 > c_result_tmp) {
-        rtDynamicBoundsError(j + 1, 1, c_result_tmp, &hc_emlrtBCI);
+        rtDynamicBoundsError(j + 1, 1, c_result_tmp, &nc_emlrtBCI);
       }
 
       n = b_lam->size[0];
@@ -1771,46 +1771,6 @@ static int b_collapsed_loglik_grid(const emxArray_real_T *xb, const
   emxFree_real_T(&lm);
   emxFree_real_T(&lam);
   return ll_size;
-}
-
-static void b_times(emxArray_real_T *in1, const emxArray_real_T *in2)
-{
-  emxArray_real_T *b_in2;
-  const double *in2_data;
-  double *b_in2_data;
-  double *in1_data;
-  int i;
-  int loop_ub;
-  int stride_0_0;
-  int stride_1_0;
-  in2_data = in2->data;
-  in1_data = in1->data;
-  emxInit_real_T(&b_in2, 1);
-  if (in1->size[0] == 1) {
-    loop_ub = in2->size[0];
-  } else {
-    loop_ub = in1->size[0];
-  }
-
-  stride_0_0 = b_in2->size[0];
-  b_in2->size[0] = loop_ub;
-  emxEnsureCapacity_real_T(b_in2, stride_0_0);
-  b_in2_data = b_in2->data;
-  stride_0_0 = (in2->size[0] != 1);
-  stride_1_0 = (in1->size[0] != 1);
-  for (i = 0; i < loop_ub; i++) {
-    b_in2_data[i] = in2_data[i * stride_0_0] * in1_data[i * stride_1_0];
-  }
-
-  stride_0_0 = in1->size[0];
-  in1->size[0] = loop_ub;
-  emxEnsureCapacity_real_T(in1, stride_0_0);
-  in1_data = in1->data;
-  for (i = 0; i < loop_ub; i++) {
-    in1_data[i] = b_in2_data[i];
-  }
-
-  emxFree_real_T(&b_in2);
 }
 
 static void binary_expand_op_39(emxArray_real_T *in1, const k_struct_T *in2, int
@@ -2558,7 +2518,7 @@ static void binary_expand_op_76(emxArray_real_T *in1, const b_struct_T *in2, int
   }
 }
 
-static void binary_expand_op_77(emxArray_real_T *in1, const emxArray_real_T *in2,
+static void binary_expand_op_82(emxArray_real_T *in1, const emxArray_real_T *in2,
   int in3, int in4, const emxArray_real_T *in5, int in6, const emxArray_real_T
   *in7)
 {
@@ -2611,7 +2571,7 @@ static void binary_expand_op_77(emxArray_real_T *in1, const emxArray_real_T *in2
   emxFree_real_T(&b_in2);
 }
 
-static void binary_expand_op_78(emxArray_real_T *in1)
+static void binary_expand_op_83(emxArray_real_T *in1)
 {
   emxArray_real_T *b_in1;
   double *b_in1_data;
@@ -2665,7 +2625,7 @@ static void binary_expand_op_78(emxArray_real_T *in1)
   emxFree_real_T(&b_in1);
 }
 
-static void binary_expand_op_79(emxArray_real_T *in1, const emxArray_real_T *in2,
+static void binary_expand_op_84(emxArray_real_T *in1, const emxArray_real_T *in2,
   int in3)
 {
   emxArray_real_T *b_in2;
@@ -2726,7 +2686,7 @@ static void binary_expand_op_79(emxArray_real_T *in1, const emxArray_real_T *in2
   emxFree_real_T(&b_in2);
 }
 
-static void binary_expand_op_81(emxArray_real_T *in1, const emxArray_real_T *in2,
+static void binary_expand_op_86(emxArray_real_T *in1, const emxArray_real_T *in2,
   int in3, const emxArray_real_T *in4)
 {
   emxArray_real_T *b_in2;
@@ -2760,7 +2720,7 @@ static void binary_expand_op_81(emxArray_real_T *in1, const emxArray_real_T *in2
   emxFree_real_T(&b_in2);
 }
 
-static void binary_expand_op_82(emxArray_real_T *in1, const emxArray_real_T *in2,
+static void binary_expand_op_87(emxArray_real_T *in1, const emxArray_real_T *in2,
   const emxArray_real_T *in3, const emxArray_real_T *in4)
 {
   emxArray_real_T *b_in2;
@@ -2821,7 +2781,7 @@ static void binary_expand_op_82(emxArray_real_T *in1, const emxArray_real_T *in2
   emxFree_real_T(&b_in2);
 }
 
-static void binary_expand_op_84(emxArray_real_T *in1, const emxArray_real_T *in2,
+static void binary_expand_op_89(emxArray_real_T *in1, const emxArray_real_T *in2,
   int in3)
 {
   emxArray_real_T *b_in1;
@@ -2871,7 +2831,7 @@ static void binary_expand_op_84(emxArray_real_T *in1, const emxArray_real_T *in2
   emxFree_real_T(&b_in1);
 }
 
-static void binary_expand_op_85(emxArray_real_T *in1, const emxArray_real_T *in2,
+static void binary_expand_op_90(emxArray_real_T *in1, const emxArray_real_T *in2,
   int in3, int in4, int in5)
 {
   const double *in2_data;
@@ -2900,7 +2860,7 @@ static void binary_expand_op_85(emxArray_real_T *in1, const emxArray_real_T *in2
   }
 }
 
-static void binary_expand_op_86(emxArray_real_T *in1, const emxArray_real_T *in2,
+static void binary_expand_op_91(emxArray_real_T *in1, const emxArray_real_T *in2,
   const emxArray_real_T *in3)
 {
   const double *in2_data;
@@ -2948,7 +2908,7 @@ static void binary_expand_op_86(emxArray_real_T *in1, const emxArray_real_T *in2
   }
 }
 
-static void binary_expand_op_87(emxArray_real_T *in1, const emxArray_real_T *in2,
+static void binary_expand_op_92(emxArray_real_T *in1, const emxArray_real_T *in2,
   int in3, int in4, int in5, int in6, int in7)
 {
   emxArray_real_T *b_in2;
@@ -2995,7 +2955,7 @@ static void binary_expand_op_87(emxArray_real_T *in1, const emxArray_real_T *in2
   emxFree_real_T(&b_in2);
 }
 
-static void binary_expand_op_88(emxArray_real_T *in1, const emxArray_real_T *in2)
+static void binary_expand_op_93(emxArray_real_T *in1, const emxArray_real_T *in2)
 {
   emxArray_real_T *b_in1;
   const double *in2_data;
@@ -3044,7 +3004,7 @@ static void binary_expand_op_88(emxArray_real_T *in1, const emxArray_real_T *in2
   emxFree_real_T(&b_in1);
 }
 
-static void binary_expand_op_89(emxArray_real_T *in1, const emxArray_real_T *in2,
+static void binary_expand_op_94(emxArray_real_T *in1, const emxArray_real_T *in2,
   const emxArray_real_T *in3)
 {
   const double *in2_data;
@@ -3084,7 +3044,7 @@ static void binary_expand_op_89(emxArray_real_T *in1, const emxArray_real_T *in2
   }
 }
 
-static void binary_expand_op_90(emxArray_real_T *in1, const emxArray_real_T *in2)
+static void binary_expand_op_95(emxArray_real_T *in1, const emxArray_real_T *in2)
 {
   emxArray_real_T *b_in2;
   const double *in2_data;
@@ -3134,7 +3094,7 @@ static void binary_expand_op_90(emxArray_real_T *in1, const emxArray_real_T *in2
   emxFree_real_T(&b_in2);
 }
 
-static void binary_expand_op_92(emxArray_real_T *in1, const emxArray_real_T *in2,
+static void binary_expand_op_97(emxArray_real_T *in1, const emxArray_real_T *in2,
   int in3, int in4, int in5, int in6, int in7)
 {
   emxArray_real_T *b_in2;
@@ -3271,33 +3231,44 @@ static void c_plus(double in1_data[], int *in1_size, const double in2_data[],
   }
 }
 
-static void c_times(emxArray_real_T *in1, const emxArray_real_T *in2, const
-                    emxArray_real_T *in3)
+static void c_times(emxArray_real_T *in1, const emxArray_real_T *in2)
 {
+  emxArray_real_T *b_in2;
   const double *in2_data;
-  const double *in3_data;
+  double *b_in2_data;
   double *in1_data;
   int i;
   int loop_ub;
   int stride_0_0;
   int stride_1_0;
-  in3_data = in3->data;
   in2_data = in2->data;
-  if (in3->size[0] == 1) {
+  in1_data = in1->data;
+  emxInit_real_T(&b_in2, 1);
+  if (in1->size[0] == 1) {
     loop_ub = in2->size[0];
   } else {
-    loop_ub = in3->size[0];
+    loop_ub = in1->size[0];
+  }
+
+  stride_0_0 = b_in2->size[0];
+  b_in2->size[0] = loop_ub;
+  emxEnsureCapacity_real_T(b_in2, stride_0_0);
+  b_in2_data = b_in2->data;
+  stride_0_0 = (in2->size[0] != 1);
+  stride_1_0 = (in1->size[0] != 1);
+  for (i = 0; i < loop_ub; i++) {
+    b_in2_data[i] = in2_data[i * stride_0_0] * in1_data[i * stride_1_0];
   }
 
   stride_0_0 = in1->size[0];
   in1->size[0] = loop_ub;
   emxEnsureCapacity_real_T(in1, stride_0_0);
   in1_data = in1->data;
-  stride_0_0 = (in2->size[0] != 1);
-  stride_1_0 = (in3->size[0] != 1);
   for (i = 0; i < loop_ub; i++) {
-    in1_data[i] = in2_data[i * stride_0_0] * in3_data[i * stride_1_0];
+    in1_data[i] = b_in2_data[i];
   }
+
+  emxFree_real_T(&b_in2);
 }
 
 static int collapsed_loglik_grid(const emxArray_real_T *xb, const
@@ -3436,7 +3407,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
 
   if ((lam->size[0] != b0_m->size[0]) && ((lam->size[0] != 1) && (b0_m->size[0]
         != 1))) {
-    emlrtDimSizeImpxCheckR2021b(lam->size[0], b0_m->size[0], &u_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(lam->size[0], b0_m->size[0], &ab_emlrtECI);
   }
 
   emxInit_real_T(&lm, 1);
@@ -3449,7 +3420,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
       lm_data[i] = lam_data[i] * b0_m_data[i];
     }
   } else {
-    c_times(lm, lam, b0_m);
+    d_times(lm, lam, b0_m);
     lm_data = lm->data;
   }
 
@@ -3457,11 +3428,11 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
     loop_ub = 0;
   } else {
     if (lam->size[0] < 1) {
-      rtDynamicBoundsError(1, 1, lam->size[0], &fc_emlrtBCI);
+      rtDynamicBoundsError(1, 1, lam->size[0], &lc_emlrtBCI);
     }
 
     if ((int)n_x > lam->size[0]) {
-      rtDynamicBoundsError((int)n_x, 1, lam->size[0], &ec_emlrtBCI);
+      rtDynamicBoundsError((int)n_x, 1, lam->size[0], &kc_emlrtBCI);
     }
 
     loop_ub = (int)n_x;
@@ -3475,12 +3446,12 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
     ll_size = 0;
   } else {
     if (((int)n_x + 1 < 1) || ((int)n_x + 1 > lam->size[0])) {
-      rtDynamicBoundsError((int)n_x + 1, 1, lam->size[0], &dc_emlrtBCI);
+      rtDynamicBoundsError((int)n_x + 1, 1, lam->size[0], &jc_emlrtBCI);
     }
 
     result_tmp = (int)n_x;
     if (((int)varargin_1 < 1) || ((int)varargin_1 > lam->size[0])) {
-      rtDynamicBoundsError((int)varargin_1, 1, lam->size[0], &cc_emlrtBCI);
+      rtDynamicBoundsError((int)varargin_1, 1, lam->size[0], &ic_emlrtBCI);
     }
 
     ll_size = (int)varargin_1;
@@ -3495,7 +3466,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
   } else {
     if ((int)(varargin_1 + 1.0) > lam->size[0]) {
       rtDynamicBoundsError((int)(varargin_1 + 1.0), 1, lam->size[0],
-                           &bc_emlrtBCI);
+                           &hc_emlrtBCI);
     }
 
     b_loop_ub = (int)(varargin_1 + 1.0) - 1;
@@ -3559,7 +3530,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
   }
 
   if ((loop_ub != b_result_tmp) && ((loop_ub != 1) && (b_result_tmp != 1))) {
-    emlrtDimSizeImpxCheckR2021b(loop_ub, b_result_tmp, &t_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(loop_ub, b_result_tmp, &y_emlrtECI);
   }
 
   emxInit_real_T(&A_WW, 2);
@@ -3611,18 +3582,18 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
     b_diag(b_lam, r);
     r1 = r->data;
   } else {
-    binary_expand_op_92(r, lam, loop_ub, result_tmp, ll_size, b_loop_ub, F0g_tmp);
+    binary_expand_op_97(r, lam, loop_ub, result_tmp, ll_size, b_loop_ub, F0g_tmp);
     r1 = r->data;
   }
 
   if ((A_WW->size[0] != r->size[0]) && ((A_WW->size[0] != 1) && (r->size[0] != 1)))
   {
-    emlrtDimSizeImpxCheckR2021b(A_WW->size[0], r->size[0], &s_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(A_WW->size[0], r->size[0], &x_emlrtECI);
   }
 
   if ((A_WW->size[1] != r->size[1]) && ((A_WW->size[1] != 1) && (r->size[1] != 1)))
   {
-    emlrtDimSizeImpxCheckR2021b(A_WW->size[1], r->size[1], &r_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(A_WW->size[1], r->size[1], &w_emlrtECI);
   }
 
   if ((A_WW->size[0] == r->size[0]) && (A_WW->size[1] == r->size[1])) {
@@ -3687,7 +3658,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
         }
       }
     } else {
-      binary_expand_op_90(r, b_y0);
+      binary_expand_op_95(r, b_y0);
       r1 = r->data;
     }
 
@@ -3705,7 +3676,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
         }
       }
     } else {
-      binary_expand_op_89(r2, F0g, d1);
+      binary_expand_op_94(r2, F0g, d1);
       b_W_data = r2->data;
     }
 
@@ -3720,7 +3691,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
         r1[i] -= b_W_data[i];
       }
     } else {
-      binary_expand_op_88(r, r2);
+      binary_expand_op_93(r, r2);
       r1 = r->data;
     }
 
@@ -3731,11 +3702,11 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
     b_result_tmp = 0;
   } else {
     if (lm->size[0] < 1) {
-      rtDynamicBoundsError(1, 1, lm->size[0], &ac_emlrtBCI);
+      rtDynamicBoundsError(1, 1, lm->size[0], &gc_emlrtBCI);
     }
 
     if ((int)n_x > lm->size[0]) {
-      rtDynamicBoundsError((int)n_x, 1, lm->size[0], &yb_emlrtBCI);
+      rtDynamicBoundsError((int)n_x, 1, lm->size[0], &fc_emlrtBCI);
     }
 
     b_result_tmp = (int)n_x;
@@ -3748,12 +3719,12 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
     nx = 0;
   } else {
     if (((int)n_x + 1 < 1) || ((int)n_x + 1 > lm->size[0])) {
-      rtDynamicBoundsError((int)n_x + 1, 1, lm->size[0], &xb_emlrtBCI);
+      rtDynamicBoundsError((int)n_x + 1, 1, lm->size[0], &ec_emlrtBCI);
     }
 
     ll_size = (int)n_x;
     if (((int)varargin_1 < 1) || ((int)varargin_1 > lm->size[0])) {
-      rtDynamicBoundsError((int)varargin_1, 1, lm->size[0], &wb_emlrtBCI);
+      rtDynamicBoundsError((int)varargin_1, 1, lm->size[0], &dc_emlrtBCI);
     }
 
     nx = (int)varargin_1;
@@ -3764,7 +3735,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
   indexShapeCheck(lm->size[0], result);
   if ((b_result_tmp != input_sizes_idx_1) && ((b_result_tmp != 1) &&
        (input_sizes_idx_1 != 1))) {
-    emlrtDimSizeImpxCheckR2021b(b_result_tmp, input_sizes_idx_1, &q_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(b_result_tmp, input_sizes_idx_1, &v_emlrtECI);
   }
 
   if (varargin_1 + 1.0 > lm->size[0]) {
@@ -3772,7 +3743,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
     sizes_idx_1 = 0;
   } else {
     if ((int)(varargin_1 + 1.0) > lm->size[0]) {
-      rtDynamicBoundsError((int)(varargin_1 + 1.0), 1, lm->size[0], &vb_emlrtBCI);
+      rtDynamicBoundsError((int)(varargin_1 + 1.0), 1, lm->size[0], &cc_emlrtBCI);
     }
 
     F0g_tmp = (int)(varargin_1 + 1.0) - 1;
@@ -3825,37 +3796,37 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
       A_WV_data[i + b_result_tmp] = lm_data[F0g_tmp + i];
     }
   } else {
-    binary_expand_op_87(r_V, lm, b_result_tmp, ll_size, nx, F0g_tmp, sizes_idx_1);
+    binary_expand_op_92(r_V, lm, b_result_tmp, ll_size, nx, F0g_tmp, sizes_idx_1);
     A_WV_data = r_V->data;
   }
 
   result_tmp = DV->size[0];
   if ((DV->size[0] != r_V->size[0]) && ((DV->size[0] != 1) && (r_V->size[0] != 1)))
   {
-    emlrtDimSizeImpxCheckR2021b(DV->size[0], r_V->size[0], &p_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(DV->size[0], r_V->size[0], &u_emlrtECI);
   }
 
   /*  nw x G */
   if ((F0g->size[0] != r->size[0]) && ((F0g->size[0] != 1) && (r->size[0] != 1)))
   {
-    emlrtDimSizeImpxCheckR2021b(F0g->size[0], r->size[0], &o_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(F0g->size[0], r->size[0], &t_emlrtECI);
   }
 
   c_result_tmp = F0g->size[1];
   if ((F0g->size[1] != r->size[1]) && ((F0g->size[1] != 1) && (r->size[1] != 1)))
   {
-    emlrtDimSizeImpxCheckR2021b(F0g->size[1], r->size[1], &n_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(F0g->size[1], r->size[1], &s_emlrtECI);
   }
 
   if (n_x < 1.0) {
     b_result_tmp = 0;
   } else {
     if (lm->size[0] < 1) {
-      rtDynamicBoundsError(1, 1, lm->size[0], &ub_emlrtBCI);
+      rtDynamicBoundsError(1, 1, lm->size[0], &bc_emlrtBCI);
     }
 
     if ((int)n_x > lm->size[0]) {
-      rtDynamicBoundsError((int)n_x, 1, lm->size[0], &tb_emlrtBCI);
+      rtDynamicBoundsError((int)n_x, 1, lm->size[0], &ac_emlrtBCI);
     }
 
     b_result_tmp = (int)n_x;
@@ -3875,7 +3846,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
       W_data[i] = F0g_data[i] * r1[i];
     }
   } else {
-    binary_expand_op_86(W, F0g, r);
+    binary_expand_op_91(W, F0g, r);
   }
 
   dynamic_size_checks(xb, W, xb->size[0], W->size[0]);
@@ -3899,18 +3870,18 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
   ll_size = b_r_V->size[0];
   if ((b_r_V->size[0] != b_result_tmp) && ((b_r_V->size[0] != 1) &&
        (b_result_tmp != 1))) {
-    emlrtDimSizeImpxCheckR2021b(b_r_V->size[0], b_result_tmp, &k_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(b_r_V->size[0], b_result_tmp, &p_emlrtECI);
   }
 
   if (n_x < 1.0) {
     input_sizes_idx_1 = 0;
   } else {
     if (b0_m->size[0] < 1) {
-      rtDynamicBoundsError(1, 1, b0_m->size[0], &sb_emlrtBCI);
+      rtDynamicBoundsError(1, 1, b0_m->size[0], &yb_emlrtBCI);
     }
 
     if ((int)n_x > b0_m->size[0]) {
-      rtDynamicBoundsError((int)n_x, 1, b0_m->size[0], &rb_emlrtBCI);
+      rtDynamicBoundsError((int)n_x, 1, b0_m->size[0], &xb_emlrtBCI);
     }
 
     input_sizes_idx_1 = (int)n_x;
@@ -3923,12 +3894,12 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
     n = 0;
   } else {
     if (((int)n_x + 1 < 1) || ((int)n_x + 1 > b0_m->size[0])) {
-      rtDynamicBoundsError((int)n_x + 1, 1, b0_m->size[0], &qb_emlrtBCI);
+      rtDynamicBoundsError((int)n_x + 1, 1, b0_m->size[0], &wb_emlrtBCI);
     }
 
     sizes_idx_1 = (int)n_x;
     if (((int)varargin_1 < 1) || ((int)varargin_1 > b0_m->size[0])) {
-      rtDynamicBoundsError((int)varargin_1, 1, b0_m->size[0], &pb_emlrtBCI);
+      rtDynamicBoundsError((int)varargin_1, 1, b0_m->size[0], &vb_emlrtBCI);
     }
 
     n = (int)varargin_1;
@@ -3938,7 +3909,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
   result[1] = nx;
   indexShapeCheck(b0_m->size[0], result);
   if ((input_sizes_idx_1 != nx) && ((input_sizes_idx_1 != 1) && (nx != 1))) {
-    emlrtDimSizeImpxCheckR2021b(input_sizes_idx_1, nx, &m_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(input_sizes_idx_1, nx, &r_emlrtECI);
   }
 
   emxInit_real_T(&r3, 1);
@@ -3951,13 +3922,13 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
       b_W_data[i] = b0_m_data[i] - b0_m_data[sizes_idx_1 + i];
     }
   } else {
-    binary_expand_op_85(r3, b0_m, input_sizes_idx_1, sizes_idx_1, n);
+    binary_expand_op_90(r3, b0_m, input_sizes_idx_1, sizes_idx_1, n);
   }
 
   sizes_idx_1 = fus->size[0];
   if ((fus->size[0] != r3->size[0]) && ((fus->size[0] != 1) && (r3->size[0] != 1)))
   {
-    emlrtDimSizeImpxCheckR2021b(fus->size[0], r3->size[0], &l_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(fus->size[0], r3->size[0], &q_emlrtECI);
   }
 
   if (b_r_V->size[0] == b_result_tmp) {
@@ -3968,7 +3939,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
       }
     }
   } else {
-    binary_expand_op_84(b_r_V, lm, b_result_tmp);
+    binary_expand_op_89(b_r_V, lm, b_result_tmp);
     r_V_data = b_r_V->data;
   }
 
@@ -3981,14 +3952,14 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
       b_W_data[i] *= fus_data[i];
     }
   } else {
-    b_times(r3, fus);
+    c_times(r3, fus);
     b_W_data = r3->data;
   }
 
   n = b_r_V->size[0];
   if ((b_r_V->size[0] != r3->size[0]) && ((b_r_V->size[0] != 1) && (r3->size[0]
         != 1))) {
-    emlrtDimSizeImpxCheckR2021b(b_r_V->size[0], r3->size[0], &k_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(b_r_V->size[0], r3->size[0], &p_emlrtECI);
   }
 
   if (b_r_V->size[0] == r3->size[0]) {
@@ -4053,7 +4024,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
     b_mldivide(W, c_W, zW);
     zW_data = zW->data;
   } else {
-    binary_expand_op_82(zW, A_WW, DV, r_V);
+    binary_expand_op_87(zW, A_WW, DV, r_V);
     zW_data = zW->data;
   }
 
@@ -4068,7 +4039,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
 
   b_diag(b_lam, W);
   if ((loop_ub != fus->size[0]) && ((loop_ub != 1) && (fus->size[0] != 1))) {
-    emlrtDimSizeImpxCheckR2021b(loop_ub, fus->size[0], &j_emlrtECI);
+    emlrtDimSizeImpxCheckR2021b(loop_ub, fus->size[0], &o_emlrtECI);
   }
 
   if (loop_ub == fus->size[0]) {
@@ -4081,7 +4052,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
     emxEnsureCapacity_real_T(lam, nx);
     b_diag(lam, DV);
   } else {
-    binary_expand_op_81(DV, lam, loop_ub, fus);
+    binary_expand_op_86(DV, lam, loop_ub, fus);
   }
 
   /*  beta_d's own prior precision: the diagonal prior's plus the regime-difference prior's */
@@ -4212,7 +4183,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
     nx = Z->size[0];
     if ((Z->size[0] != r4->size[0]) && ((Z->size[0] != 1) && (r4->size[0] != 1)))
     {
-      emlrtDimSizeImpxCheckR2021b(Z->size[0], r4->size[0], &i_emlrtECI);
+      emlrtDimSizeImpxCheckR2021b(Z->size[0], r4->size[0], &n_emlrtECI);
     }
 
     emxInit_real_T(&r5, 3);
@@ -4362,20 +4333,20 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
     input_sizes_idx_1 = 0;
   } else {
     if (b_A_WV->size[0] < 1) {
-      rtDynamicBoundsError(1, 1, b_A_WV->size[0], &ob_emlrtBCI);
+      rtDynamicBoundsError(1, 1, b_A_WV->size[0], &ub_emlrtBCI);
     }
 
     if ((int)n_x > b_A_WV->size[0]) {
-      rtDynamicBoundsError((int)n_x, 1, b_A_WV->size[0], &nb_emlrtBCI);
+      rtDynamicBoundsError((int)n_x, 1, b_A_WV->size[0], &tb_emlrtBCI);
     }
 
     nx = F0g_tmp;
     if (b_A_WV->size[0] < 1) {
-      rtDynamicBoundsError(1, 1, b_A_WV->size[0], &mb_emlrtBCI);
+      rtDynamicBoundsError(1, 1, b_A_WV->size[0], &sb_emlrtBCI);
     }
 
     if ((int)n_x > b_A_WV->size[0]) {
-      rtDynamicBoundsError((int)n_x, 1, b_A_WV->size[0], &lb_emlrtBCI);
+      rtDynamicBoundsError((int)n_x, 1, b_A_WV->size[0], &rb_emlrtBCI);
     }
 
     input_sizes_idx_1 = F0g_tmp;
@@ -4405,7 +4376,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
   b_F0g[0] = input_sizes_idx_1;
   b_F0g[1] = b_A_WV->size[1];
   b_F0g[2] = b_A_WV->size[2];
-  rtSubAssignSizeCheck(&b_F0g[0], 3, &b_A_VV->size[0], 3, &h_emlrtECI);
+  rtSubAssignSizeCheck(&b_F0g[0], 3, &b_A_VV->size[0], 3, &m_emlrtECI);
   b_F0g[0] = input_sizes_idx_1;
   b_F0g[1] = b_A_WV->size[1];
   for (i = 0; i < ll_size; i++) {
@@ -4532,7 +4503,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
 
   for (j = 0; j < c_result_tmp; j++) {
     if (j + 1 > c_result_tmp) {
-      rtDynamicBoundsError(j + 1, 1, c_result_tmp, &kb_emlrtBCI);
+      rtDynamicBoundsError(j + 1, 1, c_result_tmp, &qb_emlrtBCI);
     }
 
     n = W->size[0] * W->size[1];
@@ -4548,7 +4519,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
     }
 
     if (j + 1 > A_VV->size[2]) {
-      rtDynamicBoundsError(j + 1, 1, A_VV->size[2], &jb_emlrtBCI);
+      rtDynamicBoundsError(j + 1, 1, A_VV->size[2], &pb_emlrtBCI);
     }
 
     dynamic_size_checks(W, W, (int)nw, (int)nw);
@@ -4576,13 +4547,13 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
     nx = A_VV->size[0];
     if ((A_VV->size[0] != DV->size[0]) && ((A_VV->size[0] != 1) && (DV->size[0]
           != 1))) {
-      emlrtDimSizeImpxCheckR2021b(A_VV->size[0], DV->size[0], &g_emlrtECI);
+      emlrtDimSizeImpxCheckR2021b(A_VV->size[0], DV->size[0], &l_emlrtECI);
     }
 
     input_sizes_idx_1 = A_VV->size[1];
     if ((A_VV->size[1] != DV->size[1]) && ((A_VV->size[1] != 1) && (DV->size[1]
           != 1))) {
-      emlrtDimSizeImpxCheckR2021b(A_VV->size[1], DV->size[1], &f_emlrtECI);
+      emlrtDimSizeImpxCheckR2021b(A_VV->size[1], DV->size[1], &k_emlrtECI);
     }
 
     if ((A_VV->size[0] == DV->size[0]) && (A_VV->size[1] == DV->size[1])) {
@@ -4598,7 +4569,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
         }
       }
     } else {
-      binary_expand_op_79(DV, A_VV, j);
+      binary_expand_op_84(DV, A_VV, j);
       DV_data = DV->data;
     }
 
@@ -4606,12 +4577,12 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
     input_sizes_idx_1 = DV->size[1];
     if ((DV->size[0] != DV->size[1]) && ((DV->size[0] != 1) && (DV->size[1] != 1)))
     {
-      emlrtDimSizeImpxCheckR2021b(DV->size[0], DV->size[1], &e_emlrtECI);
+      emlrtDimSizeImpxCheckR2021b(DV->size[0], DV->size[1], &j_emlrtECI);
     }
 
     if ((DV->size[0] != DV->size[1]) && ((DV->size[1] != 1) && (DV->size[0] != 1)))
     {
-      emlrtDimSizeImpxCheckR2021b(DV->size[1], DV->size[0], &d_emlrtECI);
+      emlrtDimSizeImpxCheckR2021b(DV->size[1], DV->size[0], &i_emlrtECI);
     }
 
     if (DV->size[0] == DV->size[1]) {
@@ -4637,7 +4608,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
         DV_data[i] = b_W_data[i];
       }
     } else {
-      binary_expand_op_78(DV);
+      binary_expand_op_83(DV);
     }
 
     n = chol(DV, &sizes_idx_1);
@@ -4652,11 +4623,11 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
 
     if (n <= 0) {
       if (j + 1 > b_r_V->size[1]) {
-        rtDynamicBoundsError(j + 1, 1, b_r_V->size[1], &ib_emlrtBCI);
+        rtDynamicBoundsError(j + 1, 1, b_r_V->size[1], &ob_emlrtBCI);
       }
 
       if (j + 1 > zW->size[1]) {
-        rtDynamicBoundsError(j + 1, 1, zW->size[1], &hb_emlrtBCI);
+        rtDynamicBoundsError(j + 1, 1, zW->size[1], &nb_emlrtBCI);
       }
 
       input_sizes_idx_1 = zW->size[0];
@@ -4673,7 +4644,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
       nx = b_r_V->size[0];
       if ((b_r_V->size[0] != r_V->size[0]) && ((b_r_V->size[0] != 1) &&
            (r_V->size[0] != 1))) {
-        emlrtDimSizeImpxCheckR2021b(b_r_V->size[0], r_V->size[0], &c_emlrtECI);
+        emlrtDimSizeImpxCheckR2021b(b_r_V->size[0], r_V->size[0], &h_emlrtECI);
       }
 
       if (b_r_V->size[0] == r_V->size[0]) {
@@ -4699,13 +4670,13 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
         mldivide(c_W, r_V, lm);
         lm_data = lm->data;
       } else {
-        binary_expand_op_77(lm, DV, sizes_idx_1 - 1, sizes_idx_1 - 1, b_r_V, j,
+        binary_expand_op_82(lm, DV, sizes_idx_1 - 1, sizes_idx_1 - 1, b_r_V, j,
                             r_V);
         lm_data = lm->data;
       }
 
       if (j + 1 > zW->size[1]) {
-        rtDynamicBoundsError(j + 1, 1, zW->size[1], &gb_emlrtBCI);
+        rtDynamicBoundsError(j + 1, 1, zW->size[1], &mb_emlrtBCI);
       }
 
       n = r_V->size[0];
@@ -4717,7 +4688,7 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
       }
 
       if (j + 1 > zW->size[1]) {
-        rtDynamicBoundsError(j + 1, 1, zW->size[1], &fb_emlrtBCI);
+        rtDynamicBoundsError(j + 1, 1, zW->size[1], &lb_emlrtBCI);
       }
 
       n = lam->size[0];
@@ -4743,11 +4714,11 @@ static int collapsed_loglik_grid(const emxArray_real_T *xb, const
       diag(DV, r3);
       c_log(r3);
       if (j + 1 > b_loop_ub) {
-        rtDynamicBoundsError(j + 1, 1, b_loop_ub, &gc_emlrtBCI);
+        rtDynamicBoundsError(j + 1, 1, b_loop_ub, &mc_emlrtBCI);
       }
 
       if (j + 1 > c_result_tmp) {
-        rtDynamicBoundsError(j + 1, 1, c_result_tmp, &hc_emlrtBCI);
+        rtDynamicBoundsError(j + 1, 1, c_result_tmp, &nc_emlrtBCI);
       }
 
       n = b_lam->size[0];
@@ -4800,6 +4771,35 @@ static int d_plus(double in1_data[], const double in2_data[], const int
   }
 
   return in1_size;
+}
+
+static void d_times(emxArray_real_T *in1, const emxArray_real_T *in2, const
+                    emxArray_real_T *in3)
+{
+  const double *in2_data;
+  const double *in3_data;
+  double *in1_data;
+  int i;
+  int loop_ub;
+  int stride_0_0;
+  int stride_1_0;
+  in3_data = in3->data;
+  in2_data = in2->data;
+  if (in3->size[0] == 1) {
+    loop_ub = in2->size[0];
+  } else {
+    loop_ub = in3->size[0];
+  }
+
+  stride_0_0 = in1->size[0];
+  in1->size[0] = loop_ub;
+  emxEnsureCapacity_real_T(in1, stride_0_0);
+  in1_data = in1->data;
+  stride_0_0 = (in2->size[0] != 1);
+  stride_1_0 = (in3->size[0] != 1);
+  for (i = 0; i < loop_ub; i++) {
+    in1_data[i] = in2_data[i * stride_0_0] * in3_data[i * stride_1_0];
+  }
 }
 
 void BLP_gibbs_regimes_core(const emxArray_real_T *endogenous_variables, const
@@ -7720,6 +7720,7 @@ void BLP_gibbs_regimes_core(const emxArray_real_T *endogenous_variables, const
   bool collapsed;
   bool empty_non_axis_sizes;
   bool o_estimate_threshold;
+  bool o_prior_only;
   bool prior_on_percentile;
   bool use_grid;
   bool weight_grid_by_width;
@@ -7955,6 +7956,7 @@ void BLP_gibbs_regimes_core(const emxArray_real_T *endogenous_variables, const
   o_h_max = expl_temp.h_max;
   hi_idx = expl_temp.ld;
   o_ps = expl_temp.ps;
+  o_prior_only = expl_temp.prior_only;
   o_leads = expl_temp.leads;
   o_scc_lags = expl_temp.scc_lags;
   o_lambda_smooth = expl_temp.lambda_smooth;
@@ -15212,14 +15214,14 @@ void BLP_gibbs_regimes_core(const emxArray_real_T *endogenous_variables, const
             rtDynamicBoundsError(c_i, 0, fus_base->size[1] - 1, &ri_emlrtBCI);
           }
 
-          b_GEN_BETA(b_jfus, x, sig2_store_data[(int)hi_idx - 1], F1,
-                     Bayes_irfs_upper, c_i + 1, o_ps, k, n_x, o_sign_lag,
-                     fus_base_data[((int)(o_ps + 1.0) + fus_base->size[0] * c_i)
-                     - 1].f1, &L_sc, tmp_size, betag);
+          GEN_BETA(b_jfus, x, sig2_store_data[(int)hi_idx - 1], F1,
+                   Bayes_irfs_upper, c_i + 1, o_ps, k, n_x, o_sign_lag,
+                   o_prior_only, fus_base_data[((int)(o_ps + 1.0) +
+                    fus_base->size[0] * c_i) - 1].f1, &L_sc, tmp_size, betag);
           betag_data = betag->data;
-          sig2g = c_GEN_SIG(b_jfus, x, betag, d0);
+          sig2g = b_GEN_SIG(b_jfus, x, betag, d0, o_prior_only);
         } else {
-          sig2g = d_GEN_SIG(b_jfus, x, betagl, d0);
+          sig2g = GEN_SIG(b_jfus, x, betagl, d0, o_prior_only);
           if (o_ps + 1.0 != (int)(o_ps + 1.0)) {
             rtIntegerError(o_ps + 1.0, &vd_emlrtDCI);
           }
@@ -15234,9 +15236,9 @@ void BLP_gibbs_regimes_core(const emxArray_real_T *endogenous_variables, const
             rtDynamicBoundsError(c_i, 0, fus_base->size[1] - 1, &wl_emlrtBCI);
           }
 
-          b_GEN_BETA(b_jfus, x, sig2g, F1, Bayes_irfs_upper, c_i + 1, o_ps, k,
-                     n_x, o_sign_lag, fus_base_data[((int)(o_ps + 1.0) +
-                      fus_base->size[0] * c_i) - 1].f1, &L_sc, tmp_size, betag);
+          GEN_BETA(b_jfus, x, sig2g, F1, Bayes_irfs_upper, c_i + 1, o_ps, k, n_x,
+                   o_sign_lag, o_prior_only, fus_base_data[((int)(o_ps + 1.0) +
+                    fus_base->size[0] * c_i) - 1].f1, &L_sc, tmp_size, betag);
           betag_data = betag->data;
         }
 
@@ -17172,7 +17174,7 @@ void BLP_gibbs_regimes_core(const emxArray_real_T *endogenous_variables, const
 
   /*  Posterior moments (equal-tailed bands, same as original scripts) */
   emxInit_real_T(&posterior_moments, 2);
-  moments_fcn(out->irfmm, 0.68, posterior_moments);
+  moments_fcn(out->irfmm, expl_temp.c_level, posterior_moments);
   zs_data = posterior_moments->data;
   b0_v_bh->size[0] = 0;
   b0_v_bh->size[1] = 0;
