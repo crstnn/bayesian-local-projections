@@ -1,6 +1,6 @@
 # Performance
 
-Where the time goes in a run, what was done about it, and what is still open.
+Where the time goes in a run and what was done about it.
 
 ## Measured on Cloud Run
 
@@ -102,11 +102,3 @@ A FRED lookup is a request to the API, so it uses instance time like any other:
   total; the spend cap and alert budget see them.
 * A lookup can also start a cold instance. The warm-up request on page load
   usually does that before the first lookup.
-
-## Not yet measured
-
-* The state-dependent model on monthly data or with more than one run per case.
-* A run with more draws than the web tool's default.
-* The heaviest monthly cases (long samples, K near 24, several controls).
-* Cold-start timings after the current revision (the November figures predate
-  api 0.7.1).
