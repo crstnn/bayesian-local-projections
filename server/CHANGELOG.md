@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2 (2026-12-23)
+
+### Bug fixes
+
+- **api:** give slow runs more servers when several start at once (ca97224)
+
 ## 1.2.1 (2026-12-23)
 
 ### Bug fixes
