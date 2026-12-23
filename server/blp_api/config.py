@@ -36,6 +36,6 @@ class Config:
     run_seconds_per_month: int = field(default_factory=lambda: _int("RUN_SECONDS_PER_MONTH", 0))
     # Per-instance usage files, summed across instances (a mounted bucket); unset = memory only
     usage_dir: str | None = field(default_factory=lambda: os.environ.get("USAGE_DIR") or None)
-    runs_per_hour: int = field(default_factory=lambda: _int("RUNS_PER_HOUR", 30))
+    runs_per_hour: int = field(default_factory=lambda: _int("RUNS_PER_HOUR", 100))
     lib_path: str | None = field(default_factory=lambda: os.environ.get("BLP_LIB_PATH") or None)
     version: str = field(default_factory=lambda: os.environ.get("APP_VERSION", "dev"))

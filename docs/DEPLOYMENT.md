@@ -62,8 +62,8 @@ It prints five values for the next step. Running it again is safe.
 * **Settings > Secrets and variables > Actions > Variables > New repository
   variable**, once for each printed value: `GCP_PROJECT_ID`, `GCP_REGION`,
   `GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`, `GCP_RUNTIME_SA`. They are identifiers,
-  not secrets. Optional: `CLOUD_RUN_MAX_INSTANCES` (default 4) and
-  `CLOUD_RUN_CONCURRENCY` (default 6), see [Scaling and busy periods](#scaling-and-busy-periods).
+  not secrets. Optional: `CLOUD_RUN_MAX_INSTANCES` (default 8) and
+  `CLOUD_RUN_CONCURRENCY` (default 3), see [Scaling and busy periods](#scaling-and-busy-periods).
 * **Settings > Pages > Build and deployment > Source: GitHub Actions.** Nothing
   else is needed: the workflow builds `blp-app` and publishes it. The site's
   address is `https://<owner>.github.io/bayesian-local-projections/`, which needs
@@ -216,8 +216,8 @@ Why these numbers (us-central1, request-based billing; A$1 ≈ US$0.65):
   the mount fails the app logs a warning and counts in memory (layer 2 still
   applies). After the first deploy, check that `usage` in `/api/health`
   survives a redeploy.
-* With more instances, a busy period uses the day's 3 hours faster: at 4
-  instances running flat out, in about 45 minutes. The monthly ceiling is
+* With more instances, a busy period uses the day's 3 hours faster: at 8
+  instances running flat out, in under 25 minutes. The monthly ceiling is
   unchanged.
 * The spend cap uses list prices before credits. If Google counts free-tier
   usage towards it, it trips earlier than A$6 of real spend: still safe.
@@ -235,7 +235,7 @@ the cost of the extra hours (about A$0.29 each) under the limit you want.
 
 Other request limits: one estimation at a time per instance (`RUN_SLOTS`), 540 s
 per run (`MAX_RUN_SECONDS`), at most 300 s in the queue (`QUEUE_WAIT_SECONDS`;
-queue plus run stay inside Cloud Run's 900 s timeout), 30 runs per IP per hour
+queue plus run stay inside Cloud Run's 900 s timeout), 100 runs per IP per hour
 (`RUNS_PER_HOUR`, counted per instance).
 
 ## Scaling and busy periods
@@ -243,9 +243,9 @@ queue plus run stay inside Cloud Run's 900 s timeout), 30 runs per IP per hour
 How a request for an estimation is handled:
 
 1. **Cloud Run's load balancer** picks an instance with room. Each takes up to
-   `CLOUD_RUN_CONCURRENCY` requests (default 6: the run, a short queue and quick
+   `CLOUD_RUN_CONCURRENCY` requests (default 3: the run, a short queue and quick
    requests such as FRED lookups). When all are full it starts another, up to
-   `CLOUD_RUN_MAX_INSTANCES` (default 4). Beyond that a request waits about 10 s
+   `CLOUD_RUN_MAX_INSTANCES` (default 8). Beyond that a request waits about 10 s
    at Google's side and is then refused (429); the site waits and retries a few
    times (5, 15, 30, 60 s) before saying the server is busy.
 2. **On the instance**, runs go first come, first served through one run slot.
@@ -304,9 +304,9 @@ What a visitor can send, and why it cannot run anything on the server:
   never reaches another, and a crash ends only that run. The container runs as
   a non-root user, inside Cloud Run's sandbox, with one runtime service account
   that can read only the FRED key and the usage bucket.
-* **Abuse limits.** 30 runs per caller per hour (keyed on the address Google's
+* **Abuse limits.** 100 runs per caller per hour (keyed on the address Google's
   front end records, which callers cannot forge), one run at a time per
-  instance and at most 4 instances, 9 minutes per run (`MAX_RUN_SECONDS`; a run
+  instance and at most 8 instances, 9 minutes per run (`MAX_RUN_SECONDS`; a run
   whose pace shows it would take more than twice that is stopped early), the usage budget and the spend cap. Failed runs return a generic message;
   details go only to the server log.
 * **Secrets.** The FRED key is only in Secret Manager (production) and the
