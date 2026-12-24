@@ -59,6 +59,14 @@ def test_files_from_earlier_months_are_dropped(tmp_path):
     assert not (tmp_path / "old.json").exists()
 
 
+def test_many_files_add_up_and_an_unreadable_one_is_skipped(tmp_path):
+    for i in range(40):
+        at(UsageBudget(1000, 1000, str(tmp_path), f"instance-{i}"), "2026-11-15T10:00").record(i)
+    (tmp_path / "broken.json").write_text("{", encoding="utf-8")
+    total = at(UsageBudget(1000, 1000, str(tmp_path), "new"), "2026-11-15T10:00").snapshot()
+    assert total["day_seconds"] == total["month_seconds"] == sum(range(40))
+
+
 def test_refusals_say_when_the_budget_resets():
     day = at(UsageBudget(10, 0), "2026-11-15T21:00")
     day.record(10)
