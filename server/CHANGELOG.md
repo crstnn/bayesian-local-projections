@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3 (2026-12-24)
+
+### Bug fixes
+
+- **api:** read the usage files in parallel so new servers answer sooner (98eddb2)
+
 ## 1.2.2 (2026-12-23)
 
 ### Bug fixes
